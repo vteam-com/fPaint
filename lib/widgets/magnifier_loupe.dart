@@ -1,6 +1,7 @@
 // ignore: fcheck_one_class_per_file
 import 'dart:ui' as ui;
 
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/widgets/draw_rect.dart';
@@ -151,3 +152,8 @@ class MagnifyingGlassPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
+
+/// A preview of [MagnifierLoupe].
+@Preview(name: 'MagnifierLoupe')
+Widget magnifierLoupePreview() =>
+    const MagnifierLoupe(magnifiedRegion: null, pointerPosition: Offset.zero, sampledColor: null);

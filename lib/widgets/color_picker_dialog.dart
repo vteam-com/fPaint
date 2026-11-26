@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
@@ -374,3 +375,8 @@ void showColorPicker({
     },
   );
 }
+
+/// A preview of [ColorPickerDialog].
+@Preview(name: 'ColorPickerDialog')
+Widget colorPickerDialogPreview() =>
+    ColorPickerDialog(title: 'Title', color: const Color(0xFF2196F3), onColorChanged: (_) {});

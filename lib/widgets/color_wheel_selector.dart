@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show BlendMode, FilterQuality, VertexMode, Vertices;
 
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
@@ -553,3 +554,7 @@ int _weightedTriangleChannel({
     white: normalizedWhite.clamp(0.0, AppVisual.full),
   );
 }
+
+/// A preview of [ColorWheelSelector].
+@Preview(name: 'ColorWheelSelector')
+Widget colorWheelSelectorPreview() => ColorWheelSelector(color: const Color(0xFF2196F3), onColorChanged: (_) {});

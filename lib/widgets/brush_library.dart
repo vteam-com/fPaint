@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -110,3 +111,7 @@ class _BrushTile extends StatelessWidget {
     );
   }
 }
+
+/// A preview of [BrushLibrary].
+@Preview(name: 'BrushLibrary')
+Widget brushLibraryPreview() => BrushLibrary(value: BrushStyle.solid, onChanged: (_) {});

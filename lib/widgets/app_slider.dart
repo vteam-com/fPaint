@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/widgets/app_text.dart';
@@ -165,3 +166,7 @@ class _SliderPainter extends CustomPainter {
         oldDelegate.inactiveColor != inactiveColor;
   }
 }
+
+/// A preview of [AppSlider].
+@Preview(name: 'AppSlider')
+Widget appSliderPreview() => const AppSlider(value: 1.0, onChanged: null);

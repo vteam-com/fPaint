@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/layers_provider.dart';
@@ -102,3 +103,8 @@ class _LayerPickerPuckState extends State<LayerPickerPuck> with MagnifierSamplin
     );
   }
 }
+
+/// A preview of [LayerPickerPuck].
+@Preview(name: 'LayerPickerPuck')
+Widget layerPickerPuckPreview() =>
+    LayerPickerPuck(layers: LayersProvider(), pointerPosition: Offset.zero, pixelPosition: Offset.zero);

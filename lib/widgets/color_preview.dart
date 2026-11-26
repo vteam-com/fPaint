@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
@@ -242,3 +243,7 @@ bool _isColorPreviewHexRgb(String value) {
 bool _isColorPreviewHexValue(String value) {
   return int.tryParse(value, radix: AppMath.hexRadix) != null;
 }
+
+/// A preview of [ColorPreview].
+@Preview(name: 'ColorPreview')
+Widget colorPreviewPreview() => ColorPreview(color: const Color(0xFF2196F3), onPressed: () {});

@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 
@@ -19,3 +20,7 @@ class AppLogoImage extends StatelessWidget {
     );
   }
 }
+
+/// A preview of [AppLogoImage].
+@Preview(name: 'AppLogoImage')
+Widget appLogoImagePreview() => const AppLogoImage(size: 1.0);

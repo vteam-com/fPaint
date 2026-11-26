@@ -1,5 +1,6 @@
 // ignore: fcheck_one_class_per_file
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/list_helper.dart';
@@ -274,3 +275,7 @@ Color hsvToColor(
   final HSLColor hslColor = HSLColor.fromAHSL(alpha, hue, 1.0, brightness);
   return hslColor.toColor();
 }
+
+/// A preview of [ColorSelector].
+@Preview(name: 'ColorSelector')
+Widget colorSelectorPreview() => ColorSelector(color: const Color(0xFF2196F3), onColorChanged: (_) {});

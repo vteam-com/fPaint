@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/render_helper.dart';
@@ -95,3 +96,7 @@ class _DashedRectanglePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+/// A preview of [DashedRectangle].
+@Preview(name: 'DashedRectangle')
+Widget dashedRectanglePreview() => const DashedRectangle(fillColor: Color(0xFF2196F3));

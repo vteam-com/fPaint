@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 
@@ -21,3 +22,7 @@ class AppCard extends StatelessWidget {
     );
   }
 }
+
+/// A preview of [AppCard].
+@Preview(name: 'AppCard')
+Widget appCardPreview() => const AppCard(child: Placeholder());

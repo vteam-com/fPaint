@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
@@ -91,3 +92,7 @@ class FileTypeIcon extends StatelessWidget {
     );
   }
 }
+
+/// A preview of [FileTypeIcon].
+@Preview(name: 'FileTypeIcon')
+Widget fileTypeIconPreview() => const FileTypeIcon(extension: 'Extension');
