@@ -52,7 +52,7 @@ dependencies:
   intl: 0.20.3
   logging: 1.3.0
   # Also required by the gen-l10n output; see cupertino_ui above.
-  material_ui: 1.11.1
+  material_ui: 1.12.0
   multi_split_view: 3.6.2
   path: 1.9.1
   path_provider: 2.1.6
