@@ -90,7 +90,7 @@ void main() {
       appProvider.undoAction();
       expect(appProvider.layers.selectedLayer.isEmpty, true);
 
-      // opne more time to check if undo work when there is nothing to undo
+      // one more time to check if undo work when there is nothing to undo
       appProvider.undoAction();
       expect(appProvider.layers.selectedLayer.isEmpty, true);
     });

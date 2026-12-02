@@ -7,7 +7,7 @@ import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/shell_top_bar.dart';
+import 'package:fpaint/views/shell_top_bar.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/side_panel.dart';
