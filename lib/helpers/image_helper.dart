@@ -221,7 +221,7 @@ Future<bool> clipboardHasImage() async {
 }
 
 /// Box-average downscale of a straight-RGBA buffer from [srcWidth]x[srcHeight]
-/// to [dstWidth]x[dstHeight].
+/// to [destWidth]x[destHeight].
 ///
 /// A cheap CPU pass that shrinks a pixel buffer before a (slow) GPU upload; the
 /// result is GPU-upscaled back for display. Each destination pixel averages the
@@ -241,16 +241,16 @@ Uint8List downsampleRgbaBox(
   Uint8List src,
   int srcWidth,
   int srcHeight,
-  int dstWidth,
-  int dstHeight,
+  int destWidth,
+  int destHeight,
 ) {
-  final Uint8List out = Uint8List(dstWidth * dstHeight * AppMath.bytesPerPixel);
-  for (int dy = AppMath.zero; dy < dstHeight; dy++) {
-    final int sy0 = (dy * srcHeight) ~/ dstHeight;
-    final int sy1 = math.max(sy0 + AppMath.one, ((dy + AppMath.one) * srcHeight) ~/ dstHeight);
-    for (int dx = AppMath.zero; dx < dstWidth; dx++) {
-      final int sx0 = (dx * srcWidth) ~/ dstWidth;
-      final int sx1 = math.max(sx0 + AppMath.one, ((dx + AppMath.one) * srcWidth) ~/ dstWidth);
+  final Uint8List out = Uint8List(destWidth * destHeight * AppMath.bytesPerPixel);
+  for (int dy = AppMath.zero; dy < destHeight; dy++) {
+    final int sy0 = (dy * srcHeight) ~/ destHeight;
+    final int sy1 = math.max(sy0 + AppMath.one, ((dy + AppMath.one) * srcHeight) ~/ destHeight);
+    for (int dx = AppMath.zero; dx < destWidth; dx++) {
+      final int sx0 = (dx * srcWidth) ~/ destWidth;
+      final int sx1 = math.max(sx0 + AppMath.one, ((dx + AppMath.one) * srcWidth) ~/ destWidth);
       int r = AppMath.zero, g = AppMath.zero, b = AppMath.zero, a = AppMath.zero, count = AppMath.zero;
       for (int sy = sy0; sy < sy1 && sy < srcHeight; sy++) {
         int si = ((sy * srcWidth) + sx0) * AppMath.bytesPerPixel;
@@ -267,7 +267,7 @@ Uint8List downsampleRgbaBox(
       if (count == AppMath.zero) {
         count = AppMath.one;
       }
-      final int oi = ((dy * dstWidth) + dx) * AppMath.bytesPerPixel;
+      final int oi = ((dy * destWidth) + dx) * AppMath.bytesPerPixel;
       // When every source sample is fully transparent the colour is undefined;
       // fall back to zero so nothing bleeds in.
       out[oi + AppMath.rgbChannelRed] = a > AppMath.zero ? r ~/ a : AppMath.zero;
@@ -444,9 +444,9 @@ ui.Image cropImage(ui.Image image, ui.Rect rect) {
     rect.height,
   );
 
-  final ui.Rect dstRect = ui.Rect.fromLTWH(0, 0, rect.width, rect.height);
+  final ui.Rect destRect = ui.Rect.fromLTWH(0, 0, rect.width, rect.height);
 
-  canvas.drawImageRect(image, srcRect, dstRect, ui.Paint());
+  canvas.drawImageRect(image, srcRect, destRect, ui.Paint());
 
   final ui.Picture picture = recorder.endRecording();
   return picture.toImageSync(rect.width.toInt(), rect.height.toInt());

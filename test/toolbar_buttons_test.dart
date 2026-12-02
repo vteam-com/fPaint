@@ -1014,7 +1014,7 @@ void main() {
     });
 
     testWidgets('applies key when provided', (WidgetTester tester) async {
-      const Key testKey = Key('test-float-btn');
+      const Key testKey = Key('test-float-Button');
       await tester.pumpWidget(
         buildTestWidget(
           child: buildFloatingIconButtonForTest(

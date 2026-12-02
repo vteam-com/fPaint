@@ -413,11 +413,11 @@ Future<void> _exerciseTextEditor(
   await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
 
   // Toggle bold button if available (text_editor_dialog.dart has key, text_editor.dart does not).
-  final Finder boldBtn = find.byKey(Keys.textEditorBoldButton);
-  if (boldBtn.evaluate().isNotEmpty) {
-    await tester.tap(boldBtn);
+  final Finder boldButton = find.byKey(Keys.textEditorBoldButton);
+  if (boldButton.evaluate().isNotEmpty) {
+    await tester.tap(boldButton);
     await tester.pump();
-    await tester.tap(boldBtn);
+    await tester.tap(boldButton);
     await tester.pump();
   } else {
     // Fallback: find bold toggle by icon for text_editor.dart's inline dialog.
@@ -425,14 +425,14 @@ Future<void> _exerciseTextEditor(
       (Widget w) => w is AppSvgIcon && w.icon == AppIcon.formatBold,
     );
     if (boldIcon.evaluate().isNotEmpty) {
-      final Finder boldIconBtn = find.ancestor(
+      final Finder boldIconButton = find.ancestor(
         of: boldIcon.first,
         matching: find.byType(AppButtonIcon),
       );
-      if (boldIconBtn.evaluate().isNotEmpty) {
-        await tester.tap(boldIconBtn.first);
+      if (boldIconButton.evaluate().isNotEmpty) {
+        await tester.tap(boldIconButton.first);
         await tester.pump();
-        await tester.tap(boldIconBtn.first);
+        await tester.tap(boldIconButton.first);
         await tester.pump();
       }
     }
@@ -458,22 +458,22 @@ Future<void> _exerciseTextEditor(
   );
   if (italicIcon.evaluate().isNotEmpty) {
     // Tap the parent AppButtonIcon.
-    final Finder italicBtn = find.ancestor(
+    final Finder italicButton = find.ancestor(
       of: italicIcon.first,
       matching: find.byType(AppButtonIcon),
     );
-    if (italicBtn.evaluate().isNotEmpty) {
-      await tester.tap(italicBtn.first);
+    if (italicButton.evaluate().isNotEmpty) {
+      await tester.tap(italicButton.first);
       await tester.pump();
-      await tester.tap(italicBtn.first);
+      await tester.tap(italicButton.first);
       await tester.pump();
     }
   }
 
   // Cancel to dismiss the dialog without saving.
-  final Finder cancelBtn = find.text(l10n.cancel);
-  if (cancelBtn.evaluate().isNotEmpty) {
-    await tester.tap(cancelBtn.last);
+  final Finder cancelButton = find.text(l10n.cancel);
+  if (cancelButton.evaluate().isNotEmpty) {
+    await tester.tap(cancelButton.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
   }
 
@@ -484,9 +484,9 @@ Future<void> _exerciseTextEditor(
   await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
 
   // Tap delete button.
-  final Finder deleteBtn = find.text(l10n.delete);
-  if (deleteBtn.evaluate().isNotEmpty) {
-    await tester.tap(deleteBtn.last);
+  final Finder deleteButton = find.text(l10n.delete);
+  if (deleteButton.evaluate().isNotEmpty) {
+    await tester.tap(deleteButton.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
   }
 
@@ -503,9 +503,9 @@ Future<void> _exerciseTextEditor(
   await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
 
   // Apply.
-  final Finder applyBtn = find.text(l10n.apply);
-  if (applyBtn.evaluate().isNotEmpty) {
-    await tester.tap(applyBtn.last);
+  final Finder applyButton = find.text(l10n.apply);
+  if (applyButton.evaluate().isNotEmpty) {
+    await tester.tap(applyButton.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
   }
 
@@ -533,9 +533,9 @@ Future<void> _exerciseTextEditor(
     await tester.enterText(textFields.first, '');
     await tester.pump();
   }
-  final Finder applyBtn2 = find.text(l10n.apply);
-  if (applyBtn2.evaluate().isNotEmpty) {
-    await tester.tap(applyBtn2.last);
+  final Finder applyButton2 = find.text(l10n.apply);
+  if (applyButton2.evaluate().isNotEmpty) {
+    await tester.tap(applyButton2.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
   }
 
@@ -611,9 +611,9 @@ Future<void> _exerciseSelectionToolPanel(
   await setSelectorMathReplace(tester);
 
   // Cancel selection.
-  final Finder cancelBtn = find.byKey(Keys.floatActionSelector);
-  if (cancelBtn.evaluate().isNotEmpty) {
-    await tester.tap(cancelBtn);
+  final Finder cancelButton = find.byKey(Keys.floatActionSelector);
+  if (cancelButton.evaluate().isNotEmpty) {
+    await tester.tap(cancelButton);
     await tester.pump();
   }
 }
@@ -1215,16 +1215,16 @@ Future<void> _exerciseMenuNavigations(
     await tester.tap(settingsItem.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
     // Go back by finding the back button (AppIcon.arrowLeft).
-    final Finder backBtn = find.byWidgetPredicate(
+    final Finder backButton = find.byWidgetPredicate(
       (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
     );
-    if (backBtn.evaluate().isNotEmpty) {
-      final Finder parentBtn = find.ancestor(
-        of: backBtn.first,
+    if (backButton.evaluate().isNotEmpty) {
+      final Finder parentButton = find.ancestor(
+        of: backButton.first,
         matching: find.byType(AppButtonIcon),
       );
-      if (parentBtn.evaluate().isNotEmpty) {
-        await tester.tap(parentBtn.first);
+      if (parentButton.evaluate().isNotEmpty) {
+        await tester.tap(parentButton.first);
         await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
       }
     }
@@ -1237,16 +1237,16 @@ Future<void> _exerciseMenuNavigations(
     await tester.tap(platformsItem.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
     // Go back.
-    final Finder backBtn2 = find.byWidgetPredicate(
+    final Finder backButton2 = find.byWidgetPredicate(
       (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
     );
-    if (backBtn2.evaluate().isNotEmpty) {
-      final Finder parentBtn2 = find.ancestor(
-        of: backBtn2.first,
+    if (backButton2.evaluate().isNotEmpty) {
+      final Finder parentButton2 = find.ancestor(
+        of: backButton2.first,
         matching: find.byType(AppButtonIcon),
       );
-      if (parentBtn2.evaluate().isNotEmpty) {
-        await tester.tap(parentBtn2.first);
+      if (parentButton2.evaluate().isNotEmpty) {
+        await tester.tap(parentButton2.first);
         await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
       }
     }
@@ -2166,16 +2166,16 @@ Future<void> _exerciseSettingsPage(
     }
 
     // Go back.
-    final Finder backBtn = find.byWidgetPredicate(
+    final Finder backButton = find.byWidgetPredicate(
       (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
     );
-    if (backBtn.evaluate().isNotEmpty) {
-      final Finder parentBtn = find.ancestor(
-        of: backBtn.first,
+    if (backButton.evaluate().isNotEmpty) {
+      final Finder parentButton = find.ancestor(
+        of: backButton.first,
         matching: find.byType(AppButtonIcon),
       );
-      if (parentBtn.evaluate().isNotEmpty) {
-        await tester.tap(parentBtn.first);
+      if (parentButton.evaluate().isNotEmpty) {
+        await tester.tap(parentButton.first);
         await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
       }
     }

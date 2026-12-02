@@ -1072,28 +1072,28 @@ Future<void> applyEffectViaUi(
   // --- 1. Tap the Effects button to open the popup menu ---
   // Selection actions now live in the top shell toolbar. Prefer that button,
   // but keep the legacy selection-overlay button as a fallback.
-  final Finder shellEffectsBtn = find.descendant(
+  final Finder shellEffectsButton = find.descendant(
     of: find.byType(ShellTopBar),
     matching: find.byKey(Keys.effectsButton),
   );
-  final Finder overlayEffectsBtn = find.descendant(
+  final Finder overlayEffectsButton = find.descendant(
     of: find.byType(SelectionRectWidget),
     matching: find.byKey(Keys.effectsButton),
   );
-  final Finder fallbackEffectsBtn = find.byKey(Keys.effectsButton);
-  final Finder effectsBtn = shellEffectsBtn.hitTestable().evaluate().isNotEmpty
-      ? shellEffectsBtn
-      : overlayEffectsBtn.hitTestable().evaluate().isNotEmpty
-      ? overlayEffectsBtn
-      : fallbackEffectsBtn;
+  final Finder fallbackEffectsButton = find.byKey(Keys.effectsButton);
+  final Finder effectsButton = shellEffectsButton.hitTestable().evaluate().isNotEmpty
+      ? shellEffectsButton
+      : overlayEffectsButton.hitTestable().evaluate().isNotEmpty
+      ? overlayEffectsButton
+      : fallbackEffectsButton;
 
-  expect(effectsBtn, findsAtLeastNWidgets(1), reason: 'Effects button should be visible');
-  final Finder tappableEffectsBtn = effectsBtn.hitTestable();
-  expect(tappableEffectsBtn, findsAtLeastNWidgets(1), reason: 'Effects button should be tappable');
-  InteractionTracker.recordTap(tester.getCenter(tappableEffectsBtn.first));
+  expect(effectsButton, findsAtLeastNWidgets(1), reason: 'Effects button should be visible');
+  final Finder tappableEffectsButton = effectsButton.hitTestable();
+  expect(tappableEffectsButton, findsAtLeastNWidgets(1), reason: 'Effects button should be tappable');
+  InteractionTracker.recordTap(tester.getCenter(tappableEffectsButton.first));
   await UnitTestVideoRecorder.captureAfterInteraction(tester, settle: false);
 
-  await tapLikeHuman(tester, tester.getCenter(tappableEffectsBtn.first));
+  await tapLikeHuman(tester, tester.getCenter(tappableEffectsButton.first));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: _dialogTransitionMs));
 
@@ -1124,11 +1124,11 @@ Future<void> applyEffectViaUi(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: _dialogTransitionMs));
 
-  final Finder bottomSheetApplyBtn = find.byKey(Keys.effectIntensityApplyButton);
-  final Finder sidePanelApplyBtn = find.byKey(Keys.effectIntensityPanelApplyButton);
+  final Finder bottomSheetApplyButton = find.byKey(Keys.effectIntensityApplyButton);
+  final Finder sidePanelApplyButton = find.byKey(Keys.effectIntensityPanelApplyButton);
 
   bool hasApplyControls() {
-    return bottomSheetApplyBtn.evaluate().isNotEmpty || sidePanelApplyBtn.evaluate().isNotEmpty;
+    return bottomSheetApplyButton.evaluate().isNotEmpty || sidePanelApplyButton.evaluate().isNotEmpty;
   }
 
   // Wait for the async preview flow to complete and for controls to appear.
@@ -1205,13 +1205,15 @@ Future<void> applyEffectViaUi(
   }
 
   // --- 4. Tap Apply ---
-  final Finder applyBtn = bottomSheetApplyBtn.evaluate().isNotEmpty ? bottomSheetApplyBtn : sidePanelApplyBtn;
-  expect(applyBtn, findsAtLeastNWidgets(1), reason: 'Apply button should be visible');
-  final Finder tappableApplyBtn = applyBtn.hitTestable();
-  if (tappableApplyBtn.evaluate().isNotEmpty) {
-    await tapLikeHuman(tester, tester.getCenter(tappableApplyBtn.first));
+  final Finder applyButton = bottomSheetApplyButton.evaluate().isNotEmpty
+      ? bottomSheetApplyButton
+      : sidePanelApplyButton;
+  expect(applyButton, findsAtLeastNWidgets(1), reason: 'Apply button should be visible');
+  final Finder tappableApplyButton = applyButton.hitTestable();
+  if (tappableApplyButton.evaluate().isNotEmpty) {
+    await tapLikeHuman(tester, tester.getCenter(tappableApplyButton.first));
   } else {
-    await tester.tap(applyBtn.first, warnIfMissed: false);
+    await tester.tap(applyButton.first, warnIfMissed: false);
     await tester.pump();
     await UnitTestVideoRecorder.captureAfterInteraction(tester, settle: false);
   }

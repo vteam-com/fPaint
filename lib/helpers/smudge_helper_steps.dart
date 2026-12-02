@@ -100,8 +100,8 @@ bool _applySmudgeStep({
       );
 
       final int srcAlpha = snapshot[sourceSnapshotIndex + AppMath.rgbChannelAlpha];
-      final int dstAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
-      if (srcAlpha == AppMath.zero && dstAlpha == AppMath.zero) {
+      final int destAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
+      if (srcAlpha == AppMath.zero && destAlpha == AppMath.zero) {
         continue;
       }
 
@@ -149,10 +149,10 @@ bool _blendPremultipliedSample({
   return _writePremultipliedBlend(
     pixels: pixels,
     destinationIndex: destinationIndex,
-    dstRed: snapshot[destinationSnapshotIndex + AppMath.rgbChannelRed],
-    dstGreen: snapshot[destinationSnapshotIndex + AppMath.rgbChannelGreen],
-    dstBlue: snapshot[destinationSnapshotIndex + AppMath.rgbChannelBlue],
-    dstAlpha: snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha],
+    destRed: snapshot[destinationSnapshotIndex + AppMath.rgbChannelRed],
+    destGreen: snapshot[destinationSnapshotIndex + AppMath.rgbChannelGreen],
+    destBlue: snapshot[destinationSnapshotIndex + AppMath.rgbChannelBlue],
+    destAlpha: snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha],
     srcRed: snapshot[sourceSnapshotIndex + AppMath.rgbChannelRed],
     srcGreen: snapshot[sourceSnapshotIndex + AppMath.rgbChannelGreen],
     srcBlue: snapshot[sourceSnapshotIndex + AppMath.rgbChannelBlue],
@@ -169,10 +169,10 @@ bool _blendPremultipliedSample({
 bool _writePremultipliedBlend({
   required Uint8List pixels,
   required int destinationIndex,
-  required int dstRed,
-  required int dstGreen,
-  required int dstBlue,
-  required int dstAlpha,
+  required int destRed,
+  required int destGreen,
+  required int destBlue,
+  required int destAlpha,
   required int srcRed,
   required int srcGreen,
   required int srcBlue,
@@ -180,18 +180,18 @@ bool _writePremultipliedBlend({
   required double blend,
 }) {
   final double inverseBlend = AppVisual.full - blend;
-  final double newAlpha = (dstAlpha * inverseBlend) + (srcAlpha * blend);
-  final int newRed = _blendPremultipliedChannel(dstRed, dstAlpha, srcRed, srcAlpha, inverseBlend, blend, newAlpha);
+  final double newAlpha = (destAlpha * inverseBlend) + (srcAlpha * blend);
+  final int newRed = _blendPremultipliedChannel(destRed, destAlpha, srcRed, srcAlpha, inverseBlend, blend, newAlpha);
   final int newGreen = _blendPremultipliedChannel(
-    dstGreen,
-    dstAlpha,
+    destGreen,
+    destAlpha,
     srcGreen,
     srcAlpha,
     inverseBlend,
     blend,
     newAlpha,
   );
-  final int newBlue = _blendPremultipliedChannel(dstBlue, dstAlpha, srcBlue, srcAlpha, inverseBlend, blend, newAlpha);
+  final int newBlue = _blendPremultipliedChannel(destBlue, destAlpha, srcBlue, srcAlpha, inverseBlend, blend, newAlpha);
   final int newAlphaByte = newAlpha.round().clamp(AppMath.zero, AppLimits.rgbChannelMax);
   if (newRed == pixels[destinationIndex + AppMath.rgbChannelRed] &&
       newGreen == pixels[destinationIndex + AppMath.rgbChannelGreen] &&
@@ -209,8 +209,8 @@ bool _writePremultipliedBlend({
 /// Blends one colour channel in premultiplied space and divides it back out
 /// by [newAlpha], returning the straight byte (zero when fully transparent).
 int _blendPremultipliedChannel(
-  int dst,
-  int dstAlpha,
+  int dest,
+  int destAlpha,
   int src,
   int srcAlpha,
   double inverseBlend,
@@ -220,7 +220,7 @@ int _blendPremultipliedChannel(
   if (newAlpha <= AppMath.zero) {
     return AppMath.zero;
   }
-  final double newPremul = ((dst * dstAlpha) * inverseBlend) + ((src * srcAlpha) * blend);
+  final double newPremul = ((dest * destAlpha) * inverseBlend) + ((src * srcAlpha) * blend);
   return (newPremul / newAlpha).round().clamp(AppMath.zero, AppLimits.rgbChannelMax);
 }
 
@@ -363,8 +363,8 @@ bool _applyPressStep({
       final int destinationIndex = _pixelIndex(width: imageWidth, x: x, y: y);
 
       final int srcAlpha = snapshot[sourceSnapshotIndex + AppMath.rgbChannelAlpha];
-      final int dstAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
-      if (srcAlpha == AppMath.zero && dstAlpha == AppMath.zero) {
+      final int destAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
+      if (srcAlpha == AppMath.zero && destAlpha == AppMath.zero) {
         continue;
       }
 
@@ -503,10 +503,10 @@ bool _applyBlurStep({
       if (_writePremultipliedBlend(
         pixels: pixels,
         destinationIndex: di,
-        dstRed: snapshot[snapshotI + AppMath.rgbChannelRed],
-        dstGreen: snapshot[snapshotI + AppMath.rgbChannelGreen],
-        dstBlue: snapshot[snapshotI + AppMath.rgbChannelBlue],
-        dstAlpha: snapshot[snapshotI + AppMath.rgbChannelAlpha],
+        destRed: snapshot[snapshotI + AppMath.rgbChannelRed],
+        destGreen: snapshot[snapshotI + AppMath.rgbChannelGreen],
+        destBlue: snapshot[snapshotI + AppMath.rgbChannelBlue],
+        destAlpha: snapshot[snapshotI + AppMath.rgbChannelAlpha],
         srcRed: avgR,
         srcGreen: avgG,
         srcBlue: avgB,

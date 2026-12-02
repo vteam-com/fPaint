@@ -113,9 +113,9 @@ void main() {
       // Every source pixel is (10, 20, 30, 40); a 2x2 -> 1x1 box average must
       // return exactly that, proving each channel offset is handled separately.
       final Uint8List src = buildRgba(2, 2, (int x, int y) => <int>[10, 20, 30, 40]);
-      final Uint8List dst = downsampleRgbaBox(src, 2, 2, 1, 1);
-      expect(dst.length, 1 * 1 * 4);
-      expect(dst, <int>[10, 20, 30, 40]);
+      final Uint8List dest = downsampleRgbaBox(src, 2, 2, 1, 1);
+      expect(dest.length, 1 * 1 * 4);
+      expect(dest, <int>[10, 20, 30, 40]);
     });
 
     test('averages the source pixels mapping into each destination pixel', () {
@@ -127,15 +127,15 @@ void main() {
         <int>[250, 0, 0, 255],
       ];
       final Uint8List src = buildRgba(2, 2, (int x, int y) => reds[(y * 2) + x]);
-      final Uint8List dst = downsampleRgbaBox(src, 2, 2, 1, 1);
-      expect(dst[0], (0 + 90 + 180 + 250) ~/ 4);
-      expect(dst[3], 255);
+      final Uint8List dest = downsampleRgbaBox(src, 2, 2, 1, 1);
+      expect(dest[0], (0 + 90 + 180 + 250) ~/ 4);
+      expect(dest[3], 255);
     });
 
     test('produces the requested destination dimensions', () {
       final Uint8List src = buildRgba(4, 4, (int x, int y) => <int>[x * 10, y * 10, 0, 255]);
-      final Uint8List dst = downsampleRgbaBox(src, 4, 4, 2, 2);
-      expect(dst.length, 2 * 2 * 4);
+      final Uint8List dest = downsampleRgbaBox(src, 4, 4, 2, 2);
+      expect(dest.length, 2 * 2 * 4);
     });
 
     test('weights colour by alpha so transparent RGB cannot bleed in', () {
@@ -147,17 +147,17 @@ void main() {
         final bool ink = y == 0;
         return ink ? <int>[0, 0, 0, 255] : <int>[255, 255, 255, 0];
       });
-      final Uint8List dst = downsampleRgbaBox(src, 2, 2, 1, 1);
-      expect(dst[3], 127, reason: 'alpha is still a plain count average');
-      expect(dst[0], 0, reason: 'only the opaque samples contribute colour');
-      expect(dst[1], 0);
-      expect(dst[2], 0);
+      final Uint8List dest = downsampleRgbaBox(src, 2, 2, 1, 1);
+      expect(dest[3], 127, reason: 'alpha is still a plain count average');
+      expect(dest[0], 0, reason: 'only the opaque samples contribute colour');
+      expect(dest[1], 0);
+      expect(dest[2], 0);
     });
 
     test('yields zero colour when every source sample is transparent', () {
       final Uint8List src = buildRgba(2, 2, (int x, int y) => <int>[255, 255, 255, 0]);
-      final Uint8List dst = downsampleRgbaBox(src, 2, 2, 1, 1);
-      expect(dst, <int>[0, 0, 0, 0]);
+      final Uint8List dest = downsampleRgbaBox(src, 2, 2, 1, 1);
+      expect(dest, <int>[0, 0, 0, 0]);
     });
   });
 

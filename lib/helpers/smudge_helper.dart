@@ -353,13 +353,13 @@ Uint8List _upsampleRgbaBilinear(
   Uint8List src,
   int srcWidth,
   int srcHeight,
-  int dstWidth,
-  int dstHeight,
+  int destWidth,
+  int destHeight,
 ) {
-  final Uint8List out = Uint8List(dstWidth * dstHeight * AppMath.bytesPerPixel);
-  final double fx = srcWidth / dstWidth;
-  final double fy = srcHeight / dstHeight;
-  for (int dy = AppMath.zero; dy < dstHeight; dy++) {
+  final Uint8List out = Uint8List(destWidth * destHeight * AppMath.bytesPerPixel);
+  final double fx = srcWidth / destWidth;
+  final double fy = srcHeight / destHeight;
+  for (int dy = AppMath.zero; dy < destHeight; dy++) {
     double syf = (dy + AppVisual.half) * fy - AppVisual.half;
     if (syf < AppMath.zero) {
       syf = AppMath.zero.toDouble();
@@ -367,7 +367,7 @@ Uint8List _upsampleRgbaBilinear(
     final int sy0 = math.min(syf.floor(), srcHeight - AppMath.one);
     final int sy1 = math.min(sy0 + AppMath.one, srcHeight - AppMath.one);
     final double wy = syf - sy0;
-    for (int dx = AppMath.zero; dx < dstWidth; dx++) {
+    for (int dx = AppMath.zero; dx < destWidth; dx++) {
       double sxf = (dx + AppVisual.half) * fx - AppVisual.half;
       if (sxf < AppMath.zero) {
         sxf = AppMath.zero.toDouble();
@@ -379,7 +379,7 @@ Uint8List _upsampleRgbaBilinear(
       final int i01 = ((sy0 * srcWidth) + sx1) * AppMath.bytesPerPixel;
       final int i10 = ((sy1 * srcWidth) + sx0) * AppMath.bytesPerPixel;
       final int i11 = ((sy1 * srcWidth) + sx1) * AppMath.bytesPerPixel;
-      final int oi = ((dy * dstWidth) + dx) * AppMath.bytesPerPixel;
+      final int oi = ((dy * destWidth) + dx) * AppMath.bytesPerPixel;
 
       // Interpolate alpha first; it weights the colour samples below.
       final double a00 = src[i00 + AppMath.rgbChannelAlpha].toDouble();

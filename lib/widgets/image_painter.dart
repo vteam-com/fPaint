@@ -48,10 +48,10 @@ class ImagePainter extends CustomPainter {
     final double dy = (size.height - scaledHeight) / AppMath.pair;
 
     final ui.Rect src = Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
-    final ui.Rect dst = Rect.fromLTWH(dx, dy, scaledWidth, scaledHeight);
+    final ui.Rect dest = Rect.fromLTWH(dx, dy, scaledWidth, scaledHeight);
 
     // Draw the image
-    canvas.drawImageRect(image, src, dst, paint);
+    canvas.drawImageRect(image, src, dest, paint);
   }
 
   /// Repaints when the widget hands over a different image.

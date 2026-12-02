@@ -27,19 +27,19 @@ const String _oraUnnamedLayer = 'Unnamed';
 const String _oraElementImage = 'image';
 const String _oraElementStack = 'stack';
 const String _oraElementLayer = 'layer';
-const String _oraAttrWidth = 'w';
-const String _oraAttrHeight = 'h';
-const String _oraAttrName = 'name';
-const String _oraAttrVersion = 'version';
-const String _oraAttrVisibility = 'visibility';
-const String _oraAttrOpacity = 'opacity';
-const String _oraAttrSrc = 'src';
-const String _oraAttrX = 'x';
-const String _oraAttrY = 'y';
-const String _oraAttrCompositeOp = 'composite-op';
-const String _oraAttrAlphaPreserve = 'alpha-preserve';
-const String _oraAttrEditLocked = 'edit-locked';
-const String _oraAttrSelected = 'selected';
+const String _oraAttributeWidth = 'w';
+const String _oraAttributeHeight = 'h';
+const String _oraAttributeName = 'name';
+const String _oraAttributeVersion = 'version';
+const String _oraAttributeVisibility = 'visibility';
+const String _oraAttributeOpacity = 'opacity';
+const String _oraAttributeSrc = 'src';
+const String _oraAttributeX = 'x';
+const String _oraAttributeY = 'y';
+const String _oraAttributeCompositeOp = 'composite-op';
+const String _oraAttributeAlphaPreserve = 'alpha-preserve';
+const String _oraAttributeEditLocked = 'edit-locked';
+const String _oraAttributeSelected = 'selected';
 const String _oraVisibilityVisible = 'visible';
 const String _oraVisibilityHidden = 'hidden';
 const String _oraVisibilityInherit = 'inherit';
@@ -194,8 +194,8 @@ XmlElement _requireOraImageElement(XmlDocument xmlDoc) {
 
 /// Extracts the canvas size from the ORA root `image` element.
 ui.Size _extractOraCanvasSize(XmlElement xmlElementImage) {
-  final String? width = xmlElementImage.getAttribute(_oraAttrWidth);
-  final String? height = xmlElementImage.getAttribute(_oraAttrHeight);
+  final String? width = xmlElementImage.getAttribute(_oraAttributeWidth);
+  final String? height = xmlElementImage.getAttribute(_oraAttributeHeight);
   if (width == null || height == null) {
     throw const OraFileException(_errorOraMissingDimensions);
   }
@@ -231,7 +231,7 @@ Future<void> _decodeStack(
   if (xmlStack == null) {
     return;
   }
-  final String stackName = xmlStack.getAttribute(_oraAttrName) ?? '';
+  final String stackName = xmlStack.getAttribute(_oraAttributeName) ?? '';
   for (final XmlElement xmlElementChild in xmlStack.childElements) {
     if (xmlElementChild.localName == _oraElementStack) {
       await _decodeStack(archive, xmlElementChild, topFirst);
@@ -247,32 +247,32 @@ Future<DecodedRasterLayer> _decodeLayer(
   String stackName,
   XmlElement xmlLayer,
 ) async {
-  final String opacityAsText = xmlLayer.getAttribute(_oraAttrOpacity) ?? '1';
-  final String visibleAsText = xmlLayer.getAttribute(_oraAttrVisibility) ?? _oraVisibilityVisible;
-  final String? src = xmlLayer.getAttribute(_oraAttrSrc);
+  final String opacityAsText = xmlLayer.getAttribute(_oraAttributeOpacity) ?? '1';
+  final String visibleAsText = xmlLayer.getAttribute(_oraAttributeVisibility) ?? _oraVisibilityVisible;
+  final String? src = xmlLayer.getAttribute(_oraAttributeSrc);
   // Placement is only meaningful (and only parsed) for a layer with pixels.
   final ui.Offset offset = src == null
       ? ui.Offset.zero
       : ui.Offset(
-          double.parse(xmlLayer.getAttribute(_oraAttrX) ?? '0'),
-          double.parse(xmlLayer.getAttribute(_oraAttrY) ?? '0'),
+          double.parse(xmlLayer.getAttribute(_oraAttributeX) ?? '0'),
+          double.parse(xmlLayer.getAttribute(_oraAttributeY) ?? '0'),
         );
 
   // Blend mode and alpha preservation are only stored on layers with pixels;
   // an empty layer keeps the defaults.
   return DecodedRasterLayer(
     pixels: src == null ? null : await _decodeLayerPixels(archive, src),
-    name: xmlLayer.getAttribute(_oraAttrName) ?? _oraUnnamedLayer,
+    name: xmlLayer.getAttribute(_oraAttributeName) ?? _oraUnnamedLayer,
     offset: offset,
     opacity: double.parse(opacityAsText),
     blendMode: src == null
         ? ui.BlendMode.srcOver
-        : getBlendModeFromOraCompositOp(xmlLayer.getAttribute(_oraAttrCompositeOp) ?? _svgSrcOverLegacy),
+        : getBlendModeFromOraCompositOp(xmlLayer.getAttribute(_oraAttributeCompositeOp) ?? _svgSrcOverLegacy),
     visible: _isLayerVisible(visibleAsText),
-    locked: xmlLayer.getAttribute(_oraAttrEditLocked) == _booleanTextTrue,
-    selected: xmlLayer.getAttribute(_oraAttrSelected) == _booleanTextTrue,
+    locked: xmlLayer.getAttribute(_oraAttributeEditLocked) == _booleanTextTrue,
+    selected: xmlLayer.getAttribute(_oraAttributeSelected) == _booleanTextTrue,
     parentGroupName: stackName,
-    preserveAlpha: _readOraAlphaPreserve(xmlLayer.getAttribute(_oraAttrAlphaPreserve), hasPixels: src != null),
+    preserveAlpha: _readOraAlphaPreserve(xmlLayer.getAttribute(_oraAttributeAlphaPreserve), hasPixels: src != null),
   );
 }
 
@@ -426,13 +426,13 @@ Future<List<int>> createOraArchive(
     final LayerProvider layer = layers.get(i);
     final Map<String, dynamic> layerData = <String, dynamic>{
       _oraLayerMetaParentGroupName: layer.parentGroupName,
-      _oraAttrName: layer.name,
-      _oraAttrVisibility: layer.isVisible ? _oraVisibilityVisible : _oraVisibilityHidden,
-      _oraAttrOpacity: layer.opacity.toStringAsFixed(AppLimits.opacityPrecision),
-      _oraAttrCompositeOp: _getOraCompositeOpFromBlendMode(layer.blendMode),
-      _oraAttrEditLocked: layer.isLocked,
-      _oraAttrSelected: i == layers.selectedLayerIndex,
-      _oraAttrAlphaPreserve: layer.preserveAlpha,
+      _oraAttributeName: layer.name,
+      _oraAttributeVisibility: layer.isVisible ? _oraVisibilityVisible : _oraVisibilityHidden,
+      _oraAttributeOpacity: layer.opacity.toStringAsFixed(AppLimits.opacityPrecision),
+      _oraAttributeCompositeOp: _getOraCompositeOpFromBlendMode(layer.blendMode),
+      _oraAttributeEditLocked: layer.isLocked,
+      _oraAttributeSelected: i == layers.selectedLayerIndex,
+      _oraAttributeAlphaPreserve: layer.preserveAlpha,
     };
 
     if (_isOraLayerImageEmpty(layer)) {
@@ -470,9 +470,9 @@ Future<List<int>> createOraArchive(
     );
 
     final Map<String, dynamic> layerData = layersData[result.layerIndex];
-    layerData[_oraAttrSrc] = result.imageName;
-    layerData[_oraAttrX] = result.offset.dx.toInt();
-    layerData[_oraAttrY] = result.offset.dy.toInt();
+    layerData[_oraAttributeSrc] = result.imageName;
+    layerData[_oraAttributeX] = result.offset.dx.toInt();
+    layerData[_oraAttributeY] = result.offset.dy.toInt();
   }
 
   (await previewFiles).forEach(archive.addFile);
@@ -482,13 +482,13 @@ Future<List<int>> createOraArchive(
   builder.element(
     _oraElementImage,
     nest: () {
-      builder.attribute(_oraAttrVersion, '0.0.1');
+      builder.attribute(_oraAttributeVersion, '0.0.1');
       builder.attribute(
-        _oraAttrWidth,
+        _oraAttributeWidth,
         layers.size.width.toInt().toString(),
       );
       builder.attribute(
-        _oraAttrHeight,
+        _oraAttributeHeight,
         layers.size.height.toInt().toString(),
       );
 
@@ -657,7 +657,7 @@ void _buildOraStackChildren(
       builder.element(
         _oraElementStack,
         nest: () {
-          builder.attribute(_oraAttrName, groupName);
+          builder.attribute(_oraAttributeName, groupName);
           buildLayers(builder, run);
         },
       );
@@ -685,32 +685,32 @@ void buildLayers(
   List<Map<String, dynamic>> layersData,
 ) {
   for (final Map<String, dynamic> layerData in layersData) {
-    final String? compositeOp = layerData[_oraAttrCompositeOp] as String?;
-    final bool isLocked = layerData[_oraAttrEditLocked] as bool? ?? false;
-    final bool isSelected = layerData[_oraAttrSelected] as bool? ?? false;
-    final bool? preserveAlpha = layerData[_oraAttrAlphaPreserve] as bool?;
+    final String? compositeOp = layerData[_oraAttributeCompositeOp] as String?;
+    final bool isLocked = layerData[_oraAttributeEditLocked] as bool? ?? false;
+    final bool isSelected = layerData[_oraAttributeSelected] as bool? ?? false;
+    final bool? preserveAlpha = layerData[_oraAttributeAlphaPreserve] as bool?;
 
     builder.element(
       _oraElementLayer,
       nest: () {
-        builder.attribute(_oraAttrName, layerData[_oraAttrName]);
-        builder.attribute(_oraAttrVisibility, layerData[_oraAttrVisibility]);
-        builder.attribute(_oraAttrOpacity, layerData[_oraAttrOpacity]);
+        builder.attribute(_oraAttributeName, layerData[_oraAttributeName]);
+        builder.attribute(_oraAttributeVisibility, layerData[_oraAttributeVisibility]);
+        builder.attribute(_oraAttributeOpacity, layerData[_oraAttributeOpacity]);
         if (compositeOp != null) {
-          builder.attribute(_oraAttrCompositeOp, compositeOp);
+          builder.attribute(_oraAttributeCompositeOp, compositeOp);
         }
         if (isLocked) {
-          builder.attribute(_oraAttrEditLocked, _booleanTextTrue);
+          builder.attribute(_oraAttributeEditLocked, _booleanTextTrue);
         }
         if (isSelected) {
-          builder.attribute(_oraAttrSelected, _booleanTextTrue);
+          builder.attribute(_oraAttributeSelected, _booleanTextTrue);
         }
         if (preserveAlpha != null) {
-          builder.attribute(_oraAttrAlphaPreserve, preserveAlpha ? _booleanTextTrue : _booleanTextFalse);
+          builder.attribute(_oraAttributeAlphaPreserve, preserveAlpha ? _booleanTextTrue : _booleanTextFalse);
         }
-        builder.attribute(_oraAttrSrc, layerData[_oraAttrSrc]);
-        builder.attribute(_oraAttrX, layerData[_oraAttrX]);
-        builder.attribute(_oraAttrY, layerData[_oraAttrY]);
+        builder.attribute(_oraAttributeSrc, layerData[_oraAttributeSrc]);
+        builder.attribute(_oraAttributeX, layerData[_oraAttributeX]);
+        builder.attribute(_oraAttributeY, layerData[_oraAttributeY]);
       },
     );
   }
