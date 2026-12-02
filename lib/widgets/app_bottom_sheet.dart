@@ -1,11 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/providers/app_preferences.dart';
-import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
-import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/providers/undo_provider.dart';
+import 'package:fpaint/widgets/app_dialog.dart';
 import 'package:fpaint/widgets/app_overlay.dart';
 
 /// Shows a modal bottom sheet replacing Material [showModalBottomSheet].
@@ -120,21 +116,5 @@ class AppBottomSheetContent extends StatelessWidget {
 }
 
 /// A preview of [AppBottomSheetContent].
-@Preview(name: 'AppBottomSheetContent', wrapper: previewScopes)
+@Preview(name: 'AppBottomSheetContent', wrapper: appDialogPreviewScopes)
 Widget appBottomSheetContentPreview() => const AppBottomSheetContent(child: Text('Child'));
-
-/// Provides the scopes the app provides to its widgets, which the
-/// previews of this file read.
-Widget previewScopes(Widget child) => InheritedControllerScope<ShellProvider>(
-  controller: ShellProvider(),
-  child: InheritedControllerScope<AppPreferences>(
-    controller: AppPreferences(),
-    child: InheritedControllerScope<AppProvider>(
-      controller: AppProvider(),
-      child: InheritedControllerScope<LayersProvider>(
-        controller: LayersProvider(),
-        child: InheritedControllerScope<UndoProvider>(controller: UndoProvider(), child: child),
-      ),
-    ),
-  ),
-);

@@ -99,12 +99,12 @@ Future<T?> showAppDialog<T>({
 }
 
 /// A preview of [AppDialog].
-@Preview(name: 'AppDialog', wrapper: previewScopes)
+@Preview(name: 'AppDialog', wrapper: appDialogPreviewScopes)
 Widget appDialogPreview() => const AppDialog();
 
 /// Provides the scopes the app provides to its widgets, which the
 /// previews of this file read.
-Widget previewScopes(Widget child) => InheritedControllerScope<ShellProvider>(
+Widget appDialogPreviewScopes(Widget child) => InheritedControllerScope<ShellProvider>(
   controller: ShellProvider(),
   child: InheritedControllerScope<AppPreferences>(
     controller: AppPreferences(),
