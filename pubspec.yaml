@@ -36,9 +36,9 @@ dependencies:
   # Required by the gen-l10n output (lib/l10n/app_localizations.dart imports
   # both since Flutter 3.50). App code stays Material-free; see
   # lib/widgets/material_free.dart.
-  cupertino_ui: 1.1.7
+  cupertino_ui: 1.1.8
   desktop_drop: 0.8.4
-  file_picker: 13.4.1
+  file_picker: 13.6.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -52,7 +52,7 @@ dependencies:
   intl: 0.20.3
   logging: 1.3.0
   # Also required by the gen-l10n output; see cupertino_ui above.
-  material_ui: 1.12.0
+  material_ui: 1.13.0
   multi_split_view: 3.6.2
   path: 1.9.1
   path_provider: 2.1.6

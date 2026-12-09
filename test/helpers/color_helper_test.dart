@@ -44,13 +44,6 @@ void main() {
     });
 
     group('Color Properties and Conversions', () {
-      test('contrastColor', () {
-        expect(contrastColor(Colors.black), Colors.white);
-        expect(contrastColor(Colors.white), Colors.black);
-        expect(contrastColor(Colors.yellow), Colors.black); // Yellow is light
-        expect(contrastColor(Colors.blue.shade900), Colors.white); // Dark blue is dark
-      });
-
       test('hsvToColor and adjustBrightness interaction', () {
         // hsvToColor uses adjustBrightness internally.
         // Test if HSV(H, S=1, V=1) with adjustBrightness(V) yields correct color.

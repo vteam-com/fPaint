@@ -388,7 +388,7 @@
 </g>
 <g>
   <path d="M 280.0 406.0 H 250.0 Q 244.0 406.0 244.0 412.0 V 2218.0 Q 244.0 2224.0 250.0 2224.0 H 460.0" class="edgeVertical"/>
-  <title>file_picker -> android_file_picker v2.2.1</title>
+  <title>file_picker -> android_file_picker v2.4.0</title>
 </g>
 <g>
   <path d="M 280.0 494.0 H 247.0 Q 241.0 494.0 241.0 500.0 V 2410.0 Q 241.0 2416.0 247.0 2416.0 H 460.0" class="edgeVertical"/>
@@ -464,7 +464,7 @@
 </g>
 <g>
   <path d="M 280.0 406.0 H 193.0 Q 187.0 406.0 187.0 412.0 V 2986.0 Q 187.0 2992.0 193.0 2992.0 H 460.0" class="edgeVertical"/>
-  <title>file_picker -> file_picker_linux v2.0.5</title>
+  <title>file_picker -> file_picker_linux v2.1.0</title>
 </g>
 <g>
   <path d="M 280.0 1726.0 H 190.0 Q 184.0 1726.0 184.0 1732.0 V 4330.0 Q 184.0 4336.0 190.0 4336.0 H 460.0" class="edgeVertical"/>
@@ -472,7 +472,7 @@
 </g>
 <g>
   <path d="M 280.0 406.0 H 187.0 Q 181.0 406.0 181.0 412.0 V 3050.0 Q 181.0 3056.0 187.0 3056.0 H 460.0" class="edgeVertical"/>
-  <title>file_picker -> file_picker_platform_interface v4.3.0</title>
+  <title>file_picker -> file_picker_platform_interface v4.5.0</title>
 </g>
 <g>
   <path d="M 280.0 1110.0 H 184.0 Q 178.0 1110.0 178.0 1116.0 V 3754.0 Q 178.0 3760.0 184.0 3760.0 H 460.0" class="edgeVertical"/>
@@ -484,7 +484,7 @@
 </g>
 <g>
   <path d="M 280.0 406.0 H 178.0 Q 172.0 406.0 172.0 412.0 V 3114.0 Q 172.0 3120.0 178.0 3120.0 H 460.0" class="edgeVertical"/>
-  <title>file_picker -> file_picker_web v4.2.1</title>
+  <title>file_picker -> file_picker_web v4.3.0</title>
 </g>
 <g>
   <path d="M 280.0 1726.0 H 175.0 Q 169.0 1726.0 169.0 1732.0 V 4458.0 Q 169.0 4464.0 175.0 4464.0 H 460.0" class="edgeVertical"/>
@@ -580,7 +580,7 @@
 </g>
 <g>
   <path d="M 280.0 406.0 H 106.0 Q 100.0 406.0 100.0 412.0 V 5674.0 Q 100.0 5680.0 106.0 5680.0 H 460.0" class="edgeVertical"/>
-  <title>file_picker -> windows_file_picker v2.0.2</title>
+  <title>file_picker -> windows_file_picker v2.2.0</title>
 </g>
 <g>
   <path d="M 920.0 142.0 H 932.0 Q 938.0 142.0 938.0 148.0 V 2282.0 Q 938.0 2288.0 932.0 2288.0 H 740.0" class="edgeVertical"/>
@@ -815,7 +815,7 @@
 <rect x="280.0" y="196.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="341.2" y="251.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="380.0" y="256" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <text x="380.0" y="216.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">cupertino_ui</text>
-<text x="380.0" y="229.0" class="packageLabelNodeVersion" text-anchor="middle">v1.1.7</text>
+<text x="380.0" y="229.0" class="packageLabelNodeVersion" text-anchor="middle">v1.1.8</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 274.0,230.0 L 286.0,223.0 Q 289.0,223.0 289.0,226.0 L 289.0,234.0 Q 289.0,237.0 286.0,237.0 Z" fill="#10b981"/>
@@ -845,7 +845,7 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="399.0" y="411.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="405.5" y="418.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="416.0" y="411.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="422.5" y="418.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="380.0" y="392.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">file_picker</text>
-<text x="380.0" y="405.0" class="packageLabelNodeVersion" text-anchor="middle">v13.4.1</text>
+<text x="380.0" y="405.0" class="packageLabelNodeVersion" text-anchor="middle">v13.6.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 274.0,406.0 L 286.0,399.0 Q 289.0,399.0 289.0,402.0 L 289.0,410.0 Q 289.0,413.0 286.0,413.0 Z" fill="#10b981"/>
@@ -945,7 +945,7 @@
 <rect x="280.0" y="1252.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="341.2" y="1307.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="380.0" y="1312" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <text x="380.0" y="1272.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">material_ui</text>
-<text x="380.0" y="1285.0" class="packageLabelNodeVersion" text-anchor="middle">v1.12.0</text>
+<text x="380.0" y="1285.0" class="packageLabelNodeVersion" text-anchor="middle">v1.13.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 274.0,1286.0 L 286.0,1279.0 Q 289.0,1279.0 289.0,1282.0 L 289.0,1290.0 Q 289.0,1293.0 286.0,1293.0 Z" fill="#10b981"/>
@@ -1097,7 +1097,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="2237.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="2242" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--android"><title>Android</title><rect x="593.5" y="2221.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="600.0" y="2228.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
 <text x="468.0" y="2216.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">android_file_picker</text>
-<text x="732.0" y="2216.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.1</text>
+<text x="732.0" y="2216.0" class="packageLabelDerivedVersion" text-anchor="end">^2.4.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,2224.0 L 454.0,2217.0 Q 451.0,2217.0 451.0,2220.0 L 451.0,2228.0 Q 451.0,2231.0 454.0,2231.0 Z" fill="#3b82f6"/>
@@ -1219,7 +1219,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="3005.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="3010" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="593.5" y="2989.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="600.0" y="2996.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
 <text x="468.0" y="2984.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file_picker_linux</text>
-<text x="732.0" y="2984.0" class="packageLabelDerivedVersion" text-anchor="end">^2.0.5</text>
+<text x="732.0" y="2984.0" class="packageLabelDerivedVersion" text-anchor="end">^2.1.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,2992.0 L 454.0,2985.0 Q 451.0,2985.0 451.0,2988.0 L 451.0,2996.0 Q 451.0,2999.0 454.0,2999.0 Z" fill="#3b82f6"/>
@@ -1227,7 +1227,7 @@
 <rect x="460.0" y="3030.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="3069.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="3074" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <text x="468.0" y="3048.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file_picker_platform_interface</text>
-<text x="732.0" y="3048.0" class="packageLabelDerivedVersion" text-anchor="end">^4.3.0</text>
+<text x="732.0" y="3048.0" class="packageLabelDerivedVersion" text-anchor="end">^4.5.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,3056.0 L 454.0,3049.0 Q 451.0,3049.0 451.0,3052.0 L 451.0,3060.0 Q 451.0,3063.0 454.0,3063.0 Z" fill="#3b82f6"/>
@@ -1236,7 +1236,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="3133.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="3138" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="593.5" y="3117.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="600.0" y="3124.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="468.0" y="3112.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file_picker_web</text>
-<text x="732.0" y="3112.0" class="packageLabelDerivedVersion" text-anchor="end">^4.2.1</text>
+<text x="732.0" y="3112.0" class="packageLabelDerivedVersion" text-anchor="end">^4.3.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,3120.0 L 454.0,3113.0 Q 451.0,3113.0 451.0,3116.0 L 451.0,3124.0 Q 451.0,3127.0 454.0,3127.0 Z" fill="#3b82f6"/>
@@ -1653,7 +1653,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="5693.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5698" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="593.5" y="5677.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="600.0" y="5684.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <text x="468.0" y="5672.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">windows_file_picker</text>
-<text x="732.0" y="5672.0" class="packageLabelDerivedVersion" text-anchor="end">^2.0.2</text>
+<text x="732.0" y="5672.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,5680.0 L 454.0,5673.0 Q 451.0,5673.0 451.0,5676.0 L 451.0,5684.0 Q 451.0,5687.0 454.0,5687.0 Z" fill="#3b82f6"/>

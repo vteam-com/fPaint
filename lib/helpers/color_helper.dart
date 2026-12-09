@@ -96,29 +96,6 @@ String _channelHex(double channel) {
       .toUpperCase();
 }
 
-/// Calculates the contrast color based on the luminance of the input color.
-///
-/// The [color] parameter represents the color for which the contrast color will be calculated.
-/// The luminance of the [color] is calculated using the formula: (0.299 * red + 0.587 * green + 0.114 * blue) / 255.
-/// If the calculated luminance is greater than 0.5, the contrast color is set to black. Otherwise, it is set to white.
-///
-/// Returns the contrast color as a [Color] object.
-///
-Color contrastColor(Color color) {
-  // Calculate the luminance of the color including alpha
-  final double luminance =
-      (AppColors.lumaRedWeight * (color.r * AppLimits.rgbChannelMax) +
-          AppColors.lumaGreenWeight * (color.g * AppLimits.rgbChannelMax) +
-          AppColors.lumaBlueWeight * (color.b * AppLimits.rgbChannelMax)) /
-      AppLimits.rgbChannelMax;
-  final double alphaFactor = color.a;
-
-  // Determine whether to make the contrast color black or white based on the luminance and alpha
-  final Color contrastColor = (luminance * alphaFactor) > AppVisual.half ? AppColors.black : AppColors.white;
-
-  return contrastColor;
-}
-
 /// Returns a Color object based on a given hexadecimal color string.
 ///
 /// The hexadecimal color string can be in the format "#RRGGBB" or "#AARRGGBB".

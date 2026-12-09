@@ -21,9 +21,6 @@ const ui.Color fileFlowFixtureColor = ui.Color(0xFF3366CC);
 /// Canvas size of a freshly pumped [FileFlowHost].
 const ui.Size _defaultHostCanvasSize = ui.Size(8, 8);
 
-/// Default MIME type of the platform save dialog.
-const String _defaultSaveMimeType = 'application/octet-stream';
-
 /// A picked file backed by a real path on disk.
 final class FakePickedFile extends PlatformFile {
   FakePickedFile(this.filePath);
@@ -98,10 +95,12 @@ class FakeFilePicker extends FilePickerPlatform {
   Future<Uri?> saveFile({
     required String fileName,
     required Uint8List bytes,
-    String mimeType = _defaultSaveMimeType,
+    required String mimeType,
     String? dialogTitle,
     String? initialDirectory,
-    void Function(FilePickerStatus)? onFileSaving,
+    List<String>? allowedExtensions,
+    Object? Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
