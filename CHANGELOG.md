@@ -4,6 +4,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.2] - 2026-12-21
+
+### Change
+
+- Fix black color swatch on Impeller by isolating the checkerboard layer
+- Bump file_picker, material_ui, and path_provider dependency versions and remove flutter_launcher_icons configuration from pubspec.yaml
+- Bump dependency versions for file_picker, http, and file_picker_darwin
+- Bump file_picker deps and match test fakes to the 4.5.0 saveFile signature
+- Use the shared appDialogPreviewScopes wrapper for the appBottomSheetContentPreview and appDialogPreview widgets.
+- Add preview widgets appBottomSheetContentPreview and appDialogPreview with previewScopes in lib/widgets/app_bottom_sheet.dart and lib/widgets/app_dialog.dart.
+- Add allowed words to .fide-words and rename destination variables to dest across lib and tests.
+- Rename destination variables to dest across lib/helpers, lib/widgets, lib/files, and tests, add allowed words in .fide-words, and refresh coverage/lcov.info.
+- Bump material_ui to 1.12.0, regenerate fcheck_loc.svg and coverage/lcov.info, and update tool/check.sh to use FCHECK_VERSION 1.6.6.
+- add widget Previews
+
 ## [2.2.1] - 2026-11-25
 
 ### Change
