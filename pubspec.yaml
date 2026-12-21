@@ -38,7 +38,7 @@ dependencies:
   # lib/widgets/material_free.dart.
   cupertino_ui: 1.1.8
   desktop_drop: 0.8.4
-  file_picker: 13.6.1
+  file_picker: 13.6.3
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -52,10 +52,10 @@ dependencies:
   intl: 0.20.3
   logging: 1.3.0
   # Also required by the gen-l10n output; see cupertino_ui above.
-  material_ui: 1.13.0
+  material_ui: 1.14.0
   multi_split_view: 3.6.2
   path: 1.9.1
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   pub_semver: 2.2.1
   shared_preferences: 2.5.6
   url_launcher: 6.3.3
@@ -64,7 +64,6 @@ dependencies:
   xml: 7.0.1
 
 dev_dependencies:
-  flutter_launcher_icons: 0.14.4
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
@@ -74,24 +73,3 @@ flutter:
     enable-swift-package-manager: true
 
   generate: true
-
-# dart run flutter_launcher_icons
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios:
-    remove_alpha_ios: true
-  image_path: "../fpaint_assets/assets/app_icon.png"
-  min_sdk_android: 24
-  # The legacy icon is a full-bleed square, so it doubles as the adaptive
-  # foreground (inset 16%) on a background matching its edge colour.
-  adaptive_icon_background: "#6E3212"
-  adaptive_icon_foreground: "packages/fpaint_assets/assets/app_icon.png"
-  web:
-    generate: true
-    image_path: "packages/fpaint_assets/assets/app_icon.png"
-  windows:
-    generate: true
-    image_path: "packages/fpaint_assets/assets/app_icon.png"
-  macos:
-    generate: true
-    image_path: "packages/fpaint_assets/assets/app_icon.png"
