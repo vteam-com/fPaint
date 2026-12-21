@@ -43,7 +43,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_svg: 2.5.1
+  flutter_svg: 2.6.0
   fpaint_assets:
     path: packages/fpaint_assets
   http: 1.7.0

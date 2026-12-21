@@ -44,11 +44,21 @@ class TransparentPaper extends StatelessWidget {
   /// The size of the grid pattern.
   final int patternSize;
 
+  /// Paints the checkerboard behind a [RepaintBoundary] so it always lives in
+  /// its own compositing layer.
+  ///
+  /// Impeller (MetalSDF) renders a color-filtered image black when it shares a
+  /// layer with this [ui.ImageShader] fill: every tinted SVG drawn over the
+  /// paper, such as the `ColorPreview` water drop, lost its color. Keeping the
+  /// static checkerboard isolated avoids that and spares it from repainting
+  /// along with its foreground.
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.infinite,
-      painter: _TransparentBackgroundPainter(patternSize),
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _TransparentBackgroundPainter(patternSize),
+      ),
     );
   }
 }

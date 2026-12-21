@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="1200.0" height="7440.0" viewBox="0 0 1200.0 7440.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<svg width="1200.0" height="7504.0" viewBox="0 0 1200.0 7504.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
 <defs>
   <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
@@ -356,12 +356,12 @@
 <line x1="720.0" y1="76.0" x2="920.0" y2="76.0" stroke="#166534" stroke-width="2.0" opacity="0.9"/>
 <text x="600.0" y="2180.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 1) (51 items)</text>
 <line x1="40.0" y1="2186.0" x2="1160.0" y2="2186.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
-<text x="600.0" y="5518.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 2) (18 items)</text>
+<text x="600.0" y="5518.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 2) (19 items)</text>
 <line x1="40.0" y1="5524.0" x2="1160.0" y2="5524.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
-<text x="600.0" y="6744.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 3) (6 items)</text>
-<line x1="40.0" y1="6750.0" x2="1160.0" y2="6750.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
-<text x="600.0" y="7202.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 4) (3 items)</text>
-<line x1="40.0" y1="7208.0" x2="1160.0" y2="7208.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
+<text x="600.0" y="6808.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 3) (6 items)</text>
+<line x1="40.0" y1="6814.0" x2="1160.0" y2="6814.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
+<text x="600.0" y="7266.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 4) (3 items)</text>
+<line x1="40.0" y1="7272.0" x2="1160.0" y2="7272.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
 <g>
   <path d="M 280.0 2078.0 H 268.0 Q 262.0 2078.0 262.0 2084.0 V 2474.0 Q 262.0 2480.0 268.0 2480.0 H 460.0" class="edgeVertical"/>
   <title>xml -> collection v1.19.1</title>
@@ -576,7 +576,7 @@
 </g>
 <g>
   <path d="M 280.0 670.0 H 109.0 Q 103.0 670.0 103.0 676.0 V 5354.0 Q 103.0 5360.0 109.0 5360.0 H 460.0" class="edgeVertical"/>
-  <title>flutter_svg -> vector_graphics_compiler v1.3.4</title>
+  <title>flutter_svg -> vector_graphics_compiler v1.3.9</title>
 </g>
 <g>
   <path d="M 280.0 406.0 H 106.0 Q 100.0 406.0 100.0 412.0 V 5418.0 Q 100.0 5424.0 106.0 5424.0 H 460.0" class="edgeVertical"/>
@@ -627,159 +627,163 @@
   <title>vector_graphics_compiler -> args v2.7.0</title>
 </g>
 <g>
-  <path d="M 740.0 5424.0 H 755.0 Q 761.0 5424.0 761.0 5430.0 V 5684.0 Q 761.0 5690.0 755.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 5360.0 H 755.0 Q 761.0 5360.0 761.0 5366.0 V 5684.0 Q 761.0 5690.0 755.0 5690.0 H 460.0" class="edgeVertical"/>
+  <title>vector_graphics_compiler -> cli_util v0.6.2</title>
+</g>
+<g>
+  <path d="M 740.0 5424.0 H 758.0 Q 764.0 5424.0 764.0 5430.0 V 5748.0 Q 764.0 5754.0 758.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>windows_file_picker -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 5360.0 H 758.0 Q 764.0 5360.0 764.0 5366.0 V 6132.0 Q 764.0 6138.0 758.0 6138.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 5360.0 H 761.0 Q 767.0 5360.0 767.0 5366.0 V 6196.0 Q 767.0 6202.0 761.0 6202.0 H 460.0" class="edgeVertical"/>
   <title>vector_graphics_compiler -> path_parsing v1.1.0</title>
 </g>
 <g>
-  <path d="M 740.0 4662.0 H 761.0 Q 767.0 4662.0 767.0 4668.0 V 5620.0 Q 767.0 5626.0 761.0 5626.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4662.0 H 764.0 Q 770.0 4662.0 770.0 4668.0 V 5620.0 Q 770.0 5626.0 764.0 5626.0 H 460.0" class="edgeVertical"/>
   <title>test_api -> boolean_selector v2.1.2</title>
 </g>
 <g>
-  <path d="M 740.0 5424.0 H 764.0 Q 770.0 5424.0 770.0 5430.0 V 6516.0 Q 770.0 6522.0 764.0 6522.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 5424.0 H 767.0 Q 773.0 5424.0 773.0 5430.0 V 6580.0 Q 773.0 6586.0 767.0 6586.0 H 460.0" class="edgeVertical"/>
   <title>windows_file_picker -> win32 v6.4.0</title>
 </g>
 <g>
-  <path d="M 740.0 4400.0 H 767.0 Q 773.0 4400.0 773.0 4406.0 V 5748.0 Q 773.0 5754.0 767.0 5754.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4400.0 H 770.0 Q 776.0 4400.0 776.0 4406.0 V 5812.0 Q 776.0 5818.0 770.0 5818.0 H 460.0" class="edgeVertical"/>
   <title>shared_preferences_windows -> file v7.0.1</title>
 </g>
 <g>
-  <path d="M 740.0 4144.0 H 770.0 Q 776.0 4144.0 776.0 4150.0 V 5684.0 Q 776.0 5690.0 770.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4144.0 H 773.0 Q 779.0 4144.0 779.0 4150.0 V 5748.0 Q 779.0 5754.0 773.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>shared_preferences_foundation -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 4208.0 H 773.0 Q 779.0 4208.0 779.0 4214.0 V 5748.0 Q 779.0 5754.0 773.0 5754.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4208.0 H 776.0 Q 782.0 4208.0 782.0 4214.0 V 5812.0 Q 782.0 5818.0 776.0 5818.0 H 460.0" class="edgeVertical"/>
   <title>shared_preferences_linux -> file v7.0.1</title>
 </g>
 <g>
-  <path d="M 740.0 4662.0 H 776.0 Q 782.0 4662.0 782.0 4668.0 V 6260.0 Q 782.0 6266.0 776.0 6266.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4662.0 H 779.0 Q 785.0 4662.0 785.0 4668.0 V 6324.0 Q 785.0 6330.0 779.0 6330.0 H 460.0" class="edgeVertical"/>
   <title>test_api -> source_span v1.10.2</title>
 </g>
 <g>
-  <path d="M 740.0 4662.0 H 779.0 Q 785.0 4662.0 785.0 4668.0 V 6324.0 Q 785.0 6330.0 779.0 6330.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4662.0 H 782.0 Q 788.0 4662.0 788.0 4668.0 V 6388.0 Q 788.0 6394.0 782.0 6394.0 H 460.0" class="edgeVertical"/>
   <title>test_api -> string_scanner v1.4.1</title>
 </g>
 <g>
-  <path d="M 740.0 4016.0 H 782.0 Q 788.0 4016.0 788.0 4022.0 V 5684.0 Q 788.0 5690.0 782.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4016.0 H 785.0 Q 791.0 4016.0 791.0 4022.0 V 5748.0 Q 791.0 5754.0 785.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>posix -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 4662.0 H 785.0 Q 791.0 4662.0 791.0 4668.0 V 6388.0 Q 791.0 6394.0 785.0 6394.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4662.0 H 788.0 Q 794.0 4662.0 794.0 4668.0 V 6452.0 Q 794.0 6458.0 788.0 6458.0 H 460.0" class="edgeVertical"/>
   <title>test_api -> term_glyph v1.2.2</title>
 </g>
 <g>
-  <path d="M 740.0 4080.0 H 788.0 Q 794.0 4080.0 794.0 4086.0 V 5812.0 Q 794.0 5818.0 788.0 5818.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4080.0 H 791.0 Q 797.0 4080.0 797.0 4086.0 V 5876.0 Q 797.0 5882.0 791.0 5882.0 H 460.0" class="edgeVertical"/>
   <title>shared_preferences_android -> jni v1.1.2</title>
 </g>
 <g>
-  <path d="M 740.0 3824.0 H 791.0 Q 797.0 3824.0 797.0 3830.0 V 5684.0 Q 797.0 5690.0 791.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3824.0 H 794.0 Q 800.0 3824.0 800.0 3830.0 V 5748.0 Q 800.0 5754.0 794.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_windows -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 4144.0 H 794.0 Q 800.0 4144.0 800.0 4150.0 V 6068.0 Q 800.0 6074.0 794.0 6074.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 4144.0 H 797.0 Q 803.0 4144.0 803.0 4150.0 V 6132.0 Q 803.0 6138.0 797.0 6138.0 H 460.0" class="edgeVertical"/>
   <title>shared_preferences_foundation -> objective_c v9.6.4</title>
 </g>
 <g>
-  <path d="M 740.0 3696.0 H 797.0 Q 803.0 3696.0 803.0 3702.0 V 5684.0 Q 803.0 5690.0 797.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3696.0 H 800.0 Q 806.0 3696.0 806.0 3702.0 V 5748.0 Q 806.0 5754.0 800.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_linux -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 3632.0 H 800.0 Q 806.0 3632.0 806.0 3638.0 V 5684.0 Q 806.0 5690.0 800.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3632.0 H 803.0 Q 809.0 3632.0 809.0 3638.0 V 5748.0 Q 809.0 5754.0 803.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_foundation -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 3568.0 H 803.0 Q 809.0 3568.0 809.0 3574.0 V 5812.0 Q 809.0 5818.0 803.0 5818.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3568.0 H 806.0 Q 812.0 3568.0 812.0 3574.0 V 5876.0 Q 812.0 5882.0 806.0 5882.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_android -> jni v1.1.2</title>
 </g>
 <g>
-  <path d="M 740.0 3568.0 H 806.0 Q 812.0 3568.0 812.0 3574.0 V 5876.0 Q 812.0 5882.0 806.0 5882.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3568.0 H 809.0 Q 815.0 3568.0 815.0 3574.0 V 5940.0 Q 815.0 5946.0 809.0 5946.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_android -> jni_flutter v1.0.4+1</title>
 </g>
 <g>
-  <path d="M 740.0 3632.0 H 809.0 Q 815.0 3632.0 815.0 3638.0 V 6068.0 Q 815.0 6074.0 809.0 6074.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3632.0 H 812.0 Q 818.0 3632.0 818.0 3638.0 V 6132.0 Q 818.0 6138.0 812.0 6138.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_foundation -> objective_c v9.6.4</title>
 </g>
 <g>
-  <path d="M 740.0 3760.0 H 812.0 Q 818.0 3760.0 818.0 3766.0 V 6196.0 Q 818.0 6202.0 812.0 6202.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3760.0 H 815.0 Q 821.0 3760.0 821.0 3766.0 V 6260.0 Q 821.0 6266.0 815.0 6266.0 H 460.0" class="edgeVertical"/>
   <title>path_provider_platform_interface -> platform v3.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 3190.0 H 815.0 Q 821.0 3190.0 821.0 3196.0 V 5940.0 Q 821.0 5946.0 815.0 5946.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3190.0 H 818.0 Q 824.0 3190.0 824.0 3196.0 V 6004.0 Q 824.0 6010.0 818.0 6010.0 H 460.0" class="edgeVertical"/>
   <title>leak_tracker_flutter_testing -> leak_tracker v11.0.2</title>
 </g>
 <g>
-  <path d="M 740.0 3190.0 H 818.0 Q 824.0 3190.0 824.0 3196.0 V 6004.0 Q 824.0 6010.0 818.0 6010.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3190.0 H 821.0 Q 827.0 3190.0 827.0 3196.0 V 6068.0 Q 827.0 6074.0 821.0 6074.0 H 460.0" class="edgeVertical"/>
   <title>leak_tracker_flutter_testing -> leak_tracker_testing v3.0.2</title>
-</g>
-<g>
-  <path d="M 740.0 3696.0 H 821.0 Q 827.0 3696.0 827.0 3702.0 V 6580.0 Q 827.0 6586.0 821.0 6586.0 H 460.0" class="edgeVertical"/>
-  <title>path_provider_linux -> xdg_directories v1.1.0</title>
 </g>
 <g>
   <path d="M 740.0 2608.0 H 824.0 Q 830.0 2608.0 830.0 2614.0 V 5556.0 Q 830.0 5562.0 824.0 5562.0 H 460.0" class="edgeVertical"/>
   <title>dbus -> args v2.7.0</title>
 </g>
 <g>
-  <path d="M 740.0 3382.0 H 827.0 Q 833.0 3382.0 833.0 3388.0 V 6388.0 Q 833.0 6394.0 827.0 6394.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3696.0 H 827.0 Q 833.0 3696.0 833.0 3702.0 V 6644.0 Q 833.0 6650.0 827.0 6650.0 H 460.0" class="edgeVertical"/>
+  <title>path_provider_linux -> xdg_directories v1.1.0</title>
+</g>
+<g>
+  <path d="M 740.0 3382.0 H 830.0 Q 836.0 3382.0 836.0 3388.0 V 6452.0 Q 836.0 6458.0 830.0 6458.0 H 460.0" class="edgeVertical"/>
   <title>matcher -> term_glyph v1.2.2</title>
 </g>
 <g>
-  <path d="M 740.0 2608.0 H 830.0 Q 836.0 2608.0 836.0 2614.0 V 5684.0 Q 836.0 5690.0 830.0 5690.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 2608.0 H 833.0 Q 839.0 2608.0 839.0 2614.0 V 5748.0 Q 839.0 5754.0 833.0 5754.0 H 460.0" class="edgeVertical"/>
   <title>dbus -> ffi v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 3056.0 H 833.0 Q 839.0 3056.0 839.0 3062.0 V 6260.0 Q 839.0 6266.0 833.0 6266.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3056.0 H 836.0 Q 842.0 3056.0 842.0 3062.0 V 6324.0 Q 842.0 6330.0 836.0 6330.0 H 460.0" class="edgeVertical"/>
   <title>http_parser -> source_span v1.10.2</title>
 </g>
 <g>
-  <path d="M 740.0 3056.0 H 836.0 Q 842.0 3056.0 842.0 3062.0 V 6324.0 Q 842.0 6330.0 836.0 6330.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3056.0 H 839.0 Q 845.0 3056.0 845.0 3062.0 V 6388.0 Q 845.0 6394.0 839.0 6394.0 H 460.0" class="edgeVertical"/>
   <title>http_parser -> string_scanner v1.4.1</title>
 </g>
 <g>
-  <path d="M 740.0 3056.0 H 839.0 Q 845.0 3056.0 845.0 3062.0 V 6452.0 Q 845.0 6458.0 839.0 6458.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3056.0 H 842.0 Q 848.0 3056.0 848.0 3062.0 V 6516.0 Q 848.0 6522.0 842.0 6522.0 H 460.0" class="edgeVertical"/>
   <title>http_parser -> typed_data v1.4.0</title>
 </g>
 <g>
-  <path d="M 740.0 3120.0 H 842.0 Q 848.0 3120.0 848.0 3126.0 V 6644.0 Q 848.0 6650.0 842.0 6650.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 3120.0 H 845.0 Q 851.0 3120.0 851.0 3126.0 V 6708.0 Q 851.0 6714.0 845.0 6714.0 H 460.0" class="edgeVertical"/>
   <title>imcodec -> zcodec v0.2.6</title>
 </g>
 <g>
-  <path d="M 740.0 6528.0 H 752.0 Q 758.0 6528.0 758.0 6534.0 V 6846.0 Q 758.0 6852.0 752.0 6852.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6592.0 H 752.0 Q 758.0 6592.0 758.0 6598.0 V 6910.0 Q 758.0 6916.0 752.0 6916.0 H 460.0" class="edgeVertical"/>
   <title>win32 -> ffi_leak_tracker v0.1.2</title>
 </g>
 <g>
-  <path d="M 740.0 6080.0 H 755.0 Q 761.0 6080.0 761.0 6086.0 V 6782.0 Q 761.0 6788.0 755.0 6788.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6144.0 H 755.0 Q 761.0 6144.0 761.0 6150.0 V 6846.0 Q 761.0 6852.0 755.0 6852.0 H 460.0" class="edgeVertical"/>
   <title>objective_c -> code_assets v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 6080.0 H 758.0 Q 764.0 6080.0 764.0 6086.0 V 6910.0 Q 764.0 6916.0 758.0 6916.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6144.0 H 758.0 Q 764.0 6144.0 764.0 6150.0 V 6974.0 Q 764.0 6980.0 758.0 6980.0 H 460.0" class="edgeVertical"/>
   <title>objective_c -> hooks v2.2.0</title>
 </g>
 <g>
-  <path d="M 740.0 5824.0 H 761.0 Q 767.0 5824.0 767.0 5830.0 V 6974.0 Q 767.0 6980.0 761.0 6980.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 5888.0 H 761.0 Q 767.0 5888.0 767.0 5894.0 V 7038.0 Q 767.0 7044.0 761.0 7044.0 H 460.0" class="edgeVertical"/>
   <title>jni -> jni_util v1.0.0</title>
 </g>
 <g>
-  <path d="M 740.0 5952.0 H 764.0 Q 770.0 5952.0 770.0 5958.0 V 7102.0 Q 770.0 7108.0 764.0 7108.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6016.0 H 764.0 Q 770.0 6016.0 770.0 6022.0 V 7166.0 Q 770.0 7172.0 764.0 7172.0 H 460.0" class="edgeVertical"/>
   <title>leak_tracker -> vm_service v15.4.0</title>
 </g>
 <g>
-  <path d="M 740.0 5824.0 H 767.0 Q 773.0 5824.0 773.0 5830.0 V 7038.0 Q 773.0 7044.0 767.0 7044.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 5888.0 H 767.0 Q 773.0 5888.0 773.0 5894.0 V 7102.0 Q 773.0 7108.0 767.0 7108.0 H 460.0" class="edgeVertical"/>
   <title>jni -> package_config v3.0.0</title>
 </g>
 <g>
-  <path d="M 740.0 6922.0 H 752.0 Q 758.0 6922.0 758.0 6928.0 V 7240.0 Q 758.0 7246.0 752.0 7246.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6986.0 H 752.0 Q 758.0 6986.0 758.0 6992.0 V 7304.0 Q 758.0 7310.0 752.0 7310.0 H 460.0" class="edgeVertical"/>
   <title>hooks -> crypto v3.0.8</title>
 </g>
 <g>
-  <path d="M 740.0 6922.0 H 755.0 Q 761.0 6922.0 761.0 6928.0 V 7304.0 Q 761.0 7310.0 755.0 7310.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6986.0 H 755.0 Q 761.0 6986.0 761.0 6992.0 V 7368.0 Q 761.0 7374.0 755.0 7374.0 H 460.0" class="edgeVertical"/>
   <title>hooks -> record_use v1.1.1</title>
 </g>
 <g>
-  <path d="M 740.0 6922.0 H 758.0 Q 764.0 6922.0 764.0 6928.0 V 7368.0 Q 764.0 7374.0 758.0 7374.0 H 460.0" class="edgeVertical"/>
+  <path d="M 740.0 6986.0 H 758.0 Q 764.0 6986.0 764.0 6992.0 V 7432.0 Q 764.0 7438.0 758.0 7438.0 H 460.0" class="edgeVertical"/>
   <title>hooks -> yaml v3.1.4</title>
 </g>
 <g class="packageNode">
@@ -858,7 +862,7 @@
 <rect x="280.0" y="636.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.44.0</title><rect x="341.2" y="691.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="380.0" y="696" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.44.0</text></g>
 <text x="380.0" y="656.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">flutter_svg</text>
-<text x="380.0" y="669.0" class="packageLabelNodeVersion" text-anchor="middle">v2.5.1</text>
+<text x="380.0" y="669.0" class="packageLabelNodeVersion" text-anchor="middle">v2.6.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 274.0,670.0 L 286.0,663.0 Q 289.0,663.0 289.0,666.0 L 289.0,674.0 Q 289.0,677.0 286.0,677.0 Z" fill="#10b981"/>
@@ -1572,14 +1576,15 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="619.0" y="5369.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="625.5" y="5376.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="636.0" y="5369.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="642.5" y="5376.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="468.0" y="5352.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vector_graphics_compiler</text>
-<text x="732.0" y="5352.0" class="packageLabelDerivedVersion" text-anchor="end">^1.3.4</text>
+<text x="732.0" y="5352.0" class="packageLabelDerivedVersion" text-anchor="end">^1.3.9</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 466.0,5360.0 L 454.0,5353.0 Q 451.0,5353.0 451.0,5356.0 L 451.0,5364.0 Q 451.0,5367.0 454.0,5367.0 Z" fill="#3b82f6"/>
   <text x="455.68" y="5361.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_svg</title></g><g class="badge outgoingBadge">
   <path d="M 746.0,5360.0 L 734.0,5353.0 Q 731.0,5353.0 731.0,5356.0 L 731.0,5364.0 Q 731.0,5367.0 734.0,5367.0 Z" fill="#10b981"/>
-  <text x="735.68" y="5361.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. args
-2. path_parsing</title></g><g class="packageNode">
+  <text x="735.68" y="5361.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. args
+2. cli_util
+3. path_parsing</title></g><g class="packageNode">
 <rect x="460.0" y="5398.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="561.2" y="5437.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5442" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="593.5" y="5421.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="600.0" y="5428.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
@@ -1612,120 +1617,119 @@
   <path d="M 734.0,5626.0 L 746.0,5619.0 Q 749.0,5619.0 749.0,5622.0 L 749.0,5630.0 Q 749.0,5633.0 746.0,5633.0 Z" fill="#3b82f6"/>
   <text x="744.32" y="5627.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. test_api</title></g><g class="packageNode">
 <rect x="460.0" y="5664.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.7.0 &lt;4.0.0</title><rect x="555.05" y="5703.0" width="89.89999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5708" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.7.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.7.0 &lt;4.0.0</title><rect x="586.0" y="5687.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5693.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="5682.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">ffi</text>
-<text x="732.0" y="5682.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.7.0</title><rect x="571.45" y="5703.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5708" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.7.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.7.0</title><rect x="586.0" y="5687.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5693.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="5682.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">cli_util</text>
+<text x="732.0" y="5682.0" class="packageLabelDerivedVersion" text-anchor="end">^0.6.2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,5690.0 L 746.0,5683.0 Q 749.0,5683.0 749.0,5686.0 L 749.0,5694.0 Q 749.0,5697.0 746.0,5697.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="5691.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">7</text><title>1. dbus
+  <text x="744.32" y="5691.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vector_graphics_compiler</title></g><g class="packageNode">
+<rect x="460.0" y="5728.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart &gt;=3.7.0 &lt;4.0.0</title><rect x="555.05" y="5767.0" width="89.89999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5772" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.7.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.7.0 &lt;4.0.0</title><rect x="586.0" y="5751.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5757.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="5746.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">ffi</text>
+<text x="732.0" y="5746.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,5754.0 L 746.0,5747.0 Q 749.0,5747.0 749.0,5750.0 L 749.0,5758.0 Q 749.0,5761.0 746.0,5761.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="5755.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">7</text><title>1. dbus
 2. path_provider_foundation
 3. path_provider_linux
 4. path_provider_windows
 5. posix
 6. shared_preferences_foundation
 7. windows_file_picker</title></g><g class="packageNode">
-<rect x="460.0" y="5728.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.0.0</title><rect x="571.45" y="5767.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5772" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.0.0</title><rect x="586.0" y="5751.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5757.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="5746.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file</text>
-<text x="732.0" y="5746.0" class="packageLabelDerivedVersion" text-anchor="end">^7.0.1</text>
-</g>
-<g class="badge incomingBadge">
-  <path d="M 734.0,5754.0 L 746.0,5747.0 Q 749.0,5747.0 749.0,5750.0 L 749.0,5758.0 Q 749.0,5761.0 746.0,5761.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="5755.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. shared_preferences_linux
-2. shared_preferences_windows</title></g><g class="packageNode">
 <rect x="460.0" y="5792.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.35.6</title><rect x="561.2" y="5831.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5836" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.35.6</text></g>
-<g class="platformBadge platformBadge--android"><title>Android</title><rect x="576.5" y="5815.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="583.0" y="5822.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
-<g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="593.5" y="5815.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="600.0" y="5822.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
-<g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="610.5" y="5815.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="617.0" y="5822.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
-<text x="468.0" y="5810.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni</text>
-<text x="732.0" y="5810.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.2</text>
+<g class="packageMetadataPill"><title>Dart ^3.0.0</title><rect x="571.45" y="5831.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5836" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.0.0</title><rect x="586.0" y="5815.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5821.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="5810.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file</text>
+<text x="732.0" y="5810.0" class="packageLabelDerivedVersion" text-anchor="end">^7.0.1</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,5813.0 L 746.0,5806.0 Q 749.0,5806.0 749.0,5809.0 L 749.0,5817.0 Q 749.0,5820.0 746.0,5820.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="5814.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. path_provider_android
-2. shared_preferences_android</title></g><g class="badge outgoingBadge">
-  <path d="M 746.0,5824.0 L 734.0,5817.0 Q 731.0,5817.0 731.0,5820.0 L 731.0,5828.0 Q 731.0,5831.0 734.0,5831.0 Z" fill="#10b981"/>
-  <text x="735.68" y="5825.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. jni_util
-2. package_config</title></g><g class="packageNode">
+  <path d="M 734.0,5818.0 L 746.0,5811.0 Q 749.0,5811.0 749.0,5814.0 L 749.0,5822.0 Q 749.0,5825.0 746.0,5825.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="5819.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. shared_preferences_linux
+2. shared_preferences_windows</title></g><g class="packageNode">
 <rect x="460.0" y="5856.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.35.6</title><rect x="561.2" y="5895.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5900" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.35.6</text></g>
-<g class="platformBadge platformBadge--android"><title>Android</title><rect x="593.5" y="5879.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="600.0" y="5886.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
-<text x="468.0" y="5874.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni_flutter</text>
-<text x="732.0" y="5874.0" class="packageLabelDerivedVersion" text-anchor="end">^1.0.4+1</text>
+<g class="platformBadge platformBadge--android"><title>Android</title><rect x="576.5" y="5879.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="583.0" y="5886.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
+<g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="593.5" y="5879.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="600.0" y="5886.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
+<g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="610.5" y="5879.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="617.0" y="5886.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
+<text x="468.0" y="5874.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni</text>
+<text x="732.0" y="5874.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.2</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,5882.0 L 746.0,5875.0 Q 749.0,5875.0 749.0,5878.0 L 749.0,5886.0 Q 749.0,5889.0 746.0,5889.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="5883.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_android</title></g><g class="packageNode">
+  <path d="M 734.0,5877.0 L 746.0,5870.0 Q 749.0,5870.0 749.0,5873.0 L 749.0,5881.0 Q 749.0,5884.0 746.0,5884.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="5878.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. path_provider_android
+2. shared_preferences_android</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,5888.0 L 734.0,5881.0 Q 731.0,5881.0 731.0,5884.0 L 731.0,5892.0 Q 731.0,5895.0 734.0,5895.0 Z" fill="#10b981"/>
+  <text x="735.68" y="5889.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. jni_util
+2. package_config</title></g><g class="packageNode">
 <rect x="460.0" y="5920.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.2.0</title><rect x="571.45" y="5959.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5964" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.2.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.2.0</title><rect x="586.0" y="5943.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="5949.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="5938.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker</text>
-<text x="732.0" y="5938.0" class="packageLabelDerivedVersion" text-anchor="end">^11.0.2</text>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.35.6</title><rect x="561.2" y="5959.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="5964" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.35.6</text></g>
+<g class="platformBadge platformBadge--android"><title>Android</title><rect x="593.5" y="5943.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="600.0" y="5950.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
+<text x="468.0" y="5938.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni_flutter</text>
+<text x="732.0" y="5938.0" class="packageLabelDerivedVersion" text-anchor="end">^1.0.4+1</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,5941.0 L 746.0,5934.0 Q 749.0,5934.0 749.0,5937.0 L 749.0,5945.0 Q 749.0,5948.0 746.0,5948.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="5942.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="badge outgoingBadge">
-  <path d="M 746.0,5952.0 L 734.0,5945.0 Q 731.0,5945.0 731.0,5948.0 L 731.0,5956.0 Q 731.0,5959.0 734.0,5959.0 Z" fill="#10b981"/>
-  <text x="735.68" y="5953.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vm_service</title></g><g class="packageNode">
+  <path d="M 734.0,5946.0 L 746.0,5939.0 Q 749.0,5939.0 749.0,5942.0 L 749.0,5950.0 Q 749.0,5953.0 746.0,5953.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="5947.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_android</title></g><g class="packageNode">
 <rect x="460.0" y="5984.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Dart ^3.2.0</title><rect x="571.45" y="6023.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6028" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.2.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.2.0</title><rect x="586.0" y="6007.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6013.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6002.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker_testing</text>
-<text x="732.0" y="6002.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.2</text>
+<text x="468.0" y="6002.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker</text>
+<text x="732.0" y="6002.0" class="packageLabelDerivedVersion" text-anchor="end">^11.0.2</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6010.0 L 746.0,6003.0 Q 749.0,6003.0 749.0,6006.0 L 749.0,6014.0 Q 749.0,6017.0 746.0,6017.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6011.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="packageNode">
+  <path d="M 734.0,6005.0 L 746.0,5998.0 Q 749.0,5998.0 749.0,6001.0 L 749.0,6009.0 Q 749.0,6012.0 746.0,6012.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6006.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,6016.0 L 734.0,6009.0 Q 731.0,6009.0 731.0,6012.0 L 731.0,6020.0 Q 731.0,6023.0 734.0,6023.0 Z" fill="#10b981"/>
+  <text x="735.68" y="6017.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vm_service</title></g><g class="packageNode">
 <rect x="460.0" y="6048.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6087.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6092" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6071.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6077.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6066.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">objective_c</text>
-<text x="732.0" y="6066.0" class="packageLabelDerivedVersion" text-anchor="end">^9.6.4</text>
+<g class="packageMetadataPill"><title>Dart ^3.2.0</title><rect x="571.45" y="6087.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6092" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.2.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.2.0</title><rect x="586.0" y="6071.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6077.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6066.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker_testing</text>
+<text x="732.0" y="6066.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.2</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6069.0 L 746.0,6062.0 Q 749.0,6062.0 749.0,6065.0 L 749.0,6073.0 Q 749.0,6076.0 746.0,6076.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6070.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. path_provider_foundation
-2. shared_preferences_foundation</title></g><g class="badge outgoingBadge">
-  <path d="M 746.0,6080.0 L 734.0,6073.0 Q 731.0,6073.0 731.0,6076.0 L 731.0,6084.0 Q 731.0,6087.0 734.0,6087.0 Z" fill="#10b981"/>
-  <text x="735.68" y="6081.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. code_assets
-2. hooks</title></g><g class="packageNode">
+  <path d="M 734.0,6074.0 L 746.0,6067.0 Q 749.0,6067.0 749.0,6070.0 L 749.0,6078.0 Q 749.0,6081.0 746.0,6081.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6075.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="packageNode">
 <rect x="460.0" y="6112.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.3.0</title><rect x="571.45" y="6151.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6156" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.3.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.3.0</title><rect x="586.0" y="6135.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6141.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6130.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_parsing</text>
-<text x="732.0" y="6130.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.0</text>
+<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6151.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6156" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6135.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6141.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6130.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">objective_c</text>
+<text x="732.0" y="6130.0" class="packageLabelDerivedVersion" text-anchor="end">^9.6.4</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6138.0 L 746.0,6131.0 Q 749.0,6131.0 749.0,6134.0 L 749.0,6142.0 Q 749.0,6145.0 746.0,6145.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6139.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vector_graphics_compiler</title></g><g class="packageNode">
+  <path d="M 734.0,6133.0 L 746.0,6126.0 Q 749.0,6126.0 749.0,6129.0 L 749.0,6137.0 Q 749.0,6140.0 746.0,6140.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6134.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. path_provider_foundation
+2. shared_preferences_foundation</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,6144.0 L 734.0,6137.0 Q 731.0,6137.0 731.0,6140.0 L 731.0,6148.0 Q 731.0,6151.0 734.0,6151.0 Z" fill="#10b981"/>
+  <text x="735.68" y="6145.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. code_assets
+2. hooks</title></g><g class="packageNode">
 <rect x="460.0" y="6176.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="6215.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6220" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="6199.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6205.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6194.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">platform</text>
-<text x="732.0" y="6194.0" class="packageLabelDerivedVersion" text-anchor="end">^3.2.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.3.0</title><rect x="571.45" y="6215.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6220" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.3.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.3.0</title><rect x="586.0" y="6199.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6205.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6194.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_parsing</text>
+<text x="732.0" y="6194.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6202.0 L 746.0,6195.0 Q 749.0,6195.0 749.0,6198.0 L 749.0,6206.0 Q 749.0,6209.0 746.0,6209.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6203.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_platform_interface</title></g><g class="packageNode">
+  <text x="744.32" y="6203.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vector_graphics_compiler</title></g><g class="packageNode">
 <rect x="460.0" y="6240.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="6279.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6284" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="6263.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6269.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6258.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">source_span</text>
-<text x="732.0" y="6258.0" class="packageLabelDerivedVersion" text-anchor="end">^1.10.2</text>
+<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="6279.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6284" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="6263.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6269.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6258.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">platform</text>
+<text x="732.0" y="6258.0" class="packageLabelDerivedVersion" text-anchor="end">^3.2.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6266.0 L 746.0,6259.0 Q 749.0,6259.0 749.0,6262.0 L 749.0,6270.0 Q 749.0,6273.0 746.0,6273.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6267.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. http_parser
-2. test_api</title></g><g class="packageNode">
+  <text x="744.32" y="6267.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_platform_interface</title></g><g class="packageNode">
 <rect x="460.0" y="6304.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="6343.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6348" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="6327.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6333.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6322.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">string_scanner</text>
-<text x="732.0" y="6322.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.1</text>
+<text x="468.0" y="6322.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">source_span</text>
+<text x="732.0" y="6322.0" class="packageLabelDerivedVersion" text-anchor="end">^1.10.2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6330.0 L 746.0,6323.0 Q 749.0,6323.0 749.0,6326.0 L 749.0,6334.0 Q 749.0,6337.0 746.0,6337.0 Z" fill="#3b82f6"/>
@@ -1734,131 +1738,141 @@
 <rect x="460.0" y="6368.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
 <g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="6407.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6412" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="6391.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6397.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6386.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">term_glyph</text>
-<text x="732.0" y="6386.0" class="packageLabelDerivedVersion" text-anchor="end">^1.2.2</text>
+<text x="468.0" y="6386.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">string_scanner</text>
+<text x="732.0" y="6386.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6394.0 L 746.0,6387.0 Q 749.0,6387.0 749.0,6390.0 L 749.0,6398.0 Q 749.0,6401.0 746.0,6401.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6395.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. matcher
+  <text x="744.32" y="6395.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. http_parser
 2. test_api</title></g><g class="packageNode">
 <rect x="460.0" y="6432.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="6471.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6476" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="6455.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6461.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6450.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">typed_data</text>
-<text x="732.0" y="6450.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="6471.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6476" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="6455.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6461.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6450.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">term_glyph</text>
+<text x="732.0" y="6450.0" class="packageLabelDerivedVersion" text-anchor="end">^1.2.2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6458.0 L 746.0,6451.0 Q 749.0,6451.0 749.0,6454.0 L 749.0,6462.0 Q 749.0,6465.0 746.0,6465.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6459.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. http_parser</title></g><g class="packageNode">
+  <text x="744.32" y="6459.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. matcher
+2. test_api</title></g><g class="packageNode">
 <rect x="460.0" y="6496.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="593.5" y="6531.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="600.0" y="6538.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
-<text x="468.0" y="6514.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">win32</text>
-<text x="732.0" y="6514.0" class="packageLabelDerivedVersion" text-anchor="end">^6.4.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="6535.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6540" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="6519.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6525.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6514.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">typed_data</text>
+<text x="732.0" y="6514.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.0</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6517.0 L 746.0,6510.0 Q 749.0,6510.0 749.0,6513.0 L 749.0,6521.0 Q 749.0,6524.0 746.0,6524.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6518.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. windows_file_picker</title></g><g class="badge outgoingBadge">
-  <path d="M 746.0,6528.0 L 734.0,6521.0 Q 731.0,6521.0 731.0,6524.0 L 731.0,6532.0 Q 731.0,6535.0 734.0,6535.0 Z" fill="#10b981"/>
-  <text x="735.68" y="6529.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. ffi_leak_tracker</title></g><g class="packageNode">
+  <path d="M 734.0,6522.0 L 746.0,6515.0 Q 749.0,6515.0 749.0,6518.0 L 749.0,6526.0 Q 749.0,6529.0 746.0,6529.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6523.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. http_parser</title></g><g class="packageNode">
 <rect x="460.0" y="6560.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="593.5" y="6595.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="600.0" y="6602.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
-<text x="468.0" y="6578.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">xdg_directories</text>
-<text x="732.0" y="6578.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.0</text>
+<g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="593.5" y="6595.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="600.0" y="6602.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
+<text x="468.0" y="6578.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">win32</text>
+<text x="732.0" y="6578.0" class="packageLabelDerivedVersion" text-anchor="end">^6.4.0</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6586.0 L 746.0,6579.0 Q 749.0,6579.0 749.0,6582.0 L 749.0,6590.0 Q 749.0,6593.0 746.0,6593.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6587.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_linux</title></g><g class="packageNode">
+  <path d="M 734.0,6581.0 L 746.0,6574.0 Q 749.0,6574.0 749.0,6577.0 L 749.0,6585.0 Q 749.0,6588.0 746.0,6588.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6582.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. windows_file_picker</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,6592.0 L 734.0,6585.0 Q 731.0,6585.0 731.0,6588.0 L 731.0,6596.0 Q 731.0,6599.0 734.0,6599.0 Z" fill="#10b981"/>
+  <text x="735.68" y="6593.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. ffi_leak_tracker</title></g><g class="packageNode">
 <rect x="460.0" y="6624.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.13.0 &lt;4.0.0</title><rect x="553.0" y="6663.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6668" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.13.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.13.0 &lt;4.0.0</title><rect x="586.0" y="6647.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6653.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6642.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">zcodec</text>
-<text x="732.0" y="6642.0" class="packageLabelDerivedVersion" text-anchor="end">^0.2.6</text>
+<g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="593.5" y="6659.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="600.0" y="6666.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
+<text x="468.0" y="6642.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">xdg_directories</text>
+<text x="732.0" y="6642.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6650.0 L 746.0,6643.0 Q 749.0,6643.0 749.0,6646.0 L 749.0,6654.0 Q 749.0,6657.0 746.0,6657.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6651.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. imcodec</title></g><g class="packageNode">
-<rect x="460.0" y="6762.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6801.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6806" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6785.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6791.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6780.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">code_assets</text>
-<text x="732.0" y="6780.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
+  <text x="744.32" y="6651.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. path_provider_linux</title></g><g class="packageNode">
+<rect x="460.0" y="6688.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart &gt;=3.13.0 &lt;4.0.0</title><rect x="553.0" y="6727.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6732" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.13.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.13.0 &lt;4.0.0</title><rect x="586.0" y="6711.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6717.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6706.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">zcodec</text>
+<text x="732.0" y="6706.0" class="packageLabelDerivedVersion" text-anchor="end">^0.2.6</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6788.0 L 746.0,6781.0 Q 749.0,6781.0 749.0,6784.0 L 749.0,6792.0 Q 749.0,6795.0 746.0,6795.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6789.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. objective_c</title></g><g class="packageNode">
+  <path d="M 734.0,6714.0 L 746.0,6707.0 Q 749.0,6707.0 749.0,6710.0 L 749.0,6718.0 Q 749.0,6721.0 746.0,6721.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6715.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. imcodec</title></g><g class="packageNode">
 <rect x="460.0" y="6826.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="6865.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6870" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="6849.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6855.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6844.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">ffi_leak_tracker</text>
-<text x="732.0" y="6844.0" class="packageLabelDerivedVersion" text-anchor="end">^0.1.2</text>
+<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6865.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6870" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6849.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6855.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6844.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">code_assets</text>
+<text x="732.0" y="6844.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,6852.0 L 746.0,6845.0 Q 749.0,6845.0 749.0,6848.0 L 749.0,6856.0 Q 749.0,6859.0 746.0,6859.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6853.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. win32</title></g><g class="packageNode">
+  <text x="744.32" y="6853.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. objective_c</title></g><g class="packageNode">
 <rect x="460.0" y="6890.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6929.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6934" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6913.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6919.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6908.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">hooks</text>
-<text x="732.0" y="6908.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="6929.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6934" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="6913.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6919.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6908.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">ffi_leak_tracker</text>
+<text x="732.0" y="6908.0" class="packageLabelDerivedVersion" text-anchor="end">^0.1.2</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,6911.0 L 746.0,6904.0 Q 749.0,6904.0 749.0,6907.0 L 749.0,6915.0 Q 749.0,6918.0 746.0,6918.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6912.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. objective_c</title></g><g class="badge outgoingBadge">
-  <path d="M 746.0,6922.0 L 734.0,6915.0 Q 731.0,6915.0 731.0,6918.0 L 731.0,6926.0 Q 731.0,6929.0 734.0,6929.0 Z" fill="#10b981"/>
-  <text x="735.68" y="6923.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. crypto
+  <path d="M 734.0,6916.0 L 746.0,6909.0 Q 749.0,6909.0 749.0,6912.0 L 749.0,6920.0 Q 749.0,6923.0 746.0,6923.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6917.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. win32</title></g><g class="packageNode">
+<rect x="460.0" y="6954.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="6993.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6998" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="6977.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6983.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="6972.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">hooks</text>
+<text x="732.0" y="6972.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,6975.0 L 746.0,6968.0 Q 749.0,6968.0 749.0,6971.0 L 749.0,6979.0 Q 749.0,6982.0 746.0,6982.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="6976.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. objective_c</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,6986.0 L 734.0,6979.0 Q 731.0,6979.0 731.0,6982.0 L 731.0,6990.0 Q 731.0,6993.0 734.0,6993.0 Z" fill="#10b981"/>
+  <text x="735.68" y="6987.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. crypto
 2. record_use
 3. yaml</title></g><g class="packageNode">
-<rect x="460.0" y="6954.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.3.0 &lt;4.0.0</title><rect x="555.05" y="6993.0" width="89.89999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="6998" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.3.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.3.0 &lt;4.0.0</title><rect x="586.0" y="6977.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="6983.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="6972.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni_util</text>
-<text x="732.0" y="6972.0" class="packageLabelDerivedVersion" text-anchor="end">^1.0.0</text>
-</g>
-<g class="badge incomingBadge">
-  <path d="M 734.0,6980.0 L 746.0,6973.0 Q 749.0,6973.0 749.0,6976.0 L 749.0,6984.0 Q 749.0,6987.0 746.0,6987.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="6981.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. jni</title></g><g class="packageNode">
 <rect x="460.0" y="7018.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.11.0</title><rect x="569.4" y="7057.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7062" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.11.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.11.0</title><rect x="586.0" y="7041.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7047.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="7036.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">package_config</text>
-<text x="732.0" y="7036.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.0</text>
+<g class="packageMetadataPill"><title>Dart &gt;=3.3.0 &lt;4.0.0</title><rect x="555.05" y="7057.0" width="89.89999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7062" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.3.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.3.0 &lt;4.0.0</title><rect x="586.0" y="7041.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7047.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7036.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">jni_util</text>
+<text x="732.0" y="7036.0" class="packageLabelDerivedVersion" text-anchor="end">^1.0.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,7044.0 L 746.0,7037.0 Q 749.0,7037.0 749.0,7040.0 L 749.0,7048.0 Q 749.0,7051.0 746.0,7051.0 Z" fill="#3b82f6"/>
   <text x="744.32" y="7045.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. jni</title></g><g class="packageNode">
 <rect x="460.0" y="7082.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="7121.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7126" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="7105.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7111.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="7100.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vm_service</text>
-<text x="732.0" y="7100.0" class="packageLabelDerivedVersion" text-anchor="end">^15.4.0</text>
+<g class="packageMetadataPill"><title>Dart ^3.11.0</title><rect x="569.4" y="7121.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7126" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.11.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.11.0</title><rect x="586.0" y="7105.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7111.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7100.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">package_config</text>
+<text x="732.0" y="7100.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,7108.0 L 746.0,7101.0 Q 749.0,7101.0 749.0,7104.0 L 749.0,7112.0 Q 749.0,7115.0 746.0,7115.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="7109.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker</title></g><g class="packageNode">
-<rect x="460.0" y="7220.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="7259.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7264" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="7243.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7249.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="7238.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">crypto</text>
-<text x="732.0" y="7238.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.8</text>
+  <text x="744.32" y="7109.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. jni</title></g><g class="packageNode">
+<rect x="460.0" y="7146.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="7185.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7190" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="7169.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7175.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7164.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vm_service</text>
+<text x="732.0" y="7164.0" class="packageLabelDerivedVersion" text-anchor="end">^15.4.0</text>
 </g>
 <g class="badge incomingBadge">
-  <path d="M 734.0,7246.0 L 746.0,7239.0 Q 749.0,7239.0 749.0,7242.0 L 749.0,7250.0 Q 749.0,7253.0 746.0,7253.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="7247.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. hooks</title></g><g class="packageNode">
+  <path d="M 734.0,7172.0 L 746.0,7165.0 Q 749.0,7165.0 749.0,7168.0 L 749.0,7176.0 Q 749.0,7179.0 746.0,7179.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="7173.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker</title></g><g class="packageNode">
 <rect x="460.0" y="7284.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="7323.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7328" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="7307.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7313.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="7302.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">record_use</text>
-<text x="732.0" y="7302.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.1</text>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="7323.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7328" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="7307.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7313.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7302.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">crypto</text>
+<text x="732.0" y="7302.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.8</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,7310.0 L 746.0,7303.0 Q 749.0,7303.0 749.0,7306.0 L 749.0,7314.0 Q 749.0,7317.0 746.0,7317.0 Z" fill="#3b82f6"/>
   <text x="744.32" y="7311.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. hooks</title></g><g class="packageNode">
 <rect x="460.0" y="7348.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="7387.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7392" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="7371.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7377.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
-<text x="468.0" y="7366.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">yaml</text>
-<text x="732.0" y="7366.0" class="packageLabelDerivedVersion" text-anchor="end">^3.1.4</text>
+<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="553.0" y="7387.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7392" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=3.10.0 &lt;4.0.0</title><rect x="586.0" y="7371.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7377.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7366.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">record_use</text>
+<text x="732.0" y="7366.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 734.0,7374.0 L 746.0,7367.0 Q 749.0,7367.0 749.0,7370.0 L 749.0,7378.0 Q 749.0,7381.0 746.0,7381.0 Z" fill="#3b82f6"/>
-  <text x="744.32" y="7375.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. hooks</title></g></svg>
+  <text x="744.32" y="7375.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. hooks</title></g><g class="packageNode">
+<rect x="460.0" y="7412.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="7451.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="7456" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="7435.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="7441.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="7430.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">yaml</text>
+<text x="732.0" y="7430.0" class="packageLabelDerivedVersion" text-anchor="end">^3.1.4</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,7438.0 L 746.0,7431.0 Q 749.0,7431.0 749.0,7434.0 L 749.0,7442.0 Q 749.0,7445.0 746.0,7445.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="7439.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. hooks</title></g></svg>
