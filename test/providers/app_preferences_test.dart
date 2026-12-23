@@ -493,4 +493,31 @@ void main() {
       expect(prefs.containsKey(AppPreferences.keyRecentFileBookmarks), isFalse);
     });
   });
+
+  group('drawing assists', () {
+    test('default to StreamLine off, QuickShape and finger taps on', () {
+      expect(preferences.streamLine, AppDrawingAssist.streamLineDefault);
+      expect(preferences.quickShape, AppDrawingAssist.quickShapeDefault);
+      expect(preferences.fingerTapGestures, AppDrawingAssist.fingerTapGesturesDefault);
+    });
+
+    test('set, clamp, notify, persist and reload', () async {
+      int notifications = 0;
+      preferences.addListener(() => notifications++);
+
+      await preferences.setStreamLine(_outOfRangeIntensity);
+      expect(preferences.streamLine, AppDrawingAssist.streamLineMax);
+      await preferences.setStreamLine(_midIntensity);
+      await preferences.setQuickShape(false);
+      await preferences.setFingerTapGestures(false);
+      expect(notifications, 4);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.streamLine, _midIntensity);
+      expect(reloaded.quickShape, isFalse);
+      expect(reloaded.fingerTapGestures, isFalse);
+    });
+  });
 }

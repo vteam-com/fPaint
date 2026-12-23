@@ -330,6 +330,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fillColor => 'Fill Color';
 
   @override
+  String get fingerTapGesturesSubtitle =>
+      'On a touchscreen, tap with two fingers to undo and with three fingers to redo. Touch and hold opens the quick menu.';
+
+  @override
+  String get fingerTapGesturesTitle => 'Finger tap gestures';
+
+  @override
   String get flipHorizontalTooltip => 'Flip Horizontal';
 
   @override
@@ -349,6 +356,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fromClipboard => 'From Clipboard';
+
+  @override
+  String get gestureRedo => 'Redo';
+
+  @override
+  String get gestureUndo => 'Undo';
 
   @override
   String get githubRepo => 'GitHub Repo';
@@ -577,6 +590,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
+  String get quickShapeSubtitle =>
+      'Pause at the end of a stroke to turn it into a clean line, arc, ellipse, rectangle or polygon.';
+
+  @override
+  String get quickShapeTitle => 'Snap shapes on hold';
+
+  @override
   String get quitWithoutSaving => 'Quit Without Saving';
 
   @override
@@ -626,6 +646,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings...';
 
   @override
+  String get shapeArc => 'Arc';
+
+  @override
+  String get shapeEllipse => 'Ellipse';
+
+  @override
+  String get shapePolygon => 'Polygon';
+
+  @override
+  String get shapePolyline => 'Polyline';
+
+  @override
   String get sidePanelLayersSection => 'Layers';
 
   @override
@@ -633,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startOverTooltip => 'Start new...';
+
+  @override
+  String get strokeStabilizer => 'Stabilizer';
 
   @override
   String get textAlignCenter => 'Center';

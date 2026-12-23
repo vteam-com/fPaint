@@ -97,6 +97,7 @@ enum AppIcon {
   selectorMathReplace('assets/icons/selector_math_replace.svg'),
 
   smudge('assets/icons/smudge.svg'),
+  stabilizer('assets/icons/stabilizer.svg'),
   square('assets/icons/square.svg'),
   support('assets/icons/support.svg'),
   transform('assets/icons/transform.svg'),

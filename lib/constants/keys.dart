@@ -111,6 +111,11 @@ class Keys {
   static const Key toolBrushIntensityTool = Key('tool-brush-intensity-tool');
   static const Key toolBrushIntensityButton = Key('tool-brush-intensity-button');
   static const Key toolBrushIntensitySlider = Key('tool-brush-intensity-slider');
+  static const Key toolStrokeStabilizerTool = Key('tool-stroke-stabilizer-tool');
+  static const Key toolStrokeStabilizerButton = Key('tool-stroke-stabilizer-button');
+  static const Key toolStrokeStabilizerSlider = Key('tool-stroke-stabilizer-slider');
+  static const Key settingsQuickShapeSwitch = Key('settings-quick-shape-switch');
+  static const Key settingsFingerTapGesturesSwitch = Key('settings-finger-tap-gestures-switch');
   static const Key toolBrushStyleSwatch = Key('tool-brush-style-swatch');
   static const Key toolBrushHatchButton = Key('tool-brush-hatch-button');
   static const Key toolBrushHatchSlider = Key('tool-brush-hatch-slider');

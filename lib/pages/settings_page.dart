@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/multi_finger_tap_detector.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
@@ -78,6 +79,24 @@ class _SettingsPageState extends State<SettingsPage> {
               appPreferences.setPenOnlyDrawing(value);
             }),
           ),
+          const AppDivider(),
+          AppSwitchListTile(
+            key: Keys.settingsQuickShapeSwitch,
+            title: AppText(l10n.quickShapeTitle),
+            subtitle: AppText(l10n.quickShapeSubtitle, variant: AppTextVariant.subtitle),
+            value: appPreferences.quickShape,
+            onChanged: appPreferences.setQuickShape,
+          ),
+          if (MultiFingerTapDetector.isAvailable) ...<Widget>[
+            const AppDivider(),
+            AppSwitchListTile(
+              key: Keys.settingsFingerTapGesturesSwitch,
+              title: AppText(l10n.fingerTapGesturesTitle),
+              subtitle: AppText(l10n.fingerTapGesturesSubtitle, variant: AppTextVariant.subtitle),
+              value: appPreferences.fingerTapGestures,
+              onChanged: appPreferences.setFingerTapGestures,
+            ),
+          ],
           if (TrackpadPressure.isSupported) ...<Widget>[
             const AppDivider(),
             AppSwitchListTile(

@@ -5,6 +5,8 @@ This document lists the features currently available in fPaint.
 ## User Features (Quick List)
 
 - Draw with freehand, line, rectangle, and circle tools
+- Smooth shaky strokes with the Stabilizer, and hold at the end of a stroke to snap it into a clean shape
+- On touchscreens: two-finger tap to undo, three-finger tap to redo
 - Add and style text on the canvas
 - Fill areas with solid, linear gradient, or radial gradient colors
 - Use rectangle, circle, lasso, and magic wand selections
@@ -56,6 +58,32 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 - Eraser tool
 - Text tool
 - Fill tool
+
+## Drawing Assists
+
+Procreate/Sketchbook-style assists that work the same with a mouse, trackpad,
+pen, or finger. Distances are measured on screen, so they feel the same at any
+zoom.
+
+- **Stabilizer (StreamLine)** — a slider (0–100 %) on the Pencil, Brush and
+  Eraser options. The stroke tip trails the pointer on a "pulled string", so
+  hand jitter never reaches the canvas. On lift, the stroke catches up to
+  where you let go.
+- **Snap shapes on hold (QuickShape)** — finish a freehand stroke and keep
+  the pointer still for about half a second. The stroke snaps to a clean
+  **line**, **arc** or **polyline** (open strokes), or an **ellipse** (tilt
+  kept), **rectangle** or **polygon** (closed strokes). Smooth curves and
+  scribbles are left as drawn. A banner names the shape, and one undo removes
+  the whole stroke. Toggle in Settings.
+- **Finger tap gestures (touchscreens)** — two-finger tap undoes,
+  three-finger tap redoes, with a banner and haptic confirmation. A pinch, a
+  pan or a landing pen never triggers them. Toggle in Settings (hidden on
+  macOS).
+- **Quick menu (circle puck) on every device** — touch-and-hold one finger on
+  the canvas, press the pen's barrel button, or right-click (a two-finger
+  trackpad tap on a Mac). Slide to a slot and lift to pick it. This follows
+  the cross-platform convention: finger taps undo/redo on touchscreens, and
+  right-click opens the radial menu on desktop (as in Krita's pop-up palette).
 
 ## Fill Modes and Color Workflows
 

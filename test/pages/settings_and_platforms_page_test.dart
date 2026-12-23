@@ -30,7 +30,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(preferences.trackpadPressure, isFalse);
 
-    await tester.tap(find.byType(AppToggleSwitch).at(1));
+    // Pen-only and snap shapes come first; finger taps are hidden on macOS.
+    expect(find.text('Finger tap gestures'), findsNothing);
+    await tester.tap(find.byType(AppToggleSwitch).at(2));
     await tester.pumpAndSettle();
     expect(preferences.trackpadPressure, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
@@ -90,6 +92,33 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('SettingsPage toggles snap shapes and finger tap gestures', (WidgetTester tester) async {
+    final AppPreferences preferences = await createRecoveryTestPreferences();
+
+    await tester.pumpWidget(
+      InheritedControllerScope<AppPreferences>(
+        controller: preferences,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(preferences.quickShape, isTrue);
+    expect(preferences.fingerTapGestures, isTrue);
+
+    await tester.tap(find.text('Snap shapes on hold'));
+    await tester.pumpAndSettle();
+    expect(preferences.quickShape, isFalse);
+
+    await tester.tap(find.text('Finger tap gestures'));
+    await tester.pumpAndSettle();
+    expect(preferences.fingerTapGestures, isFalse);
   });
 
   testWidgets('PlatformsPage renders all supported platform cards', (WidgetTester tester) async {

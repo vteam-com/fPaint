@@ -13,6 +13,9 @@ enum ActionOptions {
   tolerance,
   topColors,
   selectorOptions,
+
+  /// The StreamLine stroke stabilizer (freehand tools only).
+  strokeStabilizer,
 }
 
 /// How a tool turns canvas pointer input into edits.
@@ -68,7 +71,12 @@ enum ToolKind {
       icon: AppIcon.create,
       gesture: ToolGestureKind.polyline,
       recordType: ActionType.pencil,
-      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.brushColor, ActionOptions.topColors},
+      options: <ActionOptions>{
+        ActionOptions.brushSize,
+        ActionOptions.strokeStabilizer,
+        ActionOptions.brushColor,
+        ActionOptions.topColors,
+      },
     ),
   ),
   brush(
@@ -78,6 +86,7 @@ enum ToolKind {
       recordType: ActionType.brush,
       options: <ActionOptions>{
         ActionOptions.brushSize,
+        ActionOptions.strokeStabilizer,
         ActionOptions.brushStyle,
         ActionOptions.brushColor,
         ActionOptions.topColors,
@@ -154,7 +163,7 @@ enum ToolKind {
       icon: AppIcon.eraser,
       gesture: ToolGestureKind.polyline,
       recordType: ActionType.eraser,
-      options: <ActionOptions>{ActionOptions.brushSize},
+      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.strokeStabilizer},
     ),
   ),
   text(

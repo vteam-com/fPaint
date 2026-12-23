@@ -3,6 +3,7 @@ export 'app_brush_library.dart';
 export 'app_colors.dart';
 export 'app_config.dart';
 export 'app_defaults.dart';
+export 'app_drawing_assist.dart';
 export 'app_effects.dart';
 export 'app_flood_fill.dart';
 export 'app_font_size.dart';

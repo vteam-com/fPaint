@@ -39,6 +39,9 @@ class AppPreferences extends ChangeNotifier {
   static const String keyPenOnlyDrawing = 'keyUseApplePencil';
   static const String keyKeepSaveBackups = 'keyKeepSaveBackups';
   static const String keyTrackpadPressure = 'keyTrackpadPressure';
+  static const String keyStreamLine = 'keyStreamLine';
+  static const String keyQuickShape = 'keyQuickShape';
+  static const String keyFingerTapGestures = 'keyFingerTapGestures';
   static const String keyLanguageCode = 'keyLanguageCode';
   static const String keyRecoveryDraftSourceFilePath = 'keyRecoveryDraftSourceFilePath';
   static const String keyRecentFiles = 'keyRecentFiles';
@@ -64,6 +67,9 @@ class AppPreferences extends ChangeNotifier {
   bool _penOnlyDrawing = true;
   bool _keepSaveBackups = AppDefaults.keepSaveBackups;
   bool _trackpadPressure = AppDefaults.trackpadPressure;
+  double _streamLine = AppDrawingAssist.streamLineDefault;
+  bool _quickShape = AppDrawingAssist.quickShapeDefault;
+  bool _fingerTapGestures = AppDrawingAssist.fingerTapGesturesDefault;
   String? _languageCode;
   List<String> _recentFiles = <String>[];
 
@@ -103,6 +109,15 @@ class AppPreferences extends ChangeNotifier {
 
   /// Gets whether Brush strokes follow Force Touch trackpad pressure (macOS).
   bool get trackpadPressure => _trackpadPressure;
+
+  /// Gets the StreamLine stroke-stabilization amount (0 = off, 1 = full).
+  double get streamLine => _streamLine;
+
+  /// Gets whether holding at the end of a stroke snaps it to a clean shape.
+  bool get quickShape => _quickShape;
+
+  /// Gets whether a two-finger tap undoes and a three-finger tap redoes.
+  bool get fingerTapGestures => _fingerTapGestures;
 
   /// Gets the preferred app language code.
   ///
@@ -193,6 +208,27 @@ class AppPreferences extends ChangeNotifier {
   ) async {
     _trackpadPressure = value;
     await (await getPref()).setBool(keyTrackpadPressure, value);
+    notifyListeners();
+  }
+
+  /// Sets the StreamLine stroke-stabilization amount.
+  Future<void> setStreamLine(double value) async {
+    _streamLine = value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
+    notifyListeners();
+    await (await getPref()).setDouble(keyStreamLine, _streamLine);
+  }
+
+  /// Sets whether holding at the end of a stroke snaps it to a clean shape.
+  Future<void> setQuickShape(bool value) async {
+    _quickShape = value;
+    await (await getPref()).setBool(keyQuickShape, value);
+    notifyListeners();
+  }
+
+  /// Sets whether multi-finger taps undo and redo.
+  Future<void> setFingerTapGestures(bool value) async {
+    _fingerTapGestures = value;
+    await (await getPref()).setBool(keyFingerTapGestures, value);
     notifyListeners();
   }
 
@@ -385,6 +421,12 @@ class AppPreferences extends ChangeNotifier {
     _keepSaveBackups = _prefs!.getBool(keyKeepSaveBackups) ?? AppDefaults.keepSaveBackups;
 
     _trackpadPressure = _prefs!.getBool(keyTrackpadPressure) ?? AppDefaults.trackpadPressure;
+
+    _streamLine = _prefs!.getDouble(keyStreamLine) ?? AppDrawingAssist.streamLineDefault;
+
+    _quickShape = _prefs!.getBool(keyQuickShape) ?? AppDrawingAssist.quickShapeDefault;
+
+    _fingerTapGestures = _prefs!.getBool(keyFingerTapGestures) ?? AppDrawingAssist.fingerTapGesturesDefault;
 
     _languageCode = _prefs!.getString(keyLanguageCode);
 

@@ -407,6 +407,10 @@ class LayerProvider extends ChangeNotifier {
   /// Guards against overlapping mid-stroke folds.
   bool _liveStrokeFoldInFlight = false;
 
+  /// Bumped when the in-progress stroke is rewritten (QuickShape), so a
+  /// mid-stroke fold still rendering the old points is discarded.
+  int _strokeFoldEpoch = 0;
+
   /// The display baseline captured at stroke start, kept while mid-stroke folds
   /// replace [_strokeBaselineDisplay] so the pen-up fold renders the whole
   /// stroke once, exactly, without any mid-stroke fold seams.

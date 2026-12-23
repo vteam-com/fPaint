@@ -328,6 +328,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fillColor => 'Color de relleno';
 
   @override
+  String get fingerTapGesturesSubtitle =>
+      'En una pantalla táctil, toque con dos dedos para deshacer y con tres dedos para rehacer. Mantener pulsado abre el menú rápido.';
+
+  @override
+  String get fingerTapGesturesTitle => 'Gestos de toque con los dedos';
+
+  @override
   String get flipHorizontalTooltip => 'Voltear horizontalmente';
 
   @override
@@ -347,6 +354,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fromClipboard => 'Desde el portapapeles';
+
+  @override
+  String get gestureRedo => 'Rehacer';
+
+  @override
+  String get gestureUndo => 'Deshacer';
 
   @override
   String get githubRepo => 'Repositorio GitHub';
@@ -575,6 +588,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get privacyPolicy => 'Política de privacidad';
 
   @override
+  String get quickShapeSubtitle =>
+      'Haga una pausa al final de un trazo para convertirlo en una línea, un arco, una elipse, un rectángulo o un polígono limpios.';
+
+  @override
+  String get quickShapeTitle => 'Ajustar formas al mantener';
+
+  @override
   String get quitWithoutSaving => 'Salir sin guardar';
 
   @override
@@ -624,6 +644,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Configuracion...';
 
   @override
+  String get shapeArc => 'Arco';
+
+  @override
+  String get shapeEllipse => 'Elipse';
+
+  @override
+  String get shapePolygon => 'Polígono';
+
+  @override
+  String get shapePolyline => 'Polilínea';
+
+  @override
   String get sidePanelLayersSection => 'Capas';
 
   @override
@@ -631,6 +663,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startOverTooltip => 'Nuevo...';
+
+  @override
+  String get strokeStabilizer => 'Estabilizador';
 
   @override
   String get textAlignCenter => 'Centro';

@@ -331,6 +331,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fillColor => 'Couleur de remplissage';
 
   @override
+  String get fingerTapGesturesSubtitle =>
+      'Sur un écran tactile, touchez avec deux doigts pour annuler et avec trois doigts pour rétablir. Un appui prolongé ouvre le menu rapide.';
+
+  @override
+  String get fingerTapGesturesTitle => 'Gestes de toucher des doigts';
+
+  @override
   String get flipHorizontalTooltip => 'Retourner horizontalement';
 
   @override
@@ -350,6 +357,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fromClipboard => 'Depuis le presse-papiers';
+
+  @override
+  String get gestureRedo => 'Rétablir';
+
+  @override
+  String get gestureUndo => 'Annuler';
 
   @override
   String get githubRepo => 'Depot GitHub';
@@ -579,6 +592,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get privacyPolicy => 'Politique de confidentialité';
 
   @override
+  String get quickShapeSubtitle =>
+      'Marquez une pause à la fin d\'un trait pour le transformer en ligne, arc, ovale, rectangle ou polygone net.';
+
+  @override
+  String get quickShapeTitle => 'Formes nettes par maintien';
+
+  @override
   String get quitWithoutSaving => 'Quitter sans enregistrer';
 
   @override
@@ -628,6 +648,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings => 'Parametres...';
 
   @override
+  String get shapeArc => 'Arc de cercle';
+
+  @override
+  String get shapeEllipse => 'Ovale';
+
+  @override
+  String get shapePolygon => 'Polygone';
+
+  @override
+  String get shapePolyline => 'Ligne brisée';
+
+  @override
   String get sidePanelLayersSection => 'Calques';
 
   @override
@@ -635,6 +667,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startOverTooltip => 'Nouveau...';
+
+  @override
+  String get strokeStabilizer => 'Stabilisateur';
 
   @override
   String get textAlignCenter => 'Centre';

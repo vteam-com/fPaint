@@ -317,6 +317,34 @@ void main() {
     });
   });
 
+  group('ToolsPanel stabilizer', () {
+    testWidgets('freehand tools show the Stabilizer; the slider and sheet set StreamLine', (
+      WidgetTester tester,
+    ) async {
+      appProvider.selectedTool = ToolKind.smudge;
+      await pumpToolsPanel(tester);
+      expect(find.byKey(Keys.toolStrokeStabilizerTool), findsNothing);
+
+      for (final ToolKind tool in <ToolKind>[ToolKind.pencil, ToolKind.eraser, ToolKind.brush]) {
+        appProvider.selectedTool = tool;
+        await tester.pumpAndSettle();
+        expect(find.byKey(Keys.toolStrokeStabilizerTool), findsOneWidget, reason: '$tool');
+      }
+
+      tester.widget<AppSlider>(find.byKey(Keys.toolStrokeStabilizerSlider)).onChanged!(AppEffects.maxIntensity);
+      await tester.pumpAndSettle();
+      expect(appProvider.preferences.streamLine, AppDrawingAssist.streamLineMax);
+      expect(
+        tester.widget<AppSlider>(find.byKey(Keys.toolStrokeStabilizerSlider)).value,
+        AppDrawingAssist.streamLineMax,
+      );
+
+      await tester.tap(find.byKey(Keys.toolStrokeStabilizerButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Stabilizer'), findsWidgets);
+    });
+  });
+
   group('ToolsPanel smudge tool', () {
     testWidgets('selects smudge and keeps size and intensity controls available', (WidgetTester tester) async {
       await pumpToolsPanel(tester);

@@ -22,6 +22,7 @@ import 'package:fpaint/widgets/halftone_size_picker.dart';
 import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
+import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
 import 'package:fpaint/widgets/text_attributes_widget.dart';
 import 'package:fpaint/widgets/tolerance_picker.dart';
 import 'package:fpaint/widgets/tool_attribute_widget.dart';
@@ -343,6 +344,16 @@ class ToolsPanel extends StatelessWidget {
                   appProvider.brushSize = value;
                 },
               ),
+            ),
+          );
+        }
+
+        if (selectedTool.isSupported(ActionOptions.strokeStabilizer)) {
+          widgets.add(
+            StrokeStabilizerToolOption(
+              key: Keys.toolStrokeStabilizerTool,
+              preferences: appProvider.preferences,
+              compact: minimal,
             ),
           );
         }

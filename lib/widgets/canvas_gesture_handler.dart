@@ -7,8 +7,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/multi_finger_tap_detector.dart';
 import 'package:fpaint/helpers/quick_menu_geometry.dart';
+import 'package:fpaint/helpers/quick_shape.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
+import 'package:fpaint/helpers/stroke_stabilizer.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
@@ -27,8 +30,10 @@ import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/text_editor_dialog.dart';
 
+part 'canvas_gesture_handler_drawing_assist.dart';
 part 'canvas_gesture_handler_eyedropper.dart';
 part 'canvas_gesture_handler_multi_touch.dart';
 part 'canvas_gesture_handler_quick_menu.dart';
@@ -65,11 +70,24 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   /// (distance from the anchor) rather than accumulating rounding per step.
   double _brushSizeDragStartSize = AppDefaults.brushSize;
 
+  /// Recognizes two-finger (undo) and three-finger (redo) taps.
+  final MultiFingerTapDetector _fingerTaps = MultiFingerTapDetector();
+
+  /// The transient banner text confirming an assist ("Undo", "Ellipse").
+  final ValueNotifier<String?> _gestureFeedback = ValueNotifier<String?>(null);
+
+  /// Hides the gesture banner once it has lingered.
+  Timer? _gestureFeedbackTimer;
+
   /// Whether the current gesture's twist has cleared the dead zone.
   bool _hasGestureTwistEngaged = false;
 
   /// Whether the active right-drag rotates the view rather than panning it.
   bool _isMouseRotateDrag = false;
+
+  /// Whether the active stroke already snapped to a shape; later moves are
+  /// ignored so the clean shape stays clean.
+  bool _isQuickShapeSnapped = false;
   Offset? _lastMultiTouchFocalPoint;
   double _lastScaleDistance = 0.0;
   Offset? _lastSelectionTapCanvasPosition;
@@ -103,12 +121,22 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   /// Pointer that opened the quick menu and is still down, or -1 for none.
   int _quickMenuPointer = -1;
 
+  /// Screen position the QuickShape hold is measured from.
+  Offset? _quickShapeHoldAnchor;
+
+  /// Fires when the pointer has rested at the end of a stroke long enough to
+  /// snap it to a shape.
+  Timer? _quickShapeHoldTimer;
+
   /// Fades out the live angle readout once twisting stops.
   Timer? _rotationHudTimer;
 
   /// Where the current right-button press went down; null once it has moved
   /// far enough to be a pan rather than a click.
   Offset? _secondaryPressPosition;
+
+  /// StreamLine stabilizer for the active freehand stroke.
+  final StrokeStabilizer _strokeStabilizer = StrokeStabilizer();
 
   /// Canvas-space sample anchor re-sampled / re-previewed on every drag step.
   Offset? _toleranceDragAnchorCanvas;
@@ -130,6 +158,9 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   void dispose() {
     _rotationHudTimer?.cancel();
     _quickMenuHoldTimer?.cancel();
+    _quickShapeHoldTimer?.cancel();
+    _gestureFeedbackTimer?.cancel();
+    _gestureFeedback.dispose();
     super.dispose();
   }
 
@@ -139,6 +170,22 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
     final AppPreferences appPreferences = AppPreferences.of(context);
     final ShellProvider shellProvider = ShellProvider.of(context);
 
+    return Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        _buildPointerListener(appProvider, appPreferences, shellProvider),
+        _buildGestureFeedbackBanner(),
+      ],
+    );
+  }
+
+  /// The pointer listener that turns raw input into canvas gestures, wrapped
+  /// in the tool cursor.
+  Widget _buildPointerListener(
+    AppProvider appProvider,
+    AppPreferences appPreferences,
+    ShellProvider shellProvider,
+  ) {
     return ListenableBuilder(
       // Rebuild only the cursor wrapper when the tool / selector mode changes,
       // keeping the (expensive) Listener gesture subtree built once.
@@ -260,6 +307,7 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
             // size adjustment. Clear it as soon as touch navigation begins so
             // it cannot flash between the first and second pinch contacts.
             appProvider.hideDrawingToolPreview();
+            _fingerTaps.down(event.pointer, event.localPosition, event.timeStamp);
             _pointerPositions[event.pointer] = event.localPosition;
             if (!_activePointers.contains(event.pointer)) {
               _activePointers.add(event.pointer);
@@ -284,8 +332,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
               }
             }
           } else {
-            // A pen landing means any resting finger is a palm, not a hold.
+            // A pen landing means any resting finger is a palm, not a hold
+            // (nor a finger tap).
             _cancelQuickMenuHold();
+            _fingerTaps.cancel();
             if (_startQuickMenuFromStylusButton(appProvider, event)) {
               return;
             }
@@ -308,6 +358,7 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
           if (event.kind == PointerDeviceKind.touch) {
             _pointerPositions[event.pointer] = event.localPosition;
+            _fingerTaps.move(event.pointer, event.localPosition);
             _cancelQuickMenuHoldIfMoved(event);
 
             if (_shouldProcessMultiTouchUpdate(event.pointer)) {
@@ -363,6 +414,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
               }
               _handlePointerEnd(appProvider, event);
             }
+            final int tapFingers = _fingerTaps.up(event.pointer, event.timeStamp);
+            if (tapFingers > AppMath.zero) {
+              _handleFingerTap(appProvider, tapFingers);
+            }
           } else {
             if (_panningPointerId == event.pointer) {
               _openQuickMenuOnSecondaryClick(appProvider, event.localPosition);
@@ -377,6 +432,9 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
             return;
           }
           if (event.kind == PointerDeviceKind.touch) {
+            _fingerTaps
+              ..cancel()
+              ..up(event.pointer, event.timeStamp);
             _pendingTouchDownEvent = null;
             final bool wasMultiTouch = _releaseTouchPointer(appProvider, event.pointer);
             if (!wasMultiTouch && _activePointerId == event.pointer) {

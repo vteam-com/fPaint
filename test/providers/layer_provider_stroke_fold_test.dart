@@ -224,6 +224,108 @@ void main() {
       stroke.clearStrokePreview();
     });
   });
+
+  group('replaceActiveStrokePoints (QuickShape)', () {
+    /// A layer with a display cache, mid-way through a long freehand pencil
+    /// stroke along the sample row — long enough to trigger a mid-stroke fold.
+    Future<LayerProvider> longStrokeLayer() async {
+      final LayerProvider layer = _layer();
+      layer.actionStack.add(await _greenFill());
+      await layer.buildDisplayCache(_displayScale);
+      layer.isUserDrawing = true;
+      layer.beginStrokePreview();
+      layer.appendDrawingAction(
+        StrokeAction(
+          action: ActionType.pencil,
+          positions: <Offset>[
+            for (int i = 0; i <= _longStrokePoints; i++) Offset(i * _canvasWidth / _longStrokePoints, _strokeSample.dy),
+          ],
+          brush: MyBrush(color: _red, size: 8),
+        ),
+      );
+      return layer;
+    }
+
+    /// Records one display frame without awaiting it, starting a live fold.
+    void triggerLiveFold(LayerProvider layer) {
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      layer.renderLayerForViewportDisplay(
+        ui.Canvas(recorder),
+        _displayScale,
+        _noop,
+        viewportBounds: _viewport,
+        viewport: ViewportTransform.identity(),
+        visibleCanvasBounds: _viewport,
+        filterQuality: FilterQuality.medium,
+      );
+      recorder.endRecording().dispose();
+    }
+
+    Future<void> settleFold() async {
+      for (int i = 0; i < _maxFoldWaitTurns; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('rewrites the stroke in place and evens out its pressure', () {
+      final LayerProvider layer = _layer();
+      expect(layer.replaceActiveStrokePoints(const <Offset>[Offset.zero]), isFalse);
+
+      final StrokeAction stroke = StrokeAction(
+        action: ActionType.brush,
+        positions: <Offset>[Offset.zero, const Offset(10, 0), const Offset(20, 0)],
+        brush: MyBrush(color: _red, size: 4),
+        pressures: <double>[0.2, 0.4, 0.6],
+      );
+      layer.actionStack.add(stroke);
+      const List<Offset> shape = <Offset>[Offset(1, 1), Offset(30, 1)];
+
+      expect(layer.replaceActiveStrokePoints(shape), isTrue);
+      expect(identical(layer.lastUserAction, stroke), isTrue);
+      expect(stroke.positions, shape);
+      expect(stroke.pressures, hasLength(shape.length));
+      expect(stroke.pressures!.first, closeTo(0.4, 1e-9));
+
+      final StrokeAction trackpadStroke = StrokeAction(
+        action: ActionType.brush,
+        positions: <Offset>[Offset.zero, const Offset(10, 0)],
+        brush: MyBrush(color: _red, size: 4),
+        pressures: <double>[],
+      );
+      layer.actionStack.add(trackpadStroke);
+      expect(layer.replaceActiveStrokePoints(shape), isTrue);
+      expect(trackpadStroke.pressures, isEmpty, reason: 'no samples to even out');
+      layer.dispose();
+    });
+
+    test('drops freehand points already folded into the live baseline', () async {
+      final LayerProvider layer = await longStrokeLayer();
+      await _renderForDisplay(layer);
+      await settleFold();
+      expect((await _renderForDisplay(layer)).red, closeTo(_fullRed, _channelTolerance));
+
+      layer.replaceActiveStrokePoints(const <Offset>[Offset(0, 4), Offset(64, 4)]);
+      expect((await _renderForDisplay(layer)).red, lessThan(_channelTolerance));
+
+      layer.isUserDrawing = false;
+      _penUp(layer);
+      await _waitForDisplayCache(layer);
+      expect((await _renderForDisplay(layer)).red, lessThan(_channelTolerance));
+      layer.dispose();
+    });
+
+    test('discards a live fold that was rendering the freehand points', () async {
+      final LayerProvider layer = await longStrokeLayer();
+      triggerLiveFold(layer);
+      layer.replaceActiveStrokePoints(const <Offset>[Offset(0, 4), Offset(64, 4)]);
+      await settleFold();
+
+      expect((await _renderForDisplay(layer)).red, lessThan(_channelTolerance));
+      layer.isUserDrawing = false;
+      layer.clearStrokePreview();
+      layer.dispose();
+    });
+  });
 }
 
 /// Display-cache scale equal to native resolution, so a folded baseline is
@@ -266,3 +368,6 @@ Future<Uint8List> _renderViewport(LayerProvider layer) async {
   out.dispose();
   return bytes!.buffer.asUint8List();
 }
+
+/// Points in the long stroke: past [AppInteraction.strokePreviewFoldThreshold].
+const int _longStrokePoints = 100;

@@ -188,6 +188,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     appProvider.endTolerancePointerLock();
     _clearToleranceDragAnchor();
     appProvider.cancelPixelBrushStroke();
+    _endDrawingAssist();
     _releaseActivePointer();
   }
 
@@ -210,7 +211,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     final _ToolGesture? gesture = _activePointerId == event.pointer ? _activeGesture : null;
     appProvider.layers.selectedLayer.isUserDrawing = false;
     if (event is PointerUpEvent) {
-      gesture?.lift(appProvider);
+      gesture?.lift(this, appProvider);
     }
     // Pair with beginStrokePreview: fold the finished stroke into the display
     // projection, or release the frozen baseline (no-op for tools that never
@@ -386,6 +387,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   ) {
     _activePointerId = event.pointer;
     _activeGesture = gesture;
+    _beginDrawingAssist(adjustedPosition);
     return gesture.start(this, appProvider, event, adjustedPosition);
   }
 

@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:fpaint/l10n/app_localizations_en.dart';
 import 'package:fpaint/l10n/app_localizations_es.dart';
 import 'package:fpaint/l10n/app_localizations_fr.dart';
@@ -78,17 +76,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -670,6 +665,18 @@ abstract class AppLocalizations {
   /// **'Fill Color'**
   String get fillColor;
 
+  /// No description provided for @fingerTapGesturesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On a touchscreen, tap with two fingers to undo and with three fingers to redo. Touch and hold opens the quick menu.'**
+  String get fingerTapGesturesSubtitle;
+
+  /// No description provided for @fingerTapGesturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finger tap gestures'**
+  String get fingerTapGesturesTitle;
+
   /// No description provided for @flipHorizontalTooltip.
   ///
   /// In en, this message translates to:
@@ -711,6 +718,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From Clipboard'**
   String get fromClipboard;
+
+  /// No description provided for @gestureRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get gestureRedo;
+
+  /// No description provided for @gestureUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get gestureUndo;
 
   /// No description provided for @githubRepo.
   ///
@@ -1144,6 +1163,18 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
+  /// No description provided for @quickShapeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause at the end of a stroke to turn it into a clean line, arc, ellipse, rectangle or polygon.'**
+  String get quickShapeSubtitle;
+
+  /// No description provided for @quickShapeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap shapes on hold'**
+  String get quickShapeTitle;
+
   /// No description provided for @quitWithoutSaving.
   ///
   /// In en, this message translates to:
@@ -1234,6 +1265,30 @@ abstract class AppLocalizations {
   /// **'Settings...'**
   String get settings;
 
+  /// No description provided for @shapeArc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc'**
+  String get shapeArc;
+
+  /// No description provided for @shapeEllipse.
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse'**
+  String get shapeEllipse;
+
+  /// No description provided for @shapePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get shapePolygon;
+
+  /// No description provided for @shapePolyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Polyline'**
+  String get shapePolyline;
+
   /// No description provided for @sidePanelLayersSection.
   ///
   /// In en, this message translates to:
@@ -1251,6 +1306,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start new...'**
   String get startOverTooltip;
+
+  /// No description provided for @strokeStabilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabilizer'**
+  String get strokeStabilizer;
 
   /// No description provided for @textAlignCenter.
   ///

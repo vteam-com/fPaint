@@ -72,6 +72,46 @@ extension LayerStrokeFold on LayerProvider {
     onThumbnailChanged();
   }
 
+  /// Rewrites the in-progress stroke's points as [points] (a QuickShape snap)
+  /// and returns whether the last action was a stroke that could be rewritten.
+  ///
+  /// The action instance is kept and edited in place: its undo record
+  /// re-appends that very instance on redo, so a replacement would redo the
+  /// freehand original. Pressure samples collapse to the stroke's mean so a
+  /// pressure brush draws the shape at an even width. The live preview restarts
+  /// from the stroke-start baseline, because a mid-stroke fold may already
+  /// have baked some of the freehand points into it.
+  bool replaceActiveStrokePoints(List<Offset> points) {
+    if (actionStack.lastOrNull case final StrokeAction stroke) {
+      final List<double>? pressures = stroke.pressures;
+      if (pressures != null && pressures.isNotEmpty) {
+        final double mean = pressures.reduce((double a, double b) => a + b) / pressures.length;
+        pressures
+          ..clear()
+          ..addAll(List<double>.filled(points.length, mean));
+      }
+      stroke.positions
+        ..clear()
+        ..addAll(points);
+      _restartLiveStrokeFold();
+      return true;
+    }
+    return false;
+  }
+
+  /// Rewinds the live stroke fold to the stroke-start baseline and voids any
+  /// fold in flight.
+  void _restartLiveStrokeFold() {
+    _strokeFoldEpoch++;
+    final ui.Image? origin = _strokeBaselineDisplayOrigin;
+    if (origin != null && !identical(_strokeBaselineDisplay, origin)) {
+      _strokeBaselineDisplay?.dispose();
+      _strokeBaselineDisplay = origin;
+    }
+    _strokeFoldedActionIndex = _strokeBaselineActionCount;
+    _strokeFoldedPointCount = AppMath.zero;
+  }
+
   /// Draws the in-progress actions/segments not yet folded into the baseline,
   /// starting at ([_strokeFoldedActionIndex], [_strokeFoldedPointCount]).
   void _renderInProgressTail(ui.Canvas canvas) {
@@ -203,6 +243,7 @@ extension LayerStrokeFold on LayerProvider {
     required int targetPoint,
   }) async {
     _liveStrokeFoldInFlight = true;
+    final int epoch = _strokeFoldEpoch;
     final ui.Image folded;
     try {
       folded = await renderCanvasImage(
@@ -224,6 +265,7 @@ extension LayerStrokeFold on LayerProvider {
     }
     final bool stillCurrent =
         isUserDrawing &&
+        epoch == _strokeFoldEpoch &&
         identical(_strokeBaselineDisplay, baseline) &&
         _strokeFoldedActionIndex == fromIndex &&
         _strokeFoldedPointCount == fromPoint &&
