@@ -8993,7 +8993,7 @@
   <path d="M 695.0,583.0 L 707.0,576.0 Q 710.0,576.0 710.0,579.0 L 710.0,587.0 Q 710.0,590.0 707.0,590.0 Z" fill="#3b82f6"/>
   <text x="705.32" y="584.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. views/shell_top_bar.dart</title></g><text x="508.0" y="588.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">shell_top_bar_responsive_groups.dart</text>
 <g class="folderTitleLayer">
-<text x="496.0" y="105.0" class="layerTitle">fpaint v2.2.2+4</text>
+<text x="496.0" y="105.0" class="layerTitle">fpaint v2.3.0+5</text>
 <text x="516.0" y="157.0" class="layerTitle">  ...</text>
 <text x="516.0" y="9733.0" class="layerTitle">  l10n</text>
 <text x="516.0" y="279.0" class="layerTitle">  recovery</text>

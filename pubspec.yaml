@@ -25,7 +25,7 @@ repository: https://github.com/vteam-com/fPaint
 homepage: https://github.com/vteam-com/fPaint
 issue_tracker: https://github.com/vteam-com/fPaint/issues
 
-version: 2.2.2+4
+version: 2.3.0+5
 
 environment:
   sdk: ">=3.14.0"

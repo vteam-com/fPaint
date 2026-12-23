@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0] - 2026-12-23
+
+### Change
+
+- Add drawing assists: stroke stabilizer, snap shapes on hold, finger-tap undo/redo
+
 ## [2.2.2] - 2026-12-21
 
 ### Change
