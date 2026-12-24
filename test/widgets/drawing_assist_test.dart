@@ -135,7 +135,7 @@ void main() {
   });
 
   group('QuickShape', () {
-    testWidgets('resting at the end of a stroke snaps it to a line, undoably', (WidgetTester tester) async {
+    testWidgets('resting at the end of a stroke snaps it to a line, undoable', (WidgetTester tester) async {
       appProvider.selectedTool = ToolKind.pencil;
       final Offset start = await pumpCanvas(tester);
 
