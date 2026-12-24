@@ -4,6 +4,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.1+6] - 2026-12-24
+
+### Change
+
+- Publish fPaint as a single pub.dev package
+- Fix "undoably" typo in drawing_assist_test.dart and add peucker, sxx, sxy, syy, and touchscreen to .vscode/settings.json
+- Extract freehand StreamLine and QuickShape into FreehandAssistSession and gesture confirmations into GestureFeedbackController and GestureFeedbackBanner
+
 ## [2.3.0+5] - 2026-12-23
 
 ### Change
