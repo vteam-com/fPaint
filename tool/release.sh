@@ -1,9 +1,10 @@
 #!/bin/bash
 # Releases fPaint: sets the new version in pubspec.yaml, adds the release to
 # CHANGELOG.md (one line per commit since the last release), runs
-# tool/check.sh, then commits, tags and pushes. The pushed tag starts the
-# Release workflow, which builds macOS, Windows and Linux and publishes them
-# as the latest GitHub Release; running apps then offer the update.
+# tool/check.sh, then commits, tags, pushes and publishes the package to
+# pub.dev. The pushed tag starts the Release workflow, which builds macOS,
+# Windows and Linux and publishes them as the latest GitHub Release; running
+# apps then offer the update.
 #
 # Usage: tool/release.sh <major|minor|patch|X.Y.Z>
 #   patch  2.1.3 -> 2.1.4      minor  2.1.3 -> 2.2.0
@@ -12,6 +13,11 @@
 #
 # Before answering y, you can edit the proposed entry: answer e to open it in
 # $EDITOR (vi by default), e.g. to sort lines under ### Add / Change / Fix.
+#
+# Publishing needs a pub.dev login (dart pub login) as an uploader of fpaint,
+# e.g. an admin of its vteam.com publisher. A pub.dev version can never be
+# replaced or deleted, so the package is validated before anything changes
+# and published only once the release is pushed.
 
 set -euo pipefail
 
@@ -26,6 +32,9 @@ VERSION_FILE="lib/models/version.dart"
 GENERATED=(coverage fcheck_files.svg fcheck_folders.svg fcheck_loc.svg fcheck_packages.svg test/output "$VERSION_FILE")
 # The commits that only set a version, left out of the changelog
 RELEASE_COMMIT='^Release v'
+PACKAGE="fpaint"
+# Where pub.dev lists the package's published versions
+PUB_PACKAGE_API="https://pub.dev/api/packages/$PACKAGE"
 
 fail() {
 	echo "Release stopped: $*" >&2
@@ -85,6 +94,24 @@ git merge-base --is-ancestor "$REMOTE/$RELEASE_BRANCH" HEAD ||
 	fail "$tag is already released on $REMOTE"
 stale_tag="$(git log -1 --format='%h %s' "refs/tags/$tag" 2>/dev/null || true)"
 
+# --- pub.dev accepts the package ---------------------------------------------
+# A 404 means the package was never published; any other failure stops
+pub_response="$(curl -s -w '\n%{http_code}' "$PUB_PACKAGE_API" || true)"
+pub_status="${pub_response##*$'\n'}"
+case "$pub_status" in
+	200)
+		! grep -q "\"version\":\"$version+$build\"" <<<"$pub_response" ||
+			fail "$PACKAGE $version+$build is already on pub.dev"
+		;;
+	404) ;;
+	*) fail "pub.dev did not answer ($pub_status) for $PUB_PACKAGE_API" ;;
+esac
+# Validated while the tree is clean: pub warns about modified files, and any
+# warning fails the dry run
+echo "--- Validating the package for pub.dev"
+flutter pub publish --dry-run >/dev/null 2>&1 ||
+	fail "pub.dev would reject or warn about $PACKAGE: run flutter pub publish --dry-run"
+
 # --- The changelog ----------------------------------------------------------
 # Since the previous release's tag; before the first tagged release, since the
 # commit that last set pubspec's version
@@ -112,7 +139,7 @@ while true; do
 	printf '\n%s\n\n' "$section"
 	[ -z "$stale_tag" ] ||
 		echo "Tag $tag, never pushed, moves from $stale_tag to this release"
-	printf 'Release %s -> %s+%s with this %s entry, tagged %s? [y/N/e=edit] ' \
+	printf 'Release %s -> %s+%s with this %s entry, tagged %s and published to pub.dev? [y/N/e=edit] ' \
 		"$current" "$version" "$build" "$CHANGELOG" "$tag"
 	read -r answer
 	case "$answer" in
@@ -165,5 +192,13 @@ git tag --force -a "$tag" -m "fPaint $version" >/dev/null
 git push --atomic "$REMOTE" "$RELEASE_BRANCH" "$tag" ||
 	fail "push failed; $tag is committed and tagged here, retry with: git push --atomic $REMOTE $RELEASE_BRANCH $tag"
 
+# --- Publish to pub.dev ------------------------------------------------------
+# From the pushed release commit; --force answers pub's own confirmation, given
+# above
+echo "--- Publishing $PACKAGE $version+$build to pub.dev"
+flutter pub publish --force ||
+	fail "$tag is pushed but not on pub.dev; retry from this commit with: flutter pub publish --force"
+
 echo "Released $tag: the Release workflow now builds and publishes it"
 echo "https://github.com/vteam-com/fPaint/actions/workflows/release.yml"
+echo "Published https://pub.dev/packages/$PACKAGE/versions/$version+$build"
