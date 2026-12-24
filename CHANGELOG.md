@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.2+7] - 2026-12-24
+
+### Change
+
+- Add the fpaint.dart entry library for embedding apps
+
 ## [2.3.1+6] - 2026-12-24
 
 ### Change
