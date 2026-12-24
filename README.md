@@ -17,7 +17,7 @@ flutter pub add fpaint
 ```
 
 [example/main.dart](example/main.dart) runs the editor as an app. To embed it,
-place its `MainScreen` (`package:fpaint/views/main_screen.dart`) inside its
+import `package:fpaint/fpaint.dart` and place its `MainScreen` inside its
 providers, as `lib/main.dart` does.
 
 ## 🎯 Our Mission
