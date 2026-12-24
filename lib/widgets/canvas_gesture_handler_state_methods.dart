@@ -188,8 +188,9 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     appProvider.endTolerancePointerLock();
     _clearToleranceDragAnchor();
     appProvider.cancelPixelBrushStroke();
-    // Idempotent: a no-op unless a freehand stroke left assist state behind.
-    _freehandAssist.end();
+    // Null-aware: never builds the session, as this runs after an awaited
+    // stroke end, possibly once unmounted; no session means nothing to end.
+    _freehandAssistSession?.end();
     _releaseActivePointer();
   }
 

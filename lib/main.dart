@@ -5,6 +5,7 @@ import 'package:fpaint/files/draft_recovery_encoder.dart';
 import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/files/save.dart';
+import 'package:fpaint/helpers/app_font_loader.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -75,6 +76,7 @@ String? dequeueQueuedPlatformFile() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initLogging();
+  await registerAppFont();
 
   mainApp = MyApp();
   await mainApp.draftRecoveryController.initialize();

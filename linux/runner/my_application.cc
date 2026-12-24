@@ -14,7 +14,7 @@
 // freedesktop.org defines for them, relative to the directory the executable runs
 // from: `share/icons/hicolor/<size>/apps/<application ID>.png` and
 // `share/applications/<application ID>.desktop`. The icon is the image every
-// platform uses (see `packages/fpaint_assets/assets/app_icon.png`), shipped in
+// platform uses (see `lib/assets/app_icon.png`), shipped in
 // its natural size and scaled down by whichever desktop environment displays it.
 static const char kShareDirectory[] = "share";
 static const char kIconsDirectory[] = "icons";

@@ -6,6 +6,20 @@
 
 Built with Flutter for cross-platform excellence, fPaint empowers artists, designers, and creators with powerful raster graphics tools across iOS, Android, macOS, Windows, Linux, and Web from a single codebase.
 
+## 📦 Use fPaint in your Flutter app
+
+fPaint ships two ways: as the standalone app, and as the
+[`fpaint`](https://pub.dev/packages/fpaint) package for Flutter apps that embed
+its editor.
+
+```sh
+flutter pub add fpaint
+```
+
+[example/main.dart](example/main.dart) runs the editor as an app. To embed it,
+place its `MainScreen` (`package:fpaint/views/main_screen.dart`) inside its
+providers, as `lib/main.dart` does.
+
 ## 🎯 Our Mission
 
 To create a **free alternative to expensive commercial graphics software** through community collaboration. We believe great tools should be accessible to everyone, and Flutter's cross-platform capabilities make this vision possible.

@@ -1,0 +1,94 @@
+# Auto-generated agent skills (VS Code extensions)
+.agents/
+.claude/skills/
+.windsurf/skills/
+.continue/skills/
+skills-lock.json
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+.firebase/*
+coverage_report/
+coverage/html/*
+coverage/lcov_integration.info
+coverage/merged_lcov.info
+
+# Generated unit-test frame staging artifacts
+test/output/screenshots/video_frames/
+
+# App Store Connect API keys (never commit)
+*.p8
+
+# ---------------------------------------------------------------------------
+# pub.dev package: pub reads this file instead of .gitignore, so everything
+# above is repeated from it. Below, what the app repository holds but the
+# published package doesn't need.
+# ---------------------------------------------------------------------------
+
+# Platform runners and store listings of the standalone app: an app using the
+# package brings its own.
+/android/
+/ios/
+/linux/
+/macos/
+/web/
+/windows/
+/store/
+
+# Repository tooling, CI, generated reports and scratch files.
+/.github/
+/.vscode/
+/tool/
+/scenarios/
+/coverage/
+/test/output/
+/fcheck_*.svg
+/firebase.json
+/devtools_options.yaml
+/test.tif
+/AGENTS.md
+/RULES.md
+/UX.md

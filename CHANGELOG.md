@@ -4,7 +4,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.3.0] - 2026-12-23
+## [2.3.0+5] - 2026-12-23
 
 ### Change
 

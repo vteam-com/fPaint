@@ -34,7 +34,6 @@ const Map<String, String> dependencyVersions = <String, String>{
   'flutter_test': '0.0.0',
   'flutter_web_plugins': '0.0.0',
   'flutter': '0.0.0',
-  'fpaint_assets': '1.9.0',
   'hooks': '2.2.0',
   'http_parser': '4.1.3',
   'http': '1.7.0',

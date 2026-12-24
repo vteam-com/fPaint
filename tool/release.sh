@@ -100,7 +100,9 @@ git merge-base --is-ancestor "$since" HEAD ||
 changes="$(git log --no-merges --format='%s' "$since..HEAD" |
 	{ grep -v "$RELEASE_COMMIT" || true; } | markdown_text | sed 's/^/- /')"
 [ -n "$changes" ] || fail "nothing to release: no commits since $since"
-section="## [$version] - $(date +%Y-%m-%d)
+# The heading names the full version, build included, as pub.dev checks the
+# changelog mentions the version it publishes.
+section="## [$version+$build] - $(date +%Y-%m-%d)
 
 ### Change
 

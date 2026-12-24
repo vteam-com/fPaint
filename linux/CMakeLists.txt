@@ -16,7 +16,7 @@ set(APPLICATION_ID "com.vteam.fpaint")
 
 # The icon theme directory the application icon is installed in, which names the
 # pixel size of the bundled image
-# (`packages/fpaint_assets/assets/app_icon.png`). The runner receives it as
+# (`lib/assets/app_icon.png`). The runner receives it as
 # APPLICATION_ICON_SIZE_DIRECTORY so that the icon it publishes for the user
 # lands in the same directory as the installed one.
 set(APPLICATION_ICON_SIZE_DIRECTORY "512x512")
@@ -141,7 +141,7 @@ endif()
 
 # The application icon, shared with the other platforms.
 set(APPLICATION_ICON_FILE
-  "${CMAKE_CURRENT_SOURCE_DIR}/../packages/fpaint_assets/assets/app_icon.png")
+  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/assets/app_icon.png")
 
 # The desktop entry carries file type associations, and the icon and name a
 # desktop environment shows for a window, so the entry and the icon are installed

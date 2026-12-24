@@ -237,13 +237,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  fpaint_assets:
-    dependency: "direct main"
-    description:
-      path: "packages/fpaint_assets"
-      relative: true
-    source: path
-    version: "1.9.0"
   hooks:
     dependency: transitive
     description:

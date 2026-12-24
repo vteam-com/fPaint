@@ -233,12 +233,14 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # The CHANGELOG section tool/release.sh wrote for this version
+      # The CHANGELOG section tool/release.sh wrote for this version: its
+      # heading names the version with its build, `## [2.3.0+5]`, older ones
+      # the version alone, `## [2.3.0]`
       - name: Release notes
         run: |
           version="${GITHUB_REF_NAME#v}"
-          awk -v heading="## [$version]" '
-            index($0, heading) == 1 { found = 1; next }
+          awk -v plain="## [$version]" -v built="## [$version+" '
+            index($0, plain) == 1 || index($0, built) == 1 { found = 1; next }
             found && /^## / { exit }
             found { print }
           ' CHANGELOG.md >"$RUNNER_TEMP/notes.md"

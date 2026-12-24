@@ -63,9 +63,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   int _activePointerId = -1;
   final List<int> _activePointers = <int>[];
 
-  /// The drawing-assist settings, resolved once from the app's preferences.
-  late final DrawingAssistSettings _assistSettings = AppProvider.of(context).preferences;
-
   /// Screen-space anchor of a hold-modifiers-and-drag brush resize. Non-null
   /// only while that gesture is active; horizontal distance from here drives the
   /// live size.
@@ -171,6 +168,11 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
       ],
     );
   }
+
+  /// The drawing-assist settings: the scoped [AppPreferences] the Settings
+  /// page writes to, read at each use, never a copy that an embedding app's
+  /// own [AppProvider] preferences could hold apart from it.
+  DrawingAssistSettings get _assistSettings => AppPreferences.of(context);
 
   /// The pointer listener that turns raw input into canvas gestures, wrapped
   /// in the tool cursor.
