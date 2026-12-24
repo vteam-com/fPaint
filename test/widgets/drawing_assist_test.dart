@@ -113,6 +113,27 @@ void main() {
     });
   });
 
+  testWidgets('the pen eraser end is stabilized and catches up too', (WidgetTester tester) async {
+    await preferences.setStreamLine(AppDrawingAssist.streamLineMax);
+    appProvider.selectedTool = ToolKind.brush;
+    final Offset start = await pumpCanvas(tester);
+
+    final TestGesture gesture = await tester.startGesture(
+      start,
+      kind: PointerDeviceKind.invertedStylus,
+      buttons: kStylusContact | kSecondaryStylusButton,
+    );
+    await gesture.moveTo(start + const Offset(6, 0));
+    expect(lastStroke().positions, hasLength(2), reason: 'jitter inside the string is held back');
+    await gesture.moveTo(start + const Offset(160, 0));
+    await gesture.up();
+    await settle(tester);
+
+    final StrokeAction stroke = lastStroke();
+    expect(stroke.action, ActionType.eraser);
+    expect((stroke.positions.last - appProvider.toCanvas(start + const Offset(160, 0))).distance, lessThan(0.001));
+  });
+
   group('QuickShape', () {
     testWidgets('resting at the end of a stroke snaps it to a line, undoably', (WidgetTester tester) async {
       appProvider.selectedTool = ToolKind.pencil;

@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:fpaint/constants/constants.dart';
 
 /// Recognizes Procreate-style multi-finger taps (two fingers = undo, three =
@@ -11,13 +10,8 @@ import 'package:fpaint/constants/constants.dart';
 /// no finger travelled past [AppDrawingAssist.fingerTapSlop] (so a pinch or
 /// pan never fires), and at least two fingers were down together.
 ///
-/// Touchscreens only: a Mac trackpad never reports finger touches to apps (its
-/// two-finger tap arrives as a right-click, which opens the quick menu).
+/// Touchscreens only; see `supportsFingerTapGestures` for where that applies.
 class MultiFingerTapDetector {
-  /// Whether this platform can have a touchscreen for finger taps. Macs have
-  /// none; the web build may run on a tablet.
-  static bool get isAvailable => kIsWeb || defaultTargetPlatform != TargetPlatform.macOS;
-
   final Map<int, Offset> _downPositions = <int, Offset>{};
   Duration? _startedAt;
   int _maxFingers = 0;

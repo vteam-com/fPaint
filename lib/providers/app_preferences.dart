@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/drawing_assist_settings.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
@@ -9,7 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Manages the application's persistent settings using SharedPreferences.
-class AppPreferences extends ChangeNotifier {
+class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   AppPreferences() {
     unawaited(_loadInitialPreferences());
   }
@@ -110,13 +111,13 @@ class AppPreferences extends ChangeNotifier {
   /// Gets whether Brush strokes follow Force Touch trackpad pressure (macOS).
   bool get trackpadPressure => _trackpadPressure;
 
-  /// Gets the StreamLine stroke-stabilization amount (0 = off, 1 = full).
+  @override
   double get streamLine => _streamLine;
 
-  /// Gets whether holding at the end of a stroke snaps it to a clean shape.
+  @override
   bool get quickShape => _quickShape;
 
-  /// Gets whether a two-finger tap undoes and a three-finger tap redoes.
+  @override
   bool get fingerTapGestures => _fingerTapGestures;
 
   /// Gets the preferred app language code.

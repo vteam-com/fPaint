@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/helpers/multi_finger_tap_detector.dart';
+import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
@@ -87,7 +87,7 @@ class _SettingsPageState extends State<SettingsPage> {
             value: appPreferences.quickShape,
             onChanged: appPreferences.setQuickShape,
           ),
-          if (MultiFingerTapDetector.isAvailable) ...<Widget>[
+          if (supportsFingerTapGestures) ...<Widget>[
             const AppDivider(),
             AppSwitchListTile(
               key: Keys.settingsFingerTapGesturesSwitch,

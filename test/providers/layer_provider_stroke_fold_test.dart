@@ -295,6 +295,15 @@ void main() {
       layer.actionStack.add(trackpadStroke);
       expect(layer.replaceActiveStrokePoints(shape), isTrue);
       expect(trackpadStroke.pressures, isEmpty, reason: 'no samples to even out');
+
+      final StrokeAction rectangle = StrokeAction(
+        action: ActionType.rectangle,
+        positions: <Offset>[Offset.zero, const Offset(10, 10)],
+        brush: MyBrush(color: _red, size: 4),
+      );
+      layer.actionStack.add(rectangle);
+      expect(layer.replaceActiveStrokePoints(shape), isFalse, reason: 'corner points are not a path');
+      expect(rectangle.positions, <Offset>[Offset.zero, const Offset(10, 10)]);
       layer.dispose();
     });
 

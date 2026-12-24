@@ -7,11 +7,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/drawing_assist_settings.dart';
+import 'package:fpaint/helpers/freehand_assist_session.dart';
 import 'package:fpaint/helpers/multi_finger_tap_detector.dart';
 import 'package:fpaint/helpers/quick_menu_geometry.dart';
 import 'package:fpaint/helpers/quick_shape.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
-import 'package:fpaint/helpers/stroke_stabilizer.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
@@ -26,11 +27,12 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/gesture_feedback_controller.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/gesture_feedback_banner.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/material_free.dart';
-import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/text_editor_dialog.dart';
 
 part 'canvas_gesture_handler_drawing_assist.dart';
@@ -61,6 +63,9 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   int _activePointerId = -1;
   final List<int> _activePointers = <int>[];
 
+  /// The drawing-assist settings, resolved once from the app's preferences.
+  late final DrawingAssistSettings _assistSettings = AppProvider.of(context).preferences;
+
   /// Screen-space anchor of a hold-modifiers-and-drag brush resize. Non-null
   /// only while that gesture is active; horizontal distance from here drives the
   /// live size.
@@ -73,21 +78,18 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   /// Recognizes two-finger (undo) and three-finger (redo) taps.
   final MultiFingerTapDetector _fingerTaps = MultiFingerTapDetector();
 
-  /// The transient banner text confirming an assist ("Undo", "Ellipse").
-  final ValueNotifier<String?> _gestureFeedback = ValueNotifier<String?>(null);
+  /// StreamLine and QuickShape for the active freehand stroke, created on
+  /// first pointer use (see [_freehandAssist]).
+  FreehandAssistSession? _freehandAssistSession;
 
-  /// Hides the gesture banner once it has lingered.
-  Timer? _gestureFeedbackTimer;
+  /// The banner confirming an assist ("Undo", "Ellipse").
+  final GestureFeedbackController _gestureFeedback = GestureFeedbackController();
 
   /// Whether the current gesture's twist has cleared the dead zone.
   bool _hasGestureTwistEngaged = false;
 
   /// Whether the active right-drag rotates the view rather than panning it.
   bool _isMouseRotateDrag = false;
-
-  /// Whether the active stroke already snapped to a shape; later moves are
-  /// ignored so the clean shape stays clean.
-  bool _isQuickShapeSnapped = false;
   Offset? _lastMultiTouchFocalPoint;
   double _lastScaleDistance = 0.0;
   Offset? _lastSelectionTapCanvasPosition;
@@ -121,22 +123,12 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   /// Pointer that opened the quick menu and is still down, or -1 for none.
   int _quickMenuPointer = -1;
 
-  /// Screen position the QuickShape hold is measured from.
-  Offset? _quickShapeHoldAnchor;
-
-  /// Fires when the pointer has rested at the end of a stroke long enough to
-  /// snap it to a shape.
-  Timer? _quickShapeHoldTimer;
-
   /// Fades out the live angle readout once twisting stops.
   Timer? _rotationHudTimer;
 
   /// Where the current right-button press went down; null once it has moved
   /// far enough to be a pan rather than a click.
   Offset? _secondaryPressPosition;
-
-  /// StreamLine stabilizer for the active freehand stroke.
-  final StrokeStabilizer _strokeStabilizer = StrokeStabilizer();
 
   /// Canvas-space sample anchor re-sampled / re-previewed on every drag step.
   Offset? _toleranceDragAnchorCanvas;
@@ -158,8 +150,9 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   void dispose() {
     _rotationHudTimer?.cancel();
     _quickMenuHoldTimer?.cancel();
-    _quickShapeHoldTimer?.cancel();
-    _gestureFeedbackTimer?.cancel();
+    // Never created if the canvas was never touched; creating it here would
+    // look up an inherited provider from a deactivated element.
+    _freehandAssistSession?.dispose();
     _gestureFeedback.dispose();
     super.dispose();
   }
@@ -470,6 +463,13 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
     }
     return appProvider.isWandSelectionActive ? SystemMouseCursors.precise : MouseCursor.defer;
   }
+
+  /// The freehand assist session, created on first use while the element is
+  /// active (its settings come from an inherited provider).
+  FreehandAssistSession get _freehandAssist => _freehandAssistSession ??= FreehandAssistSession(
+    settings: _assistSettings,
+    onHold: _onQuickShapeHold,
+  );
 
   /// Collapses high-frequency input samples into one canvas rebuild per frame.
   void _scheduleViewportRepaint(AppProvider appProvider) {

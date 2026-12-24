@@ -4,7 +4,7 @@
 
 const Map<String, String> dependencyVersions = <String, String>{
   'android_file_picker': '2.4.1',
-  'archive': '4.7.1',
+  'archive': '4.8.0',
   'args': '2.7.0',
   'async': '2.13.1',
   'boolean_selector': '2.1.2',
@@ -38,7 +38,7 @@ const Map<String, String> dependencyVersions = <String, String>{
   'hooks': '2.2.0',
   'http_parser': '4.1.3',
   'http': '1.7.0',
-  'image': '4.13.1',
+  'image': '4.14.0',
   'imclipboard': '0.3.3',
   'imcodec': '0.5.10',
   'intl': '0.20.3',
@@ -98,7 +98,7 @@ const Map<String, String> dependencyVersions = <String, String>{
   'url_launcher_windows': '3.1.7',
   'url_launcher': '6.3.3',
   'vector_graphics_codec': '1.2.0',
-  'vector_graphics_compiler': '1.3.9',
+  'vector_graphics_compiler': '1.3.10',
   'vector_graphics': '1.3.2',
   'vector_math': '2.4.4',
   'vm_service': '15.4.0',
@@ -106,7 +106,7 @@ const Map<String, String> dependencyVersions = <String, String>{
   'win32': '6.4.0',
   'windows_file_picker': '2.2.0',
   'xdg_directories': '1.1.0',
-  'xml': '7.0.1',
+  'xml': '7.2.0',
   'yaml': '3.1.4',
   'zcodec': '0.2.6',
 };

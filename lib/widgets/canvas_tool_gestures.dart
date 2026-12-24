@@ -130,18 +130,33 @@ abstract class _StrokeGesture extends _LayerEditGesture {
   List<double>? pressuresFor(_CanvasGestureHandlerState _, PointerDownEvent _) => null;
 }
 
-/// A freehand stroke routed through the drawing assists: each move passes the
-/// StreamLine stabilizer (and arms the QuickShape hold) before it extends the
-/// stroke, and the lift catches the stroke up to the pointer.
+/// A freehand stroke routed through the drawing assists: it starts the
+/// [FreehandAssistSession], passes each move through StreamLine (which also
+/// arms the QuickShape hold) before extending the stroke, and catches the
+/// stroke up to the pointer on lift. Only freehand tools set the session up.
 mixin _FreehandAssist on _ToolGesture {
-  /// Extends the stroke to [canvasPosition]; [event] is the move that produced
-  /// it, or null for the lift catch-up.
+  /// Extends the stroke to [canvasPosition] with [pressure] (null repeats the
+  /// stroke's last pressure sample, or records none).
   void appendPoint(
     _CanvasGestureHandlerState handler,
     AppProvider app,
     Offset canvasPosition,
-    PointerEvent? event,
+    double? pressure,
   );
+
+  /// The pressure a move contributes; null for strokes that record none.
+  double? samplePressure(_CanvasGestureHandlerState _, PointerEvent _) => null;
+
+  @override
+  FutureOr<void> start(
+    _CanvasGestureHandlerState handler,
+    AppProvider app,
+    PointerDownEvent event,
+    Offset canvasPosition,
+  ) {
+    handler._freehandAssist.begin(canvasPosition);
+    return super.start(handler, app, event, canvasPosition);
+  }
 
   @override
   void move(
@@ -151,15 +166,19 @@ mixin _FreehandAssist on _ToolGesture {
     Offset canvasPosition,
   ) {
     handler._updateDrawingToolPreview(app, event.localPosition);
-    final Offset? point = handler._assistFreehandPoint(app, canvasPosition, event.localPosition);
+    final Offset? point = handler._freehandAssist.follow(
+      canvasPosition: canvasPosition,
+      screenPosition: event.localPosition,
+      scale: app.layers.scale,
+    );
     if (point != null) {
-      appendPoint(handler, app, point, event);
+      appendPoint(handler, app, point, samplePressure(handler, event));
     }
   }
 
   @override
   void lift(_CanvasGestureHandlerState handler, AppProvider app) {
-    final Offset? catchUp = handler._finishFreehandAssist();
+    final Offset? catchUp = handler._freehandAssist.finish();
     if (catchUp != null) {
       appendPoint(handler, app, catchUp, null);
     }
@@ -175,7 +194,7 @@ class _PolylineGesture extends _StrokeGesture with _FreehandAssist {
     _CanvasGestureHandlerState handler,
     AppProvider app,
     Offset canvasPosition,
-    PointerEvent? event,
+    double? pressure,
   ) {
     if (app.crossLayerEraser.isActive) {
       app.extendCrossLayerEraserStroke(canvasPosition);
@@ -202,20 +221,18 @@ class _PressureStrokeGesture extends _StrokeGesture with _FreehandAssist {
     return usesTrackpadPressure(event, enabled: trackpadPressureEnabled) ? <double>[] : null;
   }
 
-  /// The lift catch-up has no event, so it repeats the last pressure sample.
+  @override
+  double? samplePressure(_CanvasGestureHandlerState handler, PointerEvent event) =>
+      brushPointerPressure(event, trackpadPressureEnabled: handler._trackpadPressureEnabled);
+
   @override
   void appendPoint(
     _CanvasGestureHandlerState handler,
     AppProvider app,
     Offset canvasPosition,
-    PointerEvent? event,
+    double? pressure,
   ) {
-    app.layers.selectedLayer.lastActionAppendPosition(
-      position: canvasPosition,
-      pressure: event == null
-          ? null
-          : brushPointerPressure(event, trackpadPressureEnabled: handler._trackpadPressureEnabled),
-    );
+    app.layers.selectedLayer.lastActionAppendPosition(position: canvasPosition, pressure: pressure);
     app.layers.repaintCanvas();
   }
 
@@ -414,8 +431,28 @@ class _SelectionGesture extends _ToolGesture {
 /// The Surface pen's eraser end: always erases, whatever tool is armed, and
 /// never touches the persisted tool (which would disturb an armed effect,
 /// eyedropper or wand selection).
-class _PenEraserGesture extends _ToolGesture with _FreehandAssist {
+class _PenEraserGesture extends _PenEraserStart with _FreehandAssist {
   const _PenEraserGesture();
+
+  @override
+  void appendPoint(
+    _CanvasGestureHandlerState handler,
+    AppProvider app,
+    Offset canvasPosition,
+    double? pressure,
+  ) {
+    if (app.crossLayerEraser.isActive) {
+      app.extendCrossLayerEraserStroke(canvasPosition);
+      return;
+    }
+    handler._appendPenEraserStrokeLine(app, canvasPosition);
+  }
+}
+
+/// Starts the pen-eraser stroke; [_PenEraserGesture] layers the freehand
+/// assists over it.
+abstract class _PenEraserStart extends _ToolGesture {
+  const _PenEraserStart();
 
   @override
   void start(
@@ -434,19 +471,5 @@ class _PenEraserGesture extends _ToolGesture with _FreehandAssist {
       return;
     }
     handler._beginStroke(app, ActionType.eraser, canvasPosition);
-  }
-
-  @override
-  void appendPoint(
-    _CanvasGestureHandlerState handler,
-    AppProvider app,
-    Offset canvasPosition,
-    PointerEvent? event,
-  ) {
-    if (app.crossLayerEraser.isActive) {
-      app.extendCrossLayerEraserStroke(canvasPosition);
-      return;
-    }
-    handler._appendPenEraserStrokeLine(app, canvasPosition);
   }
 }

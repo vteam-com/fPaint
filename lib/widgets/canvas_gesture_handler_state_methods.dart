@@ -188,7 +188,8 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     appProvider.endTolerancePointerLock();
     _clearToleranceDragAnchor();
     appProvider.cancelPixelBrushStroke();
-    _endDrawingAssist();
+    // Idempotent: a no-op unless a freehand stroke left assist state behind.
+    _freehandAssist.end();
     _releaseActivePointer();
   }
 
@@ -387,7 +388,6 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   ) {
     _activePointerId = event.pointer;
     _activeGesture = gesture;
-    _beginDrawingAssist(adjustedPosition);
     return gesture.start(this, appProvider, event, adjustedPosition);
   }
 

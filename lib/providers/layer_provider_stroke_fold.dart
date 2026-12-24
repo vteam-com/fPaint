@@ -73,7 +73,12 @@ extension LayerStrokeFold on LayerProvider {
   }
 
   /// Rewrites the in-progress stroke's points as [points] (a QuickShape snap)
-  /// and returns whether the last action was a stroke that could be rewritten.
+  /// and returns whether the last action was a freehand stroke that could be
+  /// rewritten.
+  ///
+  /// Only pencil, brush and eraser strokes qualify: their points are a path.
+  /// A line, rectangle or circle stores two corner points instead, so it is
+  /// refused rather than corrupted.
   ///
   /// The action instance is kept and edited in place: its undo record
   /// re-appends that very instance on redo, so a replacement would redo the
@@ -82,7 +87,7 @@ extension LayerStrokeFold on LayerProvider {
   /// from the stroke-start baseline, because a mid-stroke fold may already
   /// have baked some of the freehand points into it.
   bool replaceActiveStrokePoints(List<Offset> points) {
-    if (actionStack.lastOrNull case final StrokeAction stroke) {
+    if (actionStack.lastOrNull case final StrokeAction stroke when _freehandActions.contains(stroke.action)) {
       final List<double>? pressures = stroke.pressures;
       if (pressures != null && pressures.isNotEmpty) {
         final double mean = pressures.reduce((double a, double b) => a + b) / pressures.length;
@@ -283,3 +288,6 @@ extension LayerStrokeFold on LayerProvider {
     _strokeFoldedPointCount = targetPoint;
   }
 }
+
+/// Strokes whose points form a path that QuickShape may rewrite.
+const Set<ActionType> _freehandActions = <ActionType>{ActionType.pencil, ActionType.brush, ActionType.eraser};
