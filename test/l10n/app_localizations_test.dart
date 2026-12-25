@@ -144,7 +144,6 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.importLabel, isNotEmpty);
   expect(l10n.importTooltip, isNotEmpty);
   expect(l10n.invalidImageSizeDimensionsMustBeNumbers, isNotEmpty);
-  expect(l10n.invalidSize, isNotEmpty);
   expect(l10n.keepSaveBackupsSubtitle, isNotEmpty);
   expect(l10n.keepSaveBackupsTitle, isNotEmpty);
   expect(l10n.keyboardShortcuts, isNotEmpty);

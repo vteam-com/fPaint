@@ -1,4 +1,7 @@
-import 'app_effects.dart';
+import 'dart:ui' show Color;
+
+import 'package:fpaint/constants/app_colors.dart';
+import 'package:fpaint/constants/app_effects.dart';
 
 /// Shared persisted/default app values.
 class AppDefaults {
@@ -27,6 +30,12 @@ class AppDefaults {
   // then drags on the canvas to grow/shrink the selection from there.
   static const int tolerance = 6;
   static const bool penOnlyDrawing = false;
+
+  /// Brush color of a fresh install, before the user picks one.
+  static const Color brushColor = AppColors.black;
+
+  /// Fill color of a fresh install, before the user picks one.
+  static const Color fillColor = AppColors.blue;
   static const bool keepSaveBackups = false;
   static const bool trackpadPressure = true;
   static const Duration brushSizePreviewDuration = Duration(milliseconds: 700);

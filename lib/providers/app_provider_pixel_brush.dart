@@ -398,23 +398,11 @@ extension AppProviderPixelBrush on AppProvider {
   /// next stroke skips the multi-second GPU→CPU readback.
   bool get isSmudgeSourceCacheCurrent => pixelBrushSession.matchesSourceSignature(_currentSmudgeSignature());
 
-  /// A cheap fingerprint of the composite-through-selected-layer state. Changes
-  /// when anything that affects the smudge source changes (selection, canvas
-  /// size, or any composited layer's [LayerSnapshot.contentSignature]) — but
-  /// NOT on `clearCache`, so it stays stable across a run of smudge strokes.
-  List<int> _currentSmudgeSignature() {
-    final int selected = layers.selectedLayerIndex.clamp(AppMath.zero, layers.length - AppMath.one);
-    final List<int> signature = <int>[
-      selected,
-      layers.length,
-      layers.size.width.toInt(),
-      layers.size.height.toInt(),
-    ];
-    for (int index = layers.length - AppMath.one; index >= selected; index--) {
-      signature.add(layers.get(index).contentSignature);
-    }
-    return signature;
-  }
+  /// A cheap fingerprint of the smudge source: the selected layer alone, which
+  /// is all smudge and blur sample. Edits to other layers leave it (and the
+  /// cached readback) intact; it is also stable across `clearCache`, so it
+  /// holds over a run of smudge strokes.
+  int _currentSmudgeSignature() => sampledLayersSignature(layers, allLayers: false);
 
   /// Commits [committedPatches] (one per symmetry copy) to the layer as one
   /// undoable pixel-brush action and trims the undo history.

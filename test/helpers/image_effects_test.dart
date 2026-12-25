@@ -13,6 +13,15 @@ const int _transparentNoiseTestSize = 8;
 const int _transparentNoiseOpaqueInset = 2;
 const double _halfStrength = 0.5;
 
+/// Rounding slack, in 0–255 channel steps, for colour-matrix results.
+const int _channelTolerance = 2;
+
+/// A mid gray: every channel equal, so saturation must leave it unchanged.
+const Color _neutralGray = Color(0xFF808080);
+
+/// Half-transparent red, for checking that an effect keeps soft-edge alpha.
+const Color _translucentRed = Color(0x80FF0000);
+
 /// Creates a solid-color test image.
 Future<ui.Image> _createTestImage({
   Color color = Colors.red,
@@ -174,6 +183,72 @@ void main() {
       );
       expect(result.width, original.width);
       expect(result.height, original.height);
+    });
+
+    test('leaves the alpha of soft edges untouched', () async {
+      final ui.Image original = await _createTestImage(color: _translucentRed);
+      final Uint8List before = await _imageBytes(original);
+      final ui.Image result = await applyGrayscale(
+        original,
+        strength: _halfStrength,
+      );
+      final Uint8List after = await _imageBytes(result);
+
+      expect(after[AppMath.rgbChannelAlpha], closeTo(before[AppMath.rgbChannelAlpha], _channelTolerance));
+    });
+
+    test('full strength produces neutral gray channels', () async {
+      final ui.Image result = await applyGrayscale(
+        await _createTestImage(),
+        strength: AppEffects.maxIntensity,
+      );
+      final Uint8List bytes = await _imageBytes(result);
+
+      expect(bytes[AppMath.rgbChannelGreen], closeTo(bytes[AppMath.rgbChannelRed], _channelTolerance));
+      expect(bytes[AppMath.rgbChannelBlue], closeTo(bytes[AppMath.rgbChannelRed], _channelTolerance));
+    });
+  });
+
+  group('applySaturation', () {
+    test('returns original image when strength is zero', () async {
+      final ui.Image original = await _createTestImage();
+      final ui.Image result = await applySaturation(
+        original,
+        strength: AppEffects.minIntensity,
+      );
+      expect(result, same(original));
+    });
+
+    for (final double strength in <double>[-AppEffects.maxIntensity, AppEffects.maxIntensity]) {
+      test('keeps a neutral gray gray at strength $strength', () async {
+        final ui.Image original = await _createTestImage(color: _neutralGray);
+        final Uint8List before = await _imageBytes(original);
+        final ui.Image result = await applySaturation(original, strength: strength);
+        final Uint8List after = await _imageBytes(result);
+
+        for (final int channel in <int>[
+          AppMath.rgbChannelRed,
+          AppMath.rgbChannelGreen,
+          AppMath.rgbChannelBlue,
+          AppMath.rgbChannelAlpha,
+        ]) {
+          expect(after[channel], closeTo(before[channel], _channelTolerance), reason: 'channel $channel');
+        }
+      });
+    }
+
+    test('fully desaturated matches grayscale', () async {
+      final ui.Image original = await _createTestImage();
+      final Uint8List desaturated = await _imageBytes(
+        await applySaturation(original, strength: -AppEffects.maxIntensity),
+      );
+      final Uint8List grayscale = await _imageBytes(
+        await applyGrayscale(original, strength: AppEffects.maxIntensity),
+      );
+
+      for (int channel = 0; channel < AppMath.bytesPerPixel; channel++) {
+        expect(desaturated[channel], closeTo(grayscale[channel], _channelTolerance), reason: 'channel $channel');
+      }
     });
   });
 

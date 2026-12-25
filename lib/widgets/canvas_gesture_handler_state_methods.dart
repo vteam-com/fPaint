@@ -565,11 +565,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     // is this?" and "what color is this?".
     final Color? color = pick.color;
     if (color != null) {
-      if (appProvider.selectedTool == ToolKind.fill) {
-        appProvider.fillColor = color;
-      } else {
-        appProvider.brushColor = color;
-      }
+      appProvider.applyColorToActiveSlot(color);
     }
     appProvider.update();
   }

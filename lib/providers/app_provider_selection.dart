@@ -244,6 +244,10 @@ extension AppProviderSelection on AppProvider {
   /// Erases [erasePath] from the selected layer and places [replacement] at
   /// [offset], wrapped in an undoable action named [name].
   ///
+  /// Takes ownership of [replacement]: the undo action keeps it, or, when the
+  /// selected layer is locked and nothing is recorded, it is disposed and
+  /// `false` is returned. Callers never dispose it themselves.
+  ///
   /// Set [erasesEntireLayer] when [erasePath] covers the whole canvas, so the
   /// action stack can collapse the generations it hides.
   bool replaceRegion({
@@ -254,6 +258,8 @@ extension AppProviderSelection on AppProvider {
     bool erasesEntireLayer = false,
   }) {
     if (isSelectedLayerLocked) {
+      // Refused: no action will own the GPU texture, so release it here.
+      replacement.dispose();
       return false;
     }
 

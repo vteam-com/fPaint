@@ -6,6 +6,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/providers/fill_service.dart';
 import 'package:fpaint/providers/layers_provider.dart';
+import 'package:fpaint/providers/sampled_layers_signature.dart';
 import 'package:fpaint/providers/wand_selection_manager_cache.dart';
 
 /// Rasterizes the pixels the magic wand and paint bucket sample from.
@@ -94,42 +95,13 @@ class WandSourceSampler {
     layers.renderVisibleLayers(canvas, compositeBounds: compositeBounds);
   }
 
-  /// Creates a stable fingerprint of the pixels the wand would sample.
-  ///
-  /// Changing any input the raster depends on — canvas size, which layers are
-  /// visible, or each layer's content or compositing — yields a different value,
-  /// which is what invalidates the cache.
-  ///
-  /// Both paths hash the same per-layer fields via
-  /// [LayerSnapshot.contentSignature], so a render-affecting property can
-  /// never be covered in one mode but stale in the other. Compositing matters because [LayerProvider.renderLayer] bakes
-  /// opacity and blend mode into the sampled pixels and paints the background
-  /// fill beneath the action stack.
+  /// Creates a stable fingerprint of the pixels the wand would sample: the
+  /// shared [sampledLayersSignature], so a render-affecting layer property can
+  /// never be covered in one sampling mode but stale in the other.
   int sourceSignature(
     LayersProvider layers, {
     required bool sampleAllLayers,
-  }) {
-    if (sampleAllLayers) {
-      // hashAll, not hash: a List hashes by identity, so passing the per-layer
-      // list to Object.hash produced a fresh value on every call and the
-      // all-layers cache never hit.
-      return Object.hashAll(<Object?>[
-        layers,
-        layers.width.toInt(),
-        layers.height.toInt(),
-        sampleAllLayers,
-        ...layers.list.map((LayerProvider layer) => layer.contentSignature),
-      ]);
-    }
-
-    return Object.hash(
-      layers.selectedLayerIndex,
-      layers.width.toInt(),
-      layers.height.toInt(),
-      sampleAllLayers,
-      layers.selectedLayer.contentSignature,
-    );
-  }
+  }) => sampledLayersSignature(layers, allLayers: sampleAllLayers);
 }
 
 /// The pixel dimensions and scale the wand source is rasterized at.

@@ -49,6 +49,7 @@ import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/layer_crop_state.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/pixel_brush_commit.dart';
+import 'package:fpaint/providers/sampled_layers_signature.dart';
 import 'package:fpaint/providers/selection_effect_preview_state.dart';
 import 'package:fpaint/providers/selection_effect_renderer.dart';
 import 'package:fpaint/providers/selector_geometry_controller.dart';
@@ -666,7 +667,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   @override
   set tolerance(int value) {
     _tolerance = max(1, min(AppLimits.percentMax, value));
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   //-------------------------
@@ -970,19 +971,19 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// Sets the active fill mode and rebuilds tool options.
   void setFillMode(FillMode value) {
     fillModel.mode = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets whether flood fill should render as a halftone pattern.
   void setFillHalftoneEnabled(bool value) {
     fillModel.halftoneEnabled = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets the maximum halftone dot size percentage.
   void setFillHalftoneMaxDotSizePercent(int value) {
     fillModel.halftoneMaxDotSizePercent = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets the active selector mode and rebuilds tool options.

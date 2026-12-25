@@ -258,7 +258,6 @@ class ToolsPanel extends StatelessWidget {
                   isSelected: appProvider.fillModel.mode == FillMode.linear,
                   onPressed: () {
                     appProvider.setFillMode(FillMode.linear);
-                    appProvider.updateGradientPreview();
                   },
                 ),
                 //
@@ -272,7 +271,6 @@ class ToolsPanel extends StatelessWidget {
                   isSelected: appProvider.fillModel.mode == FillMode.radial,
                   onPressed: () {
                     appProvider.setFillMode(FillMode.radial);
-                    appProvider.updateGradientPreview();
                   },
                 ),
               ],
@@ -471,14 +469,13 @@ class ToolsPanel extends StatelessWidget {
         pattern: appProvider.hatchPattern.copyWith(crossed: fillModel.hatchCrossed),
         onChanged: (HatchPattern next) {
           appProvider.hatchPattern = next;
+          // Last, so the open gradient preview re-renders with both changes.
           appProvider.setFillHatchCrossed(next.crossed);
-          appProvider.updateGradientPreview();
         },
         sliderKey: Keys.toolFillHatchSlider,
         enabled: fillModel.hatchEnabled,
         onEnabledChanged: (bool value) {
           appProvider.setFillHatchEnabled(value);
-          appProvider.updateGradientPreview();
         },
         enabledToggleKey: Keys.toolFillHatchToggle,
       ),
@@ -534,15 +531,9 @@ class ToolsPanel extends StatelessWidget {
     final bool halftoneEnabled = appProvider.fillModel.halftoneEnabled;
     final int halftonePercent = appProvider.fillModel.halftoneMaxDotSizePercent;
 
-    void updateHalftonePercent(int value) {
-      appProvider.setFillHalftoneMaxDotSizePercent(value);
-      appProvider.updateGradientPreview();
-    }
+    void updateHalftonePercent(int value) => appProvider.setFillHalftoneMaxDotSizePercent(value);
 
-    void updateHalftoneEnabled(bool value) {
-      appProvider.setFillHalftoneEnabled(value);
-      appProvider.updateGradientPreview();
-    }
+    void updateHalftoneEnabled(bool value) => appProvider.setFillHalftoneEnabled(value);
 
     widgets.add(
       PickerSliderToolOption(

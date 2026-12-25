@@ -15,6 +15,7 @@ import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/recovery/draft_recovery_controller.dart';
 import 'package:fpaint/updates/app_update_controller.dart';
+import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/inherited_scope.dart';
 import 'package:fpaint/widgets/interaction_density.dart';
 import 'package:fpaint/widgets/material_free.dart';
@@ -229,29 +230,14 @@ String _normalizePlatformFilePath(String filePathOrUrl) {
 Future<void> _handleFileOpened(String filePath) async {
   // Check if there are unsaved changes before clearing
   if (mainApp.appProvider.layers.hasChanged) {
-    final bool shouldProceed =
-        await showAppDialog<bool>(
-          context: mainApp.navigatorKey.currentContext!,
-          builder: (BuildContext context) {
-            final AppLocalizations l10n = context.l10n;
-
-            return AppDialog(
-              title: l10n.unsavedChanges,
-              content: AppText(l10n.unsavedChangesDiscardAndOpenPrompt),
-              actions: <Widget>[
-                AppRowSecondaryButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  text: l10n.cancel,
-                ),
-                AppRowDangerButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  text: l10n.discardAndOpen,
-                ),
-              ],
-            );
-          },
-        ) ??
-        false;
+    final BuildContext promptContext = mainApp.navigatorKey.currentContext!;
+    final AppLocalizations l10n = promptContext.l10n;
+    final bool shouldProceed = await confirmDestructiveAction(
+      context: promptContext,
+      title: l10n.unsavedChanges,
+      message: l10n.unsavedChangesDiscardAndOpenPrompt,
+      confirmLabel: l10n.discardAndOpen,
+    );
 
     if (!shouldProceed) {
       return;

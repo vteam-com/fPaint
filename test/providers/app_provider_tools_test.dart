@@ -853,6 +853,41 @@ void main() {
       expect(appProvider.undoProvider.canUndo, isFalse);
     });
 
+    test('every fill-option setter re-previews an open gradient session', () async {
+      final List<void Function()> settingChanges = <void Function()>[
+        () => appProvider.tolerance = appProvider.tolerance + 1,
+        () => appProvider.setFillMode(FillMode.radial),
+        () => appProvider.setFillHalftoneEnabled(true),
+        () => appProvider.setFillHalftoneMaxDotSizePercent(appProvider.fillModel.halftoneMaxDotSizePercent + 1),
+        () => appProvider.setFillHatchEnabled(true),
+        () => appProvider.setFillHatchCrossed(true),
+      ];
+      startLinearSession();
+
+      for (final void Function() changeSetting in settingChanges) {
+        appProvider.clearFillPreview();
+        expect(appProvider.fillPreviewAction, isNull);
+
+        // The side-panel controls call only the setter: the refresh must not
+        // depend on each control remembering to ask for it.
+        changeSetting();
+        await settlePreview();
+
+        expect(appProvider.fillPreviewAction, isNotNull);
+      }
+    });
+
+    test('switching to solid ends the gradient session without re-previewing', () async {
+      startLinearSession();
+
+      appProvider.setFillMode(FillMode.solid);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      // Solid mode clears the gradient handles; no gradient preview is built.
+      expect(appProvider.fillModel.isVisible, isFalse);
+      expect(appProvider.fillPreviewAction, isNull);
+    });
+
     test('the preview is held, never appended to the layer', () async {
       final int baseline = appProvider.layers.selectedLayer.actionStack.length;
       startLinearSession();

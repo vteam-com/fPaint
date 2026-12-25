@@ -20,6 +20,7 @@ const String _newCanvasWidth = '20';
 const String _newCanvasHeight = '10';
 const ui.Size _newCanvasSize = ui.Size(20, 10);
 const String _invalidSizeText = 'abc';
+const String _zeroSizeText = '0';
 const String _tempDirPrefix = 'fpaint_import_flow_';
 const String _pngName = 'picked.png';
 const String _secondPngName = 'second.png';
@@ -95,12 +96,33 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, _invalidSizeText);
       await tester.tap(find.text(l10n.create));
       await tester.pump();
-      expect(find.text(l10n.invalidSize), findsOneWidget);
+      expect(find.text(l10n.invalidImageSizeDimensionsMustBeNumbers), findsOneWidget);
 
       await tester.tap(find.text(l10n.cancel));
       await awaitReal(tester, done);
 
       expect(find.text(l10n.newCanvasSize), findsNothing);
+      expect(host.layers.size, initialSize);
+      await drainFileFlowTimers(tester);
+    });
+
+    testWidgets('rejects a zero size and keeps the dialog open', (WidgetTester tester) async {
+      final FileFlowHost host = await pumpFileFlowHost(tester);
+      final AppLocalizations l10n = l10nOf(host);
+      final ui.Size initialSize = host.layers.size;
+
+      final Future<void> done = await startReal(tester, () => onFileNew(host.context));
+      await pumpRealUntil(tester, () => find.text(l10n.newCanvasSize).evaluate().isNotEmpty);
+
+      await tester.enterText(find.byType(EditableText).first, _zeroSizeText);
+      await tester.tap(find.text(l10n.create));
+      await tester.pump();
+      expect(find.text(l10n.canvasDimensionsMustBePositive), findsOneWidget);
+      expect(find.text(l10n.newCanvasSize), findsOneWidget);
+
+      await tester.tap(find.text(l10n.cancel));
+      await awaitReal(tester, done);
+
       expect(host.layers.size, initialSize);
       await drainFileFlowTimers(tester);
     });

@@ -47,7 +47,7 @@ class PixelBrushStrokeSession {
   int _sourceHeight = 0;
   int _sourceRegionLeft = 0;
   int _sourceRegionTop = 0;
-  List<int>? _sourceSignature;
+  int? _sourceSignature;
   int _sourceWidth = 0;
 
   /// Whether a stroke gesture (pixel brush or effect brush) is being tracked.
@@ -123,14 +123,14 @@ class PixelBrushStrokeSession {
   /// Whether the cached source region is valid for [signature] and fully
   /// covers the crop rectangle.
   bool isSourceCacheValidFor({
-    required List<int> signature,
+    required int signature,
     required int cropLeft,
     required int cropTop,
     required int cropRight,
     required int cropBottom,
   }) {
     return _sourceBytes != null &&
-        listEquals(_sourceSignature, signature) &&
+        _sourceSignature == signature &&
         cropLeft >= _sourceRegionLeft &&
         cropTop >= _sourceRegionTop &&
         cropRight <= _sourceRegionLeft + _sourceWidth &&
@@ -153,10 +153,10 @@ class PixelBrushStrokeSession {
   }
 
   /// Whether the cached source bytes were recorded for [signature].
-  bool matchesSourceSignature(List<int> signature) => listEquals(_sourceSignature, signature);
+  bool matchesSourceSignature(int signature) => _sourceSignature == signature;
 
   /// Records the signature the cached source bytes correspond to.
-  void setSourceSignature(List<int> signature) {
+  void setSourceSignature(int signature) {
     _sourceSignature = signature;
   }
 

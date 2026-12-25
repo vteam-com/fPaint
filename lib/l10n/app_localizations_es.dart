@@ -485,9 +485,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invalidImageSizeDimensionsMustBeNumbers => 'Tamano de imagen invalido: las dimensiones deben ser numeros.';
 
   @override
-  String get invalidSize => 'Tamano invalido';
-
-  @override
   String get keepSaveBackupsSubtitle =>
       'Antes de sobrescribir un archivo guardado, conserva hasta 3 copias de seguridad con marca de tiempo de la version anterior.';
 

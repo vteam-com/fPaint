@@ -124,7 +124,7 @@ extension AppProviderTools on AppProvider {
   void activateEyeDropShortcut({Offset? position}) {
     isEyeDropShortcutActive = true;
     final Offset initialPos = position ?? lastPointerPosition ?? canvasCenter;
-    if (selectedTool == ToolKind.fill) {
+    if (activeToolPaintsWithFillColor) {
       eyeDropPositionForFill = initialPos;
     } else {
       eyeDropPositionForBrush = initialPos;
@@ -470,6 +470,20 @@ extension AppProviderTools on AppProvider {
     }
     fillPreviewSession.heldAction = action;
     repaintMainView();
+  }
+
+  /// Rebuilds the tool options after a fill setting (tolerance, mode, halftone
+  /// or hatch) changes and, while a gradient fill preview is open, re-previews
+  /// it so its region and pattern follow the new setting at once.
+  ///
+  /// Every fill-option setter calls this, so no control can forget the
+  /// refresh. [FillMode.solid] has no gradient to re-preview: switching to it
+  /// ends the session, and the solid preview follows its own tap-and-drag.
+  void updateWithFillOptions() {
+    updateWithToolOptions();
+    if (fillModel.mode != FillMode.solid) {
+      unawaited(updateGradientPreview());
+    }
   }
 
   /// Rebuilds the live gradient-fill preview as a **held** action the canvas

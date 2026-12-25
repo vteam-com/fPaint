@@ -1095,6 +1095,25 @@ void main() {
       expect(replacement.debugDisposed, isFalse);
     });
 
+    test('a region replacement refused by a locked layer releases its image', () async {
+      final Image replacement = await createFilledLayerImage(width: 4, height: 4, color: const Color(0xFF0000FF));
+      appProvider.layers.selectedLayer.isLocked = true;
+
+      expect(
+        appProvider.replaceRegion(
+          name: SelectionEffect.blur.name,
+          erasePath: Path()..addRect(const Rect.fromLTWH(0, 0, 4, 4)),
+          replacement: replacement,
+          offset: Offset.zero,
+        ),
+        isFalse,
+      );
+
+      // No action owns it, and no caller disposes it: the refusal must.
+      expect(replacement.debugDisposed, isTrue);
+      expect(appProvider.undoProvider.canUndo, isFalse);
+    });
+
     test('a confirmed clipboard paste retains the pasted texture', () async {
       final Image clipboardImage = await createClipboardTestImage();
       addTearDown(clipboardImage.dispose);

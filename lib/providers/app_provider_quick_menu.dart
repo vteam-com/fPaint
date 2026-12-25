@@ -27,15 +27,27 @@ extension AppProviderQuickMenu on AppProvider {
     selectedTool = tool.tool!;
   }
 
-  /// Applies a palette [color] to whichever color the active tool paints with:
-  /// the fill color for shapes and the paint bucket, else the brush color.
-  void applyPaletteColor(Color color) {
-    if (selectedTool == ToolKind.rectangle || selectedTool == ToolKind.circle || selectedTool == ToolKind.fill) {
+  /// Whether the active tool paints with the fill color rather than the brush
+  /// color: the tools that offer a fill color (the shapes' body and the paint
+  /// bucket), as [ToolKind]'s options declare.
+  ///
+  /// The one rule every color pick uses to choose its slot — palette, quick
+  /// menu, Alt eyedropper and layer picker — so they always agree.
+  bool get activeToolPaintsWithFillColor => selectedTool.isSupported(ActionOptions.colorFill);
+
+  /// Applies a picked [color] to whichever color the active tool paints with
+  /// (see [activeToolPaintsWithFillColor]).
+  void applyColorToActiveSlot(Color color) {
+    if (activeToolPaintsWithFillColor) {
       fillColor = color;
     } else {
       brushColor = color;
     }
   }
+
+  /// Applies a palette [color] to whichever color the active tool paints with:
+  /// the fill color for shapes and the paint bucket, else the brush color.
+  void applyPaletteColor(Color color) => applyColorToActiveSlot(color);
 
   /// The inner ring slots, clockwise from the top: the recent tools, then
   /// Select and Undo (each of which expands an outer sub-ring).

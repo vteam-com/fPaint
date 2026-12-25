@@ -490,9 +490,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Taille d\'image invalide: les dimensions doivent etre des nombres.';
 
   @override
-  String get invalidSize => 'Taille invalide';
-
-  @override
   String get keepSaveBackupsSubtitle =>
       'Avant d\'ecraser un fichier enregistre, conservez jusqu\'a 3 sauvegardes horodatees de la version precedente.';
 

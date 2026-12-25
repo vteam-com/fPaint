@@ -63,9 +63,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   double _brushSize = AppDefaults.brushSize;
   double _smudgeIntensity = AppDefaults.smudgeIntensity;
   double _blurBrushIntensity = AppDefaults.blurBrushIntensity;
-  Color _brushColor = AppColors.black;
-  Color _fillColor = AppColors.blue;
-  bool _penOnlyDrawing = true;
+  Color _brushColor = AppDefaults.brushColor;
+  Color _fillColor = AppDefaults.fillColor;
+  bool _penOnlyDrawing = AppDefaults.penOnlyDrawing;
   bool _keepSaveBackups = AppDefaults.keepSaveBackups;
   bool _trackpadPressure = AppDefaults.trackpadPressure;
   double _streamLine = AppDrawingAssist.streamLineDefault;
@@ -421,9 +421,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _blurBrushIntensity = _validIntensity(_prefs!.getDouble(keyBlurBrushIntensity) ?? AppDefaults.blurBrushIntensity);
 
     // Load last used color
-    _brushColor = Color(_prefs!.getInt(keyLastBrushColor) ?? AppColors.black.toARGB32());
+    _brushColor = Color(_prefs!.getInt(keyLastBrushColor) ?? AppDefaults.brushColor.toARGB32());
 
-    _fillColor = Color(_prefs!.getInt(keyLastFillColor) ?? AppColors.blue.toARGB32());
+    _fillColor = Color(_prefs!.getInt(keyLastFillColor) ?? AppDefaults.fillColor.toARGB32());
 
     _penOnlyDrawing = _prefs!.getBool(keyPenOnlyDrawing) ?? AppDefaults.penOnlyDrawing;
 

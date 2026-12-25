@@ -21,6 +21,19 @@ void main() {
   });
 
   group('defaults', () {
+    test('match the loaded defaults before getPref completes', () {
+      // Read before the async load: a field initialiser that disagrees with the
+      // load fallback would apply the wrong value until (or unless) it loads.
+      final AppPreferences unloaded = AppPreferences();
+      expect(unloaded.isLoaded, isFalse);
+      expect(unloaded.penOnlyDrawing, AppDefaults.penOnlyDrawing);
+      expect(unloaded.brushColor, AppDefaults.brushColor);
+      expect(unloaded.fillColor, AppDefaults.fillColor);
+      expect(unloaded.penOnlyDrawing, preferences.penOnlyDrawing);
+      expect(unloaded.brushColor, preferences.brushColor);
+      expect(unloaded.fillColor, preferences.fillColor);
+    });
+
     test('isLoaded is true after getPref', () {
       expect(preferences.isLoaded, isTrue);
     });

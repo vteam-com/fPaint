@@ -977,12 +977,6 @@ abstract class AppLocalizations {
   /// **'Invalid image size: Dimensions must be numbers.'**
   String get invalidImageSizeDimensionsMustBeNumbers;
 
-  /// No description provided for @invalidSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid size'**
-  String get invalidSize;
-
   /// No description provided for @keepSaveBackupsSubtitle.
   ///
   /// In en, this message translates to:
