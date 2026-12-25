@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/models/stroke_modifier_toggle.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/symmetry_mode.dart';
 
@@ -13,7 +14,7 @@ import 'package:fpaint/models/symmetry_mode.dart';
 /// never mirrors strokes the artist did not ask for. The guide's centre is
 /// kept as a fraction of the canvas, so it stays put relative to the artwork
 /// when the canvas is resized, rotated or swapped for another document.
-class SymmetryModel extends ChangeNotifier {
+class SymmetryModel extends ChangeNotifier implements StrokeModifierToggle {
   bool _enabled = AppDrawingAssist.symmetryEnabledDefault;
   SymmetryMode _mode = SymmetryMode.vertical;
   int _radialSegments = AppDrawingAssist.symmetryRadialSegmentsDefault;
@@ -27,6 +28,7 @@ class SymmetryModel extends ChangeNotifier {
   );
 
   /// Whether new strokes are mirrored.
+  @override
   bool get enabled => _enabled;
 
   /// How strokes are mirrored while [enabled]; kept while symmetry is off so
@@ -43,6 +45,7 @@ class SymmetryModel extends ChangeNotifier {
   double get angle => _angle;
 
   /// Turns symmetry painting on or off.
+  @override
   void setEnabled(bool value) {
     if (_enabled == value) {
       return;

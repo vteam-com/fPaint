@@ -128,6 +128,17 @@ class Keys {
   static const Key symmetryGuide = Key('symmetry-guide');
   static const Key symmetryCenterHandle = Key('symmetry-center-handle');
   static const Key symmetryRotateHandle = Key('symmetry-rotate-handle');
+  static const Key toolRulerTool = Key('tool-ruler-tool');
+  static const Key toolRulerButton = Key('tool-ruler-button');
+  static const Key toolRulerToggle = Key('tool-ruler-toggle');
+  static const Key rulerEnabledSwitch = Key('ruler-enabled-switch');
+  static const Key rulerAngleSlider = Key('ruler-angle-slider');
+  static const Key rulerCenterButton = Key('ruler-center-button');
+  static const Key rulerGuide = Key('ruler-guide');
+  static const Key rulerBody = Key('ruler-body');
+  static const Key rulerStartGrip = Key('ruler-start-grip');
+  static const Key rulerEndGrip = Key('ruler-end-grip');
+  static const Key rulerAngleReadout = Key('ruler-angle-readout');
   static const Key settingsQuickShapeSwitch = Key('settings-quick-shape-switch');
   static const Key settingsFingerTapGesturesSwitch = Key('settings-finger-tap-gestures-switch');
   static const Key toolBrushStyleSwatch = Key('tool-brush-style-swatch');

@@ -281,6 +281,11 @@
   "resetViewRotation": "Restablecer rotación",
   "resizeRotate": "Redimensionar / Girar",
   "rotateCanvasTooltip": "Girar lienzo 90 grados en sentido horario",
+  "ruler": "Regla",
+  "rulerAngle": "Ángulo de la regla",
+  "rulerCenter": "Centrar la regla",
+  "rulerMoveHint": "Arrastra para mover la regla. Toca dos veces para ponerla horizontal y luego vertical.",
+  "rulerTurnHint": "Arrastra para girar la regla sobre su otro extremo",
   "runOnMostBrowsers": "Funciona en la mayoria de navegadores.",
   "saveAsFile": "Guardar como {fileName}",
   "@saveAsFile": {

@@ -667,6 +667,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rotateCanvasTooltip => 'Rotate Canvas 90° CW';
 
   @override
+  String get ruler => 'Ruler';
+
+  @override
+  String get rulerAngle => 'Ruler angle';
+
+  @override
+  String get rulerCenter => 'Center the ruler';
+
+  @override
+  String get rulerMoveHint => 'Drag to move the ruler. Double-tap to make it horizontal, then vertical.';
+
+  @override
+  String get rulerTurnHint => 'Drag to swing the ruler around its other end';
+
+  @override
   String get runOnMostBrowsers => 'Run on any OS with most browsers.';
 
   @override

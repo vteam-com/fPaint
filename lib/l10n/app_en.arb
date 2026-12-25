@@ -299,6 +299,11 @@
   "resetViewRotation": "Reset Rotation",
   "resizeRotate": "Resize / Rotate",
   "rotateCanvasTooltip": "Rotate Canvas 90° CW",
+  "ruler": "Ruler",
+  "rulerAngle": "Ruler angle",
+  "rulerCenter": "Center the ruler",
+  "rulerMoveHint": "Drag to move the ruler. Double-tap to make it horizontal, then vertical.",
+  "rulerTurnHint": "Drag to swing the ruler around its other end",
   "runOnMostBrowsers": "Run on any OS with most browsers.",
   "saveAsFile": "Save as {fileName}",
   "@saveAsFile": {

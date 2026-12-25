@@ -2,7 +2,7 @@ part of '../painting_scenario_test.dart';
 
 // Cabin: a small timber cabin on the east bank with a glowing window and a
 // curl of chimney smoke — painted zoomed in with a trackpad pinch, the way an
-// artist works on detail.
+// artist works on detail, with the roof's rim light drawn along the ruler.
 
 const String _cabinLayerName = 'Cabin';
 
@@ -30,6 +30,10 @@ const Color _shingleColor = Color(0xFF4A3428);
 const int _shingleDotSizePercent = 45;
 const Color _cabinRimColor = Color(0xF2F0A070);
 const double _cabinRimSize = 2;
+
+/// How far (canvas pixels) the hand strays below the roof edge while drawing
+/// the rim light freehand beside the ruler; the ruler straightens it.
+const List<double> _cabinRimHandWobble = <double>[2, 3.5, 1, 4, 1.5, 3, 0.5, 2.5];
 
 const Rect _cabinChimney = Rect.fromLTRB(860, 610, 871, 636);
 
@@ -122,10 +126,15 @@ Future<void> paintShowcaseCabin(PaintingScenarioSession session) async {
   await setBrushSizeViaSlider(tester, 0);
   await dragCanvasShape(tester, from: _cabinChimney.topLeft, to: _cabinChimney.bottomRight);
 
+  // Rim light on the roof's sunny edge: lay the ruler along the edge and draw
+  // freehand beside it; the wobbly hand comes out ruler-straight.
   await selectPencilTool(tester);
   appProvider.brushColor = _cabinRimColor;
   await setBrushSizeViaSlider(tester, _cabinRimSize);
-  await paintCanvasStroke(tester, <Offset>[_cabinRoof[0], _cabinRoof[1]]);
+  await enableRulerViaUi(tester);
+  await layRulerAlongViaUi(tester, from: _cabinRoof[0], to: _cabinRoof[1]);
+  await drawAlongRulerViaUi(tester, from: _cabinRoof[0], to: _cabinRoof[1], wobble: _cabinRimHandWobble);
+  await disableRulerViaUi(tester);
   await paintCanvasStroke(tester, <Offset>[_cabinChimney.topLeft, _cabinChimney.bottomLeft]);
 
   // Window: a bright pane, then a wand pick of it filled with a radial glow.

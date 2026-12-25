@@ -345,6 +345,36 @@ void main() {
     });
   });
 
+  group('ToolsPanel ruler', () {
+    testWidgets('freehand tools, the line and an armed effect show the Ruler row; shapes and tap tools do not', (
+      WidgetTester tester,
+    ) async {
+      await pumpToolsPanel(tester);
+      expect(find.byKey(Keys.toolRulerTool), findsNothing, reason: 'fill');
+
+      for (final ToolKind tool in <ToolKind>[ToolKind.pencil, ToolKind.smudge, ToolKind.eraser, ToolKind.line]) {
+        appProvider.selectedTool = tool;
+        await tester.pumpAndSettle();
+        expect(find.byKey(Keys.toolRulerTool), findsOneWidget, reason: '$tool');
+      }
+
+      for (final ToolKind tool in <ToolKind>[ToolKind.rectangle, ToolKind.circle, ToolKind.text]) {
+        appProvider.selectedTool = tool;
+        await tester.pumpAndSettle();
+        expect(find.byKey(Keys.toolRulerTool), findsNothing, reason: '$tool');
+      }
+
+      appProvider.armEffectBrush(SelectionEffect.blur);
+      await tester.pumpAndSettle();
+      expect(find.byKey(Keys.toolRulerTool), findsOneWidget, reason: 'armed effect');
+      expect(find.byKey(Keys.toolSymmetryTool), findsOneWidget, reason: 'armed effect');
+
+      await tester.tap(find.byKey(Keys.toolRulerToggle));
+      await tester.pumpAndSettle();
+      expect(appProvider.rulerModel.enabled, isTrue);
+    });
+  });
+
   group('ToolsPanel symmetry', () {
     testWidgets('every stroke tool and an armed effect show the Symmetry row; tap tools do not', (
       WidgetTester tester,

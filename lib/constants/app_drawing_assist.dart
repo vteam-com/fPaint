@@ -154,4 +154,64 @@ class AppDrawingAssist {
 
   /// Opacity of the guide line's dark halo.
   static const double symmetryGuideHaloOpacity = 0.35;
+
+  /// Whether the ruler is on when the editor starts: off, so strokes never
+  /// snap until the artist opts in.
+  static const bool rulerEnabledDefault = false;
+
+  /// On-screen thickness of the ruler bar, which is also the diameter of the
+  /// grips at its ends. Fixed in screen pixels so the ruler stays easy to grab
+  /// at any zoom.
+  static const double rulerThicknessScreen = 48.0;
+
+  /// Diameter (screen pixels) of the round grip drawn at each end of the
+  /// ruler; the whole square end of the bar takes the drag.
+  static const double rulerGripSize = 32.0;
+
+  /// How far (screen pixels) beside a ruler edge a stroke may start and still
+  /// lock onto that edge.
+  static const double rulerSnapDistanceScreen = 40.0;
+
+  /// A newly placed ruler's length, as a fraction of the view's shortest side.
+  static const double rulerLengthViewFraction = 0.7;
+
+  /// Shortest a newly placed ruler is on screen.
+  static const double rulerLengthMinScreen = 240.0;
+
+  /// Longest a newly placed ruler is on screen.
+  static const double rulerLengthMaxScreen = 720.0;
+
+  /// The ruler snaps to multiples of this angle (degrees) while it is turned
+  /// by a grip: 15° steps hold level, plumb, 30°, 45° and 60° by hand.
+  static const double rulerAngleSnapDegrees = 15.0;
+
+  /// How close (degrees) a turned ruler must come to a snap angle to lock onto
+  /// it; small, so any angle in between can still be set.
+  static const double rulerAngleSnapToleranceDegrees = 1.5;
+
+  /// Largest angle (degrees) the ruler's angle slider sets: a ruler at 180°
+  /// is level again, so the slider stops one degree short.
+  static const int rulerAngleMaxDegrees = 179;
+
+  /// Opacity of the ruler bar's dark fill: the artwork under it stays visible.
+  static const double rulerFillOpacity = 0.45;
+
+  /// Opacity of the ruler's tick marks.
+  static const double rulerTickOpacity = 0.7;
+
+  /// Fewest screen pixels between two of the ruler's minor tick marks.
+  static const double rulerMinTickSpacingScreen = 6.0;
+
+  /// Every this many minor tick marks, the ruler draws a longer major one.
+  static const int rulerMajorTickInterval = 5;
+
+  /// Length of a minor tick mark, as a fraction of the ruler's thickness.
+  static const double rulerMinorTickFraction = 0.15;
+
+  /// Length of a major tick mark, as a fraction of the ruler's thickness.
+  static const double rulerMajorTickFraction = 0.3;
+
+  /// Mantissas of the tick spacings the ruler picks from (times a power of
+  /// ten canvas pixels), so its ticks always fall on round canvas distances.
+  static const List<double> rulerTickSteps = <double>[1, 2, 5];
 }

@@ -26,6 +26,8 @@ import 'package:fpaint/models/image_placement_model.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/ruler_model.dart';
+import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
@@ -68,6 +70,7 @@ part 'app_provider_hatch.dart';
 part 'app_provider_layer_append.dart';
 part 'app_provider_pixel_brush.dart';
 part 'app_provider_quick_menu.dart';
+part 'app_provider_ruler.dart';
 part 'app_provider_selection.dart';
 part 'app_provider_selection_commit.dart';
 part 'app_provider_selection_crop.dart';
@@ -265,6 +268,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     _selectedActionNotifier.dispose();
     quickMenuModel.dispose();
     symmetryModel.dispose();
+    rulerModel.dispose();
     super.dispose();
   }
 
@@ -937,6 +941,10 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
 
   /// Symmetry painting: whether and how strokes are mirrored.
   final SymmetryModel symmetryModel = SymmetryModel();
+
+  /// The ruler: a straightedge on the canvas that strokes started beside it
+  /// follow.
+  final RulerModel rulerModel = RulerModel();
 
   /// Invalidates stale async effect preview renders.
   final StaleRequestGuard effectPreviewRequests = StaleRequestGuard();

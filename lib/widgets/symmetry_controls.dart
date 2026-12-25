@@ -45,7 +45,7 @@ class SymmetryControls extends StatelessWidget {
           spacing: AppSpacing.small,
           children: <Widget>[
             if (showEnabledSwitch)
-              _labeledSwitch(
+              buildLabeledSwitch(
                 key: Keys.symmetryEnabledSwitch,
                 label: l10n.symmetry,
                 value: model.enabled,
@@ -76,7 +76,7 @@ class SymmetryControls extends StatelessWidget {
                 max: AppDrawingAssist.symmetryRadialSegmentsMax,
                 onChanged: model.setRadialSegments,
               ),
-              _labeledSwitch(
+              buildLabeledSwitch(
                 key: Keys.symmetryMirrorSwitch,
                 label: l10n.symmetryMirrorSegments,
                 value: model.radialMirror,
@@ -94,21 +94,6 @@ class SymmetryControls extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-
-  Widget _labeledSwitch({
-    required Key key,
-    required String label,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Flexible(child: AppText(label)),
-        AppSwitch(key: key, value: value, onChanged: onChanged),
-      ],
     );
   }
 }

@@ -664,6 +664,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rotateCanvasTooltip => 'Girar lienzo 90 grados en sentido horario';
 
   @override
+  String get ruler => 'Regla';
+
+  @override
+  String get rulerAngle => 'Ángulo de la regla';
+
+  @override
+  String get rulerCenter => 'Centrar la regla';
+
+  @override
+  String get rulerMoveHint => 'Arrastra para mover la regla. Toca dos veces para ponerla horizontal y luego vertical.';
+
+  @override
+  String get rulerTurnHint => 'Arrastra para girar la regla sobre su otro extremo';
+
+  @override
   String get runOnMostBrowsers => 'Funciona en la mayoria de navegadores.';
 
   @override

@@ -669,6 +669,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rotateCanvasTooltip => 'Pivoter la toile de 90 degres sens horaire';
 
   @override
+  String get ruler => 'Règle';
+
+  @override
+  String get rulerAngle => 'Angle de la règle';
+
+  @override
+  String get rulerCenter => 'Centrer la règle';
+
+  @override
+  String get rulerMoveHint =>
+      'Faites glisser pour déplacer la règle. Touchez deux fois pour la mettre à l\'horizontale, puis à la verticale.';
+
+  @override
+  String get rulerTurnHint => 'Faites glisser pour faire pivoter la règle autour de son autre extrémité';
+
+  @override
   String get runOnMostBrowsers => 'Fonctionne sur la plupart des navigateurs.';
 
   @override

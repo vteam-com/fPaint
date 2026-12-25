@@ -27,6 +27,7 @@ import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/quick_menu.dart';
+import 'package:fpaint/widgets/ruler_guide_overlay.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/symmetry_guide_overlay.dart';
 import 'package:fpaint/widgets/text_editor.dart';
@@ -272,6 +273,20 @@ class _MainViewState extends State<MainView> {
                       ),
 
                     if (!hasActiveTransformOverlay && appProvider.selectedTextObject != null) const TextEditor(),
+
+                    // Ruler (straightedge + grips). It shows and hides itself
+                    // from the ruler model; only the ruler takes input, so a
+                    // stroke started beside it reaches the canvas, which locks
+                    // it onto the ruler's edge. Below the symmetry guide, so
+                    // that guide's small handles stay reachable over it.
+                    if (!hasActiveTransformOverlay)
+                      Positioned.fill(
+                        child: RulerGuideOverlay(
+                          model: appProvider.rulerModel,
+                          viewport: appProvider.viewportTransform,
+                          isToolActive: appProvider.toolHonorsRuler,
+                        ),
+                      ),
 
                     // Symmetry guide (axes + move/rotate handles). It shows and
                     // hides itself from the symmetry model; only its handles

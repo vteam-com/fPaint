@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/widgets/app_text.dart';
 
 /// A toggle switch replacing Material [Switch].
 class AppSwitch extends StatelessWidget {
@@ -45,4 +46,21 @@ class AppSwitch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A settings row: [label] on the left and an [AppSwitch] (keyed [key]) on the
+/// right, as the picker sheets show their on/off options.
+Widget buildLabeledSwitch({
+  required Key key,
+  required String label,
+  required bool value,
+  required ValueChanged<bool> onChanged,
+}) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: <Widget>[
+      Flexible(child: AppText(label)),
+      AppSwitch(key: key, value: value, onChanged: onChanged),
+    ],
+  );
 }

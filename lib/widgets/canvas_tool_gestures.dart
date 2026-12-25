@@ -36,6 +36,10 @@ abstract class _ToolGesture {
   /// pen-up cache clear must not run after it.
   bool get maintainsLayerCaches => false;
 
+  /// Whether the gesture lays down a stroke that follows the ruler when it
+  /// starts beside it. Tap and selection gestures never do.
+  bool get followsRuler => false;
+
   /// Finishes the gesture when its pointer is released or cancelled.
   ///
   /// Synchronous unless the gesture truly waits (a pixel-brush commit): a
@@ -135,6 +139,9 @@ abstract class _StrokeGesture extends _LayerEditGesture {
 /// arms the QuickShape hold) before extending the stroke, and catches the
 /// stroke up to the pointer on lift. Only freehand tools set the session up.
 mixin _FreehandAssist on _ToolGesture {
+  @override
+  bool get followsRuler => true;
+
   /// Extends the stroke to [canvasPosition] with [pressure] (null repeats the
   /// stroke's last pressure sample, or records none).
   void appendPoint(
@@ -248,6 +255,11 @@ class _PressureStrokeGesture extends _StrokeGesture with _FreehandAssist {
 class _ShapeGesture extends _StrokeGesture {
   const _ShapeGesture();
 
+  /// A line laid beside the ruler runs along its edge; the rectangle and
+  /// circle never honour the ruler, so it is off for them.
+  @override
+  bool get followsRuler => true;
+
   @override
   void move(
     _CanvasGestureHandlerState handler,
@@ -271,6 +283,9 @@ class _PixelBrushGesture extends _LayerEditGesture {
   /// discard that projection and force a full-history rebuild per stroke.
   @override
   bool get maintainsLayerCaches => true;
+
+  @override
+  bool get followsRuler => true;
 
   @override
   void begin(
@@ -311,7 +326,7 @@ class _PixelBrushGesture extends _LayerEditGesture {
     PointerEvent event,
   ) async {
     if (app.pixelBrushSession.isStrokeActive) {
-      app.extendPixelBrushStroke(app.toCanvas(event.localPosition));
+      app.extendPixelBrushStroke(handler._followRuler(app.toCanvas(event.localPosition)));
       // The marquee stays visible across the (async) one-shot render,
       // switching to a processing shimmer, and clears once the committed
       // stroke is on the layer.

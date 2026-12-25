@@ -283,6 +283,11 @@
   "resetViewRotation": "Réinitialiser la rotation",
   "resizeRotate": "Redimensionner / Pivoter",
   "rotateCanvasTooltip": "Pivoter la toile de 90 degres sens horaire",
+  "ruler": "Règle",
+  "rulerAngle": "Angle de la règle",
+  "rulerCenter": "Centrer la règle",
+  "rulerMoveHint": "Faites glisser pour déplacer la règle. Touchez deux fois pour la mettre à l'horizontale, puis à la verticale.",
+  "rulerTurnHint": "Faites glisser pour faire pivoter la règle autour de son autre extrémité",
   "runOnMostBrowsers": "Fonctionne sur la plupart des navigateurs.",
   "saveAsFile": "Enregistrer sous {fileName}",
   "@saveAsFile": {

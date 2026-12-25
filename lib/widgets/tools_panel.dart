@@ -23,6 +23,7 @@ import 'package:fpaint/widgets/halftone_size_picker.dart';
 import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
+import 'package:fpaint/widgets/ruler_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
 import 'package:fpaint/widgets/symmetry_tool_option.dart';
 import 'package:fpaint/widgets/text_attributes_widget.dart';
@@ -55,8 +56,13 @@ class ToolsPanel extends StatelessWidget {
         children: <Widget>[
           ToolFamilyRail(
             minimal: minimal,
-            // An armed effect is a brush too: its strokes mirror like any other.
-            effectParams: _symmetryOption(appProvider),
+            // An armed effect is a brush too: its strokes mirror and follow
+            // the ruler like any other.
+            effectParams: Wrap(
+              runSpacing: minimal ? AppSpacing.small : AppSpacing.thin,
+              alignment: WrapAlignment.center,
+              children: <Widget>[_symmetryOption(appProvider), _rulerOption(appProvider)],
+            ),
             gestureParams: ListenableBuilder(
               listenable: appProvider.toolOptionsRepaintListenable,
               builder: (BuildContext _, Widget? _) {
@@ -353,6 +359,10 @@ class ToolsPanel extends StatelessWidget {
           widgets.add(_symmetryOption(appProvider));
         }
 
+        if (selectedTool.isSupported(ActionOptions.ruler)) {
+          widgets.add(_rulerOption(appProvider));
+        }
+
         if (selectedTool.isSupported(ActionOptions.brushIntensity)) {
           widgets.add(
             PickerSliderToolOption(
@@ -627,6 +637,16 @@ class ToolsPanel extends StatelessWidget {
       context,
       appProvider.brushStyle,
       (BrushStyle selectedBrushStyle) => appProvider.brushStyle = selectedBrushStyle,
+    );
+  }
+
+  /// The Ruler row, shared by the freehand tools, the line and every armed
+  /// effect brush.
+  Widget _rulerOption(AppProvider appProvider) {
+    return RulerToolOption(
+      key: Keys.toolRulerTool,
+      model: appProvider.rulerModel,
+      compact: minimal,
     );
   }
 

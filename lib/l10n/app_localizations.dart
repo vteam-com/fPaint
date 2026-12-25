@@ -1313,6 +1313,36 @@ abstract class AppLocalizations {
   /// **'Rotate Canvas 90° CW'**
   String get rotateCanvasTooltip;
 
+  /// No description provided for @ruler.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler'**
+  String get ruler;
+
+  /// No description provided for @rulerAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler angle'**
+  String get rulerAngle;
+
+  /// No description provided for @rulerCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the ruler'**
+  String get rulerCenter;
+
+  /// No description provided for @rulerMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the ruler. Double-tap to make it horizontal, then vertical.'**
+  String get rulerMoveHint;
+
+  /// No description provided for @rulerTurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to swing the ruler around its other end'**
+  String get rulerTurnHint;
+
   /// No description provided for @runOnMostBrowsers.
   ///
   /// In en, this message translates to:

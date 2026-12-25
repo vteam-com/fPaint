@@ -22,6 +22,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -122,6 +123,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
 
   /// Fades out the live angle readout once twisting stops.
   Timer? _rotationHudTimer;
+
+  /// The ruler edge the active stroke follows, or null while it is drawn
+  /// freely. Captured when the stroke starts and dropped when it ends.
+  RulerStrokeLock? _rulerLock;
 
   /// Where the current right-button press went down; null once it has moved
   /// far enough to be a pan rather than a click.

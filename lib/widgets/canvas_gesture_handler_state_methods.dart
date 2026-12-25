@@ -81,10 +81,12 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     return _canStartDrawingOnSelectedLayer(appProvider);
   }
 
-  /// Releases the active pointer and forgets the gesture it started.
+  /// Releases the active pointer and forgets the gesture it started, and the
+  /// ruler edge that gesture followed.
   void _releaseActivePointer() {
     _activePointerId = -1;
     _activeGesture = null;
+    _rulerLock = null;
   }
 
   void _clearSelectionTapTracking() {
@@ -304,7 +306,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     }
 
     if ((event.buttons & kPrimaryButton) != 0 && _activePointerId == event.pointer) {
-      _activeGesture?.move(this, appProvider, event, adjustedPosition);
+      _activeGesture?.move(this, appProvider, event, _followRuler(adjustedPosition));
     }
   }
 
@@ -381,6 +383,10 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   }
 
   /// Makes [gesture] the active pointer's gesture and starts it.
+  ///
+  /// A stroke that starts beside the ruler locks onto its nearer edge here,
+  /// and every later point of the stroke is projected onto that edge
+  /// ([_followRuler]) until the pointer is released.
   FutureOr<void> _startGesture(
     _ToolGesture gesture,
     AppProvider appProvider,
@@ -389,8 +395,13 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   ) {
     _activePointerId = event.pointer;
     _activeGesture = gesture;
-    return gesture.start(this, appProvider, event, adjustedPosition);
+    _rulerLock = gesture.followsRuler ? appProvider.rulerStrokeLockAt(adjustedPosition) : null;
+    return gesture.start(this, appProvider, event, _followRuler(adjustedPosition));
   }
+
+  /// [canvasPosition] moved onto the ruler edge the active stroke follows, or
+  /// unchanged when the stroke is drawn freely.
+  ui.Offset _followRuler(ui.Offset canvasPosition) => _rulerLock?.project(canvasPosition) ?? canvasPosition;
 
   /// Begins a selection at [adjustedPosition], applying modifier math and
   /// closing an in-progress straight-line selection on a double tap.
@@ -711,9 +722,13 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
       return;
     }
 
+    // A stroke on the ruler shows its brush ring on the edge it follows, where
+    // the paint lands, rather than under the pointer.
     appProvider.showDrawingToolPreviewAt(
       size: appProvider.brushSize,
-      position: localPosition,
+      position: _rulerLock == null
+          ? localPosition
+          : appProvider.fromCanvas(_followRuler(appProvider.toCanvas(localPosition))),
     );
   }
 }

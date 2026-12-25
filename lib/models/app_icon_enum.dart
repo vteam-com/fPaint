@@ -81,6 +81,7 @@ enum AppIcon {
   refresh('assets/icons/refresh.svg'),
   rotate90DegreesCw('assets/icons/rotate_90_degrees_cw.svg'),
   rotateRight('assets/icons/rotate_right.svg'),
+  ruler('assets/icons/ruler.svg'),
 
   selectorBrush('assets/icons/selector_brush.svg'),
   selectorCancel('assets/icons/selector_cancel.svg'),

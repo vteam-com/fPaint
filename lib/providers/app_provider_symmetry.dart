@@ -8,9 +8,14 @@ part of 'app_provider.dart';
 /// (fill, text) and the selector never mirror, so the guide only shows while a
 /// tool it applies to is active.
 extension AppProviderSymmetry on AppProvider {
+  /// Whether the active tool honours the stroke [modifier] (symmetry, the
+  /// ruler): an armed effect brush always does, as it replaces every stroke
+  /// gesture, and a tool does when it lists the modifier among its options.
+  bool toolHonors(ActionOptions modifier) => effectBrushModel.isArmed || selectedTool.isSupported(modifier);
+
   /// Whether the active tool (or the armed effect brush) mirrors its strokes
   /// while symmetry is on.
-  bool get toolHonorsSymmetry => effectBrushModel.isArmed || selectedTool.isSupported(ActionOptions.symmetry);
+  bool get toolHonorsSymmetry => toolHonors(ActionOptions.symmetry);
 
   /// Whether strokes are mirrored right now: symmetry is on and the active
   /// tool honours it.

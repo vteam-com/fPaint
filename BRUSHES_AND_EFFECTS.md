@@ -108,6 +108,38 @@ selection, it changes how tools paint and gates none of them.
 
 ---
 
+## The ruler is a modifier too
+
+The ruler is a Sketchbook-style straightedge laid over the canvas. Like
+symmetry, it changes how strokes are laid down and gates no tool.
+
+- **Which tools:** the freehand tools (pencil, brush, eraser, smudge, blur),
+  the line, and every armed effect brush. The rectangle and circle (which a
+  straight edge cannot draw), the tap tools (fill, text) and the selector never
+  follow it, and the ruler hides while one of them is active.
+- **Using it:** drag its middle to move it; drag a grip to swing it around the
+  *other* end (so it can be laid through two points of the artwork), snapping
+  to 15° steps; double-tap its middle to make it level, then plumb. Its angle
+  reads in the middle like a protractor, and its tick marks measure canvas
+  pixels. Its centre and angle live in canvas space (pan, zoom and view
+  rotation carry it with the artwork); its length and thickness are screen
+  pixels, so it stays easy to grab at any zoom.
+- **Snapping:** a stroke that *starts* beside either long edge (within
+  `AppDrawingAssist.rulerSnapDistanceScreen`) locks onto that edge and keeps to
+  it, past the ruler's ends if need be, until the pointer lifts; a stroke
+  started anywhere else is drawn freely. QuickShape never snaps a ruler stroke
+  (it is already straight).
+- **Where it lives:** one editor-wide setting (`RulerModel`, session state,
+  never persisted), shown as the **Ruler** row beside the Symmetry row under
+  every tool it applies to and under an armed effect's controls; the row's
+  sheet adds an exact angle and **Center the ruler**.
+- **How it records:** nothing new. The canvas gesture handler projects the
+  pointer onto the locked edge (`RulerStrokeLock`) before any gesture sees it,
+  so every tool lays down ordinary points; symmetry, selection clipping, undo
+  and export all work unchanged.
+
+---
+
 ## Painting an effect
 
 An armed effect is laid down by **painting** it onto a band, the same as any
@@ -314,7 +346,14 @@ change.
    render one patch per copy (pixel strokes), and list
    `ActionOptions.symmetry`. A tap tool must not.
 
-9. **Localize and constant-ize.** New tool/effect labels go through
+9. **The ruler moves the pointer, not the stroke.** A new stroke tool follows
+   the ruler by listing `ActionOptions.ruler` and having its canvas gesture
+   report `followsRuler`; the handler then hands it positions already on the
+   ruler edge. Never special-case the ruler inside a renderer. A tool that
+   cannot draw a straight edge (rectangle, circle) or a tap tool must not list
+   it.
+
+10. **Localize and constant-ize.** New tool/effect labels go through
    `AppLocalizations`; no inline strings or magic numbers (see
    [RULES.md](RULES.md) / [AGENTS.md](AGENTS.md)).
 
@@ -348,3 +387,9 @@ change.
 | Which strokes mirror (`isSymmetryActive`, `activeStrokeSymmetry`) | [lib/providers/app_provider_symmetry.dart](lib/providers/app_provider_symmetry.dart) |
 | Symmetry row, controls and sheet | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
 | On-canvas symmetry guide + handles | [lib/widgets/symmetry_guide_overlay.dart](lib/widgets/symmetry_guide_overlay.dart) |
+| Ruler placement, angle, grips and stroke snapping | [lib/models/ruler_model.dart](lib/models/ruler_model.dart), [lib/models/ruler_stroke_lock.dart](lib/models/ruler_stroke_lock.dart) |
+| Which strokes follow the ruler (`isRulerActive`, `rulerStrokeLockAt`) | [lib/providers/app_provider_ruler.dart](lib/providers/app_provider_ruler.dart) |
+| Projecting a locked stroke onto the ruler edge | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) (`_startGesture`, `_followRuler`) |
+| Ruler row, controls and sheet | [lib/widgets/ruler_tool_option.dart](lib/widgets/ruler_tool_option.dart), [lib/widgets/ruler_controls.dart](lib/widgets/ruler_controls.dart) |
+| On-canvas ruler + grips | [lib/widgets/ruler_guide_overlay.dart](lib/widgets/ruler_guide_overlay.dart), [lib/widgets/ruler_painter.dart](lib/widgets/ruler_painter.dart) |
+| The on/off row both modifiers share | [lib/widgets/stroke_modifier_tool_option.dart](lib/widgets/stroke_modifier_tool_option.dart), [lib/models/stroke_modifier_toggle.dart](lib/models/stroke_modifier_toggle.dart) |
