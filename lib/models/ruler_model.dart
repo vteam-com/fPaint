@@ -9,7 +9,7 @@ import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/stroke_modifier_toggle.dart';
 
 /// The editor's ruler: a straightedge laid over the canvas that a stroke
-/// started beside it follows, Sketchbook style.
+/// started beside it follows.
 ///
 /// Its centre and angle live in canvas space, so pan, zoom and view rotation
 /// carry it with the artwork; its length and thickness are screen pixels, so it

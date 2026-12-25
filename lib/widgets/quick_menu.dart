@@ -33,7 +33,7 @@ const double _halfSwatch = AppLayout.quickMenuSwatchSize / AppMath.pair;
 const double _halfPuck = AppLayout.quickMenuPuckSize / AppMath.pair;
 const double _halfDisc = AppLayout.quickMenuDiscSize / AppMath.pair;
 
-/// The on-canvas radial quick menu (Sketchbook "lagoon" / Krita pop-up
+/// The on-canvas radial quick menu (in the manner of Krita's pop-up
 /// palette): recent tools plus Select and Undo on the ring, recent colors on
 /// an inner arc, and a centre puck that scrubs brush size (and, for an armed
 /// effect, strength). Select and Undo each fan out an outer sub-ring beside

@@ -92,7 +92,7 @@ To create a **free alternative to expensive commercial graphics software** throu
 - **Professional Drawing Tools** - Advanced brushes, pressure sensitivity, and precision controls
 - **Brushes & Effects** - A unified tool model: *everything is a brush, selection is a mask* — even effects arm as brushes. See [BRUSHES_AND_EFFECTS.md](BRUSHES_AND_EFFECTS.md)
 - **Drawing Assists** - Stroke stabilizer, snap-to-shape on hold, and symmetry painting: mirror left/right, top/bottom, all four quadrants, or radial (kaleidoscope) around a guide you can move and rotate on the canvas
-- **Ruler** - A Sketchbook-style straightedge on the canvas: drag it into place, swing it by either end (it clicks onto 15° steps), and any stroke you start beside it follows its edge, so a quick freehand line comes out perfectly straight
+- **Ruler** - A straightedge on the canvas: drag it into place, swing it by either end (it clicks onto 15° steps), and any stroke you start beside it follows its edge, so a quick freehand line comes out perfectly straight
 - **Layer Management** - Full layer system with blending modes, opacity, and organization
 - **Selection Tools** - Magic Wand, lasso, rectangle, and advanced selection capabilities
 - **Color Management** - Professional color picker with palettes, gradients, and color harmony

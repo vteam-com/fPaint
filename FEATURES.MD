@@ -65,9 +65,8 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 
 ## Drawing Assists
 
-Procreate/Sketchbook-style assists that work the same with a mouse, trackpad,
-pen, or finger. Distances are measured on screen, so they feel the same at any
-zoom.
+Procreate-style assists that work the same with a mouse, trackpad, pen, or
+finger. Distances are measured on screen, so they feel the same at any zoom.
 
 - **Stabilizer (StreamLine)** — a slider (0–100 %) on the Pencil, Brush and
   Eraser options. The stroke tip trails the pointer on a "pulled string", so

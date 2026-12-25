@@ -1,6 +1,5 @@
-/// Tuning for the Procreate/Sketchbook-style drawing assists: StreamLine
-/// stroke stabilization, QuickShape hold-to-snap, and multi-finger tap
-/// gestures.
+/// Tuning for the Procreate-style drawing assists: StreamLine stroke
+/// stabilization, QuickShape hold-to-snap, and multi-finger tap gestures.
 class AppDrawingAssist {
   /// Default StreamLine amount (0 = off): existing strokes keep their exact
   /// feel until the artist opts in.

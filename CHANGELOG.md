@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0+9] - 2026-12-25
+
+### Change
+
+- new feature "Ruler"
+- New feature "Symmetry painting"
+- Support all six platforms and make the web build WebAssembly-ready
+- Make the package + standalone app duality explicit
+- Remove duplication across files, providers, widgets and tests
+
 ## [2.3.3+8] - 2026-12-24
 
 ### Change

@@ -110,8 +110,8 @@ selection, it changes how tools paint and gates none of them.
 
 ## The ruler is a modifier too
 
-The ruler is a Sketchbook-style straightedge laid over the canvas. Like
-symmetry, it changes how strokes are laid down and gates no tool.
+The ruler is a straightedge laid over the canvas. Like symmetry, it changes
+how strokes are laid down and gates no tool.
 
 - **Which tools:** the freehand tools (pencil, brush, eraser, smudge, blur),
   the line, and every armed effect brush. The rectangle and circle (which a
