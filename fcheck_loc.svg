@@ -53,19 +53,19 @@
 </defs>
 <defs><linearGradient xmlns="http://www.w3.org/2000/svg" id="codeSizeInnerTileDiagonalGradient" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="#aaa" stop-opacity="0.1"/></linearGradient></defs>
 <rect width="100%" height="100%" fill="#fbfbfd"/>
-<text x="18.0" y="34.0" font-size="20.0" font-weight="700" fill="#222">fpaint 2.4.0+9</text>
-<text x="209.6" y="34.0" font-size="18.0" font-weight="700" fill="#222">45,586 LOC</text>
-<rect x="337.2" y="17.0" width="102.8" height="20.0" fill="#8fa4ba" fill-opacity="0.85"/>
-<text x="345.2" y="32.0" font-size="14.0" font-weight="700" fill="#fff">13 Folders</text>
-<text x="448.0" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
-<rect x="464.0" y="17.0" width="94.12" height="20.0" rx="5.00" ry="5.00" fill="#1f6f8b" fill-opacity="0.85"/>
-<text x="472.0" y="32.0" font-size="14.0" font-weight="700" fill="#fff">367 Files</text>
-<text x="566.12" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
-<rect x="582.12" y="17.0" width="111.48" height="20.0" fill="#9eb89a" fill-opacity="0.85"/>
-<text x="590.12" y="32.0" font-size="14.0" font-weight="700" fill="#fff">632 Classes</text>
-<text x="701.6" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
-<rect x="717.6" y="17.0" width="215.64" height="20.0" rx="5.00" ry="5.00" fill="#2e8b57" fill-opacity="0.85"/>
-<text x="725.6" y="32.0" font-size="14.0" font-weight="700" fill="#fff">2,936 Functions/Methods</text>
+<text x="18.0" y="34.0" font-size="20.0" font-weight="700" fill="#222">fpaint 2.4.1+10</text>
+<text x="222.0" y="34.0" font-size="18.0" font-weight="700" fill="#222">45,586 LOC</text>
+<rect x="349.6" y="17.0" width="102.8" height="20.0" fill="#8fa4ba" fill-opacity="0.85"/>
+<text x="357.6" y="32.0" font-size="14.0" font-weight="700" fill="#fff">13 Folders</text>
+<text x="460.40000000000003" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
+<rect x="476.40000000000003" y="17.0" width="94.12" height="20.0" rx="5.00" ry="5.00" fill="#1f6f8b" fill-opacity="0.85"/>
+<text x="484.40000000000003" y="32.0" font-size="14.0" font-weight="700" fill="#fff">367 Files</text>
+<text x="578.52" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
+<rect x="594.52" y="17.0" width="111.48" height="20.0" fill="#9eb89a" fill-opacity="0.85"/>
+<text x="602.52" y="32.0" font-size="14.0" font-weight="700" fill="#fff">632 Classes</text>
+<text x="714.0" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
+<rect x="730.0" y="17.0" width="215.64" height="20.0" rx="5.00" ry="5.00" fill="#2e8b57" fill-opacity="0.85"/>
+<text x="738.0" y="32.0" font-size="14.0" font-weight="700" fill="#fff">2,936 Functions/Methods</text>
 <g>
   <rect x="19.0" y="59.0" width="3162.0" height="1882.0" rx="5.00" ry="5.00" fill="#8fa4ba" fill-opacity="0.78"/>
   <rect x="19.0" y="59.0" width="3162.0" height="1882.0" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>

@@ -4,6 +4,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1+10] - 2026-12-25
+
+### Change
+
+- Release iOS and Android builds to testers from this Mac
+- Release iOS and Android builds to testers from this Mac
+- Fix bugs where duplicated logic had drifted apart
+
 ## [2.4.0+9] - 2026-12-25
 
 ### Change
