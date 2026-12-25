@@ -8,7 +8,7 @@ so they can be uploaded by hand or with fastlane.
 | Item | App Store | Google Play |
 | --- | --- | --- |
 | Identifier | `com.vteam.fpaint` | `com.vteam.fpaint` |
-| Version | `pubspec.yaml` → `2.1.1`, build `1` | same (`versionCode` 1) |
+| Version | `pubspec.yaml` (`version: name+build`) | same (`versionCode` = build) |
 | Category | Graphics & Design (secondary: Productivity) | Art & Design |
 | Price | Free, no in-app purchases | Free, no ads, no in-app purchases |
 | Rating | 4+ | Everyone (IARC) |
@@ -55,14 +55,15 @@ place from the Files app" bullet.
       `flutter build web && firebase deploy --only hosting`. Both consoles
       reject a privacy policy URL that does not load. The app's About box links
       to it too (App Review guideline 5.1.1).
-- [ ] Bump `version:` in `pubspec.yaml` for each release; the build number
-      after `+` must grow with every upload to either store.
+- [ ] Releasing to testers and the stores' one-time setup (upload key, API
+      access, TestFlight groups) are in [PUBLISH.md](PUBLISH.md);
+      `tool/store_release.sh` raises the build number on every upload.
 
 ### Apple App Store
 
-- [ ] **Signing team**: copy `ios/Flutter/Signing.xcconfig.example` to
+- [x] **Signing team**: copy `ios/Flutter/Signing.xcconfig.example` to
       `ios/Flutter/Signing.xcconfig` (git-ignored) and set your Team ID. Xcode
-      signs with it and `tool/build_testflight.sh` exports with it, so the
+      signs with it and `tool/store_release.sh` exports with it, so the
       public repo carries no personal Team ID. The App Store Connect record
       for `com.vteam.fpaint` must belong to that team.
 - [ ] App Store Connect → the app → **App Information**: name, subtitle,
@@ -80,22 +81,17 @@ place from the Files app" bullet.
       them down for smaller devices), and paste `review_information/notes.txt`
       into App Review notes. No sign-in is needed, so leave the demo account
       empty.
-- [ ] Build and upload: `tool/build_testflight.sh <build-number>`, then
-      Transporter. Select the build on the version page and submit.
+- [ ] Ship a build with `tool/store_release.sh --only ios` (see
+      [PUBLISH.md](PUBLISH.md)). Select it on the version page and submit.
 - [x] App record created: Apple ID `6823639668`, listing URL
       <https://apps.apple.com/app/id6823639668> (live once approved). The
       Platforms page already links to it.
 
 ### Google Play
 
-- [ ] **Create the upload key** (once; back it up somewhere safe — losing it
-      means asking Google to reset it):
-
-      ```sh
-      keytool -genkey -v -keystore ~/keys/fpaint-upload-keystore.jks \
-        -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-      cp android/key.properties.example android/key.properties   # then fill it in
-      ```
+- [x] **Create the upload key**: done, see "Android upload key" in
+      [PUBLISH.md](PUBLISH.md). Back it up somewhere safe: losing it means
+      asking Google to reset it.
 
 - [ ] Play Console → **Create app**: name "fPaint - Draw & Paint", default
       language English (United States), App, Free. Enrol in **Play App
@@ -122,15 +118,15 @@ place from the Files app" bullet.
       `images/icon.png`, `images/featureGraphic.png`, phone and 10" tablet
       screenshots. Category Art & Design; contact e-mail is required (it is
       shown publicly).
-- [ ] Build and upload: `tool/build_play.sh <build-number>` →
-      `build/app/outputs/bundle/release/app-release.aab`, then create a release
-      on the track and paste `changelogs/<versionCode>.txt` as release notes.
+- [ ] Ship a build with `tool/store_release.sh --only android` (the first
+      one as a draft: [PUBLISH.md](PUBLISH.md), Google Play step 4), and paste
+      `changelogs/<versionCode>.txt` as its release notes in Play Console.
 
-## Automated releases (GitHub Actions)
+## Releasing to testers
 
-`.github/workflows/store-release.yml` builds and uploads both stores from
-GitHub, with every key and Team ID held in encrypted environment secrets.
-Setup and usage: [CI_RELEASE.md](CI_RELEASE.md).
+`tool/store_release.sh` builds both apps on the maintainer's Mac and uploads
+them to TestFlight and Google Play Closed testing, with no stored store key:
+setup and usage in [PUBLISH.md](PUBLISH.md).
 
 ## Uploading listing text with fastlane (optional)
 
@@ -143,6 +139,5 @@ fastlane supply --skip_upload_apk --skip_upload_aab --metadata_path store/google
 
 ## Toolchain notes
 
-Flutter 3.47 warns that support for Android Gradle Plugin 8.11 and Kotlin 2.2
-will be dropped soon. Neither blocks publishing today; plan the AGP 9 /
-Kotlin 2.3 upgrade separately because AGP 9 changes the Gradle DSL.
+The Android build uses Gradle 9.5, Android Gradle Plugin 9.3.1 and Kotlin
+2.4.20, which Flutter 3.50 requires (it refuses Gradle below 9.3.1).

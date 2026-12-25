@@ -8,6 +8,8 @@ name: Release
 #     download links (releases/latest/download/fPaint-<os>.*) read it.
 #   - "Run workflow" on the Actions tab checks and builds any branch, the
 #     builds kept as workflow artifacts only, to try a release out.
+# The tags of tool/store_release.sh carry a build number (v2.2.0+12): they
+# mark the builds sent to TestFlight and Google Play, and start nothing here.
 # The macOS build is signed with the Developer ID certificate, outside the
 # App Sandbox (macos/Runner/DeveloperID.entitlements) so it can update
 # itself, and notarized by Apple. Secrets: see README "Releasing".
@@ -15,7 +17,8 @@ name: Release
 # releases (their tags stay), and each run prunes earlier build artifacts.
 on:
   push:
-    tags: ['v*.*.*']
+    # A "+" in a filter repeats the character before it, hence the "\+".
+    tags: ['v*.*.*', '!v*\+*']
   workflow_dispatch:
 
 concurrency:

@@ -4,7 +4,8 @@
 # tool/check.sh, then commits, tags, pushes and publishes the package to
 # pub.dev. The pushed tag starts the Release workflow, which builds macOS,
 # Windows and Linux and publishes them as the latest GitHub Release; running
-# apps then offer the update.
+# apps then offer the update. The iOS and Android builds go to testers with
+# tool/store_release.sh instead.
 #
 # Usage: tool/release.sh <major|minor|patch|X.Y.Z>
 #   patch  2.1.3 -> 2.1.4      minor  2.1.3 -> 2.2.0
@@ -23,23 +24,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-RELEASE_BRANCH="main"
-REMOTE="origin"
-PUBSPEC="pubspec.yaml"
+# Defines fail, the version helpers, RELEASE_BRANCH, REMOTE, PUBSPEC,
+# GENERATED, RELEASE_COMMIT_PATTERN and the release-file helpers, shared with
+# tool/store_release.sh.
+# shellcheck source=release_lib.sh
+. tool/release_lib.sh
+
 CHANGELOG="CHANGELOG.md"
-VERSION_FILE="lib/models/version.dart"
-# Files tool/check.sh regenerates; they go into the release commit
-GENERATED=(coverage fcheck_files.svg fcheck_folders.svg fcheck_loc.svg fcheck_packages.svg test/output "$VERSION_FILE")
-# The commits that only set a version, left out of the changelog
-RELEASE_COMMIT='^Release v'
 PACKAGE="fpaint"
 # Where pub.dev lists the package's published versions
 PUB_PACKAGE_API="https://pub.dev/api/packages/$PACKAGE"
-
-fail() {
-	echo "Release stopped: $*" >&2
-	exit 1
-}
 
 usage() {
 	sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "$0" >&2
@@ -55,7 +49,7 @@ markdown_text() {
 [ $# -eq 1 ] || usage
 
 # --- The new version ----------------------------------------------------
-current="$(sed -n 's/^version: *//p' "$PUBSPEC")"
+current="$(read_version <"$PUBSPEC")"
 [ -n "$current" ] || fail "no version in $PUBSPEC"
 current_name="${current%%+*}"
 current_build="0"
@@ -125,7 +119,7 @@ fi
 git merge-base --is-ancestor "$since" HEAD ||
 	fail "$since is not in $RELEASE_BRANCH's history"
 changes="$(git log --no-merges --format='%s' "$since..HEAD" |
-	{ grep -v "$RELEASE_COMMIT" || true; } | markdown_text | sed 's/^/- /')"
+	{ grep -v "$RELEASE_COMMIT_PATTERN" || true; } | markdown_text | sed 's/^/- /')"
 [ -n "$changes" ] || fail "nothing to release: no commits since $since"
 # The heading names the full version, build included, as pub.dev checks the
 # changelog mentions the version it publishes.
@@ -157,13 +151,8 @@ done
 
 # --- Set the version and the changelog, then check -------------------------
 # Until the commit, any failure puts the files back as they were
-restore() {
-	git checkout --quiet -- "$PUBSPEC" "$CHANGELOG"
-	git checkout --quiet -- "${GENERATED[@]}" 2>/dev/null || true
-}
-trap restore EXIT
-sed -i.bak "s/^version: .*/version: $version+$build/" "$PUBSPEC"
-rm "$PUBSPEC.bak"
+trap 'restore_release_files "$CHANGELOG"' EXIT
+write_version "$PUBSPEC" "$version+$build"
 # The new release goes above the one before, under the file's introduction
 SECTION="$section" awk '
 	!added && /^## / { print ENVIRON["SECTION"]; print ""; added = 1 }
@@ -175,17 +164,13 @@ mv "$CHANGELOG.new" "$CHANGELOG"
 echo "--- Checks (tool/check.sh)"
 tool/check.sh
 
-excludes=(":(exclude)$PUBSPEC" ":(exclude)$CHANGELOG")
-for path in "${GENERATED[@]}"; do
-	excludes+=(":(exclude)$path")
-done
-others="$(git status --porcelain -- . "${excludes[@]}")"
+others="$(unexpected_changes "$CHANGELOG")"
 [ -z "$others" ] ||
 	fail "the checks changed more than the release files: $(echo "$others" | tr '\n' ' ')"
 
 # --- Commit, tag and push ----------------------------------------------------
-git add -- "$PUBSPEC" "$CHANGELOG" "${GENERATED[@]}"
-git commit --quiet -m "Release $tag"
+stage_release_files "$CHANGELOG"
+git commit --quiet -m "$(release_commit_message "$tag")"
 trap - EXIT
 # --force moves a tag never pushed (stale_tag); one on the remote stopped above
 git tag --force -a "$tag" -m "fPaint $version" >/dev/null

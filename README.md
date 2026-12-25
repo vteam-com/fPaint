@@ -270,7 +270,6 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 | Deploy (web)  | `.github/workflows/firebase-hosting-merge.yml`        | After CI succeeds on `main`              |
 | PR Preview    | `.github/workflows/firebase-hosting-pull-request.yml` | Pull requests                            |
 | Release       | `.github/workflows/release.yml`                       | A `vX.Y.Z` tag, or manual (test build)   |
-| Store Release | `.github/workflows/store-release.yml`                 | Manual (iOS TestFlight, Google Play)     |
 
 Every push to `main` runs CI and, when it passes, redeploys the web app to
 [paint.vteam.com](https://paint.vteam.com). Desktop builds are only made by a release.
@@ -302,8 +301,17 @@ builds to GitHub Releases. The script, run on a clean, up-to-date `main`:
 
 The tag starts **Release**, which runs CI, builds macOS, Windows and Linux, and publishes them as the
 latest GitHub Release, with the changelog entry as release notes. Older releases are deleted, but their tags are kept.
-Every push to `main` already redeploys the web app, and the iOS and Android builds go to the stores through
-the manual **Store Release** workflow ([store/CI_RELEASE.md](store/CI_RELEASE.md)).
+Every push to `main` already redeploys the web app.
+
+The iOS and Android builds go to testers separately, from the maintainer's Mac:
+
+```sh
+tool/store_release.sh   # TestFlight and Google Play Closed testing; --only ios|android for one
+```
+
+It keeps the version name, raises the build number, runs `tool/check.sh`, builds both apps, commits and tags
+`vX.Y.Z+N` (a tag that doesn't start **Release**), pushes, and uploads. Setup and details:
+[store/PUBLISH.md](store/PUBLISH.md).
 
 | Asset                 | Contents                                    |
 | --------------------- | ------------------------------------------- |
