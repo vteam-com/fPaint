@@ -1,0 +1,9 @@
+# Copy to tool/publish.local.conf (git-ignored) and fill in; see Google Play
+# step 3 in store/PUBLISH.md. The account names stay on this Mac, out of the
+# public repo. The environment variables PLAY_SERVICE_ACCOUNT and
+# PLAY_GCLOUD_ACCOUNT override them.
+
+# The service account that uploads to Google Play.
+PLAY_SERVICE_ACCOUNT_DEFAULT=<name>@<project>.iam.gserviceaccount.com
+# The gcloud login allowed to act as it; empty means gcloud's active one.
+PLAY_GCLOUD_ACCOUNT_DEFAULT=

@@ -48,6 +48,8 @@ target_label_android() { echo "Google Play ($PLAY_TRACK track)"; }
 # Fails unless this Mac can build and upload to Google Play.
 target_check_android() {
 	require_tool gcloud "see store/PUBLISH.md"
+	[ -n "$PLAY_SERVICE_ACCOUNT" ] && [[ "$PLAY_SERVICE_ACCOUNT" != *"<"* ]] ||
+		fail "No Play service account: set PLAY_SERVICE_ACCOUNT_DEFAULT in tool/publish.local.conf (copy publish.local.conf.example); see Google Play step 3 in store/PUBLISH.md."
 	[ -f "$KEY_PROPERTIES" ] || fail "$KEY_PROPERTIES is missing; see 'Android upload key' in store/PUBLISH.md."
 	check_upload_key
 	PLAY_GCLOUD_ACCOUNT="${PLAY_GCLOUD_ACCOUNT:-$(gcloud config get-value account 2>/dev/null)}"

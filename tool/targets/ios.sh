@@ -12,15 +12,14 @@ EXPORT_OPTIONS="build/ios/ExportOptions.plist"
 # A keychain of its own for the distribution certificate, unlocked by the
 # script with a random password kept in the login Keychain (SIGNING_SERVICE):
 # codesign may use its key with no one at the Mac. In the login Keychain it
-# would need the Mac's password (errSecInternalComponent). Named for VTeam,
-# not fPaint: the team's apps share one Apple account, which Apple allows only
-# a few distribution certificates, so every app released from this Mac can
-# sign with the one kept here.
-SIGNING_KEYCHAIN="$HOME/Library/Keychains/vteam-signing.keychain-db"
-SIGNING_SERVICE="vteam-signing-keychain"
+# would need the Mac's password (errSecInternalComponent). Named for no one
+# app: Apple allows a team only a few distribution certificates, so any app
+# released from this Mac can sign with the one kept here.
+SIGNING_KEYCHAIN="$HOME/Library/Keychains/store-signing.keychain-db"
+SIGNING_SERVICE="store-signing-keychain"
 # The common name of the certificate's request; Apple names the certificate
 # after the account anyway.
-SIGNING_CSR_SUBJECT="/CN=VTeam release"
+SIGNING_CSR_SUBJECT="/CN=Store release"
 PROFILES_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
 PROFILE_NAME="fPaint App Store"
 # macOS's own openssl (LibreSSL): its .p12 files are ones the Keychain reads.

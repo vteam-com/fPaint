@@ -1,9 +1,16 @@
 #!/bin/bash
 # Sourced by the store scripts (store_release.sh, testflight_distribute.sh):
-# the settings they share, read from tool/publish.conf so each is written once.
+# the settings they share, read from tool/publish.conf and, for the account
+# names kept out of the public repo, tool/publish.local.conf.
 
 # shellcheck source=publish.conf
 . "$(dirname "${BASH_SOURCE[0]}")/publish.conf"
+# Git-ignored; see tool/publish.local.conf.example.
+PUBLISH_LOCAL_CONF="$(dirname "${BASH_SOURCE[0]}")/publish.local.conf"
+if [ -f "$PUBLISH_LOCAL_CONF" ]; then
+	# shellcheck source=/dev/null
+	. "$PUBLISH_LOCAL_CONF"
+fi
 # Defines play_api_url, google_error and play.
 # shellcheck source=play_api.sh
 . "$(dirname "${BASH_SOURCE[0]}")/play_api.sh"
@@ -18,14 +25,13 @@ SIGNING_XCCONFIG="$(dirname "${BASH_SOURCE[0]}")/../ios/Flutter/Signing.xcconfig
 APPLE_TEAM_ID="$(sed -n 's/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*\([A-Z0-9]*\).*/\1/p' \
 	"$SIGNING_XCCONFIG" 2>/dev/null | head -1)"
 PLAY_TRACK="${PLAY_TRACK:-$PLAY_TRACK_DEFAULT}"
-PLAY_SERVICE_ACCOUNT="${PLAY_SERVICE_ACCOUNT:-$PLAY_SERVICE_ACCOUNT_DEFAULT}"
+PLAY_SERVICE_ACCOUNT="${PLAY_SERVICE_ACCOUNT:-${PLAY_SERVICE_ACCOUNT_DEFAULT:-}}"
 # The Google login allowed to act as PLAY_SERVICE_ACCOUNT; gcloud's active
-# one unless set. Resolved by the Android target, which needs gcloud.
-PLAY_GCLOUD_ACCOUNT="${PLAY_GCLOUD_ACCOUNT:-}"
+# one when neither sets it. Resolved by the Android target, which needs gcloud.
+PLAY_GCLOUD_ACCOUNT="${PLAY_GCLOUD_ACCOUNT:-${PLAY_GCLOUD_ACCOUNT_DEFAULT:-}}"
 # Google Play Developer API base for this app.
 PLAY_API="$(play_api_url "$PACKAGE_NAME")"
-# Where App Store Connect API keys are kept (also what altool reads); the
-# VTeam apps share one.
+# Where App Store Connect API keys are kept (also what altool reads).
 ASC_PRIVATE_KEYS_DIR="$HOME/.appstoreconnect/private_keys"
 # The App Store Connect issuer id, saved beside the keys.
 ASC_ISSUER_ID_FILE="$HOME/.appstoreconnect/issuer_id"

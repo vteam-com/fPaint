@@ -59,6 +59,8 @@ coverage/merged_lcov.info
 # Generated unit-test frame staging artifacts
 test/output/screenshots/video_frames/
 
+# Store account names, kept off the public repo (tool/publish.local.conf.example)
+/tool/publish.local.conf
 # App Store Connect API keys (never commit)
 *.p8
 

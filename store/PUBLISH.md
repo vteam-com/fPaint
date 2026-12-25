@@ -59,35 +59,38 @@ number twice. If only the TestFlight hand-off fails, finish it with
 
 ## One-time setup
 
-No credential and nothing personal is stored in the repo: it is public.
+The repo is public, so no credential, account name or ID is stored in it:
+each lives on the releasing Mac, in a git-ignored file or the Keychain.
 
 | What | Where | Used for |
 | --- | --- | --- |
 | Upload keystore | `~/fpaint-upload.jks`, `android/key.properties` and the Keychain item `fpaint-upload-keystore` | Signing the `.aab` |
+| Play service account | `tool/publish.local.conf` | Uploading the `.aab` |
 | `gcloud` login | `gcloud auth login` | Minting a one-hour Google Play token |
-| App Store Connect API key | `~/.appstoreconnect/private_keys/AuthKey_<id>.p8` | Signing and uploading the `.ipa` (shared by the VTeam apps) |
+| App Store Connect API key | `~/.appstoreconnect/private_keys/AuthKey_<id>.p8` | Signing and uploading the `.ipa` |
 | App Store Connect issuer id | `~/.appstoreconnect/issuer_id` | The same |
 | Signing team | `ios/Flutter/Signing.xcconfig` | The Team ID, for Xcode and the export |
-| Apple Distribution certificate | `~/Library/Keychains/vteam-signing.keychain-db`, its password in the login Keychain (`vteam-signing-keychain`) | Signing the `.ipa`; made by the script, shared by the VTeam apps |
+| Apple Distribution certificate | `~/Library/Keychains/store-signing.keychain-db`, its password in the login Keychain (`store-signing-keychain`) | Signing the `.ipa`; made by the script |
 
-The store settings live in [`tool/publish.conf`](../tool/publish.conf): the
-package name `com.vteam.fpaint`, the Play track (`alpha`, which is Closed
-testing) and the service account that uploads. These environment variables
-override them:
+The settings that can be public live in
+[`tool/publish.conf`](../tool/publish.conf): the package name
+`com.vteam.fpaint` and the Play track (`alpha`, which is Closed testing).
+The account names live in `tool/publish.local.conf` (git-ignored; copy
+[`tool/publish.local.conf.example`](../tool/publish.local.conf.example)).
+These environment variables override both:
 
 | Variable | Default |
 | --- | --- |
 | `PLAY_TRACK` | `alpha` (Closed testing); `beta` is Open testing, `internal` Internal testing |
 | `PLAY_RELEASE_STATUS` | `completed`; `draft` leaves the release for you to roll out in Play Console |
-| `PLAY_SERVICE_ACCOUNT` | `fpaint-play-publisher@vteam-paint.iam.gserviceaccount.com` |
-| `PLAY_GCLOUD_ACCOUNT` | `gcloud`'s active account |
+| `PLAY_SERVICE_ACCOUNT` | The one in `tool/publish.local.conf` |
+| `PLAY_GCLOUD_ACCOUNT` | The one in `tool/publish.local.conf`, else `gcloud`'s active account |
 | `FPAINT_UPLOAD_KEYSTORE_PASSWORD` | The Keychain item that `android/key.properties` names |
 
 ### Android upload key
 
-Done on the maintainer's Mac on 2026-12-25. fPaint has its own upload key
-(Play App Signing keeps the real signing key). To make it on another Mac, run
-the commands below. The first one asks for a new password (6 characters at
+fPaint has its own upload key (Play App Signing keeps the real signing key).
+To make it, run the commands below. The first one asks for a new password (6 characters at
 least), twice. Put no comment after it: zsh passes `# …` on as arguments
 unless `interactivecomments` is set, and `security` then only prints its
 usage.
@@ -118,25 +121,29 @@ to reset the upload key.
    content** answers are in [README.md](README.md).
 2. **Create the closed track.** **Test and release → Testing → Closed
    testing**: use the default track (id `alpha`) and add a testers list.
-3. **Grant the service account fPaint.** **Users and permissions → Invite
-   new users**: `fpaint-play-publisher@vteam-paint.iam.gserviceaccount.com`,
-   and under **App permissions** add fPaint with **View app information
-   (read-only)**, **Release apps to testing tracks** and **Manage testing
-   tracks and edit tester lists**. The account lives in the Google Cloud
-   project `vteam-paint` (the one the web app is hosted from), and has no
-   key: your `gcloud` login signs a one-hour token for each release, which
-   needs the **Service Account Token Creator** role on it. To make it:
+3. **A service account for uploads.** It has no key: your `gcloud` login
+   signs a one-hour token for each release, which needs the **Service
+   Account Token Creator** role on it. Make it in a Google Cloud project of
+   yours (`<project>` and `<name>` below are yours to choose):
 
    ```bash
-   P=vteam-paint
+   P=<project>
    gcloud services enable androidpublisher.googleapis.com iamcredentials.googleapis.com --project $P
-   gcloud iam service-accounts create fpaint-play-publisher --project $P \
+   gcloud iam service-accounts create <name> --project $P \
      --display-name "fPaint Play publisher"
    gcloud iam service-accounts add-iam-policy-binding \
-     fpaint-play-publisher@$P.iam.gserviceaccount.com --project $P \
+     <name>@$P.iam.gserviceaccount.com --project $P \
      --member="user:$(gcloud config get-value account)" \
      --role=roles/iam.serviceAccountTokenCreator
+   cp tool/publish.local.conf.example tool/publish.local.conf
    ```
+
+   Set `PLAY_SERVICE_ACCOUNT_DEFAULT` in `tool/publish.local.conf` to
+   `<name>@<project>.iam.gserviceaccount.com`. Then, in Play Console, **Users
+   and permissions → Invite new users**: that address, and under **App
+   permissions** add fPaint with **View app information (read-only)**,
+   **Release apps to testing tracks** and **Manage testing tracks and edit
+   tester lists**.
 
 4. **First upload only.** Google accepts only draft releases until the app
    has a reviewed one. Release with
@@ -149,16 +156,19 @@ grants production access.
 
 ### Apple
 
-1. **The app record.** Done: "fPaint by VTeam", Apple ID `6823639668`, bundle
-   id `com.vteam.fpaint`.
-2. **API key.** The key and issuer id the VTeam apps share; nothing to do.
-3. **Testers.** In **TestFlight**, make an internal group **Team** with
-   access to every build: its testers, who must be App Store Connect users,
-   get each build once Apple has processed it, with no review. Make an
-   external group **Testers** for everyone else. Add people to a group,
-   never to a single build: an invite to a build covers that build only,
-   while each release is added to every group (and an external group's
-   build to Beta App Review).
+1. **The app record.** In App Store Connect, **Apps → +**, with bundle id
+   `com.vteam.fpaint`, under the team of `ios/Flutter/Signing.xcconfig`.
+2. **API key.** **Users and Access → Integrations → App Store Connect API**:
+   a team key with the **Admin** role, which making the distribution
+   certificate and profile needs. Put its `.p8` file in
+   `~/.appstoreconnect/private_keys/`; the first release asks for the issuer
+   id once and saves it in `~/.appstoreconnect/issuer_id`.
+3. **Testers.** In **TestFlight**, an internal group **Team** with access to
+   every build: its testers, who must be App Store Connect users, get each
+   build once Apple has processed it, with no review. An external group
+   **Testers** for everyone else. Add people to a group, never to a single
+   build: an invite to a build covers that build only, while each release is
+   added to every group (and an external group's build to Beta App Review).
 4. **Test Information.** In **TestFlight → Test Information**, fill in the
    beta app description, the feedback email and the Beta App Review contact.
    Apple wants them before the first external build; they are personal, so
@@ -167,8 +177,7 @@ grants production access.
    [`app_store/review_information/notes.txt`](app_store/review_information/notes.txt)
    fit there.
 5. **Signing team.** Copy `ios/Flutter/Signing.xcconfig.example` to
-   `ios/Flutter/Signing.xcconfig` (git-ignored) and set the Team ID. Done on
-   the maintainer's Mac.
+   `ios/Flutter/Signing.xcconfig` (git-ignored) and set the Team ID.
 
 Export compliance is answered in the app (`ITSAppUsesNonExemptEncryption`
 is false in [`ios/Runner/Info.plist`](../ios/Runner/Info.plist)).
@@ -181,13 +190,13 @@ alone; no Apple account need be signed in to Xcode.
 - **The certificate.** The first release on a Mac (and after a year, when it
   expires) makes an Apple Distribution certificate through the API. The
   private key is made on the Mac and kept, with the certificate, in a
-  keychain of its own, `vteam-signing.keychain-db`. Its password is random
+  keychain of its own, `store-signing.keychain-db`. Its password is random
   and kept in the login Keychain, so the script can unlock it and `codesign`
   may use the key with no one at the Mac. In the login Keychain itself,
   `codesign` would need the Mac's password (`errSecInternalComponent`). The
-  keychain is named for VTeam, not fPaint: Apple allows a team only a few
-  distribution certificates, and every VTeam app released from this Mac can
-  sign with the one kept there. To release from another Mac, revoke the old
+  keychain is named for no one app: Apple allows a team only a few
+  distribution certificates, so any app released from the Mac can sign with
+  the one kept there. To release from another Mac, revoke the old
   certificate under Certificates, Identifiers & Profiles first if the limit
   is reached.
 - **The profile.** Each release finds the App Store profile "fPaint App
@@ -203,7 +212,8 @@ alone; no Apple account need be signed in to Xcode.
 | Symptom | Fix |
 | --- | --- |
 | `Package not found: com.vteam.fpaint` | The Play app doesn't exist yet, or the service account lacks it: Google Play steps 1 and 3. |
-| `… can't get a Google Play token for fpaint-play-publisher@…` | Your `gcloud` login lacks the Token Creator role on the account, or isn't the active one: Google Play step 3, or set `PLAY_GCLOUD_ACCOUNT`. |
+| `No Play service account` | Google Play step 3: `tool/publish.local.conf`. |
+| `… can't get a Google Play token for …` | Your `gcloud` login lacks the Token Creator role on the account, or isn't the active one: Google Play step 3, or set `PLAY_GCLOUD_ACCOUNT_DEFAULT` in `tool/publish.local.conf`. |
 | Play: `Only releases with status draft may be created on draft app` | Google Play step 4. |
 | Play: `Edit … was not committed` | Nothing reached the track. Fix Google's reason, printed above it, then release again with `--only android`. |
 | `No App Store Connect app has bundle id com.vteam.fpaint` | Apple step 1. |
@@ -211,6 +221,6 @@ alone; no Apple account need be signed in to Xcode.
 | `No TestFlight group yet` | Apple step 3, then `tool/testflight_distribute.sh`. |
 | Beta App Review refuses the submission for missing information | Apple step 4, then `tool/testflight_distribute.sh`. |
 | `Could not make an Apple Distribution certificate`: `maximum number of certificates` | Revoke an unused one under Certificates, Identifiers & Profiles, then release again. |
-| `errSecInternalComponent` when signing | The signing keychain is locked or its key not open to `codesign`: delete `~/Library/Keychains/vteam-signing.keychain-db` and the `vteam-signing-keychain` Keychain item, revoke the certificate, release again. |
+| `errSecInternalComponent` when signing | The signing keychain is locked or its key not open to `codesign`: delete `~/Library/Keychains/store-signing.keychain-db` and the `store-signing-keychain` Keychain item, revoke the certificate, release again. |
 | `Push rejected` | Someone pushed to `main` meanwhile. Pull, then release again; nothing was uploaded. |
 | Play: `Version code N has already been used`, or altool: `The bundle version must be higher` | That build number is spent: `tool/store_release.sh --only <store>`. |
