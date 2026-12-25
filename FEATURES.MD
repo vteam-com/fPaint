@@ -18,6 +18,7 @@ This document lists the features currently available in fPaint.
 - Import images in PNG, JPEG, TIFF, WEBP, HEIC, ORA, and PSD (Photoshop) formats
 - Recover unsaved work automatically when restarting the app
 - Use the app across iOS, Android, macOS, Windows, Linux, and Web
+- Embed the same editor in your own Flutter app with the `fpaint` package from pub.dev
 
 ## Detailed Feature Inventory
 
@@ -25,6 +26,9 @@ This document lists the features currently available in fPaint.
 
 - Cross-platform app built with one Flutter codebase
 - Runs on iOS, Android, macOS, Windows, Linux, and Web
+- Ships as the `fpaint` package on pub.dev too: Flutter apps embed the editor
+  through `package:fpaint/fpaint.dart`, the same library the standalone app is
+  built on (see the README)
 - Touch, mouse, and stylus-friendly interaction model
 - Localized UI support (via Flutter localization)
 - Automatic recovery/restore flow for unsaved artwork on startup

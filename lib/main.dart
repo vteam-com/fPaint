@@ -12,7 +12,6 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/pages/platforms_page.dart';
 import 'package:fpaint/pages/settings_page.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
-import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/recovery/draft_recovery_controller.dart';
 import 'package:fpaint/updates/app_update_controller.dart';

@@ -6,19 +6,82 @@
 
 Built with Flutter for cross-platform excellence, fPaint empowers artists, designers, and creators with powerful raster graphics tools across iOS, Android, macOS, Windows, Linux, and Web from a single codebase.
 
-## 📦 Use fPaint in your Flutter app
+## One codebase, two ways to use it
 
-fPaint ships two ways: as the standalone app, and as the
-[`fpaint`](https://pub.dev/packages/fpaint) package for Flutter apps that embed
-its editor.
+| | What you get | Start here |
+| --- | --- | --- |
+| **The app** | fPaint as a standalone painting app on all six Flutter platforms: Android, iOS, macOS, Windows, Linux and Web | [Get the app](#-get-the-app) |
+| **The package** | The [`fpaint`](https://pub.dev/packages/fpaint) package on pub.dev: the same editor, embedded in your own Flutter app | [Use fPaint in your Flutter app](#-use-fpaint-in-your-flutter-app) |
+
+The standalone app is built on the package's public library,
+`package:fpaint/fpaint.dart`, so the app and every app embedding the package
+run the same editor.
+
+## 📱 Get the app
+
+| Platform | How |
+| --- | --- |
+| Web | Open [paint.vteam.com](https://paint.vteam.com) in a browser |
+| macOS | [fPaint-macos.zip](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-macos.zip): signed and notarized |
+| Windows | [fPaint-windows.zip](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-windows.zip) |
+| Linux | [fPaint-linux.tar.gz](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-linux.tar.gz): see [Linux desktop integration](#linux-desktop-integration) |
+| iOS and iPadOS | Built and uploaded to TestFlight by the Store Release workflow, or [build it from source](#getting-started) |
+| Android | Built and uploaded to Google Play by the Store Release workflow, or [build it from source](#getting-started) |
+
+The desktop downloads come from the latest
+[GitHub Release](https://github.com/vteam-com/fPaint/releases/latest) and
+[update themselves](#auto-update).
+
+## 📦 Use fPaint in your Flutter app
 
 ```sh
 flutter pub add fpaint
 ```
 
-[example/main.dart](example/main.dart) runs the editor as an app. To embed it,
-import `package:fpaint/fpaint.dart` and place its `MainScreen` inside its
-providers, as `lib/main.dart` does.
+Import `package:fpaint/fpaint.dart`, create the editor's controllers, and put
+`MainScreen` inside their scopes:
+
+```dart
+import 'package:fpaint/fpaint.dart';
+
+final AppPreferences preferences = AppPreferences();
+final UndoProvider undo = UndoProvider();
+final LayersProvider layers = LayersProvider(undoProvider: undo);
+
+MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: provideEditorControllerScopes(
+    shell: ShellProvider(),
+    preferences: preferences,
+    app: AppProvider(preferences: preferences, layersProvider: layers),
+    layers: layers,
+    undo: undo,
+    child: const MainScreen(),
+  ),
+);
+```
+
+[example/main.dart](example/main.dart) is a complete host app that owns and
+disposes those controllers. From a clone of this repository, run it with
+`flutter run -t example/main.dart`.
+
+- **Included in the package:** the editor's icons, images and Inter font.
+  Your app declares no assets or fonts for them.
+- **Your app provides:** the five controllers and the `AppLocalizations`
+  delegates (English, French and Spanish).
+- **Optional:** `shortCutsForMainApp` adds the editor's keyboard shortcuts.
+  The file helpers open documents (`openFileFromPath`, `readOraFileFromBytes`),
+  render them (`renderCanvasImage`) and export them (`preparePngBytes`,
+  `prepareOraBytes` and the other `prepare…Bytes` functions) from your own
+  code.
+- **Only in the standalone app:** opening files from the operating system
+  (Finder, Explorer, the share sheet), draft recovery after a crash, desktop
+  auto-update, and the Settings and Platforms pages. They live in
+  [lib/main.dart](lib/main.dart).
+
+Everything `package:fpaint/fpaint.dart` exports is the package's public API.
+Releases follow [semantic versioning](https://semver.org) against it.
 
 ## 🎯 Our Mission
 
@@ -87,9 +150,12 @@ We're building toward feature parity with commercial graphics editors. Current p
 
 ### Prerequisites
 
-- Flutter SDK (3.35.7 or higher)
-- Dart SDK (3.9.2 or higher)
-- Edit and build on macOS, Windows, or Linux
+- Flutter SDK 3.50 or higher, with Dart 3.14 or higher (the `environment` in
+  [pubspec.yaml](pubspec.yaml))
+- Edit on macOS, Windows, or Linux. Each platform builds on its own host:
+  macOS and iOS on a Mac with Xcode, Windows on Windows with Visual Studio,
+  Linux on Linux with the GTK development libraries. Android and Web build on
+  any of them.
 - IDE: VS Code or Android Studio
 - iOS Simulator / Android Emulator (for mobile development)
 
@@ -116,8 +182,16 @@ We're building toward feature parity with commercial graphics editors. Current p
 4. Run the app
 
     ```bash
-    flutter run
+    flutter run -d chrome     # Web
+    flutter run -d macos      # macOS, on a Mac
+    flutter run -d windows    # Windows, on Windows
+    flutter run -d linux      # Linux, on Linux
+    flutter run -d <device>   # iOS or Android: `flutter devices` lists them
     ```
+
+    The repository root is both the app and the package: `flutter run` starts
+    the standalone app ([lib/main.dart](lib/main.dart)), and
+    `flutter run -t example/main.dart` starts the embedding example.
 
 ### Linux desktop integration
 
@@ -125,42 +199,30 @@ We're building toward feature parity with commercial graphics editors. Current p
 
 ## Testing
 
-### Integration Testing
-
-fPaint includes comprehensive integration tests that demonstrate advanced painting features and multi-layer scene creation. The integration tests use human-like gestures to simulate real user interactions and create complete artwork scenes.
-
-#### Running Integration Tests
-
-To run the integration tests:
-
 ```bash
-# Run all unit test
-flutter test
-
-# Run integration test
-./tool/run_integration_test.sh
+flutter test      # unit and widget tests, including the end-to-end scenario
+tool/check.sh     # the full quality gate: fCheck at 100%, format, analyze,
+                  # tests and a coverage floor
 ```
 
-#### Test Features
+`tool/check.sh` must pass with a clean report before a change is done.
 
-The integration tests demonstrate:
+### The painting scenario
 
-- **Multi-layer scene creation**: Sky gradients, sun with radiating rays, land, houses, and fences
-- **Advanced drawing tools**: Circles, rectangles, lines with human-like gesture simulation
-- **Gradient fills**: Linear and radial gradients for backgrounds and effects
-- **Layer management**: Creating, switching, and organizing artwork layers
-- **Selection tools**: Circle selection for precise area targeting
-- **Color management**: Dynamic color palette and fill operations
+[test/painting_scenario_test.dart](test/painting_scenario_test.dart) paints
+*Alpenglow*, an alpine lake at sunset, end to end through the real UI, with
+human-like taps, strokes and gestures. It is both the visual regression check
+(a person reviews `test/output/final.*`) and the product demo:
+`test/output/unit_test_video.mp4` replays every interaction, and the web
+deploy publishes it at [paint.vteam.com/info](https://paint.vteam.com/info/).
+Its helpers live in [test/helpers/](test/helpers/).
 
-#### Test Helpers
+### The embedding contract
 
-The `integration_test/integration_helpers.dart` file provides reusable helper functions for:
-
-- Human-like drawing gestures (circles, rectangles, lines)
-- Layer management operations
-- Gradient fill operations
-- Color picker interactions
-- UI element tapping and navigation
+[test/example_embedding_test.dart](test/example_embedding_test.dart) mounts
+[example/main.dart](example/main.dart), a host app that uses only
+`package:fpaint/fpaint.dart`, and checks that the editor comes up. It fails if
+the public library stops being enough to embed the editor.
 
 ## Usage
 
@@ -190,6 +252,12 @@ We also adhere to the **SOLID** principles:
 - Interface Segregation: Prefer many small, specific interfaces over large, general ones.
 - Dependency Inversion: Depend on abstractions, not concretions.
 
+### One codebase, two products
+
+A change under `lib/` reaches both the standalone app and every app that embeds the package. It must
+keep the editor working when embedded, keep all six platforms building, and treat any change to what
+`lib/fpaint.dart` exports as a change to the public API.
+
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
 
 ## CI/CD Pipeline
@@ -211,15 +279,22 @@ Every push to `main` runs CI and, when it passes, redeploys the web app to
 tool/release.sh patch   # or minor, major, or an exact X.Y.Z
 ```
 
-The script, run on a clean, up-to-date `main`:
+One release ships both products: the `fpaint` package to pub.dev and the standalone app's desktop
+builds to GitHub Releases. The script, run on a clean, up-to-date `main`:
 
-1. Bumps `version:` in `pubspec.yaml` (the build number goes up by one).
-2. Writes a `CHANGELOG.md` entry with one line per commit since the last release, shows it, and lets you
+1. Checks that pub.dev doesn't have the new version yet and that `flutter pub publish --dry-run`
+   passes with no warnings. A pub.dev version can never be replaced or deleted.
+2. Bumps `version:` in `pubspec.yaml` (the build number goes up by one).
+3. Writes a `CHANGELOG.md` entry with one line per commit since the last release, shows it, and lets you
    edit it (`e`) before you confirm (`y`).
-3. Runs `tool/check.sh`, then commits `Release vX.Y.Z`, tags it, and pushes both.
+4. Runs `tool/check.sh`, then commits `Release vX.Y.Z`, tags it, and pushes both.
+5. Publishes the package to [pub.dev](https://pub.dev/packages/fpaint). This needs a `dart pub login`
+   as an uploader of `fpaint`.
 
 The tag starts **Release**, which runs CI, builds macOS, Windows and Linux, and publishes them as the
 latest GitHub Release, with the changelog entry as release notes. Older releases are deleted, but their tags are kept.
+Every push to `main` already redeploys the web app, and the iOS and Android builds go to the stores through
+the manual **Store Release** workflow ([store/CI_RELEASE.md](store/CI_RELEASE.md)).
 
 | Asset                 | Contents                                    |
 | --------------------- | ------------------------------------------- |

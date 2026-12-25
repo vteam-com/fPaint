@@ -1,5 +1,55 @@
 # AGENTS
 
+## Project Shape: One Codebase, Two Products
+
+This repository is both of these at once, and every change must keep both
+working:
+
+1. **The `fpaint` package on pub.dev.** Flutter apps add it
+   (`flutter pub add fpaint`) and embed the editor. Its public API is exactly
+   what [lib/fpaint.dart](lib/fpaint.dart) exports.
+   [example/main.dart](example/main.dart) is the embedding sample pub.dev
+   shows, and `test/example_embedding_test.dart` keeps it working.
+2. **The standalone fPaint app** on all six Flutter platforms: Android, iOS,
+   macOS, Windows, Linux and Web. It is [lib/main.dart](lib/main.dart) plus
+   the `android/`, `ios/`, `macos/`, `windows/`, `linux/` and `web/` runners.
+
+Rules:
+
+- **The app is built on the package.** `lib/main.dart` imports
+  `package:fpaint/fpaint.dart` like any host app. App-only wiring stays in
+  `lib/main.dart` and the controllers it creates: the platform channels (file
+  open, quit, Edit menu), the file-open queue, draft recovery, desktop
+  auto-update, the Settings and Platforms routes, and `registerAppFont`.
+- **Editor code must work embedded.** Code reachable from `lib/fpaint.dart`
+  never reads the `mainApp` global and never requires an app-only scope. Look
+  up optional controllers with `maybeOf`, as `UpdateButton` does with
+  `AppUpdateController`. Hosts insert the editor's scopes below their own
+  navigator, so routes, dialogs and overlays can sit above those scopes: pass
+  controllers in, or re-provide them with `reprovideEditorControllerScopes`.
+- **Assets resolve the same both ways.** Assets live under `lib/assets/` and
+  are declared with the `packages/fpaint/` prefix. Load them with
+  `package: appAssetsPackage` and set text in `appFontFamily`, never by a bare
+  `assets/...` key or the plain `Inter` family name.
+- **`lib/fpaint.dart` is the public API.** Export only what hosts need (use
+  `show` for single symbols). Removing or renaming an export, or changing the
+  signature of an exported member, breaks host apps and needs a major version.
+- **All six platforms keep building.** Put platform-specific code behind a
+  conditional import (the `file_heic.dart` / `file_heic_web.dart` pair) or a
+  `kIsWeb` / `defaultTargetPlatform` guard. A new plugin dependency must
+  support all six platforms, or do nothing harmlessly where it can't.
+- **The package's dependencies resolve inside every host app.** After changing
+  `pubspec.yaml`, run `flutter pub publish --dry-run`: `tool/release.sh` stops
+  on any warning, and a published version can never be replaced.
+- **`.pubignore` decides what pub.dev ships.** It is a full copy of
+  `.gitignore` followed by package-only exclusions, because pub reads it
+  instead of `.gitignore`. When you change `.gitignore`, change `.pubignore`
+  too. The platform runners, store listings, tooling and these agent documents
+  stay out of the package; `lib/`, `example/`, `README.md`, `CHANGELOG.md` and
+  `LICENSE` go in.
+- **`README.md` is also the pub.dev page.** Write it for both audiences:
+  people who use the app, and developers who embed the package.
+
 ## Coding Rules
 
 - Use `const` for all compile-time constants and whenever possible for objects, collections, and constructors.
