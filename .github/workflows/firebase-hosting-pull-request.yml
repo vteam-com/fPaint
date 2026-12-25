@@ -27,8 +27,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # WebAssembly build: browsers with WasmGC run the skwasm renderer, others
+      # fall back to the JavaScript build. firebase.json sends the
+      # cross-origin isolation headers skwasm needs to render multi-threaded.
       - name: Build web
-        run: flutter build web
+        run: flutter build web --wasm
 
       - name: Configure Firebase credentials
         run: |

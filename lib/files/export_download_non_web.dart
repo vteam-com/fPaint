@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:fpaint/files/save_backup.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 
+export 'package:fpaint/files/save_backup.dart' show saveToPathWithFileAccess;
+
 /// Writes already-encoded export [bytes] to [filePath].
 Future<void> writeExportBytes(
   String filePath,

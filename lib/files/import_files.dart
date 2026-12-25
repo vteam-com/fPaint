@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -9,6 +8,7 @@ import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/flat_image_reader.dart';
 import 'package:fpaint/files/import_file_format.dart';
+import 'package:fpaint/files/local_file.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -381,7 +381,7 @@ Future<bool> openFileFromPath({
 /// Reads [path]'s bytes, reporting a read failure and returning null.
 Future<Uint8List?> _readFileBytes(String path, AppLocalizations l10n) async {
   try {
-    return await File(path).readAsBytes();
+    return await localFileSystem.readBytes(path);
   } catch (e) {
     _showImportError(l10n.errorReadingFile(e.toString()));
     return null;

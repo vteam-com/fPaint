@@ -1,11 +1,11 @@
 // ignore: fcheck_one_class_per_file
 import 'dart:collection';
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/worker_isolate.dart';
 
 /// Represents a region in an image, defined by its bounding box and a path.
 class Region {
@@ -46,7 +46,7 @@ class _FloodFillTaskInput {
   final int width;
   final int height;
   final int tolerance;
-  final TransferableTypedData pixelData;
+  final TransferableBytes pixelData;
 }
 
 /// Compact flood-fill worker output containing horizontal runs.
@@ -190,7 +190,7 @@ class _RunBuffer {
 
 /// Executes scan line flood-fill and returns compact horizontal run output.
 _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
-  final Uint8List pixels = input.pixelData.materialize().asUint8List();
+  final Uint8List pixels = input.pixelData.materialize();
   final int width = input.width;
   final int height = input.height;
   final int x = input.x;
@@ -812,14 +812,14 @@ Future<Region> extractRegionByColorEdgeAndOffsetFromPixels({
     width: width,
     height: height,
     tolerance: tolerance,
-    pixelData: TransferableTypedData.fromList(<Uint8List>[pixels]),
+    pixelData: TransferableBytes(pixels),
   );
 
   final _FloodFillTaskOutput output;
   if (kIsWeb) {
     output = _runFloodFillTask(taskInput);
   } else {
-    output = await Isolate.run<_FloodFillTaskOutput>(
+    output = await runInWorkerIsolate<_FloodFillTaskOutput>(
       () => _runFloodFillTask(taskInput),
     );
   }

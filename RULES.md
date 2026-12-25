@@ -11,8 +11,10 @@ app (`lib/main.dart`) is built on the package's public library
   assets loaded with `package: appAssetsPackage`.
 - What `lib/fpaint.dart` exports is the public API; breaking it needs a major
   version.
-- All six platforms keep building: platform code goes behind conditional
-  imports or platform guards.
+- All six platforms keep building, and the web build stays
+  WebAssembly-compatible: `dart:io` and `dart:isolate` code goes in an
+  `_io.dart` file behind an `if (dart.library.js_interop)` conditional
+  (`test/wasm_compatibility_test.dart` enforces it).
 
 The full list is in [AGENTS.md](AGENTS.md#project-shape-one-codebase-two-products).
 

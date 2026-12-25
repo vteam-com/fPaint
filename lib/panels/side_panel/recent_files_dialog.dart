@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -8,6 +7,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/import_file_format.dart';
 import 'package:fpaint/files/import_files.dart';
+import 'package:fpaint/files/local_file.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -22,6 +22,7 @@ import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart' as flutter_material show MaterialLocalizations, TimeOfDay;
+import 'package:path/path.dart' as p;
 
 final Logger _log = Logger(logNameRecentFiles);
 
@@ -417,7 +418,7 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
   @override
   Widget build(BuildContext context) {
     final String fileName = fileNameOf(widget.path);
-    final String parentPath = File(widget.path).parent.path;
+    final String parentPath = p.dirname(widget.path);
     final AppLocalizations l10n = context.l10n;
 
     return Padding(
@@ -526,8 +527,8 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
           }
           return;
         }
-        await _withResolvedFile((File file) async {
-          if (!await file.exists()) {
+        await _withResolvedPath((String path) async {
+          if (!await localFileSystem.exists(path)) {
             if (mounted) {
               setState(() {
                 _fileExists = false;
@@ -537,7 +538,7 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
             return;
           }
 
-          final DateTime lastModified = await file.lastModified();
+          final DateTime lastModified = await localFileSystem.lastModified(path);
           if (mounted) {
             setState(() {
               _fileExists = true;
@@ -568,8 +569,8 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
           });
           return;
         }
-        await _withResolvedFile((File file) async {
-          if (!file.existsSync()) {
+        await _withResolvedPath((String path) async {
+          if (!await localFileSystem.exists(path)) {
             if (mounted) {
               setState(() {
                 _fileExists = false;
@@ -578,10 +579,10 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
             }
             return;
           }
-          final Uint8List bytes = await file.readAsBytes();
+          final Uint8List bytes = await localFileSystem.readBytes(path);
           final Uint8List? thumbnailBytes = await resolveRecentFileThumbnailBytes(
             fileBytes: bytes,
-            path: file.path,
+            path: path,
           );
           if (thumbnailBytes == null) {
             if (mounted) {
@@ -606,13 +607,13 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
     );
   }
 
-  /// Runs [action] on this entry's file, resolved through its security-scoped
-  /// bookmark when it has one.
-  Future<void> _withResolvedFile(Future<void> Function(File) action) {
+  /// Runs [action] on this entry's file path, resolved through its
+  /// security-scoped bookmark when it has one.
+  Future<void> _withResolvedPath(Future<void> Function(String) action) {
     return SecurityScopedFileService.withResolvedBookmark(
       bookmarkBase64: widget.bookmark,
       fallbackPath: widget.path,
-      action: (String resolvedPath) => action(File(resolvedPath)),
+      action: action,
     );
   }
 }

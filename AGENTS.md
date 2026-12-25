@@ -34,10 +34,18 @@ Rules:
 - **`lib/fpaint.dart` is the public API.** Export only what hosts need (use
   `show` for single symbols). Removing or renaming an export, or changing the
   signature of an exported member, breaks host apps and needs a major version.
-- **All six platforms keep building.** Put platform-specific code behind a
-  conditional import (the `file_heic.dart` / `file_heic_web.dart` pair) or a
-  `kIsWeb` / `defaultTargetPlatform` guard. A new plugin dependency must
-  support all six platforms, or do nothing harmlessly where it can't.
+- **All six platforms keep building, and the web build stays
+  WebAssembly-compatible.** Code reachable from `lib/fpaint.dart` or
+  `lib/main.dart` never imports `dart:io`, `dart:isolate` or `dart:html`
+  directly: those imports go in an `_io.dart` file, chosen by a facade's
+  `if (dart.library.js_interop)` conditional export with an `_web.dart`
+  counterpart (see `worker_isolate.dart`, `local_file.dart`,
+  `zlib_deflate.dart`, `platform_updater.dart`, `file_drop_target.dart`).
+  Test `dart.library.js_interop`, never `dart.library.html`, which is false
+  in a WebAssembly build. Use `defaultTargetPlatform` rather than `Platform`
+  for platform checks. `test/wasm_compatibility_test.dart` enforces this; it
+  guards pub.dev's WebAssembly check, worth 10 pub points. A new plugin
+  dependency must support all six platforms, or stay behind such a facade.
 - **The package's dependencies resolve inside every host app.** After changing
   `pubspec.yaml`, run `flutter pub publish --dry-run`: `tool/release.sh` stops
   on any warning, and a published version can never be replaced.

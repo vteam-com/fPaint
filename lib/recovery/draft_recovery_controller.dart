@@ -10,7 +10,7 @@ import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/recovery/draft_recovery_storage.dart';
 import 'package:fpaint/recovery/storage_io_impl.dart'
-    if (dart.library.html) 'package:fpaint/recovery/storage_web_impl.dart'
+    if (dart.library.js_interop) 'package:fpaint/recovery/storage_web_impl.dart'
     as storage;
 import 'package:logging/logging.dart';
 

@@ -1,8 +1,7 @@
 import 'package:fpaint/files/export_download_non_web.dart'
-    if (dart.library.html) 'package:fpaint/files/export_download_web.dart';
+    if (dart.library.js_interop) 'package:fpaint/files/export_download_web.dart';
 import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/file_operation_exception.dart';
-import 'package:fpaint/files/save_backup.dart';
 import 'package:fpaint/files/save_file_format.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/providers/app_preferences.dart';

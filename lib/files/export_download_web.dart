@@ -7,6 +7,9 @@ import 'package:web/web.dart' as web;
 
 const String _htmlAnchorTag = 'a';
 
+/// A web save has no dialog to title.
+const String _noDialogTitle = '';
+
 /// Writes the file straight to the browser's downloads.
 ///
 /// The web build has no save dialog, so the dialog arguments are ignored; the
@@ -25,6 +28,21 @@ Future<void> exportToDestination({
   _ignoreDesktopOnlyArguments(dialogTitle, preferences);
   final String downloadName = resolveRecentFilePath?.call(suggestedFileName) ?? suggestedFileName;
   await write(downloadName);
+}
+
+/// The web build's `saveToPathWithFileAccess`: a browser can't write a file
+/// in place, so saving is an export, delivered as a download named [filePath].
+Future<void> saveToPathWithFileAccess({
+  required String filePath,
+  required AppPreferences? preferences,
+  required Future<void> Function(String) saveAction,
+}) {
+  return exportToDestination(
+    dialogTitle: _noDialogTitle,
+    suggestedFileName: filePath,
+    write: saveAction,
+    preferences: preferences,
+  );
 }
 
 /// Consumes the arguments the desktop save dialog needs and the web build has

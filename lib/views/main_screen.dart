@@ -1,5 +1,3 @@
-import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -8,6 +6,7 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/shell_top_bar.dart';
+import 'package:fpaint/widgets/file_drop_target.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/side_panel.dart';
@@ -47,10 +46,8 @@ class MainScreen extends StatelessWidget {
       MediaQuery.of(context).size.width < AppLayout.desktopBreakpoint,
     );
 
-    return DropTarget(
-      onDragDone: (DropDoneDetails details) {
-        _handleDroppedFiles(context, details);
-      },
+    return FileDropTarget(
+      onFileDropped: (String path) => onFileDropped(context: context, path: path),
       child: AppScaffold(
         backgroundColor: AppColors.shellChromeBackground,
         body: Column(
@@ -187,26 +184,5 @@ class MainScreen extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  /// Handles files dropped onto the main screen from the desktop.
-  void _handleDroppedFiles(
-    BuildContext context,
-    DropDoneDetails details,
-  ) {
-    // Only handle file drops on non-web platforms where file paths are
-    // available.
-    if (kIsWeb) {
-      return;
-    }
-
-    for (final DropItem xFile in details.files) {
-      final String path = xFile.path;
-      if (path.isNotEmpty) {
-        onFileDropped(context: context, path: path);
-        // Only handle the first file.
-        break;
-      }
-    }
   }
 }

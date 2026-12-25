@@ -274,6 +274,13 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 Every push to `main` runs CI and, when it passes, redeploys the web app to
 [paint.vteam.com](https://paint.vteam.com). Desktop builds are only made by a release.
 
+The web app is built with `flutter build web --wasm`. Browsers that support WebAssembly garbage
+collection run it as WebAssembly; the others load the JavaScript build that ships alongside.
+`firebase.json` serves every page cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`,
+`Cross-Origin-Embedder-Policy: require-corp`), which lets the WebAssembly renderer use threads. So a
+page on the site can embed a cross-origin resource only if that resource sends CORS or
+`Cross-Origin-Resource-Policy` headers.
+
 ### Releasing
 
 ```sh
