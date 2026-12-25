@@ -75,10 +75,12 @@ void main() {
     expect((appProvider.toCanvas(start) - canvasCenter).distance, lessThan(1));
 
     // A small vertical wobble snaps back onto the horizontal midline.
-    await dragLikeHuman(tester, start, start + const Offset(80, 4));
+    // The grabbed point stays under the pointer: no lag by the drag slop.
+    const Offset dragEnd = Offset(80, 4);
+    await dragLikeHuman(tester, start, start + dragEnd);
     await tester.pumpAndSettle();
     final Offset movedCenter = symmetry().centerOn(appProvider.layers.size);
-    expect(movedCenter.dx, greaterThan(canvasCenter.dx));
+    expect(movedCenter.dx, closeTo(appProvider.toCanvas(start + dragEnd).dx, 0.5));
     expect(movedCenter.dy, canvasCenter.dy);
   });
 

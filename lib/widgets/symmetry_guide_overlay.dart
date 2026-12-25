@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
@@ -150,6 +151,9 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
         child: GestureDetector(
           key: key,
           behavior: HitTestBehavior.opaque,
+          // Report the drag start where the pointer went down, not where it
+          // crossed the slop, so the point grabbed stays under the pointer.
+          dragStartBehavior: DragStartBehavior.down,
           onPanStart: onPanStart,
           onPanUpdate: onPanUpdate,
           onPanEnd: (DragEndDetails _) => onPanEnd?.call(),

@@ -1,7 +1,8 @@
 part of '../painting_scenario_test.dart';
 
 // Sky: a five-stop sunset gradient laid down with a real paint-bucket gradient
-// session, a scatter of early stars, and a soft sun with a screen-blended glow.
+// session, a scatter of early stars, and a soft sun with a screen-blended glow
+// and a crown of rays drawn with radial symmetry.
 
 const String _skyLayerName = 'Sky';
 const String _sunLayerName = 'Sun';
@@ -38,6 +39,16 @@ const List<Color> _sunGlowColors = <Color>[
 const List<double> _sunGlowStops = <double>[0, 0.3, 1];
 const Color _sunBodyColor = Color(0xFFFFF4D6);
 const double _sunBlurStrength = 0.35;
+
+/// Sun rays: one line drawn under mirrored radial symmetry centred on the sun.
+/// Drawn halfway between two mirror axes, it repeats as twice [_sunRaySegments]
+/// evenly spaced rays.
+const int _sunRaySegments = 8;
+const double _sunRayAngle = math.pi / (_sunRaySegments * AppMath.pair);
+const double _sunRayInnerRadius = 42;
+const double _sunRayOuterRadius = 118;
+const double _sunRayWidth = 3;
+const Color _sunRayColor = Color(0xB3FFE4A8);
 
 Future<void> paintShowcaseSky(PaintingScenarioSession session) async {
   final WidgetTester tester = session.tester;
@@ -98,6 +109,26 @@ Future<void> paintShowcaseSun(PaintingScenarioSession session) async {
     from: _sunCenter - const Offset(_sunRadius, 0),
     to: _sunCenter + const Offset(_sunRadius, 0),
   );
+
+  // The rays: centre a radial symmetry guide on the sun and draw one line; the
+  // copies complete the crown. Symmetry goes off again before the next layer.
+  await selectToolByKey(tester, Keys.toolLine);
+  appProvider.brushColor = _sunRayColor;
+  await setBrushSizeViaSlider(tester, _sunRayWidth);
+  await enableSymmetryViaUi(tester, SymmetryMode.radial, segments: _sunRaySegments);
+  await moveSymmetryCenterViaUi(tester, _sunCenter);
+  await dragCanvasShape(
+    tester,
+    from: _sunCenter + Offset.fromDirection(_sunRayAngle, _sunRayInnerRadius),
+    to: _sunCenter + Offset.fromDirection(_sunRayAngle, _sunRayOuterRadius),
+  );
+  final UserActionDrawing? ray = appProvider.layers.selectedLayer.lastUserAction;
+  expect(
+    ray is StrokeAction ? ray.symmetry?.copies : null,
+    hasLength(_sunRaySegments * AppMath.pair - AppMath.one),
+    reason: 'One ray drawn under mirrored radial symmetry should carry every other ray as a copy',
+  );
+  await disableSymmetryViaUi(tester);
 
   // Soften the whole layer through the selection overlay's effects menu, then
   // let the glow add light to the sky instead of covering it.
