@@ -1,28 +1,29 @@
 part of 'layer_provider.dart';
 
 /// One whole-canvas geometric mapping (a 90° rotation or an axis flip),
-/// expressed once for every kind of geometry an action carries.
+/// expressed once as a matrix and applied to every kind of geometry an action
+/// carries, so points, boxes and paths can never disagree.
 class _CanvasGeometryOp {
   const _CanvasGeometryOp({
-    required this.mapPoint,
-    required this.mapBox,
-    required this.pathMatrix,
+    required this.matrix,
     required this.mapImage,
   });
 
-  /// Maps a single canvas point.
-  final Offset Function(Offset point) mapPoint;
-
-  /// Maps an axis-aligned box at [origin] of [size] to its transformed box.
-  /// Image and text placement use the box's new top-left, not the raw
-  /// point-mapping of the old origin.
-  final Rect Function(Offset origin, Size size) mapBox;
-
-  /// The same mapping as an affine matrix, applied to paths and clip paths.
-  final Matrix4 pathMatrix;
+  /// The mapping as an affine matrix, applied to points, boxes, paths and
+  /// clip paths alike.
+  final Matrix4 matrix;
 
   /// Produces the transformed copy of an action's raster.
   final Future<ui.Image> Function(ui.Image image) mapImage;
+
+  /// Maps a single canvas point.
+  Offset mapPoint(Offset point) => MatrixUtils.transformPoint(matrix, point);
+
+  /// Maps an axis-aligned box at [origin] of [size] to its transformed box.
+  /// Image and text placement use the box's new top-left, not the raw
+  /// point-mapping of the old origin. A quarter turn or a flip keeps the box
+  /// axis-aligned, so the bounds of the mapped box are the box itself.
+  Rect mapBox(Offset origin, Size size) => MatrixUtils.transformRect(matrix, origin & size);
 }
 
 /// Canvas rotate/flip transforms for [LayerProvider].
@@ -54,20 +55,7 @@ extension LayerTransform on LayerProvider {
       ..setEntry(1, AppMath.triple, 0.0);
 
     // The layer's own size will be updated by LayersProvider after all layers are processed.
-    return _transformActionStack(
-      _CanvasGeometryOp(
-        mapPoint: (Offset point) => Offset(oldCanvasHeight - point.dy, point.dx),
-        // After 90° CW the box dimensions swap: newW = oldH, newH = oldW.
-        mapBox: (Offset origin, Size size) => Rect.fromLTWH(
-          oldCanvasHeight - origin.dy - size.height,
-          origin.dx,
-          size.height,
-          size.width,
-        ),
-        pathMatrix: matrix,
-        mapImage: rotateImage90,
-      ),
-    );
+    return _transformActionStack(_CanvasGeometryOp(matrix: matrix, mapImage: rotateImage90));
   }
 
   /// Flips all actions and content in the layer horizontally (left ↔ right).
@@ -102,12 +90,7 @@ extension LayerTransform on LayerProvider {
 
     return _transformActionStack(
       _CanvasGeometryOp(
-        mapPoint: (Offset point) =>
-            isHorizontal ? Offset(extent - point.dx, point.dy) : Offset(point.dx, extent - point.dy),
-        mapBox: (Offset origin, Size size) => isHorizontal
-            ? Rect.fromLTWH(extent - origin.dx - size.width, origin.dy, size.width, size.height)
-            : Rect.fromLTWH(origin.dx, extent - origin.dy - size.height, size.width, size.height),
-        pathMatrix: matrix,
+        matrix: matrix,
         mapImage: (ui.Image image) => flipImage(image, isHorizontal: isHorizontal),
       ),
     );
@@ -157,9 +140,9 @@ extension LayerTransform on LayerProvider {
       newActionStack.add(
         oldAction.copyWith(
           positions: newPositions,
-          path: oldAction.path?.transform(op.pathMatrix.storage),
+          path: oldAction.path?.transform(op.matrix.storage),
           image: newImage,
-          clipPath: oldAction.clipPath?.transform(op.pathMatrix.storage),
+          clipPath: oldAction.clipPath?.transform(op.matrix.storage),
           textObject: newTextObject,
         ),
       );

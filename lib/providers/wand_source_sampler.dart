@@ -100,9 +100,9 @@ class WandSourceSampler {
   /// visible, or each layer's content or compositing — yields a different value,
   /// which is what invalidates the cache.
   ///
-  /// Both paths hash the same per-layer fields via [_layerSignature], so a
-  /// render-affecting property can never be covered in one mode but stale in
-  /// the other. Compositing matters because [LayerProvider.renderLayer] bakes
+  /// Both paths hash the same per-layer fields via
+  /// [LayerSnapshot.contentSignature], so a render-affecting property can
+  /// never be covered in one mode but stale in the other. Compositing matters because [LayerProvider.renderLayer] bakes
   /// opacity and blend mode into the sampled pixels and paints the background
   /// fill beneath the action stack.
   int sourceSignature(
@@ -118,7 +118,7 @@ class WandSourceSampler {
         layers.width.toInt(),
         layers.height.toInt(),
         sampleAllLayers,
-        ...layers.list.map(_layerSignature),
+        ...layers.list.map((LayerProvider layer) => layer.contentSignature),
       ]);
     }
 
@@ -127,21 +127,9 @@ class WandSourceSampler {
       layers.width.toInt(),
       layers.height.toInt(),
       sampleAllLayers,
-      _layerSignature(layers.selectedLayer),
+      layers.selectedLayer.contentSignature,
     );
   }
-
-  /// Fingerprints one layer's content and compositing state.
-  int _layerSignature(LayerProvider layer) => Object.hash(
-    layer,
-    layer.actionStack.length,
-    layer.redoStack.length,
-    layer.lastUserAction,
-    layer.isVisible,
-    layer.opacity,
-    layer.blendMode,
-    layer.backgroundColor,
-  );
 }
 
 /// The pixel dimensions and scale the wand source is rasterized at.
@@ -159,18 +147,17 @@ class _SourceExtent {
   factory _SourceExtent.forCanvas(LayersProvider layers) {
     final int canvasWidth = layers.width.toInt();
     final int canvasHeight = layers.height.toInt();
-    final int longestSide = canvasWidth > canvasHeight ? canvasWidth : canvasHeight;
-    final double sourceScale = longestSide > AppLimits.floodFillSourceMaxDimension
-        ? AppLimits.floodFillSourceMaxDimension / longestSide
-        : AppVisual.full;
-    final int width = (canvasWidth * sourceScale).round().clamp(AppMath.one, canvasWidth);
-    final int height = (canvasHeight * sourceScale).round().clamp(AppMath.one, canvasHeight);
+    final ({int width, int height, double scale}) fitted = fitLongestSide(
+      canvasWidth,
+      canvasHeight,
+      AppLimits.floodFillSourceMaxDimension,
+    );
 
     return _SourceExtent(
-      width: width,
-      height: height,
-      scaleX: width / canvasWidth,
-      scaleY: height / canvasHeight,
+      width: fitted.width,
+      height: fitted.height,
+      scaleX: fitted.width / canvasWidth,
+      scaleY: fitted.height / canvasHeight,
     );
   }
 

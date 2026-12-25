@@ -30,14 +30,10 @@ extension LayerDisplayCache on LayerProvider {
   /// sufficiency check and the builder use this so they agree — otherwise a
   /// requiredScale above the achievable cap (high DPR / zoomed in) would look
   /// perpetually "insufficient" and rebuild every frame forever.
-  double _targetDisplayScale(double requiredScale) {
-    double scale = requiredScale.clamp(_displayScaleEpsilon, AppMath.one.toDouble());
-    final int longestSide = max(size.width.toInt(), size.height.toInt());
-    if (longestSide > AppMath.zero && longestSide * scale > _displayCacheMaxSide) {
-      scale = _displayCacheMaxSide / longestSide;
-    }
-    return scale;
-  }
+  double _targetDisplayScale(double requiredScale) => min(
+    requiredScale.clamp(_displayScaleEpsilon, AppMath.one.toDouble()),
+    scaleToFitLongestSide(max(size.width.toInt(), size.height.toInt()), _displayCacheMaxSide),
+  );
 
   /// The paint that composites this layer's raw content onto the layers below
   /// it, carrying the layer opacity and blend mode.
@@ -51,6 +47,58 @@ extension LayerDisplayCache on LayerProvider {
 
   /// The scale [_displayCache] was rendered at, or 0 when there is none.
   double get displayCacheScale => _displayCacheScale;
+
+  /// Installs [image], rendered at [scale], as the display projection,
+  /// disposing the one it replaces in the same synchronous step.
+  void _installDisplayCache(ui.Image image, double scale) {
+    final ui.Image? previous = this._takeDisplayCache();
+    _displayCache = image;
+    _displayCacheScale = scale;
+    if (!identical(previous, image)) {
+      previous?.dispose();
+    }
+  }
+
+  /// Hands the display projection to the caller, who then owns (and disposes)
+  /// it, leaving the layer without one.
+  ui.Image? _takeDisplayCache() {
+    final ui.Image? cache = _displayCache;
+    _displayCache = null;
+    _displayCacheScale = 0.0;
+    return cache;
+  }
+
+  /// Installs [image] (or none) as the full-res render cache, disposing the one
+  /// it replaces in the same synchronous step.
+  void _installFullResCache(ui.Image? image) {
+    final ui.Image? previous = this._takeFullResCache();
+    _cachedImage = image;
+    _fullResRenders.invalidate();
+    if (!identical(previous, image)) {
+      previous?.dispose();
+    }
+  }
+
+  /// Hands the full-res render cache to the caller, who then owns (and
+  /// disposes) it, leaving the layer without one.
+  ui.Image? _takeFullResCache() {
+    final ui.Image? cache = _cachedImage;
+    _cachedImage = null;
+    return cache;
+  }
+
+  /// Installs [image] as the full-res render cache when nothing was installed
+  /// since [render] was taken from [_fullResRenders], and returns whether it
+  /// did. When it did not,
+  /// [image] holds pre-edit content (or a fresher cache is already installed)
+  /// and the caller still owns it.
+  bool _installFullResCacheIfCurrent(ui.Image image, int render) {
+    if (!_fullResRenders.isCurrent(render)) {
+      return false;
+    }
+    this._installFullResCache(image);
+    return true;
+  }
 
   /// Composites the display cache (stretched to the layer's canvas-space
   /// bounds, opacity/blend applied) onto [canvas]. Returns false, drawing
@@ -150,12 +198,16 @@ extension LayerDisplayCache on LayerProvider {
     if (canvasWidth <= AppMath.zero || canvasHeight <= AppMath.zero) {
       return false;
     }
-    final double scale = _targetDisplayScale(requiredScale);
-    final int targetWidth = max(AppMath.one, (canvasWidth * scale).round());
-    final int targetHeight = max(AppMath.one, (canvasHeight * scale).round());
+    final ({int width, int height}) target = scaledPixelSize(
+      canvasWidth,
+      canvasHeight,
+      _targetDisplayScale(requiredScale),
+    );
+    final int targetWidth = target.width;
+    final int targetHeight = target.height;
 
     _displayCacheBuilding = true;
-    final int revision = _displayCacheRevision;
+    final int build = _displayCacheBuilds.current;
     final ui.Image built;
     try {
       built = await renderCanvasImage(
@@ -174,13 +226,11 @@ extension LayerDisplayCache on LayerProvider {
     // layer's image after the painter started building the empty layer).
     // Installing it would pin the stale pixels until the next edit, so drop it
     // and build again from the current content.
-    if (revision != _displayCacheRevision) {
+    if (!_displayCacheBuilds.isCurrent(build)) {
       built.dispose();
       return buildDisplayCache(requiredScale);
     }
-    _displayCache?.dispose();
-    _displayCache = built;
-    _displayCacheScale = targetWidth / size.width;
+    this._installDisplayCache(built, targetWidth / size.width);
     return true;
   }
 
@@ -230,18 +280,15 @@ extension LayerDisplayCache on LayerProvider {
       next.dispose();
       return;
     }
-    _displayCache = next;
+    this._installDisplayCache(next, scale);
     // A build already in flight may predate this patch; make it start over.
-    _displayCacheRevision++;
-    base.dispose();
+    _displayCacheBuilds.invalidate();
   }
 
   /// Drops the display-res projection (its content changed and must be rebuilt).
   void invalidateDisplayCache() {
-    _displayCacheRevision++;
-    _displayCache?.dispose();
-    _displayCache = null;
-    _displayCacheScale = 0.0;
+    _displayCacheBuilds.invalidate();
+    this._takeDisplayCache()?.dispose();
     onDisplayInvalidated?.call();
   }
 
@@ -251,10 +298,7 @@ extension LayerDisplayCache on LayerProvider {
   /// stack (so on-demand full-res consumers replay it correctly), the live
   /// display is served by the display cache, and the full-res cache is rebuilt
   /// lazily only when something actually needs full resolution.
-  void invalidateFullResCache() {
-    _cachedImage?.dispose();
-    _cachedImage = null;
-  }
+  void invalidateFullResCache() => this._installFullResCache(null);
 
   /// Ensures the per-layer full-res render cache is populated so compositing is
   /// fast.
@@ -267,11 +311,19 @@ extension LayerDisplayCache on LayerProvider {
   /// [updateThumbnail]: a large canvas deliberately keeps no full-res cache per
   /// layer, and priming every visible layer (composite capture, thumbnails,
   /// cross-layer lifts) held gigabytes and crashed iPad on memory.
+  ///
+  /// An edit (or another install) landing while the render is in flight
+  /// discards the result rather than pinning stale pixels or leaking the
+  /// fresher cache.
   Future<void> ensureCachePrimed() async {
     if (_cachedImage != null || _exceedsFullResBudget) {
       return;
     }
-    _cachedImage = await _renderFullResContents();
+    final int render = _fullResRenders.current;
+    final ui.Image image = await _renderFullResContents();
+    if (!this._installFullResCacheIfCurrent(image, render)) {
+      image.dispose();
+    }
   }
 
   /// Whether the canvas is past [AppLimits.fullResolutionCacheMaxPixels], where
@@ -297,15 +349,8 @@ extension LayerDisplayCache on LayerProvider {
     unawaited(_cacheTopColorsUsed());
   }
 
-  /// The panel thumbnail's pixel size: the canvas scaled to
-  /// [AppLayout.thumbnailMaxHeight], at least one pixel on each axis.
-  ({int width, int height}) get _thumbnailPixelSize {
-    final Size thumbnailSize = scaleSizeTo(size, maxHeight: AppLayout.thumbnailMaxHeight);
-    return (
-      width: max(AppMath.one, thumbnailSize.width.round()),
-      height: max(AppMath.one, thumbnailSize.height.round()),
-    );
-  }
+  /// The panel thumbnail's pixel size (see [thumbnailPixelSize]).
+  ({int width, int height}) get _thumbnailPixelSize => thumbnailPixelSize(size);
 
   /// Rebuilds the layer's raster cache and panel thumbnail.
   ///
@@ -333,10 +378,12 @@ extension LayerDisplayCache on LayerProvider {
 
     // The full-resolution raster also feeds renderLayer's fast path, so it is
     // still built when the panel is hidden; only the thumbnail is deferred.
+    final int render = _fullResRenders.current;
     final ui.Image fullImage = await _renderFullResContents();
-    // Dispose old textures before replacing; ui.Images are not GC-freed.
-    _cachedImage?.dispose();
-    _cachedImage = fullImage;
+    // An edit that landed during the render (a pixel-brush commit drops the
+    // full-res cache without scheduling this rebuild) leaves fullImage stale;
+    // installing it would pin pre-edit pixels on renderLayer's fast path.
+    final bool installed = this._installFullResCacheIfCurrent(fullImage, render);
 
     if (thumbnailWanted) {
       final ui.Image thumbnail = await _renderThumbnailFromImage(fullImage);
@@ -344,6 +391,9 @@ extension LayerDisplayCache on LayerProvider {
       thumbnailNeedsRebuild = false;
     } else {
       thumbnailNeedsRebuild = true;
+    }
+    if (!installed) {
+      fullImage.dispose();
     }
     onThumbnailChanged();
   }
@@ -365,15 +415,9 @@ extension LayerDisplayCache on LayerProvider {
     return renderCanvasImage(
       width: thumbnailWidth,
       height: thumbnailHeight,
-      draw: (ui.Canvas canvas) {
-        canvas.drawImageRect(
-          source,
-          Rect.fromLTWH(0, 0, source.width.toDouble(), source.height.toDouble()),
-          Rect.fromLTWH(0, 0, thumbnailWidth.toDouble(), thumbnailHeight.toDouble()),
-          // [source] is raw content; apply opacity/blend like the direct path.
-          compositePaint()..filterQuality = FilterQuality.medium,
-        );
-      },
+      // [source] is raw content; apply opacity/blend like the direct path.
+      draw: (ui.Canvas canvas) =>
+          drawImageDownscaled(canvas, source, thumbnailWidth, thumbnailHeight, paint: compositePaint()),
     );
   }
 

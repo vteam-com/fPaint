@@ -42,7 +42,7 @@ extension LayerStrokeFold on LayerProvider {
   /// Renders the stroke-start [origin] plus the whole finished stroke into a
   /// new projection and installs it, unless the layer changed meanwhile.
   Future<void> _foldFinishedStroke(ui.Image origin) async {
-    final int revision = _displayCacheRevision;
+    final int build = _displayCacheBuilds.current;
     final int width = origin.width;
     final int height = origin.height;
     final ui.Image folded = await renderCanvasImage(
@@ -55,18 +55,16 @@ extension LayerStrokeFold on LayerProvider {
       },
     );
     final bool stillOwnsBaseline = identical(_strokeBaselineDisplayOrigin, origin);
-    if (!stillOwnsBaseline || revision != _displayCacheRevision || !_isStrokeFoldCurrent) {
+    if (!stillOwnsBaseline || !_displayCacheBuilds.isCurrent(build) || !_isStrokeFoldCurrent) {
       folded.dispose();
       if (stillOwnsBaseline) {
         clearStrokePreview();
       }
       return;
     }
-    _displayCache?.dispose();
-    _displayCache = folded;
-    _displayCacheScale = width / size.width;
+    this._installDisplayCache(folded, width / size.width);
     // A projection build that started before the fold must not overwrite it.
-    _displayCacheRevision++;
+    _displayCacheBuilds.invalidate();
     clearStrokePreview();
     refreshThumbnailFromDisplayCache();
     onThumbnailChanged();
@@ -107,7 +105,7 @@ extension LayerStrokeFold on LayerProvider {
   /// Rewinds the live stroke fold to the stroke-start baseline and voids any
   /// fold in flight.
   void _restartLiveStrokeFold() {
-    _strokeFoldEpoch++;
+    _liveStrokeFolds.invalidate();
     final ui.Image? origin = _strokeBaselineDisplayOrigin;
     if (origin != null && !identical(_strokeBaselineDisplay, origin)) {
       _strokeBaselineDisplay?.dispose();
@@ -248,7 +246,7 @@ extension LayerStrokeFold on LayerProvider {
     required int targetPoint,
   }) async {
     _liveStrokeFoldInFlight = true;
-    final int epoch = _strokeFoldEpoch;
+    final int fold = _liveStrokeFolds.current;
     final ui.Image folded;
     try {
       folded = await renderCanvasImage(
@@ -270,7 +268,7 @@ extension LayerStrokeFold on LayerProvider {
     }
     final bool stillCurrent =
         isUserDrawing &&
-        epoch == _strokeFoldEpoch &&
+        _liveStrokeFolds.isCurrent(fold) &&
         identical(_strokeBaselineDisplay, baseline) &&
         _strokeFoldedActionIndex == fromIndex &&
         _strokeFoldedPointCount == fromPoint &&

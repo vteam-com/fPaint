@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/log_helper.dart';
+import 'package:fpaint/models/undo_record_kind.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:logging/logging.dart';
 
@@ -103,13 +104,15 @@ class UndoProvider extends ChangeNotifier {
   /// The [retainedImages] are GPU textures the action's closures can resurrect
   /// on undo/redo; the owner disposes them once this record leaves history.
   /// A non-null [historyBoundaryKey] marks the record as a generation boundary;
-  /// see [RecordAction.historyBoundaryKey].
+  /// see [RecordAction.historyBoundaryKey]. [kind] is what history policies
+  /// match the record by; see [RecordAction.kind].
   RecordAction executeAction({
     required String name,
     required void Function() backward,
     required void Function() forward,
     List<ui.Image> retainedImages = const <ui.Image>[],
     Object? historyBoundaryKey,
+    UndoRecordKind kind = UndoRecordKind.general,
   }) {
     final RecordAction action = RecordAction(
       name: name,
@@ -117,6 +120,7 @@ class UndoProvider extends ChangeNotifier {
       backward: backward,
       retainedImages: retainedImages,
       historyBoundaryKey: historyBoundaryKey,
+      kind: kind,
     );
 
     recordAction(action);
@@ -173,28 +177,31 @@ class UndoProvider extends ChangeNotifier {
   /// Completes once the action is fully reverted. A synchronous record is
   /// reverted before this returns (no suspension); an asynchronous one is
   /// awaited, and re-entrant calls during the replay are ignored.
-  Future<void> undo() async {
-    if (!canUndo || _isReplaying) {
-      return;
-    }
-
-    final RecordAction action = _undoStack.removeLast();
-    _redoStack.add(action);
-    await _replayRecordClosure(action.backward);
-  }
+  Future<void> undo() =>
+      _moveAndReplay(from: _undoStack, to: _redoStack, closureOf: (RecordAction action) => action.backward);
 
   /// Redoes the last action that was undone.
   ///
   /// Completes once the action is fully re-applied; see [undo] for the
   /// synchronous/asynchronous replay contract.
-  Future<void> redo() async {
-    if (!canRedo || _isReplaying) {
+  Future<void> redo() =>
+      _moveAndReplay(from: _redoStack, to: _undoStack, closureOf: (RecordAction action) => action.forward);
+
+  /// Moves the newest record of [from] onto [to] and replays the closure
+  /// [closureOf] picks from it. A no-op when [from] is empty or a replay is
+  /// already in flight.
+  Future<void> _moveAndReplay({
+    required List<RecordAction> from,
+    required List<RecordAction> to,
+    required FutureOr<void> Function() Function(RecordAction action) closureOf,
+  }) async {
+    if (from.isEmpty || _isReplaying) {
       return;
     }
 
-    final RecordAction action = _redoStack.removeLast();
-    _undoStack.add(action);
-    await _replayRecordClosure(action.forward);
+    final RecordAction action = from.removeLast();
+    to.add(action);
+    await _replayRecordClosure(closureOf(action));
   }
 
   /// Runs one record closure and notifies listeners: synchronously for a
@@ -352,10 +359,16 @@ class RecordAction {
     required this.forward,
     this.retainedImages = const <ui.Image>[],
     this.historyBoundaryKey,
+    this.kind = UndoRecordKind.general,
   });
 
-  /// The name of the action.
+  /// The name of the action, as the history tooltip lists it.
   String name;
+
+  /// What the record does. History policies (such as
+  /// [UndoProvider.trimUndoHistoryWhere] callers) match on this, never on
+  /// [name], which is display text and can collide across tools.
+  final UndoRecordKind kind;
 
   /// The function to call to execute the action.
   ///

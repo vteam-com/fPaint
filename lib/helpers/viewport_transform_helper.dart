@@ -116,14 +116,9 @@ Offset rotateOffset(Offset point, double radians) {
 
 /// Normalizes [radians] to the half-open range (-pi, pi].
 double normalizeRadians(double radians) {
-  const double fullTurn = 2 * math.pi;
-  double normalized = radians % fullTurn;
-  if (normalized > math.pi) {
-    normalized -= fullTurn;
-  } else if (normalized <= -math.pi) {
-    normalized += fullTurn;
-  }
-  return normalized;
+  // Dart's % already lands in [0, 2π); fold the upper half down to (-π, π].
+  final double normalized = radians % AppMath.radiansPerFullTurn;
+  return normalized > math.pi ? normalized - AppMath.radiansPerFullTurn : normalized;
 }
 
 /// Snaps [radians] to the nearest multiple of [snapIntervalDegrees] when it is

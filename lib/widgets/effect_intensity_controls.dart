@@ -78,7 +78,7 @@ class _EffectIntensityControlsState extends State<EffectIntensityControls> {
             label: effectLabel(widget.l10n, effect),
             value: _strength,
             valueLabel: formatFractionPercent(widget.l10n, _strength),
-            min: effect.bipolar ? -AppEffects.maxIntensity : AppEffects.minIntensity,
+            min: effect.minStrength,
             max: AppEffects.maxIntensity,
             onChanged: (double value) async {
               setState(() => _strength = value);

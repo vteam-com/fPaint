@@ -4,8 +4,24 @@ import 'package:fpaint/files/webp_encoder_shared.dart';
 import 'package:fpaint/models/webp_bit_writer.dart';
 import 'package:fpaint/models/webp_cl_symbol.dart';
 
+/// A Huffman code: per-symbol code lengths and their canonical codes.
+typedef WebPHuffmanTable = ({List<int> lengths, List<int> codes});
+
 /// Builds, encodes, and writes Huffman codes for the VP8L bitstream.
 class WebPHuffmanCodec {
+  /// Builds the code lengths for [freq] and their canonical codes together.
+  ///
+  /// [writeHuffmanCode] may zero the length of a lone symbol in place; its
+  /// code is 0 either way, so the table stays valid for writing symbols.
+  WebPHuffmanTable buildTable(
+    List<int> freq,
+    int alphabetSize, {
+    int maxBits = WebPEncodingConstants.maxHuffmanCodeBits,
+  }) {
+    final List<int> lengths = buildHuffmanCodeLengths(freq, alphabetSize, maxBits: maxBits);
+    return (lengths: lengths, codes: canonicalCodes(Int32List.fromList(lengths), alphabetSize));
+  }
+
   /// Builds canonical Huffman code lengths from symbol frequencies.
   List<int> buildHuffmanCodeLengths(
     List<int> freq,
@@ -142,15 +158,13 @@ class WebPHuffmanCodec {
       clFreq[s.symbol]++;
     }
 
-    final List<int> clCl = buildHuffmanCodeLengths(
+    final WebPHuffmanTable clTable = buildTable(
       clFreq,
       WebPEncodingConstants.metaAlphabetSize,
       maxBits: WebPEncodingConstants.maxMetaCodeBits,
     );
-    final List<int> clCodes = canonicalCodes(
-      Int32List.fromList(clCl),
-      WebPEncodingConstants.metaAlphabetSize,
-    );
+    final List<int> clCl = clTable.lengths;
+    final List<int> clCodes = clTable.codes;
 
     int numClCl = WebPEncodingConstants.minNumClCodeLengths;
     for (int k = WebPEncodingConstants.maxClCodeIndex; k >= WebPEncodingConstants.minNumClCodeLengths; k--) {

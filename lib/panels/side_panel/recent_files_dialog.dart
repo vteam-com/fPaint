@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/import_file_format.dart';
 import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/helpers/image_helper.dart';
@@ -415,7 +416,7 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
 
   @override
   Widget build(BuildContext context) {
-    final String fileName = widget.path.split(Platform.pathSeparator).last;
+    final String fileName = fileNameOf(widget.path);
     final String parentPath = File(widget.path).parent.path;
     final AppLocalizations l10n = context.l10n;
 

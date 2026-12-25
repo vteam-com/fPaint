@@ -30,6 +30,9 @@ const Offset _cachedImageSampleOffset = Offset(10, 10);
 // Mock LayerProvider if its methods are too complex or have external deps for these tests.
 // For now, we'll use real LayerProvider instances, assuming their basic state changes are testable.
 
+/// Undo name the rotation tests record under.
+const String _rotateActionName = 'Rotate 90';
+
 void main() {
   late LayersProvider layersProvider;
 
@@ -127,6 +130,56 @@ void main() {
       layersProvider.remove(layerToRemove);
       expect(layersProvider.selectedLayerIndex, 0); // L1 is now 0
       expect(layersProvider.selectedLayer.name, 'L1');
+    });
+  });
+
+  group('Detached layer thumbnail rebuilds', () {
+    /// A layer whose thumbnail rebuilds are counted: [LayerProvider.updateThumbnail]
+    /// asks [LayerProvider.isThumbnailVisible] synchronously before any await.
+    LayerProvider probeLayer(List<int> rebuilds) => LayerProvider(
+      name: 'Pasted',
+      size: layersProvider.size,
+      onThumbnailChanged: () {},
+      isThumbnailVisible: () {
+        rebuilds.add(rebuilds.length);
+        return false;
+      },
+    );
+
+    testWidgets('removing a layer defers its pending thumbnail rebuild until it is re-inserted', (
+      WidgetTester tester,
+    ) async {
+      final List<int> rebuilds = <int>[];
+      final LayerProvider layer = probeLayer(rebuilds);
+      layersProvider.insert(_firstLayerIndex, layer);
+      layer.clearCache();
+
+      // A detached layer must not render its content later: once the undo
+      // record that owns its images leaves history, those images are freed.
+      layersProvider.removeByIndex(layersProvider.getLayerIndex(layer));
+      await tester.pump(AppDefaults.thumbnailDebounceDuration);
+      expect(rebuilds, isEmpty);
+
+      // Redo re-inserts it; the thumbnail it was owed is rebuilt.
+      layersProvider.insert(_firstLayerIndex, layer);
+      await tester.pump(AppDefaults.thumbnailDebounceDuration);
+      expect(rebuilds, hasLength(1));
+    });
+
+    testWidgets('remove and clear defer pending thumbnail rebuilds', (WidgetTester tester) async {
+      final List<int> rebuilds = <int>[];
+      final LayerProvider removed = probeLayer(rebuilds);
+      final LayerProvider cleared = probeLayer(rebuilds);
+      layersProvider.insert(_firstLayerIndex, removed);
+      layersProvider.insert(_firstLayerIndex, cleared);
+      removed.clearCache();
+      cleared.clearCache();
+
+      layersProvider.remove(removed);
+      layersProvider.clear();
+      await tester.pump(AppDefaults.thumbnailDebounceDuration);
+
+      expect(rebuilds, isEmpty);
     });
   });
 
@@ -746,9 +799,15 @@ void main() {
     test('swaps canvas dimensions', () async {
       const Size startSize = Size(800, 600);
       layersProvider.size = startSize;
-      await layersProvider.rotateCanvas90Clockwise();
+      await layersProvider.rotateCanvas90Clockwise(_rotateActionName);
       expect(layersProvider.width, startSize.height);
       expect(layersProvider.height, startSize.width);
+    });
+
+    test('records the undo entry under the caller-supplied name', () async {
+      await layersProvider.rotateCanvas90Clockwise(_rotateActionName);
+
+      expect(layersProvider.undoProvider.getHistoryStringForUndo(), contains(_rotateActionName));
     });
   });
 

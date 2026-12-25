@@ -9,6 +9,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
@@ -488,8 +489,10 @@ Widget _buildSelectorToggleButton({
 }) {
   return buildToolbarIconButton(
     key: Keys.floatActionSelector,
-    tooltip: hasActiveSelection ? l10n.cancel : AppCommand.selector.tooltip(l10n.toolSelector),
-    icon: hasActiveSelection ? AppIcon.selectorCancel : AppCommand.selector.icon,
+    tooltip: hasActiveSelection
+        ? SelectionCommand.cancel.tooltip(l10n)
+        : AppCommand.selector.tooltip(l10n.toolSelector),
+    icon: hasActiveSelection ? SelectionCommand.cancel.icon : AppCommand.selector.icon,
     interactionProfile: interactionProfile,
     useSourceColors: hasActiveSelection,
     onPressed: () {

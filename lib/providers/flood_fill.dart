@@ -30,25 +30,6 @@ class Point {
   int y;
 }
 
-/// The number of bytes per pixel in the image data (assumed to be 4 for RGBA).
-const int bytesPerPixel = AppMath.bytesPerPixel;
-
-/// Calculates the index of a pixel in a byte array representing image data.
-///
-/// The index is calculated based on the x and y coordinates of the pixel, as well as the
-/// width of the image. The image data is assumed to be in RGBA format, with 4 bytes per pixel.
-///
-/// Parameters:
-///   [x]     The x-coordinate of the pixel.
-///   [y]     The y-coordinate of the pixel.
-///   [width] The width of the image.
-///
-/// Returns:
-///   The index of the pixel in the byte array.
-int index(int x, int y, int width) {
-  return (y * width + x) * bytesPerPixel;
-}
-
 /// Work package passed to the flood-fill isolate worker.
 class _FloodFillTaskInput {
   const _FloodFillTaskInput({
@@ -224,7 +205,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     );
   }
 
-  final int targetIndex = index(x, y, width);
+  final int targetIndex = AppMath.rgbaOffset(x, y, width);
   final int targetR = pixels[targetIndex + AppMath.rgbChannelRed];
   final int targetG = pixels[targetIndex + AppMath.rgbChannelGreen];
   final int targetB = pixels[targetIndex + AppMath.rgbChannelBlue];
@@ -257,7 +238,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     }
 
     // Inline tolerance check for the starting pixel
-    final int testIndex = rowKey * bytesPerPixel;
+    final int testIndex = rowKey * AppMath.bytesPerPixel;
     final int r = pixels[testIndex + AppMath.rgbChannelRed];
     final int g = pixels[testIndex + AppMath.rgbChannelGreen];
     final int b = pixels[testIndex + AppMath.rgbChannelBlue];
@@ -279,7 +260,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
       if (visited[candidateKey] == AppFloodFill.visitedMarker) {
         break;
       }
-      final int candidateIndex = candidateKey * bytesPerPixel;
+      final int candidateIndex = candidateKey * AppMath.bytesPerPixel;
       final int cr = pixels[candidateIndex + AppMath.rgbChannelRed];
       final int cg = pixels[candidateIndex + AppMath.rgbChannelGreen];
       final int cb = pixels[candidateIndex + AppMath.rgbChannelBlue];
@@ -301,7 +282,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
       if (visited[candidateKey] == AppFloodFill.visitedMarker) {
         break;
       }
-      final int candidateIndex = candidateKey * bytesPerPixel;
+      final int candidateIndex = candidateKey * AppMath.bytesPerPixel;
       final int cr = pixels[candidateIndex + AppMath.rgbChannelRed];
       final int cg = pixels[candidateIndex + AppMath.rgbChannelGreen];
       final int cb = pixels[candidateIndex + AppMath.rgbChannelBlue];
@@ -336,7 +317,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
       while (scanX <= right) {
         final int key = rowAbove * width + scanX;
         if (visited[key] != AppFloodFill.visitedMarker) {
-          final int pixelIndex = key * bytesPerPixel;
+          final int pixelIndex = key * AppMath.bytesPerPixel;
           final int cr = pixels[pixelIndex + AppMath.rgbChannelRed];
           final int cg = pixels[pixelIndex + AppMath.rgbChannelGreen];
           final int cb = pixels[pixelIndex + AppMath.rgbChannelBlue];
@@ -352,7 +333,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
               if (visited[contiguousKey] == AppFloodFill.visitedMarker) {
                 break;
               }
-              final int contiguousPixelIndex = contiguousKey * bytesPerPixel;
+              final int contiguousPixelIndex = contiguousKey * AppMath.bytesPerPixel;
               final int ccr = pixels[contiguousPixelIndex + AppMath.rgbChannelRed];
               final int ccg = pixels[contiguousPixelIndex + AppMath.rgbChannelGreen];
               final int ccb = pixels[contiguousPixelIndex + AppMath.rgbChannelBlue];
@@ -378,7 +359,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
       while (scanX <= right) {
         final int key = rowBelow * width + scanX;
         if (visited[key] != AppFloodFill.visitedMarker) {
-          final int pixelIndex = key * bytesPerPixel;
+          final int pixelIndex = key * AppMath.bytesPerPixel;
           final int cr = pixels[pixelIndex + AppMath.rgbChannelRed];
           final int cg = pixels[pixelIndex + AppMath.rgbChannelGreen];
           final int cb = pixels[pixelIndex + AppMath.rgbChannelBlue];
@@ -394,7 +375,7 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
               if (visited[contiguousKey] == AppFloodFill.visitedMarker) {
                 break;
               }
-              final int contiguousPixelIndex = contiguousKey * bytesPerPixel;
+              final int contiguousPixelIndex = contiguousKey * AppMath.bytesPerPixel;
               final int ccr = pixels[contiguousPixelIndex];
               final int ccg = pixels[contiguousPixelIndex + AppMath.rgbChannelGreen];
               final int ccb = pixels[contiguousPixelIndex + AppMath.rgbChannelBlue];

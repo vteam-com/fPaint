@@ -1,8 +1,4 @@
 // ignore: fcheck_one_class_per_file
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
-// ignore: fcheck_one_class_per_file
 const String _errorCausePrefix = 'Cause: ';
 const String _errorUnsupportedSaveFormatPrefix = 'Unsupported file extension for saving: ';
 
@@ -34,6 +30,12 @@ class FileSaveException extends FileOperationException {
 /// HEIC conversion failure.
 class HeicConversionException extends FileOperationException {
   const HeicConversionException(super.message, {super.cause});
+
+  /// Message for a HEIC image that could not be decoded (native and web).
+  static const String decodeFailedMessage = 'Failed to decode HEIC image';
+
+  /// Message for an image that could not be encoded as HEIC (native and web).
+  static const String encodeFailedMessage = 'Failed to encode HEIC image';
 }
 
 /// JPEG conversion failure.
@@ -103,19 +105,4 @@ Future<R> wrapFileOperation<T extends FileOperationException, R>({
       exceptionBuilder: exceptionBuilder,
     );
   }
-}
-
-/// Returns non-null byte data for [image] encoded as [format], or throws.
-Future<ByteData> requireImageByteData<T extends FileOperationException>({
-  required ui.Image image,
-  required ui.ImageByteFormat format,
-  required String errorMessage,
-  required FileOperationExceptionBuilder<T> exceptionBuilder,
-}) async {
-  final ByteData? byteData = await image.toByteData(format: format);
-  if (byteData == null) {
-    throw exceptionBuilder(errorMessage);
-  }
-
-  return byteData;
 }

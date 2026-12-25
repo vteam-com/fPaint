@@ -52,12 +52,7 @@ extension AppProviderSelectionCrossLayer on AppProvider {
 
   /// Copies the merged visible composite within the selection to the clipboard.
   Future<void> regionCopyMerged() async {
-    final ui.Image? clippedImage = await createSelectionImageMerged();
-    if (clippedImage == null) {
-      return;
-    }
-
-    await copyImageToClipboard(clippedImage);
+    await this._copySelectionImageToClipboard(await createSelectionImageMerged());
   }
 
   /// Erases the selection from every visible, unlocked layer as one undo entry.
@@ -169,15 +164,12 @@ extension AppProviderSelectionCrossLayer on AppProvider {
       for (final CrossLayerLiftEntry entry in lift) entry.layer,
     ];
     this._executeLayerAppend(
-      name: 'Transform',
+      name: UndoRecordNames.transform,
       resolveTargets: () => targets,
       buildActions: (int i) => <UserActionDrawing>[
         CutAction(path: Path.from(selectionPath)),
         ImageAction.placedAt(image: warpedImages[i], offset: imageOffset),
       ],
-      // The warped textures are re-added by forward on redo; retaining them
-      // defers disposal until the record leaves history (crop's protocol).
-      retainedImages: warpedImages,
     );
   }
 

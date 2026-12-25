@@ -4,6 +4,7 @@ import 'dart:ui' show BlendMode, FilterQuality, VertexMode, Vertices;
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/widgets/color_selector.dart';
 
@@ -99,12 +100,7 @@ class _ColorWheelSelectorState extends State<ColorWheelSelector> {
           ),
         ),
         AlphaGradientSlider(
-          painter: LinearGradientStripPainter(
-            colors: <Color>[
-              HSVColor.fromAHSV(0, _hue, _saturation, _value).toColor(),
-              HSVColor.fromAHSV(_alpha, _hue, _saturation, _value).toColor(),
-            ],
-          ),
+          painter: AlphaGradientPainter(color: _currentColor),
           value: _alpha,
           onChanged: (double value) {
             setState(() {
@@ -117,6 +113,8 @@ class _ColorWheelSelectorState extends State<ColorWheelSelector> {
     );
   }
 
+  /// The color the wheel, triangle and alpha slider currently describe.
+  Color get _currentColor => HSVColor.fromAHSV(_alpha, _hue, _saturation, _value).toColor();
   _WheelGeometry get _currentWheelGeometry {
     return _buildWheelGeometry(
       const Size.square(AppLayout.colorWheelDiameter),
@@ -125,9 +123,7 @@ class _ColorWheelSelectorState extends State<ColorWheelSelector> {
   }
 
   void _notifyColorChanged() {
-    widget.onColorChanged(
-      HSVColor.fromAHSV(_alpha, _hue, _saturation, _value).toColor(),
-    );
+    widget.onColorChanged(_currentColor);
   }
 
   /// Places the triangle thumb on the point that best matches the current
@@ -137,7 +133,7 @@ class _ColorWheelSelectorState extends State<ColorWheelSelector> {
     _triangleSelectionPoint = _triangleBestPointForColor(
       blackVertex: geometry.blackVertex,
       colorVertex: geometry.colorVertex,
-      hueColor: HSVColor.fromAHSV(AppVisual.full, _hue, AppVisual.full, AppVisual.full).toColor(),
+      hueColor: pureHueColor(_hue),
       targetColor: HSVColor.fromAHSV(AppVisual.full, _hue, _saturation, _value).toColor(),
       whiteVertex: geometry.whiteVertex,
     );
@@ -254,17 +250,7 @@ class _ColorWheelPainter extends CustomPainter {
     final Rect outerRect = Rect.fromCircle(center: geometry.center, radius: geometry.outerRadius);
     final Rect innerRect = Rect.fromCircle(center: geometry.center, radius: geometry.ringInnerRadius);
     final Paint ringPaint = Paint()
-      ..shader = const SweepGradient(
-        colors: <Color>[
-          Color(0xFFFF0000),
-          Color(0xFFFFFF00),
-          Color(0xFF00FF00),
-          Color(0xFF00FFFF),
-          Color(0xFF0000FF),
-          Color(0xFFFF00FF),
-          Color(0xFFFF0000),
-        ],
-      ).createShader(outerRect);
+      ..shader = const SweepGradient(colors: AppColors.hueSpectrum).createShader(outerRect);
     final Paint ringOutlinePaint = Paint()
       ..color = AppColors.grey600
       ..style = PaintingStyle.stroke
@@ -283,7 +269,7 @@ class _ColorWheelPainter extends CustomPainter {
       ..lineTo(geometry.whiteVertex.dx, geometry.whiteVertex.dy)
       ..lineTo(geometry.colorVertex.dx, geometry.colorVertex.dy)
       ..close();
-    final Color hueColor = HSVColor.fromAHSV(AppVisual.full, hue, AppVisual.full, AppVisual.full).toColor();
+    final Color hueColor = pureHueColor(hue);
     final Paint trianglePaint = Paint()
       ..isAntiAlias = true
       ..filterQuality = FilterQuality.high;
@@ -394,7 +380,8 @@ _WheelGeometry _buildWheelGeometry(Size size, double hue) {
 }
 
 double _normalizeDegrees(double degrees) {
-  return (degrees % AppMath.degreesPerFullTurn + AppMath.degreesPerFullTurn) % AppMath.degreesPerFullTurn;
+  // Dart's % is non-negative for a positive divisor.
+  return degrees % AppMath.degreesPerFullTurn;
 }
 
 Offset _offsetOnCircle(

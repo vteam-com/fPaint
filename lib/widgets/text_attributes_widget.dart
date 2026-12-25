@@ -44,8 +44,8 @@ class TextAttributesWidget extends StatelessWidget {
                 title: l10n.fontSizeLabel,
                 titleIcon: const AppSvgIcon(icon: AppIcon.formatSize),
                 value: appProvider.textToolState.size,
-                min: 1,
-                max: AppLimits.brushSizeMax.toDouble(),
+                min: AppLimits.textSizeMin.toDouble(),
+                max: AppLimits.textSizeMax.toDouble(),
                 onChanged: (double newValue) {
                   appProvider.setTextToolSize(newValue);
                 },
@@ -57,8 +57,8 @@ class TextAttributesWidget extends StatelessWidget {
               : BrushSizePicker(
                   title: l10n.fontSizeLabel,
                   value: appProvider.textToolState.size,
-                  min: 1,
-                  max: AppLimits.brushSizeMax.toDouble(),
+                  min: AppLimits.textSizeMin.toDouble(),
+                  max: AppLimits.textSizeMax.toDouble(),
                   onChanged: (double value) {
                     appProvider.setTextToolSize(value);
                   },

@@ -1,6 +1,7 @@
 /// Shared scale tokens.
 class AppVisual {
   static const double full = 1.0;
+  static const double none = 0.0;
   static const double half = 0.5;
   static const double popupBorderAlpha = 0.33;
   static const double low = 0.3;

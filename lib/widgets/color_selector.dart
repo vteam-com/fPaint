@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/models/list_helper.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
@@ -36,6 +37,9 @@ class _ColorSelectorState extends State<ColorSelector> {
   /// From 0 to 360
   late double hue;
 
+  /// From 0.0 (grey) to 1.0 (pure hue), kept from the input color so editing
+  /// brightness or alpha never re-saturates a muted color.
+  late double saturation;
   @override
   void initState() {
     super.initState();
@@ -79,10 +83,15 @@ class _ColorSelectorState extends State<ColorSelector> {
                     onChanged: (double value) {
                       setState(() {
                         hue = value;
+                        // Picking a hue on black, white or grey would not show:
+                        // move to the pure hue so the change is visible.
                         if (brightness == 0 || brightness == 1) {
                           brightness = AppVisual.half;
                         }
-                        widget.onColorChanged(hsvToColor(hue, brightness, alpha));
+                        if (saturation == AppVisual.none) {
+                          saturation = AppVisual.full;
+                        }
+                        widget.onColorChanged(_currentColor);
                       });
                     },
                   ),
@@ -91,7 +100,7 @@ class _ColorSelectorState extends State<ColorSelector> {
               SizedBox(
                 height: AppLayout.sliderHeight,
                 child: CustomPaint(
-                  painter: BrightnessGradientPainter(hue: hue),
+                  painter: BrightnessGradientPainter(hue: hue, saturation: saturation),
                   child: AppSlider(
                     value: brightness,
                     min: 0,
@@ -100,24 +109,19 @@ class _ColorSelectorState extends State<ColorSelector> {
                     onChanged: (double value) {
                       setState(() {
                         brightness = value;
-                        widget.onColorChanged(hsvToColor(hue, brightness, alpha));
+                        widget.onColorChanged(_currentColor);
                       });
                     },
                   ),
                 ),
               ),
               AlphaGradientSlider(
-                painter: AlphaGradientPainter(
-                  hue: hue,
-                  brightness: brightness,
-                ),
+                painter: AlphaGradientPainter(color: _currentColor),
                 value: alpha,
                 onChanged: (double value) {
                   setState(() {
                     alpha = value;
-                    widget.onColorChanged(
-                      hsvToColor(hue, brightness, alpha),
-                    );
+                    widget.onColorChanged(_currentColor);
                   });
                 },
               ),
@@ -128,15 +132,18 @@ class _ColorSelectorState extends State<ColorSelector> {
     );
   }
 
-  /// Converts the input color to HSV values.
+  /// Converts the input color to the HSL values the sliders edit.
   void fromInputColorToHueBrightnessAndAlpha() {
     final HSLColor hslColor = HSLColor.fromColor(widget.color);
 
-    // Extract hue, lightness, and alpha values
     hue = hslColor.hue;
+    saturation = hslColor.saturation;
     brightness = hslColor.lightness;
     alpha = widget.color.a;
   }
+
+  /// The color the sliders currently describe.
+  Color get _currentColor => hslToColor(hue, brightness, saturation: saturation, alpha: alpha);
 }
 
 /// A slider-height opacity slider: a checkerboard under [painter]'s
@@ -209,71 +216,49 @@ class LinearGradientStripPainter extends CustomPainter {
   }
 }
 
-/// The fully saturated hue spectrum, red through every hue back to red.
-const List<Color> _hueSpectrumColors = <Color>[
-  Color.fromRGBO(255, 0, 0, 1), // 1 Red
-  Color.fromRGBO(255, 255, 0, 1), // 2 Yellow
-  Color.fromRGBO(0, 255, 0, 1), // 3 Green
-
-  Color.fromRGBO(0, 255, 255, 1), // 4 Cyan
-
-  Color.fromRGBO(0, 0, 255, 1), // 5 Blue
-  Color.fromRGBO(255, 0, 255, 1), // 6 Purple
-  Color.fromRGBO(255, 0, 0, 1), // 7 Red
-];
-
 /// Paints a hue gradient on a canvas.
 class HueGradientPainter extends LinearGradientStripPainter {
   /// Creates a [HueGradientPainter].
   HueGradientPainter()
     : super(
-        colors: _hueSpectrumColors,
-        stops: calculateSpread(0, 1, _hueSpectrumColors.length),
+        colors: AppColors.hueSpectrum,
+        stops: calculateSpread(0, 1, AppColors.hueSpectrum.length),
       );
 }
 
-/// Paints a brightness gradient on a canvas.
+/// Paints a black-to-[hue]-to-white lightness gradient on a canvas.
 class BrightnessGradientPainter extends LinearGradientStripPainter {
   /// Creates a [BrightnessGradientPainter].
-  BrightnessGradientPainter({required this.hue})
+  BrightnessGradientPainter({required this.hue, this.saturation = AppVisual.full})
     : super(
         colors: <Color>[
-          HSLColor.fromAHSL(1.0, hue, 1.0, 0.0).toColor(), // Black
-          HSLColor.fromAHSL(1.0, hue, 1.0, AppVisual.half).toColor(), // Middle lightness
-          HSLColor.fromAHSL(1.0, hue, 1.0, 1.0).toColor(), // White
+          hslToColor(hue, AppVisual.none, saturation: saturation), // Black
+          hslToColor(hue, AppVisual.half, saturation: saturation), // Middle lightness
+          hslToColor(hue, AppVisual.full, saturation: saturation), // White
         ],
       );
 
   /// The hue of the gradient.
   final double hue;
+
+  /// The saturation of the middle stop.
+  final double saturation;
 }
 
-/// Paints an alpha gradient on a canvas.
+/// Paints [color] from fully transparent to fully opaque (its own alpha is
+/// ignored), the strip behind every opacity slider.
 class AlphaGradientPainter extends LinearGradientStripPainter {
   /// Creates an [AlphaGradientPainter].
-  AlphaGradientPainter({required this.hue, required this.brightness})
+  AlphaGradientPainter({required this.color})
     : super(
         colors: <Color>[
-          hsvToColor(hue, brightness, 0.0), // Transparent
-          hsvToColor(hue, brightness, 1.0), // Opaque
+          color.withValues(alpha: AppVisual.none), // Transparent
+          color.withValues(alpha: AppVisual.full), // Opaque
         ],
       );
 
-  /// The hue of the gradient.
-  final double hue;
-
-  /// The brightness of the gradient.
-  final double brightness;
-}
-
-/// Converts HSV values to a Color.
-Color hsvToColor(
-  double hue,
-  double brightness,
-  double alpha,
-) {
-  final HSLColor hslColor = HSLColor.fromAHSL(alpha, hue, 1.0, brightness);
-  return hslColor.toColor();
+  /// The color whose opacity the strip spans.
+  final Color color;
 }
 
 /// A preview of [ColorSelector].

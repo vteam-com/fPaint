@@ -3,6 +3,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/widgets/base_picker.dart';
+import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/slider_picker_state.dart';
 
 /// A widget that allows the user to pick pixel-brush intensity using a slider.
@@ -29,6 +30,25 @@ class _BrushIntensityPickerState extends SliderPickerState<double> {
   String formatValue(double value) {
     return formatFractionPercent(context.l10n, value);
   }
+}
+
+/// Builds the inline brush-intensity slider over the same range, steps and
+/// percent label as [BrushIntensityPicker].
+AppSlider buildBrushIntensitySlider({
+  required AppLocalizations l10n,
+  required double value,
+  required ValueChanged<double> onChanged,
+  Key? key,
+}) {
+  return AppSlider(
+    key: key,
+    value: value,
+    min: AppEffects.minIntensity,
+    max: AppEffects.maxIntensity,
+    divisions: AppLimits.sliderDivisions,
+    valueLabel: formatFractionPercent(l10n, value),
+    onChanged: onChanged,
+  );
 }
 
 /// Shows a dialog containing a [BrushIntensityPicker].

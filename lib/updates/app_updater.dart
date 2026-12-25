@@ -116,12 +116,7 @@ abstract class AppUpdater {
   /// Throws [AppUpdateException] when GitHub can't be reached or answers with
   /// an error.
   Future<AppRelease?> latestRelease() async {
-    final http.Response response;
-    try {
-      response = await client.get(latestReleaseUrl);
-    } on Exception catch (error) {
-      throw AppUpdateException(AppUpdateFailure.network, '$latestReleaseUrl $error');
-    }
+    final http.Response response = await _request(latestReleaseUrl, () => client.get(latestReleaseUrl));
     _checkAnswered(response, latestReleaseUrl);
     return AppRelease.fromGitHub(jsonDecode(response.body), assetName);
   }
@@ -195,12 +190,7 @@ abstract class AppUpdater {
 
   /// Downloads [url] into the file [path].
   Future<void> _download(Uri url, String path) async {
-    final http.StreamedResponse response;
-    try {
-      response = await client.send(http.Request(_httpGet, url));
-    } on Exception catch (error) {
-      throw AppUpdateException(AppUpdateFailure.network, '$url $error');
-    }
+    final http.StreamedResponse response = await _request(url, () => client.send(http.Request(_httpGet, url)));
     if (response.statusCode != HttpStatus.ok) {
       await response.stream.drain<void>();
     }
@@ -209,6 +199,16 @@ abstract class AppUpdater {
   }
 
   static const String _httpGet = 'GET';
+
+  /// Runs the HTTP [send] to [url], reporting any transport failure as a
+  /// network [AppUpdateException].
+  static Future<T> _request<T extends http.BaseResponse>(Uri url, Future<T> Function() send) async {
+    try {
+      return await send();
+    } on Exception catch (error) {
+      throw AppUpdateException(AppUpdateFailure.network, '$url $error');
+    }
+  }
 
   /// Throws when [response], from [url], is no success.
   static void _checkAnswered(http.BaseResponse response, Uri url) {

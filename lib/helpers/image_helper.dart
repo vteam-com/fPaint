@@ -39,6 +39,53 @@ Future<Uint8List?> encodeImageToPng(ui.Image image) {
   return extractImagePixels(image, format: ui.ImageByteFormat.png);
 }
 
+/// The pixel size of a thumbnail of a [source]-sized image: scaled to exactly
+/// [AppLayout.thumbnailMaxHeight] tall (small canvases are enlarged so every
+/// thumbnail shares one height), keeping the aspect ratio, and at least one
+/// pixel on each axis. Shared by the layer panel and file previews.
+({int width, int height}) thumbnailPixelSize(ui.Size source) {
+  return scaledPixelSize(source.width, source.height, AppLayout.thumbnailMaxHeight / source.height);
+}
+
+/// A [width]×[height] raster's pixel size at [scale], rounded, and at least
+/// one pixel on each axis.
+({int width, int height}) scaledPixelSize(num width, num height, double scale) => (
+  width: math.max(AppMath.one, (width * scale).round()),
+  height: math.max(AppMath.one, (height * scale).round()),
+);
+
+/// The scale that fits a raster whose longest side is [longestSide] px within
+/// [maxSide] px: below 1 when it is larger, never above 1 (no upscaling).
+double scaleToFitLongestSide(int longestSide, int maxSide) =>
+    longestSide > maxSide ? maxSide / longestSide : AppVisual.full;
+
+/// A [width]×[height] raster scaled down (never up) so its longest side fits
+/// [maxSide]: the resulting pixel size and the scale applied.
+({int width, int height, double scale}) fitLongestSide(int width, int height, int maxSide) {
+  final double scale = scaleToFitLongestSide(math.max(width, height), maxSide);
+  final ({int width, int height}) fitted = scaledPixelSize(width, height, scale);
+  return (width: fitted.width, height: fitted.height, scale: scale);
+}
+
+/// Draws all of [source] scaled to fill a [width]×[height] target with a
+/// medium-quality filter: cheap, and perceptually identical to a high-quality
+/// resize at thumbnail size. [paint] (plain by default) carries any
+/// opacity/blend the caller wants applied.
+void drawImageDownscaled(
+  ui.Canvas canvas,
+  ui.Image source,
+  int width,
+  int height, {
+  ui.Paint? paint,
+}) {
+  canvas.drawImageRect(
+    source,
+    ui.Offset.zero & ui.Size(source.width.toDouble(), source.height.toDouble()),
+    ui.Offset.zero & ui.Size(width.toDouble(), height.toDouble()),
+    (paint ?? ui.Paint())..filterQuality = ui.FilterQuality.medium,
+  );
+}
+
 /// Renders drawing commands into a new [ui.Image] with the given dimensions.
 Future<ui.Image> renderCanvasImage({
   required int width,
@@ -102,9 +149,13 @@ Future<List<ColorUsage>> getImageColors(ui.Image image) async {
 
   // Count color occurrences using packed ARGB integer
   for (int i = 0; i < length; i += AppMath.bytesPerPixel) {
-    final int alpha = pixels[i + 3];
+    final int alpha = pixels[i + AppMath.rgbChannelAlpha];
     if (alpha > 0) {
-      final int packedColor = (alpha << 24) | (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+      final int packedColor =
+          (alpha << 24) |
+          (pixels[i + AppMath.rgbChannelRed] << 16) |
+          (pixels[i + AppMath.rgbChannelGreen] << 8) |
+          pixels[i + AppMath.rgbChannelBlue];
       colorCount[packedColor] = (colorCount[packedColor] ?? 0) + 1;
     }
   }
@@ -471,7 +522,7 @@ Future<ui.Rect?> getNonTransparentBounds(ui.Image image) async {
   for (int y = 0; y < height; y++) {
     final int rowStart = y * width * AppMath.bytesPerPixel;
     for (int x = 0; x < width; x++) {
-      final int alphaIndex = rowStart + (x * AppMath.bytesPerPixel) + 3;
+      final int alphaIndex = rowStart + (x * AppMath.bytesPerPixel) + AppMath.rgbChannelAlpha;
       if (pixels[alphaIndex] > 0) {
         if (x < minX) {
           minX = x;
@@ -510,17 +561,53 @@ class Debouncer {
   final Duration duration;
   Timer? _timer;
 
+  /// The callback [suspend] cancelled, owed to the next [resume].
+  VoidCallback? _suspendedCallback;
+
+  /// The callback of the pending timer, kept so [suspend] can defer it.
+  VoidCallback? _pendingCallback;
+
   /// Calls the [callback] after the specified [duration].
   /// If the method is called again before the duration elapses,
   /// the previous timer is canceled and a new one is started.
   void run(VoidCallback callback) {
+    _suspendedCallback = null;
     _timer?.cancel(); // Cancel any existing timer
-    _timer = Timer(duration, callback); // Start a new timer
+    _pendingCallback = callback;
+    _timer = Timer(duration, () {
+      _pendingCallback = null;
+      callback();
+    }); // Start a new timer
   }
 
-  /// Cancels the current timer if it is active.
+  /// Cancels the current timer if it is active, forgetting any callback a
+  /// [suspend] deferred.
   void cancel() {
     _timer?.cancel();
     _timer = null;
+    _pendingCallback = null;
+    _suspendedCallback = null;
+  }
+
+  /// Whether a callback is scheduled and has not run yet.
+  bool get isPending => _timer?.isActive ?? false;
+
+  /// Cancels a pending callback but keeps it for [resume]. Does nothing when
+  /// no callback is pending.
+  void suspend() {
+    if (!isPending) {
+      return;
+    }
+    final VoidCallback? deferred = _pendingCallback;
+    cancel();
+    _suspendedCallback = deferred;
+  }
+
+  /// Restarts the full [duration] for the callback [suspend] deferred, if any.
+  void resume() {
+    final VoidCallback? deferred = _suspendedCallback;
+    if (deferred != null) {
+      run(deferred);
+    }
   }
 }

@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
-import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
+import 'package:fpaint/models/overlay_gesture_feedback.dart';
 import 'package:fpaint/models/visible_model.dart';
 
 /// Holds the state for a perspective/skew transform operation on a selected region.
@@ -46,17 +46,20 @@ class TransformModel extends VisibleModel {
   /// Which deform handles are currently enabled for fine tuning.
   TransformHandleSet handleSet = TransformHandleSet.corners;
 
+  /// The live scale/rotation readout of the active toolbar drag.
+  final OverlayGestureFeedback _feedback = OverlayGestureFeedback();
+
   /// The cumulative scale percentage for the active scale drag gesture.
-  double activeScalePercent = AppMath.percentScale;
+  double get activeScalePercent => _feedback.scalePercent;
 
   /// Whether the scale percentage feedback should be shown.
-  bool isScaleFeedbackVisible = false;
+  bool get isScaleFeedbackVisible => _feedback.isScaleVisible;
 
   /// The cumulative rotation delta in degrees for the active rotate drag gesture.
-  double activeRotationDegrees = 0;
+  double get activeRotationDegrees => _feedback.rotationDegrees;
 
   /// Whether the rotation feedback should be shown.
-  bool isRotationFeedbackVisible = false;
+  bool get isRotationFeedbackVisible => _feedback.isRotationVisible;
 
   /// The currently active draggable control, if any.
   TransformActiveControlType? activeControlType;
@@ -71,6 +74,9 @@ class TransformModel extends VisibleModel {
     required Rect bounds,
     TransformSessionSource source = TransformSessionSource.selection,
   }) {
+    if (!identical(sourceImage, image)) {
+      sourceImage?.dispose();
+    }
     sourceImage = image;
     sourceBounds = bounds;
     this.source = source;
@@ -185,7 +191,7 @@ class TransformModel extends VisibleModel {
   }
 
   /// Whether a live feedback bubble should be shown.
-  bool get isFeedbackVisible => isScaleFeedbackVisible || isRotationFeedbackVisible;
+  bool get isFeedbackVisible => _feedback.isVisible;
 
   /// Sets deform mode, resets to corner handles, and clears transient feedback.
   void setDeformMode() {
@@ -226,8 +232,7 @@ class TransformModel extends VisibleModel {
   void _enterMode(TransformInteractionMode mode) {
     clearActiveControl();
     interactionMode = mode;
-    endScaleGesture();
-    endRotateGesture();
+    _feedback.end();
   }
 
   /// Marks a corner handle as active.
@@ -263,36 +268,30 @@ class TransformModel extends VisibleModel {
   /// Starts a scale drag gesture and resets the live scale feedback.
   void beginScaleGesture() {
     interactionMode = TransformInteractionMode.scale;
-    activeScalePercent = AppMath.percentScale;
-    isScaleFeedbackVisible = true;
-    endRotateGesture();
+    _feedback.beginScale();
   }
 
   /// Ends the active scale gesture and hides the live scale feedback.
   void endScaleGesture() {
-    activeScalePercent = AppMath.percentScale;
-    isScaleFeedbackVisible = false;
+    if (isScaleFeedbackVisible) {
+      _feedback.end();
+    }
   }
 
   /// Starts a rotate drag gesture and resets the live rotation feedback.
   void beginRotateGesture() {
     interactionMode = TransformInteractionMode.rotate;
-    activeRotationDegrees = 0;
-    isRotationFeedbackVisible = true;
-    endScaleGesture();
+    _feedback.beginRotate();
   }
 
   /// Updates the live rotation feedback by [angleRadians].
-  void updateRotationFeedback(double angleRadians) {
-    final double previousDegrees = activeRotationDegrees;
-    activeRotationDegrees += radiansToDegrees(angleRadians);
-    triggerRotationSnapHaptic(previousDegrees, activeRotationDegrees);
-  }
+  void updateRotationFeedback(double angleRadians) => _feedback.addRotation(angleRadians);
 
   /// Ends the active rotate gesture and hides the live rotation feedback.
   void endRotateGesture() {
-    activeRotationDegrees = 0;
-    isRotationFeedbackVisible = false;
+    if (isRotationFeedbackVisible) {
+      _feedback.end();
+    }
   }
 
   /// Uniformly scales the full quad around its center by [factor].
@@ -304,10 +303,7 @@ class TransformModel extends VisibleModel {
     final Offset scaleCenter = center;
 
     _mapControlPoints((Offset point) => scaleCenter + ((point - scaleCenter) * clampedFactor));
-
-    final double previousPercent = activeScalePercent;
-    activeScalePercent *= clampedFactor;
-    triggerScaleSnapHaptic(previousPercent, activeScalePercent);
+    _feedback.addScale(clampedFactor);
   }
 
   /// Rotates the full quad around its center by [angleRadians].
@@ -421,9 +417,13 @@ class TransformModel extends VisibleModel {
     }
   }
 
+  /// Ends the session and frees [sourceImage], which the session owns: every
+  /// source (a selection clip, a baked paste/duplicate, a cross-layer preview)
+  /// is rendered for this session alone, and a commit renders its own image.
   @override
   void clear() {
     super.clear();
+    sourceImage?.dispose();
     sourceImage = null;
     sourceBounds = Rect.zero;
     source = TransformSessionSource.selection;

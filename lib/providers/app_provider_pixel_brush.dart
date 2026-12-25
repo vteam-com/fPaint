@@ -345,9 +345,9 @@ extension AppProviderPixelBrush on AppProvider {
   bool get isSmudgeSourceCacheCurrent => pixelBrushSession.matchesSourceSignature(_currentSmudgeSignature());
 
   /// A cheap fingerprint of the composite-through-selected-layer state. Changes
-  /// when anything that affects the smudge source changes (action counts, layer
-  /// visibility/opacity/blend, selection, canvas size) — but NOT on `clearCache`,
-  /// so it stays stable across a run of smudge strokes.
+  /// when anything that affects the smudge source changes (selection, canvas
+  /// size, or any composited layer's [LayerSnapshot.contentSignature]) — but
+  /// NOT on `clearCache`, so it stays stable across a run of smudge strokes.
   List<int> _currentSmudgeSignature() {
     final int selected = layers.selectedLayerIndex.clamp(AppMath.zero, layers.length - AppMath.one);
     final List<int> signature = <int>[
@@ -357,13 +357,7 @@ extension AppProviderPixelBrush on AppProvider {
       layers.size.height.toInt(),
     ];
     for (int index = layers.length - AppMath.one; index >= selected; index--) {
-      final LayerProvider layer = layers.get(index);
-      signature
-        ..add(layer.isVisible ? AppMath.one : AppMath.zero)
-        ..add((layer.opacity * AppLimits.rgbChannelMax).round())
-        ..add(layer.blendMode.index)
-        ..add(layer.actionStack.length)
-        ..add(layer.redoStack.length);
+      signature.add(layers.get(index).contentSignature);
     }
     return signature;
   }
@@ -385,14 +379,10 @@ extension AppProviderPixelBrush on AppProvider {
     // the LayersProvider coordinator free them only once the record is dropped
     // (trim/compaction) and nothing else references them — fixing the per-stroke
     // full-canvas texture leak without risking a use-after-free.
-    final List<ui.Image> retainedImages = <ui.Image>[
-      committedPatch.image,
-      ...layerRestoreState.layerState.images,
-    ];
-
     undoProvider.executeAction(
       name: mode.name,
-      retainedImages: retainedImages,
+      kind: UndoRecordKind.pixelBrushStroke,
+      retainedImages: layerRestoreState.retainedImagesWith(committedPatch.image),
       forward: () {
         final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
         layers.selectedLayerIndex = layerRestoreState.layerIndex;
@@ -434,9 +424,7 @@ extension AppProviderPixelBrush on AppProvider {
     );
 
     undoProvider.trimUndoHistoryWhere(
-      predicate: (RecordAction action) {
-        return action.name == PixelBrushMode.smudge.name || action.name == PixelBrushMode.blur.name;
-      },
+      predicate: (RecordAction action) => action.kind == UndoRecordKind.pixelBrushStroke,
       maxKeep: AppInteraction.pixelBrushMaxUndoGestures,
     );
   }

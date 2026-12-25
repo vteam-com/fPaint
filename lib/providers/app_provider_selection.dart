@@ -88,14 +88,16 @@ extension AppProviderSelection on AppProvider {
   /// clipboard receives the merged visible composite instead of the selected
   /// layer's pixels.
   Future<void> regionCopy() async {
-    final ui.Image? clippedImage = selectorModel.allLayers
-        ? await createSelectionImageMerged()
-        : await createSelectionImage();
-    if (clippedImage == null) {
-      return;
-    }
+    await _copySelectionImageToClipboard(
+      selectorModel.allLayers ? await createSelectionImageMerged() : await createSelectionImage(),
+    );
+  }
 
-    await copyImageToClipboard(clippedImage);
+  /// Copies [clippedImage] to the clipboard, then frees it.
+  Future<void> _copySelectionImageToClipboard(ui.Image? clippedImage) async {
+    if (clippedImage != null) {
+      await _consumeImage(clippedImage, copyImageToClipboard);
+    }
   }
 
   /// Duplicates the current selection without touching system clipboard data.
@@ -125,6 +127,16 @@ extension AppProviderSelection on AppProvider {
       return;
     }
     await transformController.beginPaste(image);
+  }
+
+  /// Runs [use] on the intermediate [image], then frees it: the result (a
+  /// flipped/rotated copy, or clipboard bytes) never references it.
+  Future<T> _consumeImage<T>(ui.Image image, Future<T> Function(ui.Image image) use) async {
+    try {
+      return await use(image);
+    } finally {
+      image.dispose();
+    }
   }
 
   /// Renders the active selection bounds into a standalone clipped image.
@@ -169,23 +181,8 @@ extension AppProviderSelection on AppProvider {
   /// Cancels an in-progress transform operation.
   void cancelTransform() => transformController.cancelTransform();
 
-  /// Flips the selected region horizontally (left ↔ right).
-  ///
-  /// When no selection exists the entire active layer is used as the
-  /// implicit target (auto-select-all).
-  Future<void> flipSelectionHorizontal(String actionName) async {
-    await _flipSelection(actionName, isHorizontal: true);
-  }
-
-  /// Flips the selected region vertically (top ↔ bottom).
-  ///
-  /// When no selection exists the entire active layer is used as the
-  /// implicit target (auto-select-all).
-  Future<void> flipSelectionVertical(String actionName) async {
-    await _flipSelection(actionName, isHorizontal: false);
-  }
-
-  /// Shared implementation for selection-aware flipping.
+  /// Flips the selected region on one axis. When no selection exists the
+  /// entire active layer is used as the implicit target (auto-select-all).
   Future<void> _flipSelection(
     String actionName, {
     required bool isHorizontal,
@@ -198,9 +195,9 @@ extension AppProviderSelection on AppProvider {
     }
 
     final Rect bounds = selectorModel.path1!.getBounds();
-    final ui.Image flippedImage = await flipImage(
+    final ui.Image flippedImage = await _consumeImage(
       clippedImage,
-      isHorizontal: isHorizontal,
+      (ui.Image image) => flipImage(image, isHorizontal: isHorizontal),
     );
 
     replaceRegion(
@@ -227,7 +224,7 @@ extension AppProviderSelection on AppProvider {
     }
 
     final Rect bounds = selectorModel.path1!.getBounds();
-    final ui.Image rotatedImage = await rotateImage90(clippedImage);
+    final ui.Image rotatedImage = await _consumeImage(clippedImage, rotateImage90);
 
     // The rotated image has swapped dimensions.  Center it within the
     // original selection bounds so the visual anchor stays consistent.
@@ -380,7 +377,7 @@ extension AppProviderSelection on AppProvider {
           sampleAllLayers: request.sampleAllLayers,
         );
 
-        if (request.version != wandSelection.requestVersion) {
+        if (!wandSelection.isRequestCurrent(request.version)) {
           continue;
         }
 

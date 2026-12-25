@@ -7,7 +7,6 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,28 +18,6 @@ const int _pointer = 7;
 
 /// How long the hidden-layer notice stays up before dismissing itself.
 const Duration _snackBarDismissDuration = Duration(seconds: 4);
-
-Widget _buildHarness({
-  required AppPreferences preferences,
-  required AppProvider appProvider,
-  required ShellProvider shellProvider,
-}) {
-  return InheritedControllerScope<AppPreferences>(
-    controller: preferences,
-    child: InheritedControllerScope<AppProvider>(
-      controller: appProvider,
-      child: InheritedControllerScope<LayersProvider>(
-        controller: appProvider.layers,
-        child: InheritedControllerScope<ShellProvider>(
-          controller: shellProvider,
-          child: buildLocalizedTestApp(
-            home: const Scaffold(body: SizedBox.expand(child: MainView())),
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
 /// Draws a three-sample stroke from [start] with the given [kind], reporting
 /// [pressures] (0..1 over a 0..1 device range) at each sample.
@@ -105,7 +82,7 @@ void main() {
   Future<Offset> pumpCanvas(WidgetTester tester, ToolKind tool) async {
     appProvider.selectedTool = tool;
     await tester.pumpWidget(
-      _buildHarness(preferences: preferences, appProvider: appProvider, shellProvider: shellProvider),
+      buildMainViewHarness(preferences: preferences, appProvider: appProvider, shellProvider: shellProvider),
     );
     await tester.pump();
     return tester.getCenter(find.byType(MainView));

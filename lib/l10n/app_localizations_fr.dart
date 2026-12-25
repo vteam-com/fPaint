@@ -29,6 +29,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Assombrit la destination en augmentant le contraste basé sur la couleur source.';
 
   @override
+  String get blendModeColorBurnLabel => 'Densité couleur +';
+
+  @override
   String get blendModeColorDescription =>
       'Utilise la teinte et la saturation de la source, mais conserve la luminance de la destination.';
 
@@ -37,29 +40,69 @@ class AppLocalizationsFr extends AppLocalizations {
       'Éclaircit la destination en réduisant le contraste basé sur la couleur source.';
 
   @override
+  String get blendModeColorDodgeLabel => 'Densité couleur -';
+
+  @override
+  String get blendModeColorLabel => 'Couleur';
+
+  @override
   String get blendModeDarkenDescription => 'Conserve la couleur la plus sombre des pixels source et destination.';
+
+  @override
+  String get blendModeDarkenLabel => 'Obscurcir';
+
+  @override
+  String get blendModeDifferenceDescription =>
+      'Soustrait la plus sombre des couleurs source et destination de la plus claire.';
+
+  @override
+  String get blendModeDifferenceLabel => 'Différence';
+
+  @override
+  String get blendModeExclusionDescription => 'Semblable à Différence, mais avec moins de contraste.';
+
+  @override
+  String get blendModeExclusionLabel => 'Exclusion';
 
   @override
   String get blendModeHardLightDescription =>
       'Applique multiplication ou écran selon l\'intensité de la couleur source, créant un contraste fort.';
 
   @override
+  String get blendModeHardLightLabel => 'Lumière crue';
+
+  @override
   String get blendModeHueDescription =>
       'Utilise la teinte de la source et la saturation et luminance de la destination.';
+
+  @override
+  String get blendModeHueLabel => 'Teinte';
 
   @override
   String get blendModeLightenDescription => 'Conserve la couleur la plus claire des pixels source et destination.';
 
   @override
+  String get blendModeLightenLabel => 'Éclaircir';
+
+  @override
   String get blendModeLinearDodgeDescription => 'Additionne les couleurs source et destination, plafonné au blanc.';
+
+  @override
+  String get blendModeLinearDodgeLabel => 'Densité linéaire - (ajout)';
 
   @override
   String get blendModeLuminosityDescription =>
       'Utilise la luminance de la source et la teinte et saturation de la destination.';
 
   @override
+  String get blendModeLuminosityLabel => 'Luminosité';
+
+  @override
   String get blendModeMultiplyDescription =>
       'Multiplie les couleurs source et destination, produisant une sortie plus sombre.';
+
+  @override
+  String get blendModeMultiplyLabel => 'Produit';
 
   @override
   String get blendModeNormalDescription => 'Place l\'image source sur la destination sans mélange.';
@@ -72,16 +115,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Combine les modes multiplication et écran : assombrit les zones sombres et éclaircit les zones claires.';
 
   @override
+  String get blendModeOverlayLabel => 'Incrustation';
+
+  @override
   String get blendModeSaturationDescription =>
       'Utilise la saturation de la source et la teinte et luminance de la destination.';
+
+  @override
+  String get blendModeSaturationLabel => 'Saturation';
 
   @override
   String get blendModeScreenDescription =>
       'Multiplie les inverses de la source et de la destination, produisant une sortie plus claire.';
 
   @override
+  String get blendModeScreenLabel => 'Superposition';
+
+  @override
   String get blendModeSoftLightDescription =>
       'Adoucit le contraste en assombrissant ou éclaircissant la destination selon la source.';
+
+  @override
+  String get blendModeSoftLightLabel => 'Lumière tamisée';
 
   @override
   String get browseFiles => 'Parcourir...';

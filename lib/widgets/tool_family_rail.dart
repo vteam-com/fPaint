@@ -96,7 +96,7 @@ class ToolFamilyRail extends StatelessWidget {
             label: effectLabel(l10n, armedEffect),
             value: rail.effectStrength,
             valueLabel: formatFractionPercent(l10n, rail.effectStrength),
-            min: armedEffect.bipolar ? -AppEffects.maxIntensity : AppEffects.minIntensity,
+            min: armedEffect.minStrength,
             max: AppEffects.maxIntensity,
             onChanged: (double value) => rail.setEffectStrength(value),
           ),

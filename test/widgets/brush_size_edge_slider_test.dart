@@ -4,35 +4,10 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/main_view.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
-
-Widget _buildHarness({
-  required AppPreferences preferences,
-  required AppProvider appProvider,
-  required ShellProvider shellProvider,
-}) {
-  return InheritedControllerScope<AppPreferences>(
-    controller: preferences,
-    child: InheritedControllerScope<AppProvider>(
-      controller: appProvider,
-      child: InheritedControllerScope<LayersProvider>(
-        controller: appProvider.layers,
-        child: InheritedControllerScope<ShellProvider>(
-          controller: shellProvider,
-          child: buildLocalizedTestApp(
-            home: const Scaffold(body: SizedBox.expand(child: MainView())),
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
 void main() {
   late AppPreferences preferences;
@@ -49,7 +24,7 @@ void main() {
 
   Future<void> pumpMainView(WidgetTester tester) async {
     await tester.pumpWidget(
-      _buildHarness(
+      buildMainViewHarness(
         preferences: preferences,
         appProvider: appProvider,
         shellProvider: shellProvider,

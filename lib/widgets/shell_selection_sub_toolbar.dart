@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/helpers/shortcut_tooltip.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_mode_display.dart';
 import 'package:fpaint/models/selector_model.dart';
@@ -99,11 +98,8 @@ Widget buildSelectionSubToolbar({
     buttons.addAll(<Widget>[
       buildToolbarIconButton(
         key: Keys.toolSelectorCopy,
-        tooltip: tooltipWithShortcut(
-          l10n.copyToClipboard,
-          primaryModifiedShortcut(ShortcutKeys.c),
-        ),
-        icon: AppIcon.clipboardCopy,
+        tooltip: SelectionCommand.copy.tooltip(l10n),
+        icon: SelectionCommand.copy.icon,
         interactionProfile: interactionProfile,
         color: AppColors.textPrimary,
         onPressed: () {
@@ -112,11 +108,8 @@ Widget buildSelectionSubToolbar({
       ),
       buildToolbarIconButton(
         key: Keys.toolSelectorCut,
-        tooltip: tooltipWithShortcut(
-          l10n.cut,
-          primaryModifiedShortcut(ShortcutKeys.x),
-        ),
-        icon: AppIcon.cropFree,
+        tooltip: SelectionCommand.cut.tooltip(l10n),
+        icon: SelectionCommand.cut.icon,
         interactionProfile: interactionProfile,
         color: AppColors.textPrimary,
         onPressed: () {
@@ -132,8 +125,8 @@ Widget buildSelectionSubToolbar({
       // selection replaces the previous one ("New"); enabling one turns the
       // other off, and tapping the active toggle returns to replace.
       buildToolbarIconButton(
-        tooltip: tooltipWithShortcut(l10n.toolAdd, shiftModifierShortcutLabel()),
-        icon: AppIcon.selectorMathAdd,
+        tooltip: SelectionCommand.add.tooltip(l10n),
+        icon: SelectionCommand.add.icon,
         interactionProfile: interactionProfile,
         isSelected: appProvider.selectorModel.math == SelectorMath.add,
         onPressed: () {
@@ -141,8 +134,8 @@ Widget buildSelectionSubToolbar({
         },
       ),
       buildToolbarIconButton(
-        tooltip: tooltipWithShortcut(l10n.toolRemove, secondaryModifierShortcutLabel()),
-        icon: AppIcon.selectorMathRemove,
+        tooltip: SelectionCommand.remove.tooltip(l10n),
+        icon: SelectionCommand.remove.icon,
         interactionProfile: interactionProfile,
         isSelected: appProvider.selectorModel.math == SelectorMath.remove,
         onPressed: () {
@@ -150,16 +143,16 @@ Widget buildSelectionSubToolbar({
         },
       ),
       buildToolbarIconButton(
-        tooltip: l10n.toolInvert,
-        icon: AppIcon.selectorMathInvert,
+        tooltip: SelectionCommand.invert.tooltip(l10n),
+        icon: SelectionCommand.invert.icon,
         interactionProfile: interactionProfile,
         onPressed: () {
           Future<void>.microtask(appProvider.invertSelection);
         },
       ),
       buildToolbarIconButton(
-        tooltip: l10n.toolCrop,
-        icon: AppIcon.canvasCrop,
+        tooltip: SelectionCommand.crop.tooltip(l10n),
+        icon: SelectionCommand.crop.icon,
         interactionProfile: interactionProfile,
         onPressed: () {
           Future<void>.microtask(() {
@@ -240,30 +233,9 @@ void _showSelectionEffectsMenu({
   required AppLocalizations l10n,
 }) {
   showSelectionEffectsMenu(context, l10n).then((SelectionEffect? selected) {
-    if (selected == null) {
+    if (selected == null || !context.mounted) {
       return;
     }
-
-    if (!context.mounted) {
-      return;
-    }
-
-    if (!guardSelectedLayerUnlocked(context, appProvider)) {
-      return;
-    }
-
-    final SelectionEffect? current = appProvider.effectPreviewModel.effect;
-    final bool hasPreview = appProvider.effectPreviewModel.isVisible;
-    if (hasPreview && current == selected) {
-      appProvider.cancelEffectPreview();
-      return;
-    }
-
-    startEffectPreviewWithBottomSheet(
-      context,
-      appProvider: appProvider,
-      l10n: l10n,
-      effect: selected,
-    );
+    applySelectionEffectChoice(context, appProvider: appProvider, l10n: l10n, effect: selected);
   });
 }

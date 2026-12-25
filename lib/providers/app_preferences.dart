@@ -161,15 +161,23 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     await (await getPref()).setDouble(keyBrushSize, size);
   }
 
+  /// Clamps a smudge/blur intensity into its valid range. Applied to stored
+  /// values on load too, so a value saved before a range change is repaired.
+  static double _validIntensity(double value) => value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+
+  /// Clamps a StreamLine amount into its valid range, on set and on load.
+  static double _validStreamLine(double value) =>
+      value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
+
   /// Sets the smudge intensity.
   Future<void> setSmudgeIntensity(double value) async {
-    _smudgeIntensity = value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+    _smudgeIntensity = _validIntensity(value);
     await (await getPref()).setDouble(keySmudgeIntensity, _smudgeIntensity);
   }
 
   /// Sets the blur-brush intensity.
   Future<void> setBlurBrushIntensity(double value) async {
-    _blurBrushIntensity = value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+    _blurBrushIntensity = _validIntensity(value);
     await (await getPref()).setDouble(keyBlurBrushIntensity, _blurBrushIntensity);
   }
 
@@ -214,7 +222,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Sets the StreamLine stroke-stabilization amount.
   Future<void> setStreamLine(double value) async {
-    _streamLine = value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
+    _streamLine = _validStreamLine(value);
     notifyListeners();
     await (await getPref()).setDouble(keyStreamLine, _streamLine);
   }
@@ -408,9 +416,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     // Load brush size
     _brushSize = _prefs!.getDouble(keyBrushSize) ?? AppDefaults.brushSize;
 
-    _smudgeIntensity = _prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity;
+    _smudgeIntensity = _validIntensity(_prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity);
 
-    _blurBrushIntensity = _prefs!.getDouble(keyBlurBrushIntensity) ?? AppDefaults.blurBrushIntensity;
+    _blurBrushIntensity = _validIntensity(_prefs!.getDouble(keyBlurBrushIntensity) ?? AppDefaults.blurBrushIntensity);
 
     // Load last used color
     _brushColor = Color(_prefs!.getInt(keyLastBrushColor) ?? AppColors.black.toARGB32());
@@ -423,7 +431,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
     _trackpadPressure = _prefs!.getBool(keyTrackpadPressure) ?? AppDefaults.trackpadPressure;
 
-    _streamLine = _prefs!.getDouble(keyStreamLine) ?? AppDrawingAssist.streamLineDefault;
+    _streamLine = _validStreamLine(_prefs!.getDouble(keyStreamLine) ?? AppDrawingAssist.streamLineDefault);
 
     _quickShape = _prefs!.getBool(keyQuickShape) ?? AppDrawingAssist.quickShapeDefault;
 

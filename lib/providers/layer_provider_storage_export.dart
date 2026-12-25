@@ -41,7 +41,7 @@ extension LayerProviderStorageExport on LayerProvider {
       return _minimumStorageBounds();
     }
 
-    return _normalizeStorageBounds(clippedBounds);
+    return roundOutToPixels(clippedBounds);
   }
 
   /// Renders the layer directly into [bounds] for cropped export snapshots.
@@ -52,7 +52,7 @@ extension LayerProviderStorageExport on LayerProvider {
   /// a full-canvas `saveLayer` however small the exported crop is — on every
   /// autosave, for every layer.
   ui.Image toImageForStorageBounds(ui.Rect bounds) {
-    final ui.Rect normalizedBounds = _normalizeStorageBounds(bounds);
+    final ui.Rect normalizedBounds = roundOutToPixels(bounds);
     return renderCanvasImageSync(
       width: max(normalizedBounds.width.ceil(), AppMath.one),
       height: max(normalizedBounds.height.ceil(), AppMath.one),
@@ -149,16 +149,6 @@ extension LayerProviderStorageExport on LayerProvider {
         // half-width.
         return brush.size * AppVisual.half;
     }
-  }
-
-  /// Rounds [bounds] outward to integer pixel edges for raster export.
-  ui.Rect _normalizeStorageBounds(ui.Rect bounds) {
-    return ui.Rect.fromLTRB(
-      bounds.left.floorToDouble(),
-      bounds.top.floorToDouble(),
-      bounds.right.ceilToDouble(),
-      bounds.bottom.ceilToDouble(),
-    );
   }
 
   /// Returns a minimal transparent export rect for empty layers.

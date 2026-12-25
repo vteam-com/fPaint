@@ -11,6 +11,7 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
@@ -58,20 +59,7 @@ class ToolsPanel extends StatelessWidget {
               builder: (BuildContext _, Widget? _) {
                 final ToolKind selectedTool = appProvider.selectedTool;
 
-                return AnimatedSwitcher(
-                  duration: AppDefaults.toolPanelRevealAnimationDuration,
-                  reverseDuration: AppDefaults.toolPanelRevealAnimationDuration,
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SizeTransition(
-                        sizeFactor: animation,
-                        child: child,
-                      ),
-                    );
-                  },
+                return AppRevealSwitcher(
                   child: KeyedSubtree(
                     key: ValueKey<ToolKind>(selectedTool),
                     child: Padding(
@@ -377,13 +365,10 @@ class ToolsPanel extends StatelessWidget {
                   },
                 );
               },
-              inlineControl: AppSlider(
+              inlineControl: buildBrushIntensitySlider(
                 key: Keys.toolBrushIntensitySlider,
+                l10n: l10n,
                 value: appProvider.brushIntensity,
-                min: AppEffects.minIntensity,
-                max: AppEffects.maxIntensity,
-                divisions: AppLimits.sliderDivisions,
-                valueLabel: formatFractionPercent(l10n, appProvider.brushIntensity),
                 onChanged: (double value) {
                   appProvider.brushIntensity = value;
                 },
@@ -505,10 +490,7 @@ class ToolsPanel extends StatelessWidget {
                     title: l10n.gradientColors,
                     color: appProvider.fillModel.gradientStopColors.first,
                     onSelectedColor: (Color picked) {
-                      appProvider.fillModel.gradientStopColors[0] = picked;
-                      if (appProvider.fillModel.gradientPoints.isNotEmpty) {
-                        appProvider.fillModel.gradientPoints.first.color = picked;
-                      }
+                      appProvider.fillModel.setGradientStopColor(AppMath.zero, picked);
                       appProvider.updateGradientPreview();
                     },
                   );
@@ -564,14 +546,11 @@ class ToolsPanel extends StatelessWidget {
             onEnabledChanged: updateHalftoneEnabled,
           );
         },
-        inlineControl: AppSlider(
+        inlineControl: buildHalftoneSizeSlider(
           key: Keys.toolFillHalftoneSlider,
-          valueLabel: l10n.percentageValue(halftonePercent),
-          value: halftonePercent.toDouble(),
-          min: AppMath.zero.toDouble(),
-          max: AppLimits.percentMax.toDouble(),
-          divisions: AppLimits.sliderDivisions,
-          onChanged: halftoneEnabled ? (double value) => updateHalftonePercent(value.toInt()) : null,
+          l10n: l10n,
+          value: halftonePercent,
+          onChanged: halftoneEnabled ? updateHalftonePercent : null,
         ),
       ),
     );

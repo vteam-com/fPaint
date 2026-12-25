@@ -112,9 +112,9 @@ void main() {
     expect(firstLayerFile.compression, CompressionType.none);
   });
 
-  test('extractOraPreviewPngBytes returns embedded thumbnail', () async {
+  test('extractOraPreviewPngBytes returns an embedded thumbnail scaled to the thumbnail height', () async {
     final LayersProvider layers = LayersProvider();
-    layers.size = const ui.Size(100, 50);
+    layers.size = const ui.Size(400, 200);
 
     final List<int> archiveData = await createOraArchive(layers);
     final Uint8List? previewBytes = await extractOraPreviewPngBytes(archiveData);
@@ -123,6 +123,18 @@ void main() {
 
     final ui.Image previewImage = await fromBytesToImage(previewBytes!);
     expect(previewImage.height, AppLayout.thumbnailMaxHeight.toInt());
+    expect(previewImage.width, AppLayout.thumbnailMaxHeight.toInt() * 2);
+  });
+
+  test('createOraArchive sizes a small canvas thumbnail to the shared thumbnail height', () async {
+    final LayersProvider layers = LayersProvider();
+    layers.size = const ui.Size(40, 20);
+
+    final List<int> archiveData = await createOraArchive(layers);
+    final ui.Image previewImage = await fromBytesToImage((await extractOraPreviewPngBytes(archiveData))!);
+
+    expect(previewImage.height, AppLayout.thumbnailMaxHeight.toInt());
+    expect(previewImage.width, AppLayout.thumbnailMaxHeight.toInt() * 2);
   });
 
   test('createOraArchive can skip preview assets', () async {
@@ -245,6 +257,19 @@ void main() {
 
     expect(importedLayers.length, 1);
     expect(importedLayers.list[0].isLocked, isTrue);
+  });
+
+  test('createOraArchive round-trips non-ASCII layer names', () async {
+    const String layerName = 'Étoile — 星 ✨';
+    final LayersProvider exportedLayers = LayersProvider();
+    exportedLayers.size = const ui.Size(100, 100);
+    exportedLayers.list[0].name = layerName;
+
+    final List<int> archiveData = await createOraArchive(exportedLayers);
+    final LayersProvider importedLayers = LayersProvider();
+    await readOraFileFromBytes(importedLayers, Uint8List.fromList(archiveData));
+
+    expect(importedLayers.list.single.name, layerName);
   });
 
   test('createOraArchive round-trips the selected layer', () async {

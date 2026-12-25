@@ -7,7 +7,6 @@ import 'package:fpaint/files/save_file_format.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/layers_provider.dart';
-import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_snackbar.dart';
 import 'package:logging/logging.dart';
@@ -59,9 +58,9 @@ Future<void> saveFile(
 
   try {
     final String targetFileName = format.normalizeFileName(fileName);
-    await _saveWithResolvedFileAccess(
+    await saveToPathWithFileAccess(
       preferences: preferences,
-      fileName: targetFileName,
+      filePath: targetFileName,
       saveAction: (String resolvedFileName) => format.write(layers, resolvedFileName),
     );
 
@@ -103,25 +102,4 @@ Future<void> saveLoadedFileWithFeedback(
     completedFilePathBuilder: () => shellProvider.loadedFileName,
     task: () => saveFile(shellProvider, layers, preferences),
   );
-}
-
-/// Saves a file through the macOS security-scoped bookmark when one exists.
-Future<void> _saveWithResolvedFileAccess({
-  required AppPreferences preferences,
-  required String fileName,
-  required Future<void> Function(String) saveAction,
-}) async {
-  final String? existingBookmark = preferences.getBookmark(fileName);
-  final String? bookmark = existingBookmark ?? await SecurityScopedFileService.createBookmark(fileName);
-
-  await saveWithOptionalBackupAndResolvedFileAccess(
-    filePath: fileName,
-    bookmarkBase64: bookmark,
-    preferences: preferences,
-    saveAction: saveAction,
-  );
-
-  if (existingBookmark == null && bookmark != null) {
-    await preferences.addRecentFile(fileName);
-  }
 }

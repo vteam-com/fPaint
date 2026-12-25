@@ -4,6 +4,7 @@ import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
@@ -30,28 +31,17 @@ class ShortcutsHelpDialog extends StatelessWidget {
     final String duplicateDragModifier = duplicateDragModifierShortcutLabel();
     final String subtractModifier = secondaryModifierShortcutLabel();
     final AppLocalizations l10n = context.l10n;
+    List<_ShortcutEntry> commandEntries(String category) =>
+        _commandEntries(category, l10n: l10n, primaryModifier: mod, shiftModifier: shift);
     final List<_ShortcutGroup> shortcutGroups = <_ShortcutGroup>[
       (
         title: ShortcutCategories.fileOperations,
-        shortcuts: <_ShortcutEntry>[
-          _shortcutEntry(<String>[mod, ShortcutKeys.s], ShortcutActions.save),
-          _shortcutEntry(<String>[mod, ShortcutKeys.o], ShortcutActions.open),
-          _shortcutEntry(<String>[mod, ShortcutKeys.n], l10n.newFromClipboard),
-        ],
+        shortcuts: commandEntries(ShortcutCategories.fileOperations),
       ),
       (
         title: ShortcutCategories.editing,
         shortcuts: <_ShortcutEntry>[
-          _shortcutEntry(<String>[mod, ShortcutKeys.z], ShortcutActions.undo),
-          _shortcutEntry(<String>[mod, ShortcutKeys.y], ShortcutActions.redo),
-          _shortcutEntry(<String>[mod, ShortcutKeys.x], ShortcutActions.cut),
-          _shortcutEntry(<String>[mod, ShortcutKeys.c], ShortcutActions.copy),
-          _shortcutEntry(<String>[mod, ShortcutKeys.v], ShortcutActions.paste),
-          _shortcutEntry(<String>[mod, ShortcutKeys.d], ShortcutActions.duplicateSameLayer),
-          _shortcutEntry(
-            <String>[mod, shift, ShortcutKeys.d],
-            ShortcutActions.duplicateNewLayer,
-          ),
+          ...commandEntries(ShortcutCategories.editing),
           _shortcutEntry(
             <String>[duplicateDragModifier],
             ShortcutActions.duplicateSameLayer,
@@ -67,9 +57,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
       (
         title: ShortcutCategories.view,
         shortcuts: <_ShortcutEntry>[
-          _shortcutEntry(<String>[mod, ShortcutKeys.plus], ShortcutActions.zoomIn),
-          _shortcutEntry(<String>[mod, ShortcutKeys.minus], ShortcutActions.zoomOut),
-          _shortcutEntry(<String>[mod, ShortcutKeys.zero], ShortcutActions.fitCanvasToView),
+          ...commandEntries(ShortcutCategories.view),
           _shortcutEntry(<String>[ShortcutKeys.four], ShortcutActions.rotateViewCounterClockwise),
           _shortcutEntry(<String>[ShortcutKeys.six], ShortcutActions.rotateViewClockwise),
           _shortcutEntry(
@@ -111,6 +99,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
       (
         title: ShortcutCategories.selection,
         shortcuts: <_ShortcutEntry>[
+          ...commandEntries(ShortcutCategories.selection),
           _shortcutEntry(<String>[shift], ShortcutActions.addToSelection),
           _shortcutEntry(<String>[subtractModifier], ShortcutActions.subtractFromSelection),
           _shortcutEntry(
@@ -129,7 +118,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
       (
         title: ShortcutCategories.layers,
         shortcuts: <_ShortcutEntry>[
-          _shortcutEntry(<String>[mod, shift, ShortcutKeys.n], ShortcutActions.newLayer),
+          ...commandEntries(ShortcutCategories.layers),
           _shortcutEntry(<String>[shift, subtractModifier], ShortcutActions.selectLayerAtPixel),
         ],
       ),
@@ -273,6 +262,36 @@ class ShortcutsHelpDialog extends StatelessWidget {
       runSpacing: AppSpacing.small,
       children: caps,
     );
+  }
+
+  /// The rows of [category]'s Cmd/Ctrl commands, generated from
+  /// [kCommandShortcuts] in table order; a command's second listed binding
+  /// becomes its row's alternate.
+  List<_ShortcutEntry> _commandEntries(
+    String category, {
+    required AppLocalizations l10n,
+    required String primaryModifier,
+    required String shiftModifier,
+  }) {
+    final Map<ShortcutCommand, List<List<String>>> bindingsByCommand = <ShortcutCommand, List<List<String>>>{};
+    for (final CommandShortcut binding in kCommandShortcuts) {
+      if (binding.listed && binding.command.category == category) {
+        bindingsByCommand.putIfAbsent(binding.command, () => <List<String>>[]).add(<String>[
+          primaryModifier,
+          if (binding.shift) shiftModifier,
+          binding.label,
+        ]);
+      }
+    }
+
+    return <_ShortcutEntry>[
+      for (final MapEntry<ShortcutCommand, List<List<String>>> entry in bindingsByCommand.entries)
+        _shortcutEntry(
+          entry.value.first,
+          entry.key.description(l10n),
+          alternateKeys: entry.value.length > AppMath.one ? entry.value[AppMath.one] : null,
+        ),
+    ];
   }
 
   _ShortcutEntry _shortcutEntry(

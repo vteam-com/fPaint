@@ -167,6 +167,30 @@ class _SliderPainter extends CustomPainter {
   }
 }
 
+/// An [AppSlider] over the whole numbers [min]..[max]. Positions round to the
+/// nearest integer and, unless [divisions] says otherwise, it steps by one.
+AppSlider buildIntSlider({
+  required int value,
+  required int min,
+  required int max,
+  required ValueChanged<int>? onChanged,
+  Key? key,
+  String? label,
+  String? valueLabel,
+  int? divisions,
+}) {
+  return AppSlider(
+    key: key,
+    label: label,
+    valueLabel: valueLabel,
+    value: value.toDouble(),
+    min: min.toDouble(),
+    max: max.toDouble(),
+    divisions: divisions ?? max - min,
+    onChanged: onChanged == null ? null : (double position) => onChanged(position.round()),
+  );
+}
+
 /// A preview of [AppSlider].
 @Preview(name: 'AppSlider')
 Widget appSliderPreview() => const AppSlider(value: 1.0, onChanged: null);

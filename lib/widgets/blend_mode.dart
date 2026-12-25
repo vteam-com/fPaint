@@ -1,84 +1,56 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/app_blend_mode.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
-const String _blendModeNormalFallback = 'Normal';
+/// Localized menu text for each [AppBlendMode].
+extension AppBlendModeText on AppBlendMode {
+  /// The blend mode's name as shown in the menu and layer tooltips.
+  String label(AppLocalizations l10n) => _text(l10n).label;
 
-/// A comprehensive mapping of blend modes supported by the fPaint application.
-///
-/// Each blend mode includes its Flutter BlendMode equivalent and a human-readable
-/// description explaining how the blend mode affects the compositing of layers.
-///
-/// Supported blend modes include:
-/// - Normal: Standard overlay without blending
-/// - Darken/Lighten: Color value comparisons
-/// - Multiply/Screen: Mathematical color operations
-/// - Overlay/Soft Light/Hard Light: Contrast adjustments
-/// - Color operations: Hue, Saturation, Color, Luminosity adjustments
-/// - Dodge/Burn: Contrast modifications
-Map<String, Map<String, Object>> getSupportedBlendModes(AppLocalizations l10n) => <String, Map<String, Object>>{
-  'Normal': <String, Object>{
-    'flutterBlendMode': BlendMode.srcOver,
-    'description': l10n.blendModeNormalDescription,
-  },
-  'Darken': <String, Object>{
-    'flutterBlendMode': BlendMode.darken,
-    'description': l10n.blendModeDarkenDescription,
-  },
-  'Multiply': <String, Object>{
-    'flutterBlendMode': BlendMode.multiply,
-    'description': l10n.blendModeMultiplyDescription,
-  },
-  'Color Burn': <String, Object>{
-    'flutterBlendMode': BlendMode.colorBurn,
-    'description': l10n.blendModeColorBurnDescription,
-  },
-  'Lighten': <String, Object>{
-    'flutterBlendMode': BlendMode.lighten,
-    'description': l10n.blendModeLightenDescription,
-  },
-  'Screen': <String, Object>{
-    'flutterBlendMode': BlendMode.screen,
-    'description': l10n.blendModeScreenDescription,
-  },
-  'Color Dodge': <String, Object>{
-    'flutterBlendMode': BlendMode.colorDodge,
-    'description': l10n.blendModeColorDodgeDescription,
-  },
-  'Linear Dodge (Add)': <String, Object>{
-    'flutterBlendMode': BlendMode.plus,
-    'description': l10n.blendModeLinearDodgeDescription,
-  },
-  'Overlay': <String, Object>{
-    'flutterBlendMode': BlendMode.overlay,
-    'description': l10n.blendModeOverlayDescription,
-  },
-  'Soft Light': <String, Object>{
-    'flutterBlendMode': BlendMode.softLight,
-    'description': l10n.blendModeSoftLightDescription,
-  },
-  'Hard Light': <String, Object>{
-    'flutterBlendMode': BlendMode.hardLight,
-    'description': l10n.blendModeHardLightDescription,
-  },
-  'Hue': <String, Object>{
-    'flutterBlendMode': BlendMode.hue,
-    'description': l10n.blendModeHueDescription,
-  },
-  'Saturation': <String, Object>{
-    'flutterBlendMode': BlendMode.saturation,
-    'description': l10n.blendModeSaturationDescription,
-  },
-  'Color': <String, Object>{
-    'flutterBlendMode': BlendMode.color,
-    'description': l10n.blendModeColorDescription,
-  },
-  'Luminosity': <String, Object>{
-    'flutterBlendMode': BlendMode.luminosity,
-    'description': l10n.blendModeLuminosityDescription,
-  },
-};
+  /// A one-line explanation of how the blend mode composites.
+  String description(AppLocalizations l10n) => _text(l10n).description;
+
+  /// The name and explanation of this mode, paired in one table so a mode
+  /// can never gain one without the other.
+  ({String label, String description}) _text(AppLocalizations l10n) {
+    return switch (this) {
+      AppBlendMode.normal => (label: l10n.blendModeNormalLabel, description: l10n.blendModeNormalDescription),
+      AppBlendMode.darken => (label: l10n.blendModeDarkenLabel, description: l10n.blendModeDarkenDescription),
+      AppBlendMode.multiply => (label: l10n.blendModeMultiplyLabel, description: l10n.blendModeMultiplyDescription),
+      AppBlendMode.colorBurn => (label: l10n.blendModeColorBurnLabel, description: l10n.blendModeColorBurnDescription),
+      AppBlendMode.lighten => (label: l10n.blendModeLightenLabel, description: l10n.blendModeLightenDescription),
+      AppBlendMode.screen => (label: l10n.blendModeScreenLabel, description: l10n.blendModeScreenDescription),
+      AppBlendMode.colorDodge => (
+        label: l10n.blendModeColorDodgeLabel,
+        description: l10n.blendModeColorDodgeDescription,
+      ),
+      AppBlendMode.linearDodge => (
+        label: l10n.blendModeLinearDodgeLabel,
+        description: l10n.blendModeLinearDodgeDescription,
+      ),
+      AppBlendMode.overlay => (label: l10n.blendModeOverlayLabel, description: l10n.blendModeOverlayDescription),
+      AppBlendMode.softLight => (label: l10n.blendModeSoftLightLabel, description: l10n.blendModeSoftLightDescription),
+      AppBlendMode.hardLight => (label: l10n.blendModeHardLightLabel, description: l10n.blendModeHardLightDescription),
+      AppBlendMode.difference => (
+        label: l10n.blendModeDifferenceLabel,
+        description: l10n.blendModeDifferenceDescription,
+      ),
+      AppBlendMode.exclusion => (label: l10n.blendModeExclusionLabel, description: l10n.blendModeExclusionDescription),
+      AppBlendMode.hue => (label: l10n.blendModeHueLabel, description: l10n.blendModeHueDescription),
+      AppBlendMode.saturation => (
+        label: l10n.blendModeSaturationLabel,
+        description: l10n.blendModeSaturationDescription,
+      ),
+      AppBlendMode.color => (label: l10n.blendModeColorLabel, description: l10n.blendModeColorDescription),
+      AppBlendMode.luminosity => (
+        label: l10n.blendModeLuminosityLabel,
+        description: l10n.blendModeLuminosityDescription,
+      ),
+    };
+  }
+}
 
 /// Displays a popup menu for selecting blend modes.
 ///
@@ -97,7 +69,6 @@ Future<BlendMode?> showBlendModeMenu({
   BlendMode? selectedBlendMode,
 }) async {
   final AppLocalizations l10n = context.l10n;
-  final Map<String, Map<String, Object>> blendModes = getSupportedBlendModes(l10n);
   return showAppMenu<BlendMode>(
     context: context,
     position: RelativeRect.fromLTRB(
@@ -106,20 +77,18 @@ Future<BlendMode?> showBlendModeMenu({
       position.dx + 1,
       position.dy + 1,
     ),
-    items: blendModes.entries.map((MapEntry<String, Map<String, Object>> entry) {
-      final BlendMode menuFlutterBlendMode = (entry.value['flutterBlendMode'] as BlendMode?) ?? BlendMode.srcOver;
-
+    items: AppBlendMode.values.map((AppBlendMode mode) {
       return AppPopupMenuItem<BlendMode>(
-        value: menuFlutterBlendMode,
+        value: mode.blendMode,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             AppText(
-              entry.key,
-              variant: selectedBlendMode == menuFlutterBlendMode ? AppTextVariant.button : AppTextVariant.body,
+              mode.label(l10n),
+              variant: selectedBlendMode == mode.blendMode ? AppTextVariant.button : AppTextVariant.body,
             ),
             AppText(
-              entry.value['description'] as String,
+              mode.description(l10n),
               variant: AppTextVariant.subtitle,
             ),
           ],
@@ -129,18 +98,15 @@ Future<BlendMode?> showBlendModeMenu({
   );
 }
 
-/// Converts a BlendMode enum value to a human-readable string.
+/// Returns the localized name of [blendMode] for layer tooltips.
 ///
-/// Special handling for BlendMode.srcOver which is displayed as "Normal"
-/// for better user understanding. Other blend modes are capitalized
-/// for proper display in UI elements.
-///
-/// [blendMode] The BlendMode to convert to text.
-/// [l10n] Optional localizations for translated blend mode names.
-/// Returns a capitalized string representation of the blend mode.
-String blendModeToText(BlendMode blendMode, [AppLocalizations? l10n]) {
-  if (blendMode == BlendMode.srcOver) {
-    return l10n?.blendModeNormalLabel ?? _blendModeNormalFallback;
+/// Every mode fPaint offers has a translated label; a mode it does not offer
+/// (only reachable from a hand-edited file) falls back to its capitalized enum
+/// name.
+String blendModeToText(BlendMode blendMode, AppLocalizations l10n) {
+  final AppBlendMode? mode = AppBlendMode.fromBlendMode(blendMode);
+  if (mode != null) {
+    return mode.label(l10n);
   }
   return blendMode.name[0].toUpperCase() + blendMode.name.substring(1);
 }

@@ -99,7 +99,7 @@ void main() {
       layers: appProvider.layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[1, 2, 3],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
       saveDebounce: const Duration(seconds: 10),
     );
 
@@ -164,7 +164,7 @@ void main() {
       layers: appProvider.layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[1, 2, 3],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
       saveDebounce: const Duration(seconds: 10),
     );
 
@@ -236,7 +236,7 @@ void main() {
       layers: appProvider.layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[1, 2, 3],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
       saveDebounce: const Duration(seconds: 10),
     );
 
@@ -318,7 +318,7 @@ void main() {
       layers: appProvider.layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[1, 2, 3],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
       saveDebounce: const Duration(seconds: 10),
     );
 

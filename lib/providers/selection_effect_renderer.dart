@@ -86,14 +86,18 @@ class SelectionEffectRenderer {
   /// Returns [source] itself (scale 1.0) when it already fits the preview
   /// budget, so callers must not dispose the result independently.
   Future<({ui.Image image, double scale})> buildPreviewProxy(ui.Image source) async {
-    final int longestSide = source.width > source.height ? source.width : source.height;
-    if (longestSide <= AppLimits.effectPreviewMaxDimension) {
+    final ({int width, int height, double scale}) fitted = fitLongestSide(
+      source.width,
+      source.height,
+      AppLimits.effectPreviewMaxDimension,
+    );
+    if (fitted.scale >= AppEffects.defaultPixelScale) {
       return (image: source, scale: AppEffects.defaultPixelScale);
     }
 
-    final double scale = AppLimits.effectPreviewMaxDimension / longestSide;
-    final int proxyWidth = (source.width * scale).round().clamp(AppMath.one, source.width);
-    final int proxyHeight = (source.height * scale).round().clamp(AppMath.one, source.height);
+    final double scale = fitted.scale;
+    final int proxyWidth = fitted.width;
+    final int proxyHeight = fitted.height;
 
     final ui.Image proxy = await renderCanvasImage(
       width: proxyWidth,

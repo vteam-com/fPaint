@@ -15,9 +15,11 @@ extension AppProviderLayerAppend on AppProvider {
   /// fresh action per redo or deliberately share one instance. When
   /// [notifyAfterReplay] is true each apply/replay ends with [update].
   ///
-  /// [retainedImages] are the textures the record can resurrect and
-  /// [historyBoundaryKey] marks a generation boundary; see
-  /// [UndoProvider.executeAction].
+  /// Every image the appended actions carry is retained by the record
+  /// automatically, so disposal of those textures waits until the record
+  /// leaves history (see [UndoProvider.executeAction]); [retainedImages] adds
+  /// any others its closures can resurrect. [historyBoundaryKey] marks a
+  /// generation boundary.
   void _executeLayerAppend({
     required String name,
     required List<LayerProvider> Function() resolveTargets,
@@ -29,10 +31,13 @@ extension AppProviderLayerAppend on AppProvider {
     // Per target, how many actions the latest forward appended, so backward
     // pops exactly those.
     final List<int> appendedCounts = <int>[];
+    // The record holds this same list; forward fills it on its first run
+    // (right after the record is stored), so it lists the textures redo re-adds.
+    final List<ui.Image> retained = <ui.Image>[...retainedImages];
 
     undoProvider.executeAction(
       name: name,
-      retainedImages: retainedImages,
+      retainedImages: retained,
       historyBoundaryKey: historyBoundaryKey,
       forward: () {
         appendedCounts.clear();
@@ -41,6 +46,11 @@ extension AppProviderLayerAppend on AppProvider {
           final List<UserActionDrawing> actions = buildActions(i);
           actions.forEach(targets[i].appendDrawingAction);
           appendedCounts.add(actions.length);
+          for (final ui.Image image in LayerStateSnapshot.imagesOf(actions)) {
+            if (!retained.contains(image)) {
+              retained.add(image);
+            }
+          }
         }
         if (notifyAfterReplay) {
           update();

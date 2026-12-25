@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
@@ -7,7 +6,6 @@ import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/widgets/hatch_marks_picker.dart';
 import 'package:fpaint/widgets/hatch_settings_picker.dart';
-import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
 
 /// Builds the **Hatching** option row shared by the hatch brush styles and the
@@ -50,15 +48,11 @@ Widget buildHatchToolOption({
         onChanged: onChanged,
       );
     },
-    inlineControl: AppSlider(
+    inlineControl: buildHatchSpacingSlider(
       key: sliderKey,
-      label: l10n.hatchSpacing,
-      valueLabel: l10n.pixelsValue(pattern.spacing),
-      value: pattern.spacing.toDouble(),
-      min: AppHatch.minSpacing.toDouble(),
-      max: AppHatch.maxSpacing.toDouble(),
-      divisions: AppHatch.maxSpacing - AppHatch.minSpacing,
-      onChanged: isActive ? (double value) => onChanged(pattern.copyWith(spacing: value.round())) : null,
+      l10n: l10n,
+      spacing: pattern.spacing,
+      onChanged: isActive ? (int value) => onChanged(pattern.copyWith(spacing: value)) : null,
     ),
   );
 }
@@ -89,15 +83,11 @@ Widget buildHatchMarksToolOption({
         onChanged: onChanged,
       );
     },
-    inlineControl: AppSlider(
+    inlineControl: buildHatchMarksLengthSlider(
       key: sliderKey,
-      label: l10n.hatchLength,
-      valueLabel: l10n.pixelsValue(marks.length),
-      value: marks.length.toDouble(),
-      min: AppHatchMarks.minLength.toDouble(),
-      max: AppHatchMarks.maxLength.toDouble(),
-      divisions: AppHatchMarks.maxLength - AppHatchMarks.minLength,
-      onChanged: (double value) => onChanged(marks.copyWith(length: value.round())),
+      l10n: l10n,
+      length: marks.length,
+      onChanged: (int value) => onChanged(marks.copyWith(length: value)),
     ),
   );
 }

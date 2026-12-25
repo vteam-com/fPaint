@@ -21,6 +21,7 @@ import 'package:fpaint/widgets/fill_widget.dart';
 import 'package:fpaint/widgets/layer_picker_puck.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/looping_animation_controller.dart';
+import 'package:fpaint/widgets/looping_paint.dart';
 import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
@@ -205,18 +206,12 @@ class _MainViewState extends State<MainView> {
                         onCancel: () {
                           appProvider.clearSelectionAndRestorePreviousTool();
                         },
-                        onEffectSelected: (SelectionEffect effect, BuildContext _) async {
-                          if (!guardSelectedLayerUnlocked(context, appProvider)) {
-                            return;
-                          }
-
-                          await startEffectPreviewWithBottomSheet(
-                            context,
-                            appProvider: appProvider,
-                            l10n: context.l10n,
-                            effect: effect,
-                          );
-                        },
+                        onEffectSelected: (SelectionEffect effect, BuildContext _) => applySelectionEffectChoice(
+                          context,
+                          appProvider: appProvider,
+                          l10n: context.l10n,
+                          effect: effect,
+                        ),
                       ),
 
                     //
@@ -555,32 +550,27 @@ class _BrushSizePreviewOverlayPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius, fillPaint);
 
-    final Rect borderRect = Rect.fromCircle(center: center, radius: radius);
-    final double circumference = AppMath.pair * math.pi * radius;
+    // Alternating black/white dashes sized to divide the ring evenly, so the
+    // pattern closes seamlessly and reads on any background.
+    final double circumference = AppMath.radiansPerFullTurn * radius;
     final int segmentCount = math.max(
       AppMath.eight,
       (circumference / AppLayout.brushSizePreviewDashLength).round(),
     );
-    final double sweepAngle = (AppMath.pair * math.pi) / segmentCount;
+    drawTwoToneDashedPath(
+      canvas,
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+      dashLength: circumference / segmentCount,
+      firstPaint: _ringPaint(AppColors.black),
+      secondPaint: _ringPaint(AppColors.white),
+    );
+  }
 
-    final Paint blackPaint = Paint()
-      ..color = AppColors.black
+  Paint _ringPaint(Color color) {
+    return Paint()
+      ..color = color
       ..strokeWidth = AppLayout.brushSizePreviewBorderWidth
       ..style = PaintingStyle.stroke;
-    final Paint whitePaint = Paint()
-      ..color = AppColors.white
-      ..strokeWidth = AppLayout.brushSizePreviewBorderWidth
-      ..style = PaintingStyle.stroke;
-
-    for (int index = AppMath.zero; index < segmentCount; index += AppMath.one) {
-      canvas.drawArc(
-        borderRect,
-        index * sweepAngle,
-        sweepAngle,
-        false,
-        index.isEven ? blackPaint : whitePaint,
-      );
-    }
   }
 
   @override
@@ -713,48 +703,30 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
 
 /// Processing overlay shown over the affected region while a smudge/blur commit
 /// generates the image: a light "shimmer" sweeps across the swept band (à la
-/// iOS Photos Clean Up). Isolated in a [RepaintBoundary] so its per-frame
-/// repaint re-runs only this tiny painter and never re-rasterizes the canvas.
-class _PixelBrushProcessingShimmer extends StatefulWidget {
+/// iOS Photos Clean Up). [LoopingPaint] isolates it in a [RepaintBoundary] so
+/// its per-frame repaint re-runs only this tiny painter and never
+/// re-rasterizes the canvas.
+class _PixelBrushProcessingShimmer extends StatelessWidget {
   const _PixelBrushProcessingShimmer({
     required this.points,
     required this.brushSize,
     required this.viewport,
   });
+  static const Duration _sweepPeriod = Duration(milliseconds: 1100);
   final double brushSize;
   final List<Offset> points;
   final ViewportTransform viewport;
-  @override
-  State<_PixelBrushProcessingShimmer> createState() => _PixelBrushProcessingShimmerState();
-}
-
-class _PixelBrushProcessingShimmerState extends State<_PixelBrushProcessingShimmer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = createLoopingAnimationController(
-    this,
-    duration: _sweepPeriod,
-  );
-  static const Duration _sweepPeriod = Duration(milliseconds: 1100);
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext _, Widget? _) => CustomPaint(
-          size: Size.infinite,
-          painter: _PixelBrushProcessingShimmerPainter(
-            points: widget.points,
-            brushSize: widget.brushSize,
-            viewport: widget.viewport,
-            progress: _controller.value,
-          ),
-        ),
+    return LoopingPaint(
+      duration: _sweepPeriod,
+      size: Size.infinite,
+      painterBuilder: (Animation<double> loop) => _PixelBrushProcessingShimmerPainter(
+        loop,
+        points: points,
+        brushSize: brushSize,
+        viewport: viewport,
       ),
     );
   }
@@ -764,18 +736,17 @@ class _PixelBrushProcessingShimmerState extends State<_PixelBrushProcessingShimm
 /// affected area plus a bright light stripe swept across it by [progress]
 /// (0→1, looping). The stripe is masked to the band by using it as the stroke
 /// shader, so the shimmer only lights up the pixels being generated.
-class _PixelBrushProcessingShimmerPainter extends CustomPainter {
-  const _PixelBrushProcessingShimmerPainter({
+class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
+  _PixelBrushProcessingShimmerPainter(
+    super.animation, {
     required this.points,
     required this.brushSize,
     required this.viewport,
-    required this.progress,
   });
 
   final List<Offset> points;
   final double brushSize;
   final ViewportTransform viewport;
-  final double progress;
 
   /// Alpha of the faint base band so the region stays visible between sweeps.
   static const int _baseAlpha = 45;
@@ -838,7 +809,7 @@ class _PixelBrushProcessingShimmerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PixelBrushProcessingShimmerPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
+    return !identical(oldDelegate.animation, animation) ||
         !identical(oldDelegate.points, points) ||
         oldDelegate.brushSize != brushSize ||
         oldDelegate.viewport != viewport;

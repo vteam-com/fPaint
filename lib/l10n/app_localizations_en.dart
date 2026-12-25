@@ -29,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Darkens the destination by increasing contrast based on the source color.';
 
   @override
+  String get blendModeColorBurnLabel => 'Color Burn';
+
+  @override
   String get blendModeColorDescription =>
       'Uses the source\'s hue and saturation, but keeps the destination\'s luminance.';
 
@@ -37,28 +40,68 @@ class AppLocalizationsEn extends AppLocalizations {
       'Brightens the destination by reducing contrast based on the source color.';
 
   @override
+  String get blendModeColorDodgeLabel => 'Color Dodge';
+
+  @override
+  String get blendModeColorLabel => 'Color';
+
+  @override
   String get blendModeDarkenDescription => 'Keeps the darker color of the source and destination pixels.';
+
+  @override
+  String get blendModeDarkenLabel => 'Darken';
+
+  @override
+  String get blendModeDifferenceDescription =>
+      'Subtracts the darker of the source and destination colors from the lighter one.';
+
+  @override
+  String get blendModeDifferenceLabel => 'Difference';
+
+  @override
+  String get blendModeExclusionDescription => 'Like Difference, but with lower contrast.';
+
+  @override
+  String get blendModeExclusionLabel => 'Exclusion';
 
   @override
   String get blendModeHardLightDescription =>
       'Applies multiply or screen based on the source color\'s intensity, creating a strong contrast.';
 
   @override
+  String get blendModeHardLightLabel => 'Hard Light';
+
+  @override
   String get blendModeHueDescription => 'Uses the source\'s hue and the destination\'s saturation and luminance.';
+
+  @override
+  String get blendModeHueLabel => 'Hue';
 
   @override
   String get blendModeLightenDescription => 'Keeps the lighter color of the source and destination pixels.';
 
   @override
+  String get blendModeLightenLabel => 'Lighten';
+
+  @override
   String get blendModeLinearDodgeDescription => 'Adds the source and destination colors, clamping at white.';
+
+  @override
+  String get blendModeLinearDodgeLabel => 'Linear Dodge (Add)';
 
   @override
   String get blendModeLuminosityDescription =>
       'Uses the source\'s luminance and the destination\'s hue and saturation.';
 
   @override
+  String get blendModeLuminosityLabel => 'Luminosity';
+
+  @override
   String get blendModeMultiplyDescription =>
       'Multiplies the source and destination colors, resulting in a darker output.';
+
+  @override
+  String get blendModeMultiplyLabel => 'Multiply';
 
   @override
   String get blendModeNormalDescription => 'Places the source image over the destination without blending.';
@@ -71,16 +114,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Combines multiply and screen modes: darkens dark areas, and lightens light areas.';
 
   @override
+  String get blendModeOverlayLabel => 'Overlay';
+
+  @override
   String get blendModeSaturationDescription =>
       'Uses the source\'s saturation and the destination\'s hue and luminance.';
+
+  @override
+  String get blendModeSaturationLabel => 'Saturation';
 
   @override
   String get blendModeScreenDescription =>
       'Multiplies the inverses of the source and destination colors, resulting in a lighter output.';
 
   @override
+  String get blendModeScreenLabel => 'Screen';
+
+  @override
   String get blendModeSoftLightDescription =>
       'Softens the contrast by darkening or lightening the destination depending on the source.';
+
+  @override
+  String get blendModeSoftLightLabel => 'Soft Light';
 
   @override
   String get browseFiles => 'Browse Files...';

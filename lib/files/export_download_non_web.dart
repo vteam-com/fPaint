@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:fpaint/files/save_backup.dart';
 import 'package:fpaint/providers/app_preferences.dart';
-import 'package:fpaint/providers/security_scoped_file_service.dart';
 
 /// Writes already-encoded export [bytes] to [filePath].
 Future<void> writeExportBytes(
@@ -72,17 +71,10 @@ Future<void> _exportWithFilePicker({
   final String? filePath = filePathFromPickerUri(selectedFileUri);
   if (filePath != null && filePath.isNotEmpty) {
     final String selectedFilePath = resolveRecentFilePath == null ? filePath : resolveRecentFilePath(filePath);
-    final String? bookmark =
-        preferences?.getBookmark(selectedFilePath) ?? await SecurityScopedFileService.createBookmark(selectedFilePath);
-
-    await saveWithOptionalBackupAndResolvedFileAccess(
+    await saveToPathWithFileAccess(
       filePath: selectedFilePath,
-      bookmarkBase64: bookmark,
       preferences: preferences,
       saveAction: onFileSelected,
     );
-    if (preferences != null) {
-      await preferences.addRecentFile(selectedFilePath);
-    }
   }
 }

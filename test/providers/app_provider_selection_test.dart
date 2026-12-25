@@ -1071,6 +1071,49 @@ void main() {
     });
   });
 
+  group('undo retention', () {
+    test('a region replacement record retains the image it appends', () async {
+      final Image replacement = await createFilledLayerImage(width: 4, height: 4, color: const Color(0xFF0000FF));
+
+      expect(
+        appProvider.replaceRegion(
+          name: SelectionEffect.blur.name,
+          erasePath: Path()..addRect(const Rect.fromLTWH(0, 0, 4, 4)),
+          replacement: replacement,
+          offset: Offset.zero,
+        ),
+        isTrue,
+      );
+
+      // Before the fix the record listed no images, so trimming it from the
+      // middle of history could dispose a texture a later redo re-adds.
+      expect(appProvider.undoProvider.liveRetainedImages, contains(replacement));
+
+      // Undo moves the record to the redo stack; it must keep the image.
+      await appProvider.undoAction();
+      expect(appProvider.undoProvider.liveRetainedImages, contains(replacement));
+      expect(replacement.debugDisposed, isFalse);
+    });
+
+    test('a confirmed clipboard paste retains the pasted texture', () async {
+      final Image clipboardImage = await createClipboardTestImage();
+      addTearDown(clipboardImage.dispose);
+      await copyImageToClipboard(clipboardImage);
+
+      await appProvider.paste();
+      await appProvider.confirmTransform();
+
+      final List<Image> layerImages = <Image>[
+        for (final UserActionDrawing action in appProvider.layers.selectedLayer.actionStack)
+          if (action.image != null) action.image!,
+      ];
+      expect(layerImages, isNotEmpty);
+      for (final Image image in layerImages) {
+        expect(appProvider.undoProvider.liveRetainedImages, contains(image));
+      }
+    });
+  });
+
   group('paste placement', () {
     test('scales an oversized clipboard image down to fit the canvas', () async {
       final Size canvas = appProvider.layers.size;

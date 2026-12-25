@@ -187,10 +187,10 @@ extension AppProviderSelectionEffects on AppProvider {
       return;
     }
 
-    final int requestVersion = ++effectPreviewRenderVersion;
+    final int request = effectPreviewRequests.begin();
     final ui.Image previewImage = await effectRenderer.buildMaskedImage(state);
 
-    if (!effectPreviewModel.isVisible || requestVersion != effectPreviewRenderVersion) {
+    if (!effectPreviewModel.isVisible || !effectPreviewRequests.isCurrent(request)) {
       previewImage.dispose();
       return;
     }
@@ -207,7 +207,7 @@ extension AppProviderSelectionEffects on AppProvider {
       return false;
     }
     effectPreviewModel.clear();
-    effectPreviewRenderVersion++;
+    effectPreviewRequests.invalidate();
     return true;
   }
 

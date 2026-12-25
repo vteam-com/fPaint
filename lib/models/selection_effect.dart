@@ -128,6 +128,10 @@ enum SelectionEffect {
   /// darken vs. brighten, less vs. more contrast, hue ±).
   bool get bipolar => _config.bipolar;
 
+  /// The lowest strength the UI offers: the mirror of the maximum for
+  /// [bipolar] effects, zero (no effect) for unipolar ones.
+  double get minStrength => bipolar ? -AppEffects.maxIntensity : AppEffects.minIntensity;
+
   /// Default UI size value for this effect.
   double get defaultSize => _config.defaultSize;
 

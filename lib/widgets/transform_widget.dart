@@ -8,7 +8,6 @@ import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
-import 'package:fpaint/models/app_icon_enum.dart' show AppIcon;
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
@@ -122,9 +121,6 @@ class TransformEdgeDragZone extends StatelessWidget {
     );
   }
 }
-
-/// Number of mode buttons (translate, scale, rotate, deform) in the toolbar.
-const int _transformModeButtonCount = AppMath.four;
 
 /// Number of commit buttons (apply, cancel) in the toolbar.
 const int _transformCommitButtonCount = AppMath.pair;
@@ -337,17 +333,11 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
   }) {
     final double buttonSize = interactionProfile.buttonSize;
     final double spacing = interactionProfile.buttonSpacing;
-    final double modeButtonsWidth = overlayControlGroupContentWidth(
+    final double totalWidth = overlayControlRowWidth(
       buttonSize: buttonSize,
       spacing: spacing,
-      buttonCount: _transformModeButtonCount,
+      groupButtonCounts: const <int>[overlayModeButtonCount, _transformCommitButtonCount],
     );
-    final double confirmCancelWidth = overlayControlGroupContentWidth(
-      buttonSize: buttonSize,
-      spacing: spacing,
-      buttonCount: _transformCommitButtonCount,
-    );
-    final double totalWidth = modeButtonsWidth + spacing + confirmCancelWidth; // All buttons with inter-group spacing
     final double viewportHeight = MediaQuery.sizeOf(context).height;
 
     final double idealControlsTop =
@@ -362,8 +352,8 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
     final double controlsLeft = screenCenter.dx - totalWidth / AppMath.pair;
 
     Offset handleCenter(int buttonIndex) => overlayModeHandleCenter(
-      rowLeft: controlsLeft,
-      rowTop: placement.controlsTop,
+      surfaceLeft: controlsLeft,
+      surfaceTop: placement.controlsTop,
       buttonSize: buttonSize,
       spacing: spacing,
       buttonIndex: buttonIndex,
@@ -372,143 +362,109 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
     final Offset scaleHandleCenter = handleCenter(overlayScaleButtonIndex);
     final Offset rotationHandleCenter = handleCenter(overlayRotateButtonIndex);
 
+    // Enters a mode via [enter] unless it is already active (isMode).
+    void enterMode(bool isMode, VoidCallback enter) {
+      if (!isMode) {
+        enter();
+        onChanged();
+      }
+    }
+
     final Widget feedbackBubble = buildOverlayFeedbackBubble(
       label: model.isScaleFeedbackVisible
           ? l10n.percentageValue(model.activeScalePercent.round())
           : l10n.degreesValue(model.activeRotationDegrees.round()),
     );
-    final Widget modeButtons = buildOverlayControlSurface(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: spacing,
-        children: <Widget>[
-          buildOverlayModeButton(
-            tooltip: l10n.translate,
-            icon: AppIcon.move,
-            size: buttonSize,
-            iconSize: interactionProfile.iconSize,
-            isSelected: model.isTranslateMode,
-            cursor: SystemMouseCursors.move,
-            onTap: () {
-              if (!model.isTranslateMode) {
-                model.setTranslateMode();
-                onChanged();
-              }
-            },
-            onPanStart: (DragStartDetails _) {
-              if (!model.isTranslateMode) {
-                model.setTranslateMode();
-                onChanged();
-              }
-            },
-            onPanUpdate: (DragUpdateDetails details) {
-              if (!model.isTranslateMode) {
-                model.setTranslateMode();
-              }
-              final Offset pointer = translateHandleCenter + details.delta;
-              model.moveAll(viewport.deltaToCanvas(pointer - translateHandleCenter));
-              onChanged();
-            },
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.scale,
-            icon: AppIcon.openInFull,
-            size: buttonSize,
-            iconSize: interactionProfile.iconSize,
-            isSelected: model.isScaleMode,
-            cursor: SystemMouseCursors.grab,
-            onTap: () {
-              if (!model.isScaleMode) {
-                model.setScaleMode();
-                onChanged();
-              }
-            },
-            onPanStart: (DragStartDetails _) {
-              model.beginScaleGesture();
-              onChanged();
-            },
-            onPanUpdate: (DragUpdateDetails details) {
-              if (!model.isScaleMode || !model.isScaleFeedbackVisible) {
-                model.beginScaleGesture();
-              }
+    final Widget modeButtons = buildOverlayModeRow(
+      l10n: l10n,
+      buttonSize: buttonSize,
+      iconSize: interactionProfile.iconSize,
+      spacing: spacing,
+      translate: OverlayModeAction(
+        isSelected: model.isTranslateMode,
+        onTap: () => enterMode(model.isTranslateMode, model.setTranslateMode),
+        onPanStart: (DragStartDetails _) => enterMode(model.isTranslateMode, model.setTranslateMode),
+        onPanUpdate: (DragUpdateDetails details) {
+          if (!model.isTranslateMode) {
+            model.setTranslateMode();
+          }
+          final Offset pointer = translateHandleCenter + details.delta;
+          model.moveAll(viewport.deltaToCanvas(pointer - translateHandleCenter));
+          onChanged();
+        },
+      ),
+      scale: OverlayModeAction(
+        isSelected: model.isScaleMode,
+        onTap: () => enterMode(model.isScaleMode, model.setScaleMode),
+        onPanStart: (DragStartDetails _) {
+          model.beginScaleGesture();
+          onChanged();
+        },
+        onPanUpdate: (DragUpdateDetails details) {
+          if (!model.isScaleMode || !model.isScaleFeedbackVisible) {
+            model.beginScaleGesture();
+          }
 
-              final double? factor = scaleFactorForHandleDrag(
-                handleCenter: scaleHandleCenter,
-                pivot: screenCenter,
-                dragDelta: details.delta,
-              );
-              if (factor == null) {
-                return;
-              }
+          final double? factor = scaleFactorForHandleDrag(
+            handleCenter: scaleHandleCenter,
+            pivot: screenCenter,
+            dragDelta: details.delta,
+          );
+          if (factor == null) {
+            return;
+          }
 
-              model.scaleUniform(factor);
-              onChanged();
-            },
-            onPanEnd: (DragEndDetails _) {
-              model.endScaleGesture();
-              onChanged();
-            },
-            onPanCancel: () {
-              model.endScaleGesture();
-              onChanged();
-            },
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.resizeRotate,
-            icon: AppIcon.rotateRight,
-            size: buttonSize,
-            iconSize: interactionProfile.iconSize,
-            isSelected: model.isRotateMode,
-            cursor: SystemMouseCursors.grab,
-            onTap: () {
-              if (!model.isRotateMode) {
-                model.setRotateMode();
-                onChanged();
-              }
-            },
-            onPanStart: (DragStartDetails _) {
-              model.beginRotateGesture();
-              onChanged();
-            },
-            onPanUpdate: (DragUpdateDetails details) {
-              if (!model.isRotateMode || !model.isRotationFeedbackVisible) {
-                model.beginRotateGesture();
-              }
-              final double angleDelta = angleDeltaForHandleDrag(
-                handleCenter: rotationHandleCenter,
-                pivot: screenCenter,
-                dragDelta: details.delta,
-              );
-              model.rotate(angleDelta);
-              model.updateRotationFeedback(angleDelta);
-              onChanged();
-            },
-            onPanEnd: (DragEndDetails _) {
-              model.endRotateGesture();
-              onChanged();
-            },
-            onPanCancel: () {
-              model.endRotateGesture();
-              onChanged();
-            },
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.transform,
-            icon: AppIcon.transform,
-            size: buttonSize,
-            iconSize: interactionProfile.iconSize,
-            isSelected: model.isDeformMode && !model.isCenterHandleEnabled,
-            cursor: SystemMouseCursors.click,
-            onTap: () {
-              if (!model.isDeformMode) {
-                model.setDeformMode();
-              } else {
-                model.cycleHandleSet();
-              }
-              onChanged();
-            },
-          ),
-        ],
+          model.scaleUniform(factor);
+          onChanged();
+        },
+        onPanEnd: (DragEndDetails _) {
+          model.endScaleGesture();
+          onChanged();
+        },
+        onPanCancel: () {
+          model.endScaleGesture();
+          onChanged();
+        },
+      ),
+      rotate: OverlayModeAction(
+        isSelected: model.isRotateMode,
+        onTap: () => enterMode(model.isRotateMode, model.setRotateMode),
+        onPanStart: (DragStartDetails _) {
+          model.beginRotateGesture();
+          onChanged();
+        },
+        onPanUpdate: (DragUpdateDetails details) {
+          if (!model.isRotateMode || !model.isRotationFeedbackVisible) {
+            model.beginRotateGesture();
+          }
+          final double angleDelta = angleDeltaForHandleDrag(
+            handleCenter: rotationHandleCenter,
+            pivot: screenCenter,
+            dragDelta: details.delta,
+          );
+          model.rotate(angleDelta);
+          model.updateRotationFeedback(angleDelta);
+          onChanged();
+        },
+        onPanEnd: (DragEndDetails _) {
+          model.endRotateGesture();
+          onChanged();
+        },
+        onPanCancel: () {
+          model.endRotateGesture();
+          onChanged();
+        },
+      ),
+      transform: OverlayModeAction(
+        isSelected: model.isDeformMode && !model.isCenterHandleEnabled,
+        onTap: () {
+          if (!model.isDeformMode) {
+            model.setDeformMode();
+          } else {
+            model.cycleHandleSet();
+          }
+          onChanged();
+        },
       ),
     );
     final Widget commitButtons = buildOverlayControlSurface(

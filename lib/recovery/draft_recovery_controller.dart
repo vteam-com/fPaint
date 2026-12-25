@@ -14,7 +14,7 @@ import 'package:fpaint/recovery/storage_io_impl.dart'
     as storage;
 import 'package:logging/logging.dart';
 
-typedef DraftRecoveryEncoder = Future<List<int>> Function(LayersProvider layers);
+typedef DraftRecoveryEncoder = Future<Uint8List> Function(LayersProvider layers);
 typedef DraftRecoveryRestorer = Future<void> Function(LayersProvider layers, Uint8List bytes);
 
 final Logger _log = Logger(logNameDraftRecovery);
@@ -191,11 +191,7 @@ class DraftRecoveryController with WidgetsBindingObserver implements DraftFlushe
       do {
         _needsReconcile = false;
         if (layers.hasChanged) {
-          // The encoder already hands back a byte buffer; copying the whole
-          // archive again would double the autosave's peak memory.
-          final List<int> encoded = await _encoder(layers);
-          final Uint8List bytes = encoded is Uint8List ? encoded : Uint8List.fromList(encoded);
-          await _storage.writeDraft(bytes);
+          await _storage.writeDraft(await _encoder(layers));
           _hasWrittenDraftThisSession = true;
           await preferences.setRecoveryDraftSourceFilePath(_currentSourceFilePath);
         } else {
@@ -226,7 +222,7 @@ class DraftRecoveryController with WidgetsBindingObserver implements DraftFlushe
     return storage.create();
   }
 
-  static Future<List<int>> _encoderNotConfigured(LayersProvider _) {
+  static Future<Uint8List> _encoderNotConfigured(LayersProvider _) {
     throw StateError(
       'DraftRecoveryController requires an encoder to write recovery drafts.',
     );

@@ -95,7 +95,6 @@ void main() {
             child: ColorPreview(
               color: previewColor,
               minimal: false,
-              text: '',
               onPressed: () {},
             ),
           ),
@@ -182,7 +181,6 @@ void main() {
             child: ColorPreview(
               color: const Color(0x803399FF),
               minimal: false,
-              text: '3399FF\n80',
               onPressed: () {},
             ),
           ),
@@ -192,7 +190,7 @@ void main() {
 
       expect(find.text('80'), findsOneWidget);
       expect(find.text('33 99 FF'), findsOneWidget);
-      expect(find.text('3399FF\n80'), findsNothing);
+      expect(find.text('#803399FF'), findsNothing); // The hex value is the tooltip only.
     });
 
     testWidgets('scales stacked text to avoid overflow in compact previews', (WidgetTester tester) async {
@@ -204,7 +202,6 @@ void main() {
               child: ColorPreview(
                 color: const Color(0x80FFFFFF),
                 minimal: false,
-                text: 'FFFFFF\nFF',
                 onPressed: () {},
               ),
             ),
@@ -214,7 +211,7 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('FF'), findsOneWidget);
+      expect(find.text('80'), findsOneWidget);
       expect(find.text('FF FF FF'), findsOneWidget);
     });
 

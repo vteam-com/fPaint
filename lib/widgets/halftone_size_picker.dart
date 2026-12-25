@@ -5,6 +5,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/base_picker.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/slider_picker_state.dart';
@@ -34,6 +35,26 @@ class HalftoneSizePickerState extends SliderPickerState<int> {
     final AppLocalizations l10n = context.l10n;
     return l10n.percentageValue(value);
   }
+}
+
+/// Builds the inline halftone dot-size slider over the same percent range,
+/// steps and label as [HalftoneSizePicker]. A null [onChanged] renders the
+/// slider inert while keeping its value.
+AppSlider buildHalftoneSizeSlider({
+  required AppLocalizations l10n,
+  required int value,
+  required ValueChanged<int>? onChanged,
+  Key? key,
+}) {
+  return buildIntSlider(
+    key: key,
+    valueLabel: l10n.percentageValue(value),
+    value: value,
+    min: AppMath.zero,
+    max: AppLimits.percentMax,
+    divisions: AppLimits.sliderDivisions,
+    onChanged: onChanged,
+  );
 }
 
 /// Shows a dialog containing a [HalftoneSizePicker].
@@ -67,22 +88,7 @@ void showHalftoneSizePicker({
                 onEnabledChanged(nextValue);
               },
             ),
-            child: AnimatedSwitcher(
-              duration: AppDefaults.toolPanelRevealAnimationDuration,
-              reverseDuration: AppDefaults.toolPanelRevealAnimationDuration,
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                return ClipRect(
-                  child: FadeTransition(
-                    opacity: animation,
-                    child: SizeTransition(
-                      sizeFactor: animation,
-                      child: child,
-                    ),
-                  ),
-                );
-              },
+            child: AppRevealSwitcher(
               child: isEnabled
                   ? HalftoneSizePicker(
                       key: const ValueKey<String>('halftone_size_picker_enabled'),

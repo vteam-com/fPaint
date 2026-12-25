@@ -32,10 +32,7 @@ Future<Uint8List> prepareJpegBytes(LayersProvider layers) async {
 }
 
 /// Creates an ORA archive from the current layers.
-Future<Uint8List> prepareOraBytes(LayersProvider layers) async {
-  final List<int> encodedData = await createOraArchive(layers);
-  return Uint8List.fromList(encodedData);
-}
+Future<Uint8List> prepareOraBytes(LayersProvider layers) => createOraArchive(layers);
 
 /// Captures the current canvas and converts to WebP-encoded bytes.
 Future<Uint8List> prepareWebpBytes(LayersProvider layers) async {

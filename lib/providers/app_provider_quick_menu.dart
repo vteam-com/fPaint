@@ -167,9 +167,8 @@ extension AppProviderQuickMenu on AppProvider {
     if (effect == null) {
       return;
     }
-    final double minStrength = effect.bipolar ? -AppEffects.maxIntensity : AppEffects.minIntensity;
     final double strength = startStrength - screenDy / AppInteraction.quickMenuStrengthDragPixelsPerUnit;
-    setEffectBrushStrength(strength.clamp(minStrength, AppEffects.maxIntensity));
+    setEffectBrushStrength(strength.clamp(effect.minStrength, AppEffects.maxIntensity));
   }
 
   void _recordQuickMenuTool(ToolDescriptor tool) {

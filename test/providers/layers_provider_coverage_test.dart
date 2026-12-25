@@ -12,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/layers_provider_test_helper.dart';
 
+/// Undo name the rotation tests record under.
+const String _rotateActionName = 'Rotate 90';
+
 void main() {
   group('LayersProvider undo coverage', () {
     late LayersProvider layers;
@@ -349,13 +352,13 @@ void main() {
 
     test('rotateCanvas90Clockwise swaps dimensions', () async {
       final Size originalSize = layers.size;
-      await layers.rotateCanvas90Clockwise();
+      await layers.rotateCanvas90Clockwise(_rotateActionName);
       expect(layers.width, originalSize.height);
       expect(layers.height, originalSize.width);
     });
 
     test('rotateCanvas90Clockwise undo runs backward', () async {
-      await layers.rotateCanvas90Clockwise();
+      await layers.rotateCanvas90Clockwise(_rotateActionName);
       undoProvider.undo();
       // Just verify it doesn't crash; async backward may not complete immediately
     });

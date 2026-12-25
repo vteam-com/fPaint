@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/providers/undo_provider.dart';
 import 'package:fpaint/widgets/app_button_row.dart';
@@ -104,16 +104,11 @@ Widget appDialogPreview() => const AppDialog();
 
 /// Provides the scopes the app provides to its widgets, which the
 /// previews of this file read.
-Widget appDialogPreviewScopes(Widget child) => InheritedControllerScope<ShellProvider>(
-  controller: ShellProvider(),
-  child: InheritedControllerScope<AppPreferences>(
-    controller: AppPreferences(),
-    child: InheritedControllerScope<AppProvider>(
-      controller: AppProvider(),
-      child: InheritedControllerScope<LayersProvider>(
-        controller: LayersProvider(),
-        child: InheritedControllerScope<UndoProvider>(controller: UndoProvider(), child: child),
-      ),
-    ),
-  ),
+Widget appDialogPreviewScopes(Widget child) => provideEditorControllerScopes(
+  shell: ShellProvider(),
+  preferences: AppPreferences(),
+  app: AppProvider(),
+  layers: LayersProvider(),
+  undo: UndoProvider(),
+  child: child,
 );

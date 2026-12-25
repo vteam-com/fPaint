@@ -76,6 +76,45 @@ void main() {
       each.cancelPendingThumbnailRebuild();
     }
   });
+  test('the stroke-history cap never trims a painted effect named like a stroke', () async {
+    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppProvider appProvider = AppProvider(preferences: preferences);
+    resetAppProviderLayersForRecovery(appProvider);
+    final LayerProvider layer = appProvider.layers.selectedLayer;
+    layer.appendDrawingAction(
+      RegionAction(
+        positions: <Offset>[_stripe.topLeft, _stripe.bottomRight],
+        fillColor: _stripeColor,
+        path: ui.Path()..addRect(_stripe),
+      ),
+    );
+    await layer.buildDisplayCache(_displayScale);
+    appProvider.undoProvider.clear();
+
+    // A painted Blur effect is recorded as "blur", the same name as a Blur
+    // pixel-brush stroke.
+    appProvider.effectBrushModel.arm(SelectionEffect.blur);
+    appProvider.startEffectBrushStroke(_strokeStart);
+    appProvider.extendPixelBrushStroke(_strokeEnd);
+    await appProvider.commitPixelBrushGesture();
+    expect(SelectionEffect.blur.name, PixelBrushMode.blur.name);
+
+    for (int stroke = 0; stroke <= AppInteraction.pixelBrushMaxUndoGestures; stroke++) {
+      await _smudgeStroke(appProvider, stroke);
+    }
+
+    // Regression: the cap matched records by name, so it dropped the effect
+    // record from the middle of history, stranding its layer action.
+    expect(
+      appProvider.undoProvider.getHistoryStringForUndo().split('\n'),
+      contains(SelectionEffect.blur.name),
+    );
+
+    for (final LayerProvider each in appProvider.layers.list) {
+      each.cancelPendingThumbnailRebuild();
+    }
+  });
+
   test('a painted Blur effect repaints the canvas as soon as it commits', () async {
     final AppPreferences preferences = await createRecoveryTestPreferences();
     final AppProvider appProvider = AppProvider(preferences: preferences);

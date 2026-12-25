@@ -11,20 +11,6 @@ const String _colorPercentageTiny = '<0.1%';
 /// - Theme-aware color selection
 /// - Color state management
 
-/// Adjusts the brightness of the input color to the specified value within the valid range (0.0 to 1.0).
-Color adjustBrightness(Color color, double brightness) {
-  final double clampedBrightness = brightness.clamp(0.0, 1.0);
-
-  // Convert color to HSL
-  HSLColor hslColor = HSLColor.fromColor(color);
-
-  // Adjust lightness component
-  hslColor = hslColor.withLightness(clampedBrightness);
-
-  // Convert back to RGB
-  return hslColor.toColor();
-}
-
 /// Possible states
 enum ColorState {
   success,
@@ -117,16 +103,22 @@ Color getColorFromString(String hexColor) {
   return AppColors.transparent;
 }
 
-/// Converts HSV (Hue, Saturation, Value) color representation to a [Color] object.
+/// Builds a color from HSL components, the model the color selector edits.
 ///
-/// The [hue] parameter represents the hue of the color in degrees (0.0 to 360.0).
-/// The [brightness] parameter represents the brightness (value) of the color as a
-/// percentage (0.0 to 1.0).
-///
-/// Returns a [Color] object corresponding to the given HSV values.
-Color hsvToColor(double hue, double brightness) {
-  final Color color = HSVColor.fromAHSV(1.0, hue, 1.0, 1.0).toColor();
-  return adjustBrightness(color, brightness);
+/// [hue] is in degrees (0..360); [lightness], [saturation] and [alpha] run
+/// 0..1, where lightness 0 is black, 0.5 the pure hue and 1 white.
+Color hslToColor(
+  double hue,
+  double lightness, {
+  double saturation = AppVisual.full,
+  double alpha = AppVisual.full,
+}) {
+  return HSLColor.fromAHSL(alpha, hue, saturation, lightness).toColor();
+}
+
+/// The pure (fully saturated, full value, opaque) color of [hue] in degrees.
+Color pureHueColor(double hue) {
+  return HSVColor.fromAHSV(AppVisual.full, hue, AppVisual.full, AppVisual.full).toColor();
 }
 
 /// Represents a color usage with a specific color and percentage.

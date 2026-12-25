@@ -6,6 +6,7 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/effect_intensity_controls.dart';
+import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
 const int _effectPreviewBottomSheetWaitFrameCount = 120;
@@ -20,22 +21,15 @@ void showEffectPreviewBottomSheet(
   showAppBottomSheet<void>(
     context: context,
     barrierColor: AppColors.transparent,
-    builder: (BuildContext sheetCtx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.small),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: AppLayout.modalSheetContentMaxWidth,
-          ),
-          child: EffectIntensityControls(
-            appProvider: appProvider,
-            l10n: l10n,
-            sliderKey: Keys.effectIntensityDialogSlider,
-            applyButtonKey: Keys.effectIntensityApplyButton,
-            cancelButtonKey: Keys.effectIntensityCancelButton,
-            onDismiss: () => Navigator.of(sheetCtx).pop(),
-          ),
-        ),
+    builder: (BuildContext sheetCtx) => AppBottomSheetContent(
+      padding: AppSpacing.small,
+      child: EffectIntensityControls(
+        appProvider: appProvider,
+        l10n: l10n,
+        sliderKey: Keys.effectIntensityDialogSlider,
+        applyButtonKey: Keys.effectIntensityApplyButton,
+        cancelButtonKey: Keys.effectIntensityCancelButton,
+        onDismiss: () => Navigator.of(sheetCtx).pop(),
       ),
     ),
   );
@@ -69,6 +63,29 @@ Future<void> startEffectPreviewWithBottomSheet(
   }
 
   await previewFuture;
+}
+
+/// Acts on an [effect] picked from a selection Effects menu — the one handler
+/// behind every surface that offers the menu (the selection sub-toolbar and
+/// the on-canvas selection overlay).
+///
+/// A locked layer shows the lock feedback and does nothing. Re-picking the
+/// effect that is already previewing closes that preview; any other pick
+/// starts its preview with the intensity controls.
+Future<void> applySelectionEffectChoice(
+  BuildContext context, {
+  required AppProvider appProvider,
+  required AppLocalizations l10n,
+  required SelectionEffect effect,
+}) async {
+  if (!guardSelectedLayerUnlocked(context, appProvider)) {
+    return;
+  }
+  if (appProvider.effectPreviewModel.isVisible && appProvider.effectPreviewModel.effect == effect) {
+    appProvider.cancelEffectPreview();
+    return;
+  }
+  await startEffectPreviewWithBottomSheet(context, appProvider: appProvider, l10n: l10n, effect: effect);
 }
 
 /// Opens a popup menu anchored below [context]'s widget listing every

@@ -105,29 +105,54 @@ void main() {
   });
 
   group('MarchingAntsPainter', () {
-    test('shouldRepaint always returns true', () {
+    test('shouldRepaint only when its inputs change; ticks repaint through the animation', () {
+      const AlwaysStoppedAnimation<double> loop = AlwaysStoppedAnimation<double>(0);
       final MarchingAntsPainter painter = MarchingAntsPainter(
+        loop,
         path: null,
-        phase: 0,
         linePointStart: null,
         linePointEnd: null,
       );
 
-      final MarchingAntsPainter other = MarchingAntsPainter(
+      expect(
+        painter.shouldRepaint(MarchingAntsPainter(loop, path: null, linePointStart: null, linePointEnd: null)),
+        isFalse,
+      );
+      expect(
+        painter.shouldRepaint(
+          MarchingAntsPainter(loop, path: null, linePointStart: Offset.zero, linePointEnd: null),
+        ),
+        isTrue,
+      );
+      expect(
+        painter.shouldRepaint(
+          MarchingAntsPainter(
+            const AlwaysStoppedAnimation<double>(AppVisual.half),
+            path: null,
+            linePointStart: null,
+            linePointEnd: null,
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('phase advances with the loop', () {
+      final MarchingAntsPainter painter = MarchingAntsPainter(
+        const AlwaysStoppedAnimation<double>(AppVisual.half),
         path: null,
-        phase: 1,
         linePointStart: null,
         linePointEnd: null,
       );
 
-      expect(painter.shouldRepaint(other), isTrue);
+      expect(painter.phase, AppVisual.half * AppMath.baseTen);
     });
 
     test('paints path without error', () {
       final Path testPath = Path()..addRect(const Rect.fromLTWH(0, 0, 100, 100));
       final MarchingAntsPainter painter = MarchingAntsPainter(
+        const AlwaysStoppedAnimation<double>(0.5),
         path: testPath,
-        phase: 0.5,
         linePointStart: null,
         linePointEnd: null,
       );
@@ -141,8 +166,8 @@ void main() {
 
     test('paints line without error', () {
       final MarchingAntsPainter painter = MarchingAntsPainter(
+        const AlwaysStoppedAnimation<double>(0.3),
         path: null,
-        phase: 0.3,
         linePointStart: const Offset(10, 10),
         linePointEnd: const Offset(190, 190),
       );
@@ -156,8 +181,8 @@ void main() {
     test('paints both path and line without error', () {
       final Path testPath = Path()..addRect(const Rect.fromLTWH(10, 10, 80, 80));
       final MarchingAntsPainter painter = MarchingAntsPainter(
+        const AlwaysStoppedAnimation<double>(0.7),
         path: testPath,
-        phase: 0.7,
         linePointStart: const Offset(0, 0),
         linePointEnd: const Offset(100, 100),
       );
@@ -170,8 +195,8 @@ void main() {
 
     test('paints empty state without error', () {
       final MarchingAntsPainter painter = MarchingAntsPainter(
+        const AlwaysStoppedAnimation<double>(0),
         path: null,
-        phase: 0,
         linePointStart: null,
         linePointEnd: null,
       );

@@ -193,24 +193,13 @@ extension AppProviderCanvas on AppProvider {
   }
 
   /// Whether the live viewport-rotation angle readout should be shown.
-  bool get isViewportRotationFeedbackVisible => _isViewportRotationFeedbackVisible;
+  bool get isViewportRotationFeedbackVisible => _viewportRotationHud.isVisible;
 
-  /// Shows the live viewport-angle readout during a rotate gesture.
-  void showViewportRotationFeedback() {
-    if (!_isViewportRotationFeedbackVisible) {
-      _isViewportRotationFeedbackVisible = true;
-    }
-    repaintHudOverlay();
-  }
+  /// Shows the live viewport-angle readout for the current rotation.
+  void showViewportRotationFeedback() => _viewportRotationHud.show(canvasRotation);
 
   /// Hides the live viewport-angle readout.
-  void hideViewportRotationFeedback() {
-    if (!_isViewportRotationFeedbackVisible) {
-      return;
-    }
-    _isViewportRotationFeedbackVisible = false;
-    repaintHudOverlay();
-  }
+  void hideViewportRotationFeedback() => _viewportRotationHud.hide();
 
   /// Resets the view.
   void resetView() {
@@ -275,7 +264,7 @@ extension AppProviderCanvas on AppProvider {
       await rotateSelection90(actionName);
       update();
     } else {
-      await layers.rotateCanvas90Clockwise();
+      await layers.rotateCanvas90Clockwise(actionName);
       resetView();
     }
   }
@@ -284,22 +273,21 @@ extension AppProviderCanvas on AppProvider {
   ///
   /// When a selection exists, only the selected region on the active layer
   /// is flipped.  Otherwise the entire canvas (all layers) is flipped.
-  Future<void> flipCanvasHorizontal(String actionName) async {
-    if (selectorModel.isVisible) {
-      await flipSelectionHorizontal(actionName);
-    } else {
-      await layers.flipCanvasHorizontal(actionName);
-    }
-    update();
-  }
+  Future<void> flipCanvasHorizontal(String actionName) => this._flipCanvasOrSelection(actionName, isHorizontal: true);
 
   /// Flips vertically (top ↔ bottom).
   ///
   /// When a selection exists, only the selected region on the active layer
   /// is flipped.  Otherwise the entire canvas (all layers) is flipped.
-  Future<void> flipCanvasVertical(String actionName) async {
+  Future<void> flipCanvasVertical(String actionName) => this._flipCanvasOrSelection(actionName, isHorizontal: false);
+
+  /// Flips the selected region on the active layer when a selection exists,
+  /// otherwise the entire canvas (all layers), on one axis.
+  Future<void> _flipCanvasOrSelection(String actionName, {required bool isHorizontal}) async {
     if (selectorModel.isVisible) {
-      await flipSelectionVertical(actionName);
+      await this._flipSelection(actionName, isHorizontal: isHorizontal);
+    } else if (isHorizontal) {
+      await layers.flipCanvasHorizontal(actionName);
     } else {
       await layers.flipCanvasVertical(actionName);
     }

@@ -1,8 +1,10 @@
 import 'package:fpaint/constants/constants.dart';
+import 'package:path/path.dart' as p;
 
-const String _unixPathSeparator = '/';
-const String _windowsPathSeparator = r'\';
-const String _extensionSeparator = '.';
+/// Path context that accepts both `/` and `\` as separators, whatever the host
+/// platform, so a Windows path pasted on macOS (or a recent-file entry synced
+/// across platforms) still splits correctly.
+final p.Context _anySeparatorPath = p.windows;
 const String _tiffExportExtension = '.${FileExtensions.tif}';
 
 /// Base name used for exported files, before the format extension.
@@ -16,22 +18,7 @@ String normalizeTiffExportFileName(String fileNameOrPath) {
   if (fileNameOrPath.isEmpty) {
     return defaultTiffExportFileName;
   }
-
-  final int lastSeparatorIndex = _lastPathSeparatorIndex(fileNameOrPath);
-  final int extensionIndex = fileNameOrPath.lastIndexOf(_extensionSeparator);
-
-  if (extensionIndex <= lastSeparatorIndex + 1) {
-    return '$fileNameOrPath$_tiffExportExtension';
-  }
-
-  return '${fileNameOrPath.substring(0, extensionIndex)}$_tiffExportExtension';
-}
-
-int _lastPathSeparatorIndex(String fileNameOrPath) {
-  final int unixSeparatorIndex = fileNameOrPath.lastIndexOf(_unixPathSeparator);
-  final int windowsSeparatorIndex = fileNameOrPath.lastIndexOf(_windowsPathSeparator);
-
-  return unixSeparatorIndex > windowsSeparatorIndex ? unixSeparatorIndex : windowsSeparatorIndex;
+  return '${_anySeparatorPath.withoutExtension(fileNameOrPath)}$_tiffExportExtension';
 }
 
 /// Returns the lower-case extension of [fileNameOrPath], without the dot.
@@ -40,14 +27,13 @@ int _lastPathSeparatorIndex(String fileNameOrPath) {
 /// ends with a dot), so a dot in a parent directory name is never mistaken for
 /// one.
 String fileExtensionOf(String fileNameOrPath) {
-  final int extensionIndex = fileNameOrPath.lastIndexOf(_extensionSeparator);
-  if (extensionIndex <= _lastPathSeparatorIndex(fileNameOrPath) ||
-      extensionIndex == fileNameOrPath.length - AppMath.one) {
+  final String extension = _anySeparatorPath.extension(fileNameOrPath);
+  if (extension.length <= AppMath.one) {
     return '';
   }
-  return fileNameOrPath.substring(extensionIndex + AppMath.one).toLowerCase();
+  return extension.substring(AppMath.one).toLowerCase();
 }
 
 /// Returns the last segment of [path] (its file name), accepting both `/` and
 /// `\` as separators.
-String fileNameOf(String path) => path.substring(_lastPathSeparatorIndex(path) + AppMath.one);
+String fileNameOf(String path) => _anySeparatorPath.basename(path);

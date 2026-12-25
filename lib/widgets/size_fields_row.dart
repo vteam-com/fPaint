@@ -202,54 +202,51 @@ Future<void> showSizeSheet({
       final AppLocalizations l10n = context.l10n;
       return StatefulBuilder(
         builder: (BuildContext context, StateSetter setSheetState) {
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.large),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                spacing: AppSpacing.medium,
-                children: <Widget>[
-                  AppText(title, variant: AppTextVariant.title),
-                  if (hint != null) AppText(hint, variant: AppTextVariant.subtitle),
-                  SizeFieldsRow(
-                    widthController: widthController,
-                    heightController: heightController,
-                    lockAspectRatio: lockAspectRatio,
-                    onLockAspectRatioChanged: (bool lock) {
-                      setSheetState(() => lockAspectRatio = lock);
-                    },
-                    widthFieldKey: widthFieldKey,
-                    heightFieldKey: heightFieldKey,
-                    lockButtonKey: lockButtonKey,
-                  ),
-                  if (extraBuilder != null) extraBuilder(context, setSheetState),
-                  AppButtonRow(
-                    actions: <Widget>[
-                      AppRowPrimaryButton(
-                        key: applyButtonKey,
-                        onPressed: () {
-                          final Size? newSize = parsePositiveSize(
-                            context,
-                            widthText: widthController.text,
-                            heightText: heightController.text,
-                            mustBePositiveMessage: mustBePositiveMessage,
-                          );
-                          if (newSize == null) {
-                            return;
-                          }
-                          // Close first: applying may be async and take a
-                          // moment on a large canvas; the sheet has nothing
-                          // further to show.
-                          Navigator.pop(context);
-                          onApply(newSize, lockAspectRatio);
-                        },
-                        text: l10n.apply,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          return AppBottomSheetContent(
+            title: title,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.medium,
+              children: <Widget>[
+                if (hint != null) AppText(hint, variant: AppTextVariant.subtitle),
+                SizeFieldsRow(
+                  widthController: widthController,
+                  heightController: heightController,
+                  lockAspectRatio: lockAspectRatio,
+                  onLockAspectRatioChanged: (bool lock) {
+                    setSheetState(() => lockAspectRatio = lock);
+                  },
+                  widthFieldKey: widthFieldKey,
+                  heightFieldKey: heightFieldKey,
+                  lockButtonKey: lockButtonKey,
+                ),
+                if (extraBuilder != null) extraBuilder(context, setSheetState),
+                AppButtonRow(
+                  actions: <Widget>[
+                    AppRowPrimaryButton(
+                      key: applyButtonKey,
+                      onPressed: () {
+                        final Size? newSize = parsePositiveSize(
+                          context,
+                          widthText: widthController.text,
+                          heightText: heightController.text,
+                          mustBePositiveMessage: mustBePositiveMessage,
+                        );
+                        if (newSize == null) {
+                          return;
+                        }
+                        // Close first: applying may be async and take a
+                        // moment on a large canvas; the sheet has nothing
+                        // further to show.
+                        Navigator.pop(context);
+                        onApply(newSize, lockAspectRatio);
+                      },
+                      text: l10n.apply,
+                    ),
+                  ],
+                ),
+              ],
             ),
           );
         },

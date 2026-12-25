@@ -33,9 +33,6 @@ const int _ihdrLength = 13;
 /// Per-row filter type "Sub": each byte minus the same channel one pixel left.
 const int _filterSub = 1;
 
-/// Bytes per RGBA pixel.
-const int _bytesPerPixel = 4;
-
 /// Bytes in a chunk's length, type and CRC fields.
 const int _chunkFieldBytes = 4;
 
@@ -148,7 +145,7 @@ Uint8List encodeStraightRgbaPng({
   required int height,
   int level = _defaultDeflateLevel,
 }) {
-  final int stride = width * _bytesPerPixel;
+  final int stride = width * AppMath.bytesPerPixel;
   final int filteredStride = stride + AppMath.one;
   final int rowsPerChunk = max(AppMath.one, _deflateChunkBytes ~/ filteredStride);
   final Uint8List scratch = Uint8List(filteredStride * rowsPerChunk);
@@ -164,11 +161,11 @@ Uint8List encodeStraightRgbaPng({
     final int row = y * stride;
     int out = rowsInScratch * filteredStride;
     scratch[out++] = _filterSub;
-    for (int i = AppMath.zero; i < _bytesPerPixel; i++) {
+    for (int i = AppMath.zero; i < AppMath.bytesPerPixel; i++) {
       scratch[out++] = rgba[row + i];
     }
-    for (int i = _bytesPerPixel; i < stride; i++) {
-      scratch[out++] = (rgba[row + i] - rgba[row + i - _bytesPerPixel]) & _byteMask;
+    for (int i = AppMath.bytesPerPixel; i < stride; i++) {
+      scratch[out++] = (rgba[row + i] - rgba[row + i - AppMath.bytesPerPixel]) & _byteMask;
     }
     rowsInScratch++;
     if (rowsInScratch == rowsPerChunk || y == height - AppMath.one) {

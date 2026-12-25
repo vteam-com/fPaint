@@ -11,8 +11,6 @@ import 'package:web/web.dart' as web;
 
 final Logger _log = Logger(logNameFileHeic);
 
-const String _errorConvertPrefix = 'Failed to decode HEIC image';
-const String _errorEncodePrefix = 'Failed to encode HEIC image';
 const String _errorCanvasContext = 'Failed to get canvas context';
 const String _errorDisplayReturnedNull = 'HEIF processing error: display returned null';
 const String _errorInvalidImageDimensionsPrefix = 'Invalid image dimensions:';
@@ -62,7 +60,7 @@ Future<Uint8List> decodeHeicBytes(Uint8List heicBytes) async {
   await _ensureLibheifLoaded();
 
   return wrapFileOperation<HeicConversionException, Uint8List>(
-    message: _errorConvertPrefix,
+    message: HeicConversionException.decodeFailedMessage,
     exceptionBuilder: HeicConversionException.new,
     operation: () async {
       final _HeifDecoder decoder = _HeifDecoder();
@@ -126,7 +124,7 @@ Future<Uint8List> decodeHeicBytes(Uint8List heicBytes) async {
 ///
 /// Always throws [HeicConversionException].
 Future<Uint8List> encodeToHeic(Uint8List _) async {
-  throw const HeicConversionException(_errorEncodePrefix);
+  throw const HeicConversionException(HeicConversionException.encodeFailedMessage);
 }
 
 /// Ensures the libheif-js runtime is present before web HEIC decoding starts.
@@ -153,7 +151,7 @@ bool _isLibheifAvailable() {
 Future<void> _loadLibheifScript() {
   final web.HTMLHeadElement? head = web.document.head;
   if (head == null) {
-    throw const HeicConversionException(_errorConvertPrefix);
+    throw const HeicConversionException(HeicConversionException.decodeFailedMessage);
   }
 
   final web.HTMLScriptElement script = web.HTMLScriptElement()

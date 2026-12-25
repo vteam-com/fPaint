@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -293,6 +294,65 @@ void main() {
       expect(callCount, equals(1));
     });
 
+    test('reports whether an operation is pending', () {
+      expect(debouncer.isPending, isFalse);
+
+      debouncer.run(() {});
+      expect(debouncer.isPending, isTrue);
+
+      debouncer.cancel();
+      expect(debouncer.isPending, isFalse);
+    });
+
+    test('suspend defers a pending operation until resume', () async {
+      int callCount = 0;
+      debouncer.run(() => callCount++);
+
+      debouncer.suspend();
+      expect(debouncer.isPending, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(callCount, equals(0));
+
+      debouncer.resume();
+      expect(debouncer.isPending, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(callCount, equals(1));
+
+      // The deferred operation is owed once, not on every resume.
+      debouncer.resume();
+      expect(debouncer.isPending, isFalse);
+    });
+
+    test('suspend and resume do nothing when no operation is pending', () {
+      debouncer.suspend();
+      debouncer.resume();
+
+      expect(debouncer.isPending, isFalse);
+    });
+
+    test('cancel forgets a suspended operation', () {
+      debouncer.run(() {});
+      debouncer.suspend();
+
+      debouncer.cancel();
+      debouncer.resume();
+
+      expect(debouncer.isPending, isFalse);
+    });
+
+    test('run replaces a suspended operation', () async {
+      final List<String> calls = <String>[];
+      debouncer.run(() => calls.add('first'));
+      debouncer.suspend();
+
+      debouncer.run(() => calls.add('second'));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      debouncer.resume();
+
+      expect(calls, equals(<String>['second']));
+      expect(debouncer.isPending, isFalse);
+    });
+
     test('cancels pending operation', () async {
       int callCount = 0;
       void callback() => callCount++;
@@ -383,5 +443,39 @@ void main() {
     expect(destination.sublist(20, 28), pixels.sublist(20, 28));
     expect(destination.sublist(36, 44), pixels.sublist(36, 44));
     expect(destination.sublist(0, 20).every((int v) => v == 0), isTrue);
+  });
+
+  group('thumbnailPixelSize', () {
+    test('scales every canvas to the thumbnail height, enlarging small ones', () {
+      final int height = AppLayout.thumbnailMaxHeight.toInt();
+
+      expect(thumbnailPixelSize(const ui.Size(8, 4)), (width: height * 2, height: height));
+      expect(thumbnailPixelSize(const ui.Size(4000, 2000)), (width: height * 2, height: height));
+    });
+  });
+
+  group('fitLongestSide', () {
+    test('scales the longest side down to the budget, keeping the aspect ratio', () {
+      final ({int width, int height, double scale}) fitted = fitLongestSide(4000, 2000, 1000);
+
+      expect(fitted.width, 1000);
+      expect(fitted.height, 500);
+      expect(fitted.scale, 0.25);
+    });
+
+    test('never upscales a raster that already fits', () {
+      final ({int width, int height, double scale}) fitted = fitLongestSide(300, 600, 1000);
+
+      expect(fitted.width, 300);
+      expect(fitted.height, 600);
+      expect(fitted.scale, 1.0);
+    });
+
+    test('keeps at least one pixel on a sliver axis', () {
+      final ({int width, int height, double scale}) fitted = fitLongestSide(10000, 1, 100);
+
+      expect(fitted.width, 100);
+      expect(fitted.height, 1);
+    });
   });
 }

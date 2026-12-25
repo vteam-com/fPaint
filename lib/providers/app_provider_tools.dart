@@ -1,46 +1,5 @@
 part of 'app_provider.dart';
 
-/// Returns whether the platform-specific modifier requests origin-based flood fill.
-@visibleForTesting
-bool isFloodFillOriginModifierPressedForPlatform({
-  required TargetPlatform platform,
-  required bool isAltPressed,
-  required bool isControlPressed,
-}) {
-  return isApplePlatformFor(platform) ? isAltPressed : isControlPressed;
-}
-
-/// Returns whether the platform-specific modifier combination requests the
-/// hold-and-drag brush resize: Cmd+Option on Apple platforms, Ctrl+Alt elsewhere.
-///
-/// Both modifiers are required so the gesture cannot be triggered by the
-/// single-modifier shortcuts that already claim the canvas (Alt eyedropper,
-/// Ctrl/Cmd sample-all-layers).
-@visibleForTesting
-bool isBrushSizeDragModifierPressedForPlatform({
-  required TargetPlatform platform,
-  required bool isAltPressed,
-  required bool isControlPressed,
-  required bool isMetaPressed,
-}) {
-  final bool isPrimaryPressed = isApplePlatformFor(platform) ? isMetaPressed : isControlPressed;
-  return isPrimaryPressed && isAltPressed;
-}
-
-/// Returns whether Shift+Alt is held, arming the "select owning layer"
-/// gesture: clicking the canvas selects the topmost visible layer with an
-/// opaque pixel under the pointer instead of drawing.
-///
-/// Both modifiers are required so the gesture cannot be triggered by the
-/// single-modifier shortcuts that already claim the canvas (Alt eyedropper).
-@visibleForTesting
-bool isLayerPickerModifierPressed({
-  required bool isShiftPressed,
-  required bool isAltPressed,
-}) {
-  return isShiftPressed && isAltPressed;
-}
-
 /// Returns the brush size for a horizontal drag of [screenDx] pixels from
 /// [startSize], clamped to [minSize]..[maxSize].
 ///
@@ -146,24 +105,10 @@ bool shouldCreateSelectionFromFloodFillTap({
 extension AppProviderTools on AppProvider {
   /// Whether Cmd+Option (macOS) / Ctrl+Alt (elsewhere) is held, arming the
   /// drag-to-resize-brush gesture.
-  bool get isBrushSizeDragModifierPressed {
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    return isBrushSizeDragModifierPressedForPlatform(
-      platform: defaultTargetPlatform,
-      isAltPressed: keyboard.isAltPressed,
-      isControlPressed: keyboard.isControlPressed,
-      isMetaPressed: keyboard.isMetaPressed,
-    );
-  }
+  bool get isBrushSizeDragModifierPressed => CanvasModifierChords.current().brushSizeDrag;
 
   /// Whether Shift+Alt is held, arming the click-to-select-owning-layer gesture.
-  bool get isLayerPickerModifierActive {
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    return isLayerPickerModifierPressed(
-      isShiftPressed: keyboard.isShiftPressed,
-      isAltPressed: keyboard.isAltPressed,
-    );
-  }
+  bool get isLayerPickerModifierActive => CanvasModifierChords.current().layerPicker;
 
   /// A fresh [MyBrush] snapshot of the current brush settings (color, size,
   /// style and hatch geometry) for a new stroke.
@@ -328,15 +273,6 @@ extension AppProviderTools on AppProvider {
     return _applyBrushSize(size);
   }
 
-  bool get _isOriginFloodFillModifierPressed {
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    return isFloodFillOriginModifierPressedForPlatform(
-      platform: defaultTargetPlatform,
-      isAltPressed: keyboard.isAltPressed,
-      isControlPressed: keyboard.isControlPressed,
-    );
-  }
-
   /// Clones the active selection path when selection-wide fill should override
   /// origin-based flood-fill sampling.
   ui.Path? get _selectionRegionFloodFillOverridePath {
@@ -344,7 +280,7 @@ extension AppProviderTools on AppProvider {
     final bool useSelectionRegionFloodFill = shouldUseSelectionRegionFloodFill(
       isSelectionVisible: selectorModel.isVisible,
       selectionPath: selectionPath,
-      isOriginFloodFillModifierPressed: _isOriginFloodFillModifierPressed,
+      isOriginFloodFillModifierPressed: isPrimaryAltModifierPressed(),
     );
     if (!useSelectionRegionFloodFill || selectionPath == null) {
       return null;
@@ -525,9 +461,9 @@ extension AppProviderTools on AppProvider {
     if (isSelectedLayerLocked) {
       return;
     }
-    final int requestVersion = ++fillPreviewSession.renderVersion;
+    final int request = fillPreviewSession.regionRequests.begin();
     final UserActionDrawing? action = await _buildSolidFillAction(position, sampleAllLayers: sampleAllLayers);
-    if (requestVersion != fillPreviewSession.renderVersion) {
+    if (!fillPreviewSession.regionRequests.isCurrent(request)) {
       return;
     }
     fillPreviewSession.heldAction = action;
@@ -544,9 +480,9 @@ extension AppProviderTools on AppProvider {
     if (!fillModel.isVisible || isSelectedLayerLocked) {
       return;
     }
-    final int requestVersion = ++fillPreviewSession.renderVersion;
+    final int request = fillPreviewSession.regionRequests.begin();
     final UserActionDrawing? action = await _buildGradientFillAction(fillModel);
-    if (requestVersion != fillPreviewSession.renderVersion || !fillModel.isVisible) {
+    if (!fillPreviewSession.regionRequests.isCurrent(request) || !fillModel.isVisible) {
       return;
     }
     fillPreviewSession.heldAction = action;

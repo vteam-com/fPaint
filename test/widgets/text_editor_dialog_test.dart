@@ -37,6 +37,18 @@ void main() {
       expect(result!.size, 24);
     });
 
+    testWidgets('the font size slider spans the text tool range', (WidgetTester tester) async {
+      // A size the text tool allows but the old 10-72 editor range did not.
+      const double largeSize = 150;
+      await tester.pumpWidget(_buildDialog(onSubmitted: (TextObject _) {}, size: largeSize));
+      await tester.pump();
+
+      final AppSlider slider = tester.widget<AppSlider>(find.byType(AppSlider));
+      expect(slider.min, AppLimits.textSizeMin);
+      expect(slider.max, AppLimits.textSizeMax);
+      expect(slider.value, largeSize);
+    });
+
     testWidgets('cancel does not call onSubmitted', (WidgetTester tester) async {
       TextObject? result;
       await tester.pumpWidget(
@@ -166,6 +178,7 @@ void main() {
 
 Widget _buildDialog({
   required ValueChanged<TextObject> onSubmitted,
+  double size = 24,
 }) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -176,7 +189,7 @@ Widget _buildDialog({
         submitLabel: 'Add Text',
         position: const Offset(50, 50),
         initialText: '',
-        initialStyle: TextToolState(size: 24, color: Colors.black),
+        initialStyle: TextToolState(size: size, color: Colors.black),
         onSubmitted: onSubmitted,
       ),
     ),

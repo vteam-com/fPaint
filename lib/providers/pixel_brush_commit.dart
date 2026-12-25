@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
@@ -154,12 +155,7 @@ ui.Rect _unionPixelBounds(List<UserActionDrawing> patches) {
         action.positions.first & ui.Size(action.image.width.toDouble(), action.image.height.toDouble());
     union = union?.expandToInclude(bounds) ?? bounds;
   }
-  return ui.Rect.fromLTRB(
-    union!.left.floorToDouble(),
-    union.top.floorToDouble(),
-    union.right.ceilToDouble(),
-    union.bottom.ceilToDouble(),
-  );
+  return roundOutToPixels(union!);
 }
 
 /// Whether [current] still holds exactly the [expected] action instances.

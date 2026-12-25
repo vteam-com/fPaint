@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Shared geometry and math helpers for repeated factors.
 class AppMath {
   /// Offset for red channel in RGBA pixel data.
@@ -23,13 +25,22 @@ class AppMath {
   static const int eight = 8;
   static const int pair = 2;
   static const int triple = 3;
+
+  /// Bytes, and channels, in one 8-bit RGBA pixel.
   static const int bytesPerPixel = 4;
+
+  /// The byte offset of pixel ([x], [y]) in a row-major RGBA buffer [width]
+  /// pixels wide.
+  static int rgbaOffset(int x, int y, int width) => (y * width + x) * bytesPerPixel;
   static const int baseTen = 10;
   static const int hexRadix = 16;
   static const int hexPad = 2;
   static const double smallPercentage = 0.1;
   static const double degreesPerHalfTurn = 180.0;
   static const double degreesPerFullTurn = 360.0;
+
+  /// Radians in a full turn (2π).
+  static const double radiansPerFullTurn = math.pi * pair;
   static const double percentScale = 100.0;
   static const double tinyPercentage = 0.01;
 

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/material_free.dart';
@@ -10,23 +11,83 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('overlay mode handle math', () {
-    test('overlayModeHandleCenter steps one button plus spacing per index', () {
+    test('overlayModeHandleCenter steps one button plus spacing per index, inside the surface padding', () {
       final Offset first = overlayModeHandleCenter(
-        rowLeft: 10,
-        rowTop: 20,
+        surfaceLeft: 10,
+        surfaceTop: 20,
         buttonSize: 40,
         spacing: 4,
         buttonIndex: overlayTranslateButtonIndex,
       );
       final Offset third = overlayModeHandleCenter(
-        rowLeft: 10,
-        rowTop: 20,
+        surfaceLeft: 10,
+        surfaceTop: 20,
         buttonSize: 40,
         spacing: 4,
         buttonIndex: overlayRotateButtonIndex,
       );
-      expect(first, const Offset(30, 40));
-      expect(third, const Offset(118, 40));
+      const Offset padding = Offset(overlayControlSurfacePadding, overlayControlSurfacePadding);
+      expect(first, const Offset(30, 40) + padding);
+      expect(third, const Offset(118, 40) + padding);
+    });
+
+    testWidgets('overlayControlRowWidth matches the laid-out toolbar, so centring is exact', (
+      WidgetTester tester,
+    ) async {
+      const double buttonSize = 40;
+      const double spacing = 4;
+      const Key rowKey = Key('toolbar');
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (BuildContext context) {
+              final AppLocalizations l10n = AppLocalizations.of(context)!;
+              const OverlayModeAction idle = OverlayModeAction();
+              return Center(
+                child: Row(
+                  key: rowKey,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: spacing,
+                  children: <Widget>[
+                    buildOverlayModeRow(
+                      l10n: l10n,
+                      buttonSize: buttonSize,
+                      iconSize: AppLayout.iconSize,
+                      spacing: spacing,
+                      translate: idle,
+                      scale: idle,
+                      rotate: idle,
+                      transform: idle,
+                    ),
+                    buildOverlayControlSurface(
+                      child: buildOverlayConfirmCancelButtons(
+                        l10n: l10n,
+                        buttonSize: buttonSize,
+                        spacing: spacing,
+                        onConfirm: () {},
+                        onCancel: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+
+      // Regression: the transform toolbar summed only the button content, so it
+      // was centred two surface paddings wide of its real width.
+      expect(
+        tester.getSize(find.byKey(rowKey)).width,
+        overlayControlRowWidth(
+          buttonSize: buttonSize,
+          spacing: spacing,
+          groupButtonCounts: const <int>[overlayModeButtonCount, AppMath.pair],
+        ),
+      );
     });
 
     test('scaleFactorForHandleDrag returns the distance ratio, or null on the pivot', () {

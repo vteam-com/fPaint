@@ -38,7 +38,10 @@ void _commitPlacedImage(
   }
 
   appProvider.undoProvider.executeAction(
-    name: 'Paste',
+    name: UndoRecordNames.paste,
+    // The pasted image, and the snapshot a modify/selected-layer undo restores,
+    // must outlive any other record that drops them (e.g. a pixel-brush trim).
+    retainedImages: layerRestoreState?.retainedImagesWith(image) ?? <ui.Image>[image],
     forward: () {
       if (commitMode == ImagePlacementCommitMode.replaceLayer && layerRestoreState != null) {
         final LayerProvider targetLayer = appProvider.layers.get(layerRestoreState.layerIndex);
@@ -63,7 +66,7 @@ void _commitPlacedImage(
         return;
       }
 
-      final LayerProvider newLayer = appProvider.layers.addTop(name: 'Pasted');
+      final LayerProvider newLayer = appProvider.layers.addTop(name: AppDefaults.pastedLayerName);
       newLayerIndex = appProvider.layers.getLayerIndex(newLayer);
       newLayer.addImage(imageToAdd: image, offset: offset);
       if (selectionBounds != null) {

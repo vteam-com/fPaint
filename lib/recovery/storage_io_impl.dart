@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/recovery/draft_recovery_storage.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 const String _draftRecoveryDirectoryName = 'draft_recovery';
@@ -60,9 +61,7 @@ class _IoDraftRecoveryStorage implements DraftRecoveryStorage {
   /// Returns the application-support directory reserved for recovery drafts.
   Future<Directory> _getDraftDirectory() async {
     final Directory appSupportDirectory = await getApplicationSupportDirectory();
-    final Directory draftDirectory = Directory(
-      '${appSupportDirectory.path}/$_draftRecoveryDirectoryName',
-    );
+    final Directory draftDirectory = Directory(p.join(appSupportDirectory.path, _draftRecoveryDirectoryName));
 
     if (await draftDirectory.exists() == false) {
       await draftDirectory.create(recursive: true);
@@ -73,6 +72,6 @@ class _IoDraftRecoveryStorage implements DraftRecoveryStorage {
 
   Future<File> _getDraftFile() async {
     final Directory draftDirectory = await _getDraftDirectory();
-    return File('${draftDirectory.path}/$_draftRecoveryFileName');
+    return File(p.join(draftDirectory.path, _draftRecoveryFileName));
   }
 }

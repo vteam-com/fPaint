@@ -492,10 +492,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   }
 
   /// Returns whether the current keyboard state requests sampling from all visible layers.
-  bool _isSampleAllLayersModifierPressed() {
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    return keyboard.isControlPressed || keyboard.isMetaPressed;
-  }
+  bool _isSampleAllLayersModifierPressed() => CanvasModifierChords.current().sampleAllLayers;
 
   /// Updates the shell interaction modality based on the current pointer kind.
   void _registerInputModality(ShellProvider shellProvider, PointerDeviceKind kind) {
@@ -575,28 +572,25 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     showAppBottomSheet<void>(
       context: context,
       barrierColor: AppColors.transparent,
+      // [showAppBottomSheet] re-provides the editor's controller scopes around
+      // the sheet, so a color picker opened from the text editor still
+      // resolves [LayersProvider.of].
       builder: (BuildContext _) {
-        // The sheet is pushed onto the overlay, above the editor's provider
-        // scope; re-provide the layer model so a color picker opened from the
-        // text editor can still resolve [LayersProvider.of].
-        return InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: TextEditorDialog(
-            title: l10n.addText,
-            submitLabel: l10n.addText,
-            position: position,
-            initialText: '',
-            initialStyle: appProvider.textToolState.copy(),
-            onSubmitted: (TextObject textObject) {
-              appProvider.adoptTextToolStateFromObject(textObject);
-              appProvider.recordExecuteDrawingActionToSelectedLayer(
-                action: TextAction(
-                  positions: <ui.Offset>[position],
-                  textObject: textObject,
-                ),
-              );
-            },
-          ),
+        return TextEditorDialog(
+          title: l10n.addText,
+          submitLabel: l10n.addText,
+          position: position,
+          initialText: '',
+          initialStyle: appProvider.textToolState.copy(),
+          onSubmitted: (TextObject textObject) {
+            appProvider.adoptTextToolStateFromObject(textObject);
+            appProvider.recordExecuteDrawingActionToSelectedLayer(
+              action: TextAction(
+                positions: <ui.Offset>[position],
+                textObject: textObject,
+              ),
+            );
+          },
         );
       },
     );

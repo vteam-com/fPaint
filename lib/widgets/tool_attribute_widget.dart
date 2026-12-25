@@ -1,6 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
 const String previewNameToolAttributeWidget = 'ToolAttributeWidget';
@@ -145,22 +146,7 @@ class ToolAttributeWidget extends StatelessWidget {
             child: _buildEnabledTitleToggle(),
           ),
         ),
-        AnimatedSwitcher(
-          duration: AppDefaults.toolPanelRevealAnimationDuration,
-          reverseDuration: AppDefaults.toolPanelRevealAnimationDuration,
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (Widget child, Animation<double> animation) {
-            return ClipRect(
-              child: FadeTransition(
-                opacity: animation,
-                child: SizeTransition(
-                  sizeFactor: animation,
-                  child: child,
-                ),
-              ),
-            );
-          },
+        AppRevealSwitcher(
           child: showsExpandedControl ? childRightWidget : const SizedBox.shrink(),
         ),
       ],

@@ -2,126 +2,52 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/app_blend_mode.dart';
 import 'package:fpaint/widgets/blend_mode.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 void main() {
-  group('getSupportedBlendModes', () {
+  group('AppBlendModeText', () {
     late AppLocalizations l10n;
 
     setUp(() async {
       l10n = await AppLocalizations.delegate.load(const Locale('en'));
     });
 
-    test('returns 15 blend modes', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes.length, 15);
-    });
-
-    test('contains Normal as first entry', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes.keys.first, 'Normal');
-    });
-
-    test('all entries have flutterBlendMode key', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      for (final MapEntry<String, Map<String, Object>> entry in modes.entries) {
-        expect(
-          entry.value.containsKey('flutterBlendMode'),
-          isTrue,
-          reason: '${entry.key} missing flutterBlendMode',
-        );
-        expect(entry.value['flutterBlendMode'], isA<BlendMode>());
+    test('every mode has a distinct non-empty label and description', () {
+      final Set<String> labels = <String>{};
+      for (final AppBlendMode mode in AppBlendMode.values) {
+        expect(mode.label(l10n), isNotEmpty, reason: '${mode.name} label');
+        expect(mode.description(l10n), isNotEmpty, reason: '${mode.name} description');
+        labels.add(mode.label(l10n));
       }
+      expect(labels, hasLength(AppBlendMode.values.length));
     });
 
-    test('all entries have description key', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      for (final MapEntry<String, Map<String, Object>> entry in modes.entries) {
-        expect(
-          entry.value.containsKey('description'),
-          isTrue,
-          reason: '${entry.key} missing description',
-        );
-        expect(entry.value['description'], isA<String>());
-        expect(
-          (entry.value['description'] as String).isNotEmpty,
-          isTrue,
-          reason: '${entry.key} has empty description',
-        );
-      }
-    });
-
-    test('Normal maps to BlendMode.srcOver', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes['Normal']!['flutterBlendMode'], BlendMode.srcOver);
-    });
-
-    test('Multiply maps to BlendMode.multiply', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes['Multiply']!['flutterBlendMode'], BlendMode.multiply);
-    });
-
-    test('Screen maps to BlendMode.screen', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes['Screen']!['flutterBlendMode'], BlendMode.screen);
-    });
-
-    test('Overlay maps to BlendMode.overlay', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      expect(modes['Overlay']!['flutterBlendMode'], BlendMode.overlay);
-    });
-
-    test('contains all expected blend mode names', () {
-      final Map<String, Map<String, Object>> modes = getSupportedBlendModes(l10n);
-      final List<String> expectedNames = <String>[
-        'Normal',
-        'Darken',
-        'Multiply',
-        'Color Burn',
-        'Lighten',
-        'Screen',
-        'Color Dodge',
-        'Linear Dodge (Add)',
-        'Overlay',
-        'Soft Light',
-        'Hard Light',
-        'Hue',
-        'Saturation',
-        'Color',
-        'Luminosity',
-      ];
-      for (final String name in expectedNames) {
-        expect(modes.containsKey(name), isTrue, reason: 'Missing blend mode: $name');
-      }
+    test('labels are localized', () async {
+      final AppLocalizations french = await AppLocalizations.delegate.load(const Locale('fr'));
+      expect(AppBlendMode.multiply.label(l10n), 'Multiply');
+      expect(AppBlendMode.multiply.label(french), 'Produit');
     });
   });
 
   group('blendModeToText', () {
-    test('returns Normal for srcOver', () {
-      expect(blendModeToText(BlendMode.srcOver), 'Normal');
+    late AppLocalizations l10n;
+
+    setUp(() async {
+      l10n = await AppLocalizations.delegate.load(const Locale('en'));
     });
 
-    test('returns localized Normal for srcOver with l10n', () async {
-      final AppLocalizations l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      final String result = blendModeToText(BlendMode.srcOver, l10n);
-      expect(result.isNotEmpty, isTrue);
+    test('returns the localized label for supported modes', () {
+      expect(blendModeToText(BlendMode.srcOver, l10n), 'Normal');
+      expect(blendModeToText(BlendMode.colorBurn, l10n), 'Color Burn');
+      expect(blendModeToText(BlendMode.plus, l10n), 'Linear Dodge (Add)');
+      expect(blendModeToText(BlendMode.difference, l10n), 'Difference');
     });
 
-    test('capitalizes other blend mode names', () {
-      expect(blendModeToText(BlendMode.multiply), 'Multiply');
-      expect(blendModeToText(BlendMode.screen), 'Screen');
-      expect(blendModeToText(BlendMode.overlay), 'Overlay');
-      expect(blendModeToText(BlendMode.darken), 'Darken');
-      expect(blendModeToText(BlendMode.lighten), 'Lighten');
-    });
-
-    test('handles blend modes with multi-word names', () {
-      // These will just capitalize the first letter of the enum name
-      final String result = blendModeToText(BlendMode.colorBurn);
-      expect(result[0], result[0].toUpperCase());
-      expect(result.isNotEmpty, isTrue);
+    test('capitalizes the enum name of unsupported modes', () {
+      expect(blendModeToText(BlendMode.xor, l10n), 'Xor');
     });
   });
 
@@ -156,9 +82,11 @@ void main() {
       await tester.tap(find.text('Trigger'));
       await tester.pumpAndSettle();
 
-      // Menu should show blend mode entries.
+      // Menu should show every blend mode, including Difference and Exclusion.
       expect(find.text('Normal'), findsWidgets);
       expect(find.text('Multiply'), findsWidgets);
+      expect(find.text('Difference'), findsOneWidget);
+      expect(find.text('Exclusion'), findsOneWidget);
 
       // Tap on Multiply.
       await tester.tap(find.text('Multiply').last);
