@@ -8,6 +8,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/render_helper.dart';
 import 'package:fpaint/models/selection_effect.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -27,6 +28,7 @@ import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/quick_menu.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
+import 'package:fpaint/widgets/symmetry_guide_overlay.dart';
 import 'package:fpaint/widgets/text_editor.dart';
 import 'package:fpaint/widgets/transform_widget.dart';
 
@@ -271,6 +273,19 @@ class _MainViewState extends State<MainView> {
 
                     if (!hasActiveTransformOverlay && appProvider.selectedTextObject != null) const TextEditor(),
 
+                    // Symmetry guide (axes + move/rotate handles). It shows and
+                    // hides itself from the symmetry model; only its handles
+                    // take input, so painting beside it reaches the canvas.
+                    if (!hasActiveTransformOverlay)
+                      Positioned.fill(
+                        child: SymmetryGuideOverlay(
+                          model: appProvider.symmetryModel,
+                          viewport: appProvider.viewportTransform,
+                          canvasSize: appProvider.layers.size,
+                          isToolActive: appProvider.toolHonorsSymmetry,
+                        ),
+                      ),
+
                     //
                     // Transform overlay (perspective/skew)
                     //
@@ -352,12 +367,14 @@ class _MainViewState extends State<MainView> {
                     points: appProvider.pixelBrushGesturePoints!,
                     brushSize: appProvider.pixelBrushGestureSize,
                     viewport: appProvider.viewportTransform,
+                    symmetry: appProvider.pixelBrushGestureSymmetry,
                   )
                 : CustomPaint(
                     painter: _PixelBrushGestureMarqueePainter(
                       points: appProvider.pixelBrushGesturePoints!,
                       brushSize: appProvider.pixelBrushGestureSize,
                       viewport: appProvider.viewportTransform,
+                      symmetry: appProvider.pixelBrushGestureSymmetry,
                     ),
                   ),
           ),
@@ -584,16 +601,18 @@ const double _kPixelBrushBandMinWidth = 1.5;
 
 /// Builds the on-screen centre-line path for a smudge/blur gesture: gesture
 /// [points] (canvas space) mapped through [viewport] — the same transform the
-/// canvas panel uses. A single point yields a zero-length segment so a round cap
-/// renders the footprint.
-Path _pixelBrushStrokePath(List<Offset> points, ViewportTransform viewport) {
+/// canvas panel uses — with one sub-path per [symmetry] copy. A single point
+/// yields a zero-length segment so a round cap renders the footprint.
+Path _pixelBrushStrokePath(List<Offset> points, ViewportTransform viewport, StrokeSymmetry? symmetry) {
   final Path path = Path();
-  final Offset first = viewport.toScreen(points.first);
-  path.moveTo(first.dx, first.dy);
-  if (points.length == AppMath.one) {
-    path.lineTo(first.dx, first.dy);
-  } else {
-    for (final Offset point in points.skip(AppMath.one)) {
+  for (final List<Offset> stroke in symmetry?.pointsForEachCopy(points) ?? <List<Offset>>[points]) {
+    final Offset first = viewport.toScreen(stroke.first);
+    path.moveTo(first.dx, first.dy);
+    if (stroke.length == AppMath.one) {
+      path.lineTo(first.dx, first.dy);
+      continue;
+    }
+    for (final Offset point in stroke.skip(AppMath.one)) {
       final Offset local = viewport.toScreen(point);
       path.lineTo(local.dx, local.dy);
     }
@@ -610,11 +629,13 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
     required this.points,
     required this.brushSize,
     required this.viewport,
+    required this.symmetry,
   });
 
   final List<Offset> points;
   final double brushSize;
   final ViewportTransform viewport;
+  final StrokeSymmetry? symmetry;
 
   /// Alpha of the soft dark band edge (0–255) — for definition on any content,
   /// deliberately lighter than a hard outline.
@@ -643,7 +664,7 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
       return;
     }
 
-    final Path path = _pixelBrushStrokePath(points, viewport);
+    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
     final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
 
     // A soft translucent band showing the affected brush-width area, with a
@@ -696,6 +717,7 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PixelBrushGestureMarqueePainter oldDelegate) {
     return !identical(oldDelegate.points, points) ||
+        !identical(oldDelegate.symmetry, symmetry) ||
         oldDelegate.brushSize != brushSize ||
         oldDelegate.viewport != viewport;
   }
@@ -711,12 +733,13 @@ class _PixelBrushProcessingShimmer extends StatelessWidget {
     required this.points,
     required this.brushSize,
     required this.viewport,
+    required this.symmetry,
   });
   static const Duration _sweepPeriod = Duration(milliseconds: 1100);
   final double brushSize;
   final List<Offset> points;
+  final StrokeSymmetry? symmetry;
   final ViewportTransform viewport;
-
   @override
   Widget build(BuildContext context) {
     return LoopingPaint(
@@ -727,6 +750,7 @@ class _PixelBrushProcessingShimmer extends StatelessWidget {
         points: points,
         brushSize: brushSize,
         viewport: viewport,
+        symmetry: symmetry,
       ),
     );
   }
@@ -742,11 +766,13 @@ class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
     required this.points,
     required this.brushSize,
     required this.viewport,
+    required this.symmetry,
   });
 
   final List<Offset> points;
   final double brushSize;
   final ViewportTransform viewport;
+  final StrokeSymmetry? symmetry;
 
   /// Alpha of the faint base band so the region stays visible between sweeps.
   static const int _baseAlpha = 45;
@@ -763,7 +789,7 @@ class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
       return;
     }
 
-    final Path path = _pixelBrushStrokePath(points, viewport);
+    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
     final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
 
     // Faint base band so the affected region reads as "busy" between sweeps.
@@ -811,6 +837,7 @@ class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
   bool shouldRepaint(covariant _PixelBrushProcessingShimmerPainter oldDelegate) {
     return !identical(oldDelegate.animation, animation) ||
         !identical(oldDelegate.points, points) ||
+        !identical(oldDelegate.symmetry, symmetry) ||
         oldDelegate.brushSize != brushSize ||
         oldDelegate.viewport != viewport;
   }

@@ -722,6 +722,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strokeStabilizer => 'Estabilizador';
 
   @override
+  String get symmetry => 'Simetría';
+
+  @override
+  String get symmetryBoth => 'Reflejar en cuatro cuadrantes';
+
+  @override
+  String get symmetryHorizontal => 'Reflejar arriba y abajo';
+
+  @override
+  String get symmetryMirrorSegments => 'Reflejar cada segmento';
+
+  @override
+  String get symmetryMoveCenter =>
+      'Arrastre para mover el centro de simetría. Toque dos veces para volver a centrarlo.';
+
+  @override
+  String get symmetryRadial => 'Repetir alrededor del centro';
+
+  @override
+  String get symmetryResetAxis => 'Centrar el eje';
+
+  @override
+  String get symmetryRotateAxis => 'Arrastre para girar el eje de simetría';
+
+  @override
+  String get symmetrySegments => 'Segmentos';
+
+  @override
+  String get symmetryVertical => 'Reflejar izquierda y derecha';
+
+  @override
   String get textAlignCenter => 'Centro';
 
   @override

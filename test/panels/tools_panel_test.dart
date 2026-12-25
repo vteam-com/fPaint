@@ -345,6 +345,33 @@ void main() {
     });
   });
 
+  group('ToolsPanel symmetry', () {
+    testWidgets('every stroke tool and an armed effect show the Symmetry row; tap tools do not', (
+      WidgetTester tester,
+    ) async {
+      await pumpToolsPanel(tester);
+      expect(find.byKey(Keys.toolSymmetryTool), findsNothing, reason: 'fill');
+
+      for (final ToolKind tool in <ToolKind>[ToolKind.pencil, ToolKind.smudge, ToolKind.line, ToolKind.circle]) {
+        appProvider.selectedTool = tool;
+        await tester.pumpAndSettle();
+        expect(find.byKey(Keys.toolSymmetryTool), findsOneWidget, reason: '$tool');
+      }
+
+      appProvider.selectedTool = ToolKind.text;
+      await tester.pumpAndSettle();
+      expect(find.byKey(Keys.toolSymmetryTool), findsNothing, reason: 'text');
+
+      appProvider.armEffectBrush(SelectionEffect.blur);
+      await tester.pumpAndSettle();
+      expect(find.byKey(Keys.toolSymmetryTool), findsOneWidget, reason: 'armed effect');
+
+      await tester.tap(find.byKey(Keys.toolSymmetryToggle));
+      await tester.pumpAndSettle();
+      expect(appProvider.symmetryModel.enabled, isTrue);
+    });
+  });
+
   group('ToolsPanel smudge tool', () {
     testWidgets('selects smudge and keeps size and intensity controls available', (WidgetTester tester) async {
       await pumpToolsPanel(tester);

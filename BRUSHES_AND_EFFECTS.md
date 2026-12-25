@@ -77,6 +77,37 @@ The selection is **orthogonal**: it clips any tool and gates none.
 
 ---
 
+## Symmetry is a modifier too
+
+Symmetry painting mirrors strokes around an on-canvas guide. Like the
+selection, it changes how tools paint and gates none of them.
+
+- **Which tools:** every stroke tool (pencil, brush, eraser, smudge, blur,
+  line, rectangle, circle) and every armed effect brush. The tap tools (fill,
+  text) and the selector never mirror, and the guide hides while one of them is
+  active, so what the canvas shows always matches what a stroke will do.
+- **Modes:** Vertical (left ↔ right), Horizontal (top ↔ bottom), Both (four
+  quadrants), and Radial (2–16 segments, optionally mirrored per segment for a
+  kaleidoscope). The guide's centre handle moves the axes (snapping to the
+  canvas midlines; double-tap to recentre) and its rotate handle turns them
+  (snapping to 45° steps).
+- **Where it lives:** one editor-wide setting (`SymmetryModel`, session state,
+  never persisted), shown as the **Symmetry** row under every tool it applies
+  to and under an armed effect's controls. It is one capability in one place:
+  the same row, the same state, wherever it appears.
+- **How it records:** a path stroke stores its copies as canvas-space
+  transforms (`StrokeAction.symmetry`) captured when the stroke starts, and
+  every renderer draws the stroke once per transform. Live preview, stroke
+  folding, QuickShape, export bounds and whole-canvas rotate/flip/resize all
+  follow from that one code path. Smudge, blur and effect strokes render one
+  region-bounded patch per copy (each copy smears what the previous one left;
+  effects read the pre-stroke layer so overlaps never apply twice). A stroke
+  and all its copies are **one** undo entry.
+- **Selection still clips:** the clip stays in canvas space, so every copy is
+  clipped by the same selection.
+
+---
+
 ## Painting an effect
 
 An armed effect is laid down by **painting** it onto a band, the same as any
@@ -278,7 +309,12 @@ change.
    check `identical(processed, source)` and bail before drawing, or it crashes
    with "non-genuine Image" (see `commitEffectBrushStroke`).
 
-8. **Localize and constant-ize.** New tool/effect labels go through
+8. **Symmetry follows the stroke, not the tool.** A new stroke tool must
+   record `activeStrokeSymmetry` when its stroke starts (path strokes) or
+   render one patch per copy (pixel strokes), and list
+   `ActionOptions.symmetry`. A tap tool must not.
+
+9. **Localize and constant-ize.** New tool/effect labels go through
    `AppLocalizations`; no inline strings or magic numbers (see
    [RULES.md](RULES.md) / [AGENTS.md](AGENTS.md)).
 
@@ -308,3 +344,7 @@ change.
 | Fill preview lifecycle (`commitFillPreview` / apply / cancel) | [lib/providers/app_provider.dart](lib/providers/app_provider.dart) |
 | Tap-to-fill + drag-to-adjust-tolerance gesture (shared with wand) | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) |
 | Gradient fill on-canvas handles + Apply/Cancel overlay | [lib/widgets/fill_widget.dart](lib/widgets/fill_widget.dart) |
+| Symmetry settings, copies and guide geometry | [lib/models/symmetry_model.dart](lib/models/symmetry_model.dart), [lib/models/stroke_symmetry.dart](lib/models/stroke_symmetry.dart) |
+| Which strokes mirror (`isSymmetryActive`, `activeStrokeSymmetry`) | [lib/providers/app_provider_symmetry.dart](lib/providers/app_provider_symmetry.dart) |
+| Symmetry row, controls and sheet | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
+| On-canvas symmetry guide + handles | [lib/widgets/symmetry_guide_overlay.dart](lib/widgets/symmetry_guide_overlay.dart) |

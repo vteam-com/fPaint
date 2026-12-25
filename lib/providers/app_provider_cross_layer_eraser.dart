@@ -41,6 +41,7 @@ extension AppProviderCrossLayerEraser on AppProvider {
       positions: <Offset>[position, position],
       brush: MyBrush(color: brushColor, size: brushSize, style: brushStyle),
       fillColor: fillColor,
+      symmetry: activeStrokeSymmetry,
       clipPath: selectorModel.activeClipPath,
     );
 

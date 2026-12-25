@@ -16,6 +16,10 @@ enum ActionOptions {
 
   /// The StreamLine stroke stabilizer (freehand tools only).
   strokeStabilizer,
+
+  /// Symmetry painting: the tool's strokes are mirrored around the symmetry
+  /// guide (every stroke tool; not the tap tools).
+  symmetry,
 }
 
 /// How a tool turns canvas pointer input into edits.
@@ -74,6 +78,7 @@ enum ToolKind {
       options: <ActionOptions>{
         ActionOptions.brushSize,
         ActionOptions.strokeStabilizer,
+        ActionOptions.symmetry,
         ActionOptions.brushColor,
         ActionOptions.topColors,
       },
@@ -87,6 +92,7 @@ enum ToolKind {
       options: <ActionOptions>{
         ActionOptions.brushSize,
         ActionOptions.strokeStabilizer,
+        ActionOptions.symmetry,
         ActionOptions.brushStyle,
         ActionOptions.brushColor,
         ActionOptions.topColors,
@@ -98,7 +104,7 @@ enum ToolKind {
       icon: AppIcon.smudge,
       gesture: ToolGestureKind.pixelBrush,
       recordType: ActionType.smudge,
-      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.brushIntensity},
+      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.brushIntensity, ActionOptions.symmetry},
     ),
   ),
   blurBrush(
@@ -106,7 +112,7 @@ enum ToolKind {
       icon: AppIcon.waterDrop,
       gesture: ToolGestureKind.pixelBrush,
       recordType: ActionType.blurBrush,
-      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.brushIntensity},
+      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.brushIntensity, ActionOptions.symmetry},
     ),
   ),
   line(
@@ -118,6 +124,7 @@ enum ToolKind {
         ActionOptions.brushColor,
         ActionOptions.brushSize,
         ActionOptions.brushStyle,
+        ActionOptions.symmetry,
         ActionOptions.topColors,
       },
     ),
@@ -132,6 +139,7 @@ enum ToolKind {
         ActionOptions.brushStyle,
         ActionOptions.brushColor,
         ActionOptions.colorFill,
+        ActionOptions.symmetry,
         ActionOptions.topColors,
       },
     ),
@@ -146,6 +154,7 @@ enum ToolKind {
         ActionOptions.brushStyle,
         ActionOptions.brushColor,
         ActionOptions.colorFill,
+        ActionOptions.symmetry,
         ActionOptions.topColors,
       },
     ),
@@ -163,7 +172,7 @@ enum ToolKind {
       icon: AppIcon.eraser,
       gesture: ToolGestureKind.polyline,
       recordType: ActionType.eraser,
-      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.strokeStabilizer},
+      options: <ActionOptions>{ActionOptions.brushSize, ActionOptions.strokeStabilizer, ActionOptions.symmetry},
     ),
   ),
   text(

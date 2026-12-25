@@ -28,6 +28,8 @@ import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
+import 'package:fpaint/models/symmetry_model.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/text_tool_state.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
@@ -71,6 +73,7 @@ part 'app_provider_selection_commit.dart';
 part 'app_provider_selection_crop.dart';
 part 'app_provider_selection_cross_layer.dart';
 part 'app_provider_selection_effects.dart';
+part 'app_provider_symmetry.dart';
 part 'app_provider_text_edit.dart';
 part 'app_provider_tool_rail.dart';
 part 'app_provider_tools.dart';
@@ -145,8 +148,8 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   // (canvas space) and brush size. The effect itself is rendered once on
   // pointer-up; during the drag we only show this swept-band outline so the
   // gesture stays responsive without any per-move rasterization.
-  late final HudSlot<({List<Offset> points, double size})> _pixelBrushGesture =
-      HudSlot<({List<Offset> points, double size})>(repaintHudOverlay);
+  late final HudSlot<({List<Offset> points, double size, StrokeSymmetry? symmetry})> _pixelBrushGesture =
+      HudSlot<({List<Offset> points, double size, StrokeSymmetry? symmetry})>(repaintHudOverlay);
 
   /// Whether the pointer-up smudge/blur commit is running. Drives the processing
   /// shimmer over the affected region while the (async) commit generates the
@@ -261,6 +264,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     _viewportRepaintNotifier.dispose();
     _selectedActionNotifier.dispose();
     quickMenuModel.dispose();
+    symmetryModel.dispose();
     super.dispose();
   }
 
@@ -514,13 +518,14 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   }
 
   /// Publishes the in-progress smudge/blur gesture so the main view can draw its
-  /// swept-band marquee. Snapshots [points] so later mutation of the stroke list
-  /// can't tear a frame mid-paint.
+  /// swept-band marquee, once per [symmetry] copy. Snapshots [points] so later
+  /// mutation of the stroke list can't tear a frame mid-paint.
   void showPixelBrushGesture({
     required List<Offset> points,
     required double size,
+    StrokeSymmetry? symmetry,
   }) {
-    _pixelBrushGesture.show((points: List<Offset>.of(points), size: size));
+    _pixelBrushGesture.show((points: List<Offset>.of(points), size: size, symmetry: symmetry));
   }
 
   /// Clears the smudge/blur gesture marquee and processing state (on commit or
@@ -929,6 +934,9 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
 
   /// The on-canvas quick menu (recent tools, colors, size puck).
   final QuickMenuModel quickMenuModel = QuickMenuModel();
+
+  /// Symmetry painting: whether and how strokes are mirrored.
+  final SymmetryModel symmetryModel = SymmetryModel();
 
   /// Invalidates stale async effect preview renders.
   final StaleRequestGuard effectPreviewRequests = StaleRequestGuard();

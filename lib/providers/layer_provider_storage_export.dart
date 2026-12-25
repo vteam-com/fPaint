@@ -64,8 +64,19 @@ extension LayerProviderStorageExport on LayerProvider {
     );
   }
 
-  /// Returns a conservative export-bounds estimate for [userAction].
+  /// Returns a conservative export-bounds estimate for [userAction], covering
+  /// every symmetry copy of a stroke.
   ui.Rect? _estimateActionBoundsForStorage(UserActionDrawing userAction) {
+    final ui.Rect? bounds = _estimateOwnBoundsForStorage(userAction);
+    if (bounds != null && userAction is StrokeAction) {
+      return userAction.symmetry?.expandBounds(bounds) ?? bounds;
+    }
+    return bounds;
+  }
+
+  /// Returns a conservative export-bounds estimate for [userAction] as drawn
+  /// once, before any symmetry copies.
+  ui.Rect? _estimateOwnBoundsForStorage(UserActionDrawing userAction) {
     switch (userAction.action) {
       case ActionType.pencil:
       case ActionType.brush:

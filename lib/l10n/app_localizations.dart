@@ -1421,6 +1421,66 @@ abstract class AppLocalizations {
   /// **'Stabilizer'**
   String get strokeStabilizer;
 
+  /// No description provided for @symmetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetry'**
+  String get symmetry;
+
+  /// No description provided for @symmetryBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror in four quadrants'**
+  String get symmetryBoth;
+
+  /// No description provided for @symmetryHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror top and bottom'**
+  String get symmetryHorizontal;
+
+  /// No description provided for @symmetryMirrorSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror each segment'**
+  String get symmetryMirrorSegments;
+
+  /// No description provided for @symmetryMoveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the symmetry center. Double-tap to recenter it.'**
+  String get symmetryMoveCenter;
+
+  /// No description provided for @symmetryRadial.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat around the center'**
+  String get symmetryRadial;
+
+  /// No description provided for @symmetryResetAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the axis'**
+  String get symmetryResetAxis;
+
+  /// No description provided for @symmetryRotateAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to rotate the symmetry axis'**
+  String get symmetryRotateAxis;
+
+  /// No description provided for @symmetrySegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments'**
+  String get symmetrySegments;
+
+  /// No description provided for @symmetryVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror left and right'**
+  String get symmetryVertical;
+
   /// No description provided for @textAlignCenter.
   ///
   /// In en, this message translates to:

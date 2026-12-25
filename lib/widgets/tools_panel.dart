@@ -24,6 +24,7 @@ import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
+import 'package:fpaint/widgets/symmetry_tool_option.dart';
 import 'package:fpaint/widgets/text_attributes_widget.dart';
 import 'package:fpaint/widgets/tolerance_picker.dart';
 import 'package:fpaint/widgets/tool_attribute_widget.dart';
@@ -54,6 +55,8 @@ class ToolsPanel extends StatelessWidget {
         children: <Widget>[
           ToolFamilyRail(
             minimal: minimal,
+            // An armed effect is a brush too: its strokes mirror like any other.
+            effectParams: _symmetryOption(appProvider),
             gestureParams: ListenableBuilder(
               listenable: appProvider.toolOptionsRepaintListenable,
               builder: (BuildContext _, Widget? _) {
@@ -346,6 +349,10 @@ class ToolsPanel extends StatelessWidget {
           );
         }
 
+        if (selectedTool.isSupported(ActionOptions.symmetry)) {
+          widgets.add(_symmetryOption(appProvider));
+        }
+
         if (selectedTool.isSupported(ActionOptions.brushIntensity)) {
           widgets.add(
             PickerSliderToolOption(
@@ -620,6 +627,15 @@ class ToolsPanel extends StatelessWidget {
       context,
       appProvider.brushStyle,
       (BrushStyle selectedBrushStyle) => appProvider.brushStyle = selectedBrushStyle,
+    );
+  }
+
+  /// The Symmetry row, shared by every stroke tool and armed effect brush.
+  Widget _symmetryOption(AppProvider appProvider) {
+    return SymmetryToolOption(
+      key: Keys.toolSymmetryTool,
+      model: appProvider.symmetryModel,
+      compact: minimal,
     );
   }
 }

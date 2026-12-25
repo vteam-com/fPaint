@@ -616,6 +616,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
         brush: appProvider.currentBrush,
         fillColor: appProvider.fillColor,
         pressures: pressures,
+        symmetry: appProvider.activeStrokeSymmetry,
       ),
     );
   }
@@ -651,6 +652,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
         ],
         action: ActionType.eraser,
         brush: appProvider.currentBrush,
+        symmetry: appProvider.activeStrokeSymmetry,
         clipPath: appProvider.selectorModel.activeClipPath,
       ),
     );

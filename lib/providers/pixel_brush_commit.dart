@@ -26,12 +26,14 @@ ActionType pixelBrushActionType(PixelBrushMode mode) {
 }
 
 /// Restores the target layer baseline state and applies [patch] as the latest
-/// pixel-brush action for [mode].
+/// pixel-brush action for [mode], followed by the [mirroredPatches] a
+/// symmetric stroke painted.
 void applyPixelBrushPatchToLayer({
   required ImagePlacementLayerRestoreState restoreState,
   required LayerProvider targetLayer,
   required PixelBrushLayerPatch patch,
   required PixelBrushMode mode,
+  List<PixelBrushLayerPatch> mirroredPatches = const <PixelBrushLayerPatch>[],
   bool retainCache = false,
 }) {
   final LayerStateSnapshot layerState = restoreState.layerState;
@@ -55,13 +57,15 @@ void applyPixelBrushPatchToLayer({
   // a clear-then-srcOver pair leaves a sub-1 alpha ring at anti-aliased edges
   // when replayed under the display cache's fractional scale — the white
   // rectangle around the stroke. src replaces cleanly at any scale.
-  append(
-    ImageAction.placed(
-      action: pixelBrushActionType(mode),
-      bounds: patch.bounds,
-      image: patch.image,
-    ),
-  );
+  for (final PixelBrushLayerPatch committed in <PixelBrushLayerPatch>[patch, ...mirroredPatches]) {
+    append(
+      ImageAction.placed(
+        action: pixelBrushActionType(mode),
+        bounds: committed.bounds,
+        image: committed.image,
+      ),
+    );
+  }
 }
 
 /// Compacts historical pixel-brush actions once the layer holds more than

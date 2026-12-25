@@ -154,20 +154,11 @@ extension LayerStrokeFold on LayerProvider {
   /// one point back so the new segments join the folded ones.
   void _renderPartialStroke(ui.Canvas canvas, StrokeAction action, int start, int end) {
     final int from = max(AppMath.zero, start - AppMath.one);
-    final List<Offset> points = action.positions.sublist(from, end);
-    if (action.action != ActionType.brush) {
-      _renderStrokeAction(canvas, action, points);
-      return;
-    }
     final List<double>? pressures = action.pressures;
     final List<double>? pressureRange = pressures != null && pressures.length == action.positions.length
         ? pressures.sublist(from, end)
         : null;
-    applyAction(
-      canvas,
-      action.clipPath,
-      (Canvas target) => renderPath(target, points, action.brush, pressures: pressureRange),
-    );
+    _renderStrokeAction(canvas, action, action.positions.sublist(from, end), pressureRange);
   }
 
   /// Whether [action] can be split mid-way without a visible seam.

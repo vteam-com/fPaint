@@ -100,4 +100,58 @@ class AppDrawingAssist {
 
   /// How long the gesture-feedback banner ("Undo", "Ellipse") stays up.
   static const Duration feedbackLinger = Duration(milliseconds: 900);
+
+  /// Whether symmetry painting is on when the editor starts: off, so strokes
+  /// never mirror until the artist opts in.
+  static const bool symmetryEnabledDefault = false;
+
+  /// Fewest segments a radial symmetry repeats a stroke into.
+  static const int symmetryRadialSegmentsMin = 2;
+
+  /// Most segments a radial symmetry repeats a stroke into.
+  static const int symmetryRadialSegmentsMax = 16;
+
+  /// Segments a radial symmetry starts with.
+  static const int symmetryRadialSegmentsDefault = 6;
+
+  /// Whether radial symmetry also mirrors each segment (kaleidoscope) rather
+  /// than only rotating it.
+  static const bool symmetryRadialMirrorDefault = true;
+
+  /// Where the symmetry centre starts, as a fraction of the canvas width and
+  /// height: the middle of the canvas.
+  static const double symmetryCenterFractionDefault = 0.5;
+
+  /// Distance (screen pixels) within which a dragged symmetry centre snaps to
+  /// the canvas's vertical or horizontal midline.
+  static const double symmetryCenterSnapScreen = 12.0;
+
+  /// The symmetry axis snaps to multiples of this angle (degrees) while it is
+  /// rotated by its handle.
+  static const double symmetryAngleSnapDegrees = 45.0;
+
+  /// How close (degrees) a rotated symmetry axis must come to a snap angle to
+  /// lock onto it.
+  static const double symmetryAngleSnapToleranceDegrees = 4.0;
+
+  /// Diameter (screen pixels) of the symmetry guide's centre and rotate
+  /// handles.
+  static const double symmetryHandleSize = 28.0;
+
+  /// Distance (screen pixels) from the symmetry centre to its rotate handle,
+  /// measured along the primary axis.
+  static const double symmetryRotateHandleDistance = 96.0;
+
+  /// On-screen width of the symmetry guide's light core line.
+  static const double symmetryGuideLineWidth = 1.5;
+
+  /// On-screen width of the dark halo under the guide line, which keeps it
+  /// visible over light and dark artwork alike.
+  static const double symmetryGuideHaloWidth = 3.5;
+
+  /// Opacity of the guide line's light core.
+  static const double symmetryGuideLineOpacity = 0.9;
+
+  /// Opacity of the guide line's dark halo.
+  static const double symmetryGuideHaloOpacity = 0.35;
 }

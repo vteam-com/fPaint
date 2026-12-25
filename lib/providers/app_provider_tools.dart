@@ -306,6 +306,7 @@ extension AppProviderTools on AppProvider {
             size: brushSize,
           ),
           fillColor: colorFill,
+          symmetry: activeStrokeSymmetry,
         ),
       );
     } else {
@@ -344,6 +345,7 @@ extension AppProviderTools on AppProvider {
         ],
         action: last.action,
         brush: last.brush ?? MyBrush(color: brushColor, size: brushSize),
+        symmetry: activeStrokeSymmetry,
         clipPath: selectorModel.activeClipPath,
       ),
     );

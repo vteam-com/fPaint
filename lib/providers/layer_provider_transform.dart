@@ -137,15 +137,17 @@ extension LayerTransform on LayerProvider {
 
       // copyWith preserves the concrete action variant while swapping in the
       // transformed geometry.
-      newActionStack.add(
-        oldAction.copyWith(
-          positions: newPositions,
-          path: oldAction.path?.transform(op.matrix.storage),
-          image: newImage,
-          clipPath: oldAction.clipPath?.transform(op.matrix.storage),
-          textObject: newTextObject,
-        ),
+      final UserActionDrawing newAction = oldAction.copyWith(
+        positions: newPositions,
+        path: oldAction.path?.transform(op.matrix.storage),
+        image: newImage,
+        clipPath: oldAction.clipPath?.transform(op.matrix.storage),
+        textObject: newTextObject,
       );
+      if (newAction is StrokeAction) {
+        newAction.mapSymmetry(op.matrix);
+      }
+      newActionStack.add(newAction);
     }
 
     actionStack.clear();
