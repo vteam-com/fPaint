@@ -7,6 +7,7 @@ import 'package:fpaint/files/save.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -57,18 +58,6 @@ Future<void> _runSharePanelAction(
   if (dismissOnAction && context.mounted) {
     Navigator.pop(context);
   }
-}
-
-/// Whether the panel can save over the loaded file rather than only export.
-///
-/// Mirrors the main menu's Save entry: the web build has no file to write back
-/// to, and an unsaved document has no path yet. A path whose extension no
-/// format handles (an imported PSD, say) is export-only too.
-bool _canSaveInPlace(String loadedFilePath) {
-  if (kIsWeb || loadedFilePath.isEmpty) {
-    return false;
-  }
-  return SaveFileFormat.fromFileName(loadedFilePath) != null;
 }
 
 /// Saves over the loaded file, showing the same progress feedback the main
@@ -145,10 +134,10 @@ Future<void> sharePanel(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (_canSaveInPlace(loadedFilePath)) ...<Widget>[
+            if (canSaveInPlace(loadedFilePath)) ...<Widget>[
               AppListTile(
                 leading: AppSvgIcon(
-                  icon: AppIcon.checkCircle,
+                  icon: AppCommand.saveFile.icon,
                   color: layers.hasChanged ? AppColors.unsavedChangesIndicator : null,
                 ),
                 title: AppText(l10n.saveLabel),

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -73,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Start new opens the canvas size dialog', (WidgetTester tester) async {
+  testWidgets('New opens the canvas size dialog', (WidgetTester tester) async {
     await pumpTopBar(tester);
 
     await tester.tap(tooltipButton(l10n.startOverTooltip));
@@ -82,10 +83,10 @@ void main() {
     expect(find.text(l10n.newCanvasSize), findsOneWidget);
   });
 
-  testWidgets('Import opens the import sheet', (WidgetTester tester) async {
+  testWidgets('Open shows the open sheet', (WidgetTester tester) async {
     await pumpTopBar(tester);
 
-    await tester.tap(tooltipButton(l10n.importTooltip));
+    await tester.tap(tooltipButton(AppCommand.importFile.tooltip(l10n.importTooltip)));
     await settleClipboardProbe(tester);
 
     expect(find.byType(ImportDialog), findsOneWidget);

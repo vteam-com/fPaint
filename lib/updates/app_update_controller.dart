@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fpaint/helpers/log_helper.dart';
+import 'package:fpaint/models/app_update_check.dart';
 import 'package:fpaint/models/version.dart';
 import 'package:fpaint/updates/app_release.dart';
 import 'package:fpaint/updates/app_update_constants.dart';
@@ -72,11 +73,12 @@ class AppUpdateController extends ChangeNotifier {
     });
   }
 
-  /// Asks GitHub for the latest release now; failures are logged, never thrown.
-  Future<void> check() async {
+  /// Asks GitHub for the latest release now, and tells what it found; failures
+  /// are logged, never thrown.
+  Future<AppUpdateCheck> check() async {
     final ReleaseUpdater? activeUpdater = updater;
     if (activeUpdater == null) {
-      return;
+      return AppUpdateCheck.failed;
     }
     try {
       final AppRelease? latest = await activeUpdater.latestRelease();
@@ -85,8 +87,10 @@ class AppUpdateController extends ChangeNotifier {
         _available = newer;
         notifyListeners();
       }
+      return newer == null ? AppUpdateCheck.upToDate : AppUpdateCheck.updateAvailable;
     } on Exception catch (error) {
       _log.info('Update check failed: $error');
+      return AppUpdateCheck.failed;
     }
   }
 

@@ -1230,8 +1230,10 @@ Future<void> _exerciseMenuNavigations(
     }
   }
 
-  // Open menu and tap Platforms.
+  // Open the About box from the menu, then Platforms from there.
   await openMainMenu(tester);
+  await tester.tap(find.text(l10n.about));
+  await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
   final Finder platformsItem = find.text(l10n.platforms);
   if (platformsItem.evaluate().isNotEmpty) {
     await tester.tap(platformsItem.last);

@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/draft_recovery_encoder.dart';
 import 'package:fpaint/files/quit_confirmation.dart';
-import 'package:fpaint/files/save.dart';
 import 'package:fpaint/fpaint.dart';
 import 'package:fpaint/helpers/app_font_loader.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/helpers/trackpad_pressure.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/menu_model.dart';
 import 'package:fpaint/pages/platforms_page.dart';
 import 'package:fpaint/pages/settings_page.dart';
-import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
+import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/recovery/draft_recovery_controller.dart';
 import 'package:fpaint/updates/app_update_controller.dart';
@@ -28,8 +28,10 @@ const String _fileChannelName = 'com.vteam.fpaint/file';
 const String _fileOpenedMethod = 'fileOpened';
 const String _fileUrlPrefix = 'file://';
 const String _getPendingFileMethod = 'getPendingFile';
+const String _menuChannelName = 'com.vteam.fpaint/menu';
 const MethodChannel _editChannel = MethodChannel(_editChannelName);
 const MethodChannel _fileChannel = MethodChannel(_fileChannelName);
+const MethodChannel _menuChannel = MethodChannel(_menuChannelName);
 
 /// The global instance of the [MyApp] widget.
 ///
@@ -93,6 +95,7 @@ Future<void> main() async {
     return null;
   });
   _editChannel.setMethodCallHandler(handlePlatformEditMethodCall);
+  _menuChannel.setMethodCallHandler(handlePlatformMenuMethodCall);
   TrackpadPressure.instance.listen();
 
   runApp(mainApp);
@@ -216,6 +219,23 @@ Future<void> handlePlatformEditMethodCall(MethodCall call) async {
     default:
       throw MissingPluginException('Unhandled edit command: ${call.method}');
   }
+}
+
+/// Runs the [MainMenuCommand] a native menu item names (the macOS menu bar).
+///
+/// Does nothing while a dialog, sheet or page covers the editor: the native
+/// menu stays reachable then, and would stack a second one over it.
+@visibleForTesting
+Future<void> handlePlatformMenuMethodCall(MethodCall call) async {
+  final MainMenuCommand? command = MainMenuCommand.values.asNameMap()[call.method];
+  if (command == null) {
+    throw MissingPluginException('Unhandled menu command: ${call.method}');
+  }
+  final BuildContext? context = mainApp.navigatorKey.currentContext;
+  if (context == null || Navigator.canPop(context)) {
+    return;
+  }
+  await runMainMenuCommand(context, command);
 }
 
 /// Converts a platform-supplied file URL into a local file path when needed.
@@ -389,12 +409,8 @@ class MyApp extends StatelessWidget {
                         shellProvider,
                         appProvider,
                         const MainScreen(),
-                        onSave: () => saveLoadedFileWithFeedback(
-                          shellProvider,
-                          appProvider.layers,
-                          appPreferences,
-                        ),
-                        onOpen: () => showImportSheet(context),
+                        onSave: () => runMainMenuCommand(context, MainMenuCommand.save),
+                        onOpen: () => runMainMenuCommand(context, MainMenuCommand.openFile),
                         onNewFromClipboard: () => newDocumentFromClipboardGuarded(
                           context,
                           appProvider: appProvider,

@@ -46,25 +46,31 @@ class UpdateButton extends StatelessWidget {
       color: AppColors.selected,
       enabled: !controller.installing,
       interactionProfile: interactionProfile,
-      onPressed: () => _install(context, controller),
+      onPressed: () => installAvailableUpdate(context, controller, confirmQuit: confirmQuit),
     );
   }
+}
 
-  /// Installs the release through [controller], showing a localized message
-  /// when staging fails.
-  Future<void> _install(BuildContext context, AppUpdateController controller) async {
-    final AppLocalizations l10n = context.l10n;
-    try {
-      await controller.install(confirmQuit: () => confirmQuit(context));
-    } on AppUpdateException catch (error) {
-      if (context.mounted) {
-        showSnackBarIfMounted(
-          context,
-          l10n.updateFailed,
-          subtitle: updateFailureMessage(l10n, error),
-          copyable: true,
-        );
-      }
+/// Installs the release [controller] found, once [confirmQuit] agrees, showing
+/// a localized message when staging fails.
+///
+/// Shared by the top bar's button and the About box.
+Future<void> installAvailableUpdate(
+  BuildContext context,
+  AppUpdateController controller, {
+  required UpdateQuitConfirmation confirmQuit,
+}) async {
+  final AppLocalizations l10n = context.l10n;
+  try {
+    await controller.install(confirmQuit: () => confirmQuit(context));
+  } on AppUpdateException catch (error) {
+    if (context.mounted) {
+      showSnackBarIfMounted(
+        context,
+        l10n.updateFailed,
+        subtitle: updateFailureMessage(l10n, error),
+        copyable: true,
+      );
     }
   }
 }

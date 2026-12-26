@@ -178,6 +178,17 @@ unsaved changes, downloads the build, quits, swaps the new version in, and resta
 Only those builds update themselves: the workflow builds with `--dart-define=FPAINT_UPDATE_CHANNEL=github`.
 Local, App Store, Play Store and web builds never do.
 
+The About box shows the version and build number and offers **Check for Updates**; the macOS app menu has the
+same command. Builds that update themselves check GitHub at once and can install what they find. Other builds
+open where their newer versions are: the App Store, Google Play, or the latest GitHub release. The web app
+always serves the latest version, so it offers no check.
+
+### Menus
+
+`MainMenuCommand` ([lib/models/menu_model.dart](lib/models/menu_model.dart)) names every menu command, and
+`runMainMenuCommand` runs it for the in-app menu, the Save and Open shortcuts and the macOS menu bar. A native
+menu item uses the `appMenuCommand:` action and carries the command's name as its identifier in `MainMenu.xib`.
+
 The GitHub macOS build runs outside the App Sandbox (`macos/Runner/DeveloperID.entitlements`) so it can
 replace its own bundle. Store builds keep `Release.entitlements`.
 

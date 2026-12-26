@@ -8,6 +8,8 @@ class Keys {
 
   /// The top-bar button installing a newer fPaint release.
   static const Key toolbarUpdateButton = Key('toolbar_update_button');
+  static const Key aboutCheckForUpdatesButton = Key('about_check_for_updates_button');
+  static const Key aboutInstallUpdateButton = Key('about_install_update_button');
   static const Key floatActionMenuToggle = Key('floating_action_menu_toggle');
   static const Key floatActionZoomIn = Key('floating_action_zoom_in');
   static const Key floatActionZoomOut = Key('floating_action_zoom_out');

@@ -96,7 +96,7 @@ class _ImportDialogState extends State<ImportDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppText(
-            l10n.importLabel,
+            l10n.openTitle,
             variant: AppTextVariant.title,
           ),
           const SizedBox(height: AppSpacing.large),

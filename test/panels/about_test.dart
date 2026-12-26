@@ -6,6 +6,7 @@ import 'package:fpaint/models/dependency_versions.dart';
 import 'package:fpaint/models/version.dart';
 import 'package:fpaint/panels/side_panel/about.dart';
 import 'package:fpaint/panels/side_panel/attribution_dialog.dart';
+import 'package:fpaint/widgets/about_update_section.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
@@ -39,9 +40,12 @@ void main() {
 
       // About dialog should be visible.
       expect(find.text('(c) 2025 VTeam'), findsOneWidget);
-      expect(find.textContaining('fPaint $packageVersion'), findsOneWidget);
+      expect(find.text('Version $packageVersion (build $packageBuildNumber)'), findsOneWidget);
       expect(find.text('Attribution'), findsOneWidget);
       expect(find.text('Privacy Policy'), findsOneWidget);
+      // Without the standalone app's update controller, as in a host app.
+      expect(find.byType(AboutUpdateSection), findsNothing);
+      expect(find.text('Available on...'), findsNothing);
       expect(find.textContaining('fPaint'), findsWidgets);
 
       // Dismiss.

@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -144,7 +144,7 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
           ),
         );
 
-        if (_useImmediateDrag) {
+        if (isDesktopPlatform) {
           return Draggable<int>(
             key: Key('$index'),
             data: index,
@@ -229,11 +229,6 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
 
   /// The key locating [layer]'s row, by layer identity so it follows reorders.
   GlobalObjectKey _rowKeyFor(LayerProvider layer) => GlobalObjectKey(layer);
-  bool get _useImmediateDrag {
-    return defaultTargetPlatform == TargetPlatform.linux ||
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows;
-  }
 }
 
 /// Layers header actions: the "All layers" scope toggle beside the

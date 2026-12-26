@@ -65,9 +65,8 @@ class ShellProvider extends ChangeNotifier {
   String loadedFileName = '';
 
   /// Whether the editor runs embedded inside a host app instead of fPaint's
-  /// own shell. The host's navigator does not register fPaint's app-level
-  /// named routes, so the menu hides the Platforms item and pushes the
-  /// Settings page directly instead of via its named route. Set once by the
+  /// own shell. The About box then leaves out what belongs to the standalone
+  /// app: its updates and the platforms it is available on. Set once by the
   /// host when constructing the provider.
   bool isEmbedded = false;
 

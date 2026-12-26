@@ -15,8 +15,11 @@ enum AppCommand {
   /// Starts a new document.
   newDocument(AppIcon.powerSettingsNew),
 
-  /// Opens the import sheet.
+  /// Opens the sheet to open a file or add it as a layer.
   importFile(AppIcon.fileDownload),
+
+  /// Saves over the loaded file.
+  saveFile(AppIcon.checkCircle),
 
   /// Opens the export / share panel.
   exportFile(AppIcon.iosShare),
@@ -48,13 +51,15 @@ enum AppCommand {
   /// when the command has no binding.
   String? get shortcut {
     return switch (this) {
+      AppCommand.importFile => primaryModifiedShortcut(ShortcutKeys.o),
+      AppCommand.saveFile => primaryModifiedShortcut(ShortcutKeys.s),
       AppCommand.paste => primaryModifiedShortcut(ShortcutKeys.v),
       AppCommand.undo => primaryModifiedShortcut(ShortcutKeys.z),
       AppCommand.redo => primaryModifiedShortcut(ShortcutKeys.y),
       AppCommand.zoomIn => primaryModifiedShortcut(ShortcutKeys.plus),
       AppCommand.zoomOut => primaryModifiedShortcut(ShortcutKeys.minus),
       AppCommand.selector => toolShortcutLabel(ToolKind.selector),
-      AppCommand.newDocument || AppCommand.importFile || AppCommand.exportFile => null,
+      AppCommand.newDocument || AppCommand.exportFile => null,
     };
   }
 

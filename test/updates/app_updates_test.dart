@@ -1,12 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/models/app_update_check.dart';
 import 'package:fpaint/models/app_update_exception.dart';
 import 'package:fpaint/updates/app_release.dart';
 import 'package:fpaint/updates/app_update_constants.dart';
 import 'package:fpaint/updates/app_update_controller.dart';
 import 'package:fpaint/updates/app_updater.dart';
+import 'package:fpaint/updates/update_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
@@ -202,14 +206,14 @@ void main() {
         updater: updaterReturning('v3.0.0'),
         runningVersion: Version(2, 0, 0),
       );
-      await newer.check();
+      expect(await newer.check(), AppUpdateCheck.updateAvailable);
       expect(newer.available?.version, Version(3, 0, 0));
 
       final AppUpdateController same = AppUpdateController(
         updater: updaterReturning('v2.0.0'),
         runningVersion: Version(2, 0, 0),
       );
-      await same.check();
+      expect(await same.check(), AppUpdateCheck.upToDate);
       expect(same.available, isNull);
     });
 
@@ -221,7 +225,7 @@ void main() {
         processId: 1,
       )!;
       final AppUpdateController controller = AppUpdateController(updater: failing, runningVersion: Version(1, 0, 0));
-      await controller.check();
+      expect(await controller.check(), AppUpdateCheck.failed);
       expect(controller.available, isNull);
 
       final AppUpdateController inert = AppUpdateController(updater: null, runningVersion: Version(1, 0, 0));
@@ -290,6 +294,13 @@ void main() {
 
     test('forThisBuild is inert in tests', () {
       expect(AppUpdateController.forThisBuild().updater, isNull);
+    });
+
+    test('builds that do not update themselves point to their store or GitHub', () {
+      expect(updatePageFor(TargetPlatform.iOS).toString(), AppConfig.appStoreUrl);
+      expect(updatePageFor(TargetPlatform.android).toString(), AppConfig.googlePlayUrl);
+      expect(updatePageFor(TargetPlatform.macOS).toString(), AppUpdates.latestReleasePage);
+      expect(updatePageFor(TargetPlatform.macOS, isWeb: true), isNull);
     });
 
     test('exception describes itself', () {
