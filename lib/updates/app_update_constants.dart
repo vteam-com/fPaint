@@ -41,6 +41,9 @@ class AppUpdates {
   /// Where the latest release's files download from, by name.
   static const String latestDownloadBase = 'https://github.com/$repository/releases/latest/download/';
 
+  /// Web page of the latest release, for builds that don't update themselves.
+  static const String latestReleasePage = 'https://github.com/$repository/releases/latest';
+
   /// The macOS build: the `.app` bundle, zipped with `ditto`.
   static const String macosAsset = 'fPaint-macos.zip';
 

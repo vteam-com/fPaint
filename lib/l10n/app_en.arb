@@ -1,6 +1,13 @@
 {
   "@@locale": "en",
-  "about": "About...",
+  "about": "About fPaint",
+  "aboutVersion": "Version {version} (build {build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {},
+      "build": {}
+    }
+  },
   "addAsNewLayer": "Add as new layer",
   "addText": "Add Text",
   "apply": "Apply",
@@ -74,9 +81,10 @@
   "brushStyleSoft": "Soft",
   "brushStyleSolid": "Solid",
   "cancel": "Cancel",
-  "canvas": "Canvas...",
+  "canvas": "Canvas Size...",
   "canvasDimensionsMustBePositive": "Canvas dimensions must be positive.",
   "canvasSizeTitle": "Canvas Size",
+  "checkForUpdates": "Check for Updates",
   "close": "Close",
   "colorLabel": "Color",
   "@colorLabel": {
@@ -226,8 +234,8 @@
   "imageSize": "Image Size...",
   "imageSizeHint": "Scales every layer to the new size.",
   "imageSizeTitle": "Image Size",
-  "importLabel": "Import...",
-  "importTooltip": "Import...",
+  "importLabel": "Open...",
+  "importTooltip": "Open...",
   "invalidImageSizeDimensionsMustBeNumbers": "Invalid image size: Dimensions must be numbers.",
   "keepSaveBackupsSubtitle": "Before overwriting a saved file, keep up to 3 timestamped backups of the previous version.",
   "keepSaveBackupsTitle": "Keep Save Backups",
@@ -281,6 +289,7 @@
   "@no": {
     "description": "REVIEWED"
   },
+  "openTitle": "Open",
   "paste": "Paste",
   "pencilSize": "Pencil Size",
   "penOnlyDrawingAutoEnabled": "Pen detected: only the pen draws now, and touch moves the view.",
@@ -333,13 +342,14 @@
     }
   },
   "settings": "Settings...",
+  "settingsTitle": "Settings",
   "shapeArc": "Arc",
   "shapeEllipse": "Ellipse",
   "shapePolygon": "Polygon",
   "shapePolyline": "Polyline",
   "sidePanelLayersSection": "Layers",
-  "startOver": "Start new...",
-  "startOverTooltip": "Start new...",
+  "startOver": "New...",
+  "startOverTooltip": "New...",
   "strokeStabilizer": "Stabilizer",
   "symmetry": "Symmetry",
   "symmetryBoth": "Mirror in four quadrants",
@@ -399,12 +409,21 @@
   "unsavedChangesDiscardAndOpenPrompt": "You have unsaved changes. Do you want to discard them and open the new file?",
   "unsavedChangesIndicatorTooltip": "Document has unsaved changes",
   "unsavedChangesQuitPrompt": "You have unsaved changes. Do you want to quit anyway?",
+  "updateAndRestart": "Update and Restart",
+  "updateAvailable": "fPaint {version} is available.",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "updateAvailableTooltip": "Update to fPaint {version} and restart",
   "@updateAvailableTooltip": {
     "placeholders": {
       "version": {}
     }
   },
+  "updateCheckFailed": "Could not check for updates. Check your connection and try again.",
+  "updateChecking": "Checking for updates...",
   "updateFailed": "Update failed",
   "updateFailedInvalidBuild": "The downloaded update is damaged. Try again later.",
   "updateFailedNetwork": "The update could not be downloaded. Check your connection and try again.",
@@ -415,6 +434,8 @@
     }
   },
   "updateFailedUnpack": "The downloaded update could not be unpacked.",
+  "updateInstalling": "Downloading the update...",
+  "updateUpToDate": "fPaint is up to date.",
   "webBrowser": "Web Browser",
   "welcomeInvitation": "Draw anywhere to begin",
   "width": "Width"

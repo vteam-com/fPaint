@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:fpaint/files/export_download_non_web.dart'
     if (dart.library.js_interop) 'package:fpaint/files/export_download_web.dart';
 import 'package:fpaint/files/export_file_name.dart';
@@ -34,6 +35,16 @@ Future<void> exportAs(
     preferences: preferences,
     resolveRecentFilePath: format.normalizeFileName,
   );
+}
+
+/// Whether the document loaded from [loadedFilePath] can be saved over that file.
+///
+/// The web build has no file to write back to, and a new document has no path
+/// yet. A path whose extension no format handles (an imported PSD, say) is
+/// export-only too.
+bool canSaveInPlace(String loadedFilePath) {
+  final String path = loadedFilePath.trim();
+  return !kIsWeb && path.isNotEmpty && SaveFileFormat.fromFileName(path) != null;
 }
 
 /// Saves a file asynchronously.

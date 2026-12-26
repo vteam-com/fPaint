@@ -1,6 +1,7 @@
 {
   "@@locale": "es",
-  "about": "Acerca de...",
+  "about": "Acerca de fPaint",
+  "aboutVersion": "Versión {version} (compilación {build})",
   "addAsNewLayer": "Agregar como nueva capa",
   "addText": "Agregar texto",
   "apply": "Aplicar",
@@ -62,9 +63,10 @@
   "brushStyleSoft": "Suave",
   "brushStyleSolid": "Solido",
   "cancel": "Cancelar",
-  "canvas": "Lienzo...",
+  "canvas": "Tamaño del lienzo...",
   "canvasDimensionsMustBePositive": "Las dimensiones del lienzo deben ser positivas.",
   "canvasSizeTitle": "Tamano del lienzo",
+  "checkForUpdates": "Buscar actualizaciones",
   "close": "Cerrar",
   "colorLabel": "Color",
   "colorPickerModeSliders": "Deslizadores",
@@ -211,8 +213,8 @@
   "imageSize": "Tamano de la imagen...",
   "imageSizeHint": "Escala todas las capas al nuevo tamano.",
   "imageSizeTitle": "Tamano de la imagen",
-  "importLabel": "Importar...",
-  "importTooltip": "Importar...",
+  "importLabel": "Abrir...",
+  "importTooltip": "Abrir...",
   "invalidImageSizeDimensionsMustBeNumbers": "Tamano de imagen invalido: las dimensiones deben ser numeros.",
   "keepSaveBackupsSubtitle": "Antes de sobrescribir un archivo guardado, conserva hasta 3 copias de seguridad con marca de tiempo de la version anterior.",
   "keepSaveBackupsTitle": "Mantener copias de seguridad al guardar",
@@ -263,6 +265,7 @@
   "newCanvasSize": "Tamano del nuevo lienzo",
   "newFromClipboard": "Nuevo desde el portapapeles",
   "no": "No",
+  "openTitle": "Abrir",
   "paste": "Pegar",
   "pencilSize": "Tamaño del lápiz",
   "penOnlyDrawingAutoEnabled": "Lápiz detectado: ahora solo el lápiz dibuja y el tacto mueve la vista.",
@@ -315,6 +318,7 @@
     }
   },
   "settings": "Configuracion...",
+  "settingsTitle": "Configuración",
   "shapeArc": "Arco",
   "shapeEllipse": "Elipse",
   "shapePolygon": "Polígono",
@@ -381,12 +385,16 @@
   "unsavedChangesDiscardAndOpenPrompt": "Tienes cambios no guardados. Quieres descartarlos y abrir el nuevo archivo?",
   "unsavedChangesIndicatorTooltip": "El documento tiene cambios no guardados",
   "unsavedChangesQuitPrompt": "Tienes cambios no guardados. Quieres salir de todos modos?",
+  "updateAndRestart": "Actualizar y reiniciar",
+  "updateAvailable": "fPaint {version} está disponible.",
   "updateAvailableTooltip": "Actualizar a fPaint {version} y reiniciar",
   "@updateAvailableTooltip": {
     "placeholders": {
       "version": {}
     }
   },
+  "updateCheckFailed": "No se pudo buscar actualizaciones. Comprueba tu conexión e inténtalo de nuevo.",
+  "updateChecking": "Buscando actualizaciones...",
   "updateFailed": "La actualización falló",
   "updateFailedInvalidBuild": "La actualización descargada está dañada. Inténtalo más tarde.",
   "updateFailedNetwork": "No se pudo descargar la actualización. Revisa tu conexión e inténtalo de nuevo.",
@@ -397,6 +405,8 @@
     }
   },
   "updateFailedUnpack": "No se pudo descomprimir la actualización descargada.",
+  "updateInstalling": "Descargando la actualización...",
+  "updateUpToDate": "fPaint está actualizado.",
   "webBrowser": "Navegador web",
   "welcomeInvitation": "Dibuja donde quieras para empezar",
   "width": "Ancho"

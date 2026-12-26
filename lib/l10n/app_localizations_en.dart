@@ -10,7 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get about => 'About...';
+  String get about => 'About fPaint';
+
+  @override
+  String aboutVersion(Object version, Object build) {
+    return 'Version $version (build $build)';
+  }
 
   @override
   String get addAsNewLayer => 'Add as new layer';
@@ -208,13 +213,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get canvas => 'Canvas...';
+  String get canvas => 'Canvas Size...';
 
   @override
   String get canvasDimensionsMustBePositive => 'Canvas dimensions must be positive.';
 
   @override
   String get canvasSizeTitle => 'Canvas Size';
+
+  @override
+  String get checkForUpdates => 'Check for Updates';
 
   @override
   String get close => 'Close';
@@ -508,10 +516,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageSizeTitle => 'Image Size';
 
   @override
-  String get importLabel => 'Import...';
+  String get importLabel => 'Open...';
 
   @override
-  String get importTooltip => 'Import...';
+  String get importTooltip => 'Open...';
 
   @override
   String get invalidImageSizeDimensionsMustBeNumbers => 'Invalid image size: Dimensions must be numbers.';
@@ -639,6 +647,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no => 'No';
 
   @override
+  String get openTitle => 'Open';
+
+  @override
   String get paste => 'Paste';
 
   @override
@@ -745,6 +756,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings...';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get shapeArc => 'Arc';
 
   @override
@@ -760,10 +774,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidePanelLayersSection => 'Layers';
 
   @override
-  String get startOver => 'Start new...';
+  String get startOver => 'New...';
 
   @override
-  String get startOverTooltip => 'Start new...';
+  String get startOverTooltip => 'New...';
 
   @override
   String get strokeStabilizer => 'Stabilizer';
@@ -932,9 +946,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unsavedChangesQuitPrompt => 'You have unsaved changes. Do you want to quit anyway?';
 
   @override
+  String get updateAndRestart => 'Update and Restart';
+
+  @override
+  String updateAvailable(Object version) {
+    return 'fPaint $version is available.';
+  }
+
+  @override
   String updateAvailableTooltip(Object version) {
     return 'Update to fPaint $version and restart';
   }
+
+  @override
+  String get updateCheckFailed => 'Could not check for updates. Check your connection and try again.';
+
+  @override
+  String get updateChecking => 'Checking for updates...';
 
   @override
   String get updateFailed => 'Update failed';
@@ -952,6 +980,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailedUnpack => 'The downloaded update could not be unpacked.';
+
+  @override
+  String get updateInstalling => 'Downloading the update...';
+
+  @override
+  String get updateUpToDate => 'fPaint is up to date.';
 
   @override
   String get webBrowser => 'Web Browser';

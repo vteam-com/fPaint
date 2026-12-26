@@ -17,6 +17,7 @@ private let hapticChannelName = "com.vteam.fpaint/haptic"
 private let createBookmarkMethod = "createBookmark"
 private let replaceFileWithBackupMethod = "replaceFileWithBackup"
 private let resolveBookmarkMethod = "resolveBookmark"
+private let menuChannelName = "com.vteam.fpaint/menu"
 private let trackpadChannelName = "com.vteam.fpaint/trackpad"
 private let trackpadPressureMethod = "pressure"
 /// Force Touch stage of an ordinary click; stage 2 is the deeper force click.
@@ -33,6 +34,7 @@ private var activeScopedURLs: [String: URL] = [:]
 class MainFlutterWindow: NSWindow, NSWindowDelegate {
   var editChannel: FlutterMethodChannel?
   var fileChannel: FlutterMethodChannel?
+  var menuChannel: FlutterMethodChannel?
   private var hapticChannel: FlutterMethodChannel?
   private var trackpadChannel: FlutterMethodChannel?
   private var trackpadPressureMonitor: Any?
@@ -98,6 +100,11 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   private func configureChannels(with flutterViewController: FlutterViewController) {
     editChannel = FlutterMethodChannel(
       name: editChannelName,
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+
+    menuChannel = FlutterMethodChannel(
+      name: menuChannelName,
       binaryMessenger: flutterViewController.engine.binaryMessenger
     )
 

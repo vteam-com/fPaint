@@ -21,6 +21,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/canvas_resize.dart';
 import 'package:fpaint/models/effect_labels.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/menu_model.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/text_object.dart';
@@ -2276,7 +2277,7 @@ Future<void> _openUnitTestExportSheetFromMainMenu(
   AppLocalizations l10n,
 ) async {
   final Finder mainMenuButton = find.byKey(Keys.mainMenuButton);
-  await openPopupMenuButtonWithoutSettling<int>(tester, mainMenuButton);
+  await openPopupMenuButtonWithoutSettling<MainMenuCommand>(tester, mainMenuButton);
   await _pumpUnitTestExportUiTransition(tester);
 
   final Finder exportMenuItemLabel = find.text(l10n.exportLabel);

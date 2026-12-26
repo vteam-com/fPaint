@@ -92,8 +92,14 @@ abstract class AppLocalizations {
   /// No description provided for @about.
   ///
   /// In en, this message translates to:
-  /// **'About...'**
+  /// **'About fPaint'**
   String get about;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} (build {build})'**
+  String aboutVersion(Object version, Object build);
 
   /// No description provided for @addAsNewLayer.
   ///
@@ -464,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @canvas.
   ///
   /// In en, this message translates to:
-  /// **'Canvas...'**
+  /// **'Canvas Size...'**
   String get canvas;
 
   /// No description provided for @canvasDimensionsMustBePositive.
@@ -478,6 +484,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Canvas Size'**
   String get canvasSizeTitle;
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get checkForUpdates;
 
   /// No description provided for @close.
   ///
@@ -1016,13 +1028,13 @@ abstract class AppLocalizations {
   /// No description provided for @importLabel.
   ///
   /// In en, this message translates to:
-  /// **'Import...'**
+  /// **'Open...'**
   String get importLabel;
 
   /// No description provided for @importTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Import...'**
+  /// **'Open...'**
   String get importTooltip;
 
   /// No description provided for @invalidImageSizeDimensionsMustBeNumbers.
@@ -1265,6 +1277,12 @@ abstract class AppLocalizations {
   /// **'No'**
   String get no;
 
+  /// No description provided for @openTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openTitle;
+
   /// No description provided for @paste.
   ///
   /// In en, this message translates to:
@@ -1457,6 +1475,12 @@ abstract class AppLocalizations {
   /// **'Settings...'**
   String get settings;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
   /// No description provided for @shapeArc.
   ///
   /// In en, this message translates to:
@@ -1490,13 +1514,13 @@ abstract class AppLocalizations {
   /// No description provided for @startOver.
   ///
   /// In en, this message translates to:
-  /// **'Start new...'**
+  /// **'New...'**
   String get startOver;
 
   /// No description provided for @startOverTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Start new...'**
+  /// **'New...'**
   String get startOverTooltip;
 
   /// No description provided for @strokeStabilizer.
@@ -1823,11 +1847,35 @@ abstract class AppLocalizations {
   /// **'You have unsaved changes. Do you want to quit anyway?'**
   String get unsavedChangesQuitPrompt;
 
+  /// No description provided for @updateAndRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Update and Restart'**
+  String get updateAndRestart;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'fPaint {version} is available.'**
+  String updateAvailable(Object version);
+
   /// No description provided for @updateAvailableTooltip.
   ///
   /// In en, this message translates to:
   /// **'Update to fPaint {version} and restart'**
   String updateAvailableTooltip(Object version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates. Check your connection and try again.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get updateChecking;
 
   /// No description provided for @updateFailed.
   ///
@@ -1858,6 +1906,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The downloaded update could not be unpacked.'**
   String get updateFailedUnpack;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update...'**
+  String get updateInstalling;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'fPaint is up to date.'**
+  String get updateUpToDate;
 
   /// No description provided for @webBrowser.
   ///

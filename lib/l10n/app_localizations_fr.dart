@@ -10,7 +10,12 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get about => 'A propos...';
+  String get about => 'À propos de fPaint';
+
+  @override
+  String aboutVersion(Object version, Object build) {
+    return 'Version $version (compilation $build)';
+  }
 
   @override
   String get addAsNewLayer => 'Ajouter comme nouveau calque';
@@ -209,13 +214,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cancel => 'Annuler';
 
   @override
-  String get canvas => 'Toile...';
+  String get canvas => 'Taille de la toile...';
 
   @override
   String get canvasDimensionsMustBePositive => 'Les dimensions de la toile doivent etre positives.';
 
   @override
   String get canvasSizeTitle => 'Taille de la toile';
+
+  @override
+  String get checkForUpdates => 'Rechercher les mises à jour';
 
   @override
   String get close => 'Fermer';
@@ -509,10 +517,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageSizeTitle => 'Taille de l\'image';
 
   @override
-  String get importLabel => 'Importer...';
+  String get importLabel => 'Ouvrir...';
 
   @override
-  String get importTooltip => 'Importer...';
+  String get importTooltip => 'Ouvrir...';
 
   @override
   String get invalidImageSizeDimensionsMustBeNumbers =>
@@ -641,6 +649,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get no => 'Non';
 
   @override
+  String get openTitle => 'Ouvrir';
+
+  @override
   String get paste => 'Coller';
 
   @override
@@ -747,6 +758,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings => 'Parametres...';
+
+  @override
+  String get settingsTitle => 'Paramètres';
 
   @override
   String get shapeArc => 'Arc de cercle';
@@ -938,9 +952,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez des modifications non enregistrees. Voulez-vous quitter quand meme ?';
 
   @override
+  String get updateAndRestart => 'Mettre à jour et redémarrer';
+
+  @override
+  String updateAvailable(Object version) {
+    return 'fPaint $version est disponible.';
+  }
+
+  @override
   String updateAvailableTooltip(Object version) {
     return 'Mettre à jour vers fPaint $version et redémarrer';
   }
+
+  @override
+  String get updateCheckFailed => 'Impossible de rechercher les mises à jour. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get updateChecking => 'Recherche de mises à jour...';
 
   @override
   String get updateFailed => 'Échec de la mise à jour';
@@ -959,6 +987,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateFailedUnpack => 'La mise à jour téléchargée n\'a pas pu être décompressée.';
+
+  @override
+  String get updateInstalling => 'Téléchargement de la mise à jour...';
+
+  @override
+  String get updateUpToDate => 'fPaint est à jour.';
 
   @override
   String get webBrowser => 'Navigateur Web';

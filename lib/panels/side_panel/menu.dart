@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/files/save.dart';
+import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -18,13 +18,15 @@ import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/panels/side_panel/share_panel.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/editor_page_route.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/shortcuts.dart';
 
-/// A widget that displays the main menu.
+/// The main menu: the document's commands, then its size, then the app's own.
+///
+/// Shortcuts are shown on desktop only, where a keyboard is sure to be there.
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
 
@@ -39,7 +41,7 @@ class MainMenu extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final bool hasUnsavedChanges = layers?.hasChanged ?? false;
 
-    return AppPopupMenuButton<int>(
+    return AppPopupMenuButton<MainMenuCommand>(
       key: Keys.mainMenuButton,
       tooltip: hasUnsavedChanges
           ? l10n.unsavedChangesIndicatorTooltip
@@ -49,68 +51,60 @@ class MainMenu extends StatelessWidget {
         icon: AppIcon.moreVert,
         color: hasUnsavedChanges ? AppColors.unsavedChangesIndicator : null,
       ),
-      onSelected: (int result) => onDropDownMenuSelection(context, result),
-      itemBuilder: (BuildContext _) => <AppPopupMenuItem<int>>[
+      onSelected: (MainMenuCommand command) => runMainMenuCommand(context, command),
+      itemBuilder: (BuildContext _) => <AppPopupMenuItem<MainMenuCommand>>[
         buildMenuItem(
-          value: MenuIds.newFile,
+          value: MainMenuCommand.newFile,
           text: l10n.startOver,
           icon: AppCommand.newDocument.icon,
         ),
         buildMenuItem(
-          value: MenuIds.newFromClipboard,
-          text: l10n.newFromClipboard,
-          icon: AppCommand.paste.icon,
-        ),
-        buildMenuItem(
-          value: MenuIds.openFile,
+          value: MainMenuCommand.openFile,
           text: l10n.importLabel,
           icon: AppCommand.importFile.icon,
+          shortcut: _shortcutHint(AppCommand.importFile.shortcut),
         ),
+        if (canSaveInPlace(shellProvider.loadedFileName))
+          buildMenuItem(
+            value: MainMenuCommand.save,
+            text: l10n.saveLabel,
+            subtitle: shellProvider.loadedFileName,
+            icon: AppCommand.saveFile.icon,
+            iconColor: hasUnsavedChanges ? AppColors.unsavedChangesIndicator : null,
+            shortcut: _shortcutHint(AppCommand.saveFile.shortcut),
+          ),
         buildMenuItem(
-          value: MenuIds.export,
+          value: MainMenuCommand.export,
           text: l10n.exportLabel,
           icon: AppCommand.exportFile.icon,
         ),
-        if (!kIsWeb && shellProvider.loadedFileName.isNotEmpty)
-          buildMenuItem(
-            value: MenuIds.save,
-            text: l10n.saveLabel,
-            subtitle: shellProvider.loadedFileName,
-            icon: AppIcon.checkCircle,
-            iconColor: hasUnsavedChanges ? AppColors.unsavedChangesIndicator : null,
-          ),
         buildMenuItem(
-          value: MenuIds.canvasSize,
+          value: MainMenuCommand.canvasSize,
           text: l10n.canvas,
-          icon: AppIcon.edit,
+          icon: AppIcon.canvasCrop,
           key: Keys.mainMenuCanvasSize,
+          startsGroup: true,
         ),
         buildMenuItem(
-          value: MenuIds.imageSize,
+          value: MainMenuCommand.imageSize,
           text: l10n.imageSize,
           icon: AppIcon.openInFull,
           key: Keys.mainMenuImageSize,
         ),
         buildMenuItem(
-          value: MenuIds.settings,
+          value: MainMenuCommand.settings,
           text: l10n.settings,
           icon: AppIcon.settings,
+          startsGroup: true,
         ),
         buildMenuItem(
-          value: MenuIds.keyboardShortcuts,
+          value: MainMenuCommand.keyboardShortcuts,
           text: l10n.keyboardShortcuts,
           icon: AppIcon.keyboard,
+          shortcut: _shortcutHint(singleKeyShortcut(ShortcutKeys.f1)),
         ),
-        // Platforms pushes a named route only fPaint's own shell registers;
-        // embedded hosts have no generator for it.
-        if (!shellProvider.isEmbedded)
-          buildMenuItem(
-            value: MenuIds.platforms,
-            text: l10n.platforms,
-            icon: AppIcon.outbound,
-          ),
         buildMenuItem(
-          value: MenuIds.about,
+          value: MainMenuCommand.about,
           text: l10n.about,
           icon: AppIcon.info,
         ),
@@ -119,75 +113,37 @@ class MainMenu extends StatelessWidget {
   }
 }
 
-/// Handles the selection of a dropdown menu item.
-void onDropDownMenuSelection(
-  BuildContext context,
-  int result,
-) async {
-  final ShellProvider shellProvider = ShellProvider.of(context);
-  final LayersProvider layers = LayersProvider.of(context);
-  final AppPreferences preferences = AppPreferences.of(context);
+/// [shortcut] where the menu shows shortcuts, null elsewhere.
+String? _shortcutHint(String? shortcut) => isDesktopPlatform ? shortcut : null;
 
-  switch (result) {
-    case MenuIds.newFile:
-      onFileNew(context);
-      break;
-    case MenuIds.openFile:
+/// Runs [command], wherever it was picked: the main menu, a keyboard shortcut
+/// or the macOS menu bar.
+Future<void> runMainMenuCommand(BuildContext context, MainMenuCommand command) async {
+  switch (command) {
+    case MainMenuCommand.newFile:
+      await onFileNew(context);
+    case MainMenuCommand.openFile:
       await showImportSheet(context);
-      break;
-    case MenuIds.newFromClipboard:
-      await newDocumentFromClipboardGuarded(context);
-      break;
-    case MenuIds.save:
-      await saveLoadedFileWithFeedback(shellProvider, layers, preferences);
-      break;
-
-    case MenuIds.export:
-      sharePanel(context);
-      break;
-
-    case MenuIds.canvasSize:
-      showCanvasSettings(context);
-      break;
-
-    case MenuIds.imageSize:
-      showImageSizeSettings(context);
-      break;
-
-    case MenuIds.settings:
-      if (shellProvider.isEmbedded) {
-        // Embedded hosts do not register fPaint's named routes, so push the
-        // page directly, re-providing the editor scopes the host inserted
-        // below its navigator.
-        final Widget settings = reprovideEditorControllerScopes(
-          context,
-          const SettingsPage(),
-        );
-        await Navigator.push(
-          context,
-          PageRouteBuilder<void>(
-            pageBuilder: (
-              BuildContext _,
-              Animation<double> _,
-              Animation<double> _,
-            ) => settings,
-          ),
-        );
+    case MainMenuCommand.save:
+      final ShellProvider shellProvider = ShellProvider.of(context);
+      if (canSaveInPlace(shellProvider.loadedFileName)) {
+        await saveLoadedFileWithFeedback(shellProvider, LayersProvider.of(context), AppPreferences.of(context));
       } else {
-        Navigator.pushNamed(context, '/settings');
+        await sharePanel(context);
       }
-      break;
-
-    case MenuIds.platforms:
-      Navigator.pushNamed(context, '/platforms');
-      break;
-
-    case MenuIds.keyboardShortcuts:
+    case MainMenuCommand.export:
+      await sharePanel(context);
+    case MainMenuCommand.canvasSize:
+      showCanvasSettings(context);
+    case MainMenuCommand.imageSize:
+      showImageSizeSettings(context);
+    case MainMenuCommand.settings:
+      await pushEditorPage(context, const SettingsPage());
+    case MainMenuCommand.keyboardShortcuts:
       showShortcutsHelp(context);
-      break;
-
-    case MenuIds.about:
+    case MainMenuCommand.about:
       showAboutBox(context);
-      break;
+    case MainMenuCommand.checkForUpdates:
+      showAboutBox(context, checkForUpdates: true);
   }
 }

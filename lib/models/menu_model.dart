@@ -1,35 +1,36 @@
-/// A class that holds the IDs for the menu items.
-class MenuIds {
-  /// The ID for the new file menu item.
-  static const int newFile = 0;
+/// The commands of the main menu.
+///
+/// Every menu surface runs the same commands: the in-app main menu, and the
+/// macOS menu bar, whose items carry these names as their identifiers
+/// (`macos/Runner/Base.lproj/MainMenu.xib`).
+enum MainMenuCommand {
+  /// Starts a new document.
+  newFile,
 
-  /// The ID for the open file menu item.
-  static const int openFile = 1;
+  /// Opens the sheet to open a file or add it as a layer.
+  openFile,
 
-  /// The ID for the save menu item.
-  static const int save = 2;
+  /// Saves over the loaded file, or exports a document that has none.
+  save,
 
-  /// The ID for the export menu item.
-  static const int export = 3;
+  /// Opens the export panel.
+  export,
 
-  /// The ID for the canvas size menu item.
-  static const int canvasSize = 4;
+  /// Resizes the canvas, leaving the artwork's scale alone.
+  canvasSize,
 
-  /// The ID for the settings menu item.
-  static const int settings = 5;
+  /// Resamples every layer to a new size.
+  imageSize,
 
-  /// The ID for the platforms menu item.
-  static const int platforms = 6;
+  /// Opens the settings page.
+  settings,
 
-  /// The ID for the new from clipboard menu item.
-  static const int newFromClipboard = 7;
+  /// Shows the keyboard shortcuts.
+  keyboardShortcuts,
 
-  /// The ID for the about menu item.
-  static const int about = 9;
+  /// Shows the About box.
+  about,
 
-  /// The ID for the image size (resample all layers) menu item.
-  static const int imageSize = 10;
-
-  /// The ID for the keyboard shortcuts menu item.
-  static const int keyboardShortcuts = 11;
+  /// Shows the About box and checks for a newer release right away.
+  checkForUpdates,
 }

@@ -8,7 +8,6 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/widgets/app_page_scaffold.dart';
 import 'package:fpaint/widgets/material_free.dart';
-import 'package:fpaint/widgets/shortcuts.dart';
 
 /// A page that allows the user to modify application settings.
 class SettingsPage extends StatefulWidget {
@@ -31,7 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final String selectedLanguage = appPreferences.languageCode ?? _systemLanguage;
 
     return AppPageScaffold(
-      title: l10n.settings,
+      title: l10n.settingsTitle,
       contentWidth: AppLayout.dialogWidth,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,13 +160,6 @@ class _SettingsPageState extends State<SettingsPage> {
               }),
             ),
           ],
-          const AppDivider(),
-          AppButtonText(
-            onPressed: () {
-              showShortcutsHelp(context);
-            },
-            text: l10n.keyboardShortcuts,
-          ),
         ],
       ),
     );

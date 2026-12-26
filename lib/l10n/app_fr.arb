@@ -1,6 +1,7 @@
 {
   "@@locale": "fr",
-  "about": "A propos...",
+  "about": "À propos de fPaint",
+  "aboutVersion": "Version {version} (compilation {build})",
   "addAsNewLayer": "Ajouter comme nouveau calque",
   "addText": "Ajouter du texte",
   "apply": "Appliquer",
@@ -62,9 +63,10 @@
   "brushStyleSoft": "Doux",
   "brushStyleSolid": "Continu",
   "cancel": "Annuler",
-  "canvas": "Toile...",
+  "canvas": "Taille de la toile...",
   "canvasDimensionsMustBePositive": "Les dimensions de la toile doivent etre positives.",
   "canvasSizeTitle": "Taille de la toile",
+  "checkForUpdates": "Rechercher les mises à jour",
   "close": "Fermer",
   "colorLabel": "Couleur",
   "colorPickerModeSliders": "Curseurs",
@@ -213,8 +215,8 @@
   "imageSize": "Taille de l'image...",
   "imageSizeHint": "Redimensionne tous les calques a la nouvelle taille.",
   "imageSizeTitle": "Taille de l'image",
-  "importLabel": "Importer...",
-  "importTooltip": "Importer...",
+  "importLabel": "Ouvrir...",
+  "importTooltip": "Ouvrir...",
   "invalidImageSizeDimensionsMustBeNumbers": "Taille d'image invalide: les dimensions doivent etre des nombres.",
   "keepSaveBackupsSubtitle": "Avant d'ecraser un fichier enregistre, conservez jusqu'a 3 sauvegardes horodatees de la version precedente.",
   "keepSaveBackupsTitle": "Conserver des sauvegardes a l'enregistrement",
@@ -265,6 +267,7 @@
   "newCanvasSize": "Nouvelle taille de toile",
   "newFromClipboard": "Importé du Presse-papiers",
   "no": "Non",
+  "openTitle": "Ouvrir",
   "paste": "Coller",
   "pencilSize": "Taille du crayon",
   "penOnlyDrawingAutoEnabled": "Stylet détecté : désormais seul le stylet dessine, le toucher déplace la vue.",
@@ -317,6 +320,7 @@
     }
   },
   "settings": "Parametres...",
+  "settingsTitle": "Paramètres",
   "shapeArc": "Arc de cercle",
   "shapeEllipse": "Ovale",
   "shapePolygon": "Polygone",
@@ -383,12 +387,16 @@
   "unsavedChangesDiscardAndOpenPrompt": "Vous avez des modifications non enregistrees. Voulez-vous les ignorer et ouvrir le nouveau fichier ?",
   "unsavedChangesIndicatorTooltip": "Le document contient des modifications non enregistrees",
   "unsavedChangesQuitPrompt": "Vous avez des modifications non enregistrees. Voulez-vous quitter quand meme ?",
+  "updateAndRestart": "Mettre à jour et redémarrer",
+  "updateAvailable": "fPaint {version} est disponible.",
   "updateAvailableTooltip": "Mettre à jour vers fPaint {version} et redémarrer",
   "@updateAvailableTooltip": {
     "placeholders": {
       "version": {}
     }
   },
+  "updateCheckFailed": "Impossible de rechercher les mises à jour. Vérifiez votre connexion et réessayez.",
+  "updateChecking": "Recherche de mises à jour...",
   "updateFailed": "Échec de la mise à jour",
   "updateFailedInvalidBuild": "La mise à jour téléchargée est endommagée. Réessayez plus tard.",
   "updateFailedNetwork": "La mise à jour n'a pas pu être téléchargée. Vérifiez votre connexion et réessayez.",
@@ -399,6 +407,8 @@
     }
   },
   "updateFailedUnpack": "La mise à jour téléchargée n'a pas pu être décompressée.",
+  "updateInstalling": "Téléchargement de la mise à jour...",
+  "updateUpToDate": "fPaint est à jour.",
   "webBrowser": "Navigateur Web",
   "welcomeInvitation": "Dessinez où vous voulez pour commencer",
   "width": "Largeur"

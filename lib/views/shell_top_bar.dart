@@ -340,7 +340,7 @@ List<_ToolbarActionEntry> _buildPrimaryToolbarActionEntries(
     ),
     _iconEntry(
       buildToolbarIconButton(
-        tooltip: l10n.importTooltip,
+        tooltip: AppCommand.importFile.tooltip(l10n.importTooltip),
         icon: AppCommand.importFile.icon,
         interactionProfile: interactionProfile,
         onPressed: () => showImportSheet(context),

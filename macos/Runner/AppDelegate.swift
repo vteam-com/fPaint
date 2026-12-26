@@ -34,6 +34,15 @@ class AppDelegate: FlutterAppDelegate {
         liveEditChannel?.invokeMethod(editRedoMethod, arguments: nil)
     }
 
+    /// Runs the menu item's command in Flutter. The item's identifier in
+    /// MainMenu.xib is a `MainMenuCommand` name (lib/models/menu_model.dart).
+    @IBAction func appMenuCommand(_ sender: NSMenuItem) {
+        guard let command = sender.identifier?.rawValue else {
+            return
+        }
+        (mainFlutterWindow as? MainFlutterWindow)?.menuChannel?.invokeMethod(command, arguments: nil)
+    }
+
     override func application(_ sender: NSApplication, openFile filename: String) -> Bool {
         handleOpenedFile(filename)
         return true

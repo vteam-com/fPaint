@@ -38,7 +38,7 @@ void main() {
     expect(preferences.trackpadPressure, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('SettingsPage updates preferences and opens shortcuts help', (WidgetTester tester) async {
+  testWidgets('SettingsPage updates preferences', (WidgetTester tester) async {
     final AppPreferences preferences = await createRecoveryTestPreferences();
 
     await tester.pumpWidget(
@@ -53,7 +53,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Settings...'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Pen-only drawing'), findsOneWidget);
     expect(find.text('Keep Save Backups'), findsOneWidget);
@@ -94,27 +94,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(preferences.keepSaveBackups, isTrue);
-
-    await tester.ensureVisible(find.widgetWithText(AppButtonText, 'Keyboard Shortcuts'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(AppButtonText, 'Keyboard Shortcuts'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AppDialog), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(AppDialog),
-        matching: find.text('Keyboard Shortcuts'),
-      ),
-      findsAtLeastNWidgets(1),
-    );
-    expect(
-      find.descendant(
-        of: find.byType(AppDialog),
-        matching: find.text('Close'),
-      ),
-      findsOneWidget,
-    );
   });
 
   testWidgets('SettingsPage toggles snap shapes and finger tap gestures', (WidgetTester tester) async {

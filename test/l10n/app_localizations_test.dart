@@ -15,9 +15,9 @@ const String _unsupportedLanguageCode = 'xx';
 /// Locales shipped by the app, paired with the expected translation of
 /// [AppLocalizations.about] (a spot-check that the right catalogue loaded).
 const Map<String, String> _expectedAboutByLanguageCode = <String, String>{
-  'en': 'About...',
-  'es': 'Acerca de...',
-  'fr': 'A propos...',
+  'en': 'About fPaint',
+  'es': 'Acerca de fPaint',
+  'fr': 'À propos de fPaint',
 };
 
 /// Accesses every getter and parameterised method declared on
@@ -30,6 +30,14 @@ const Map<String, String> _expectedAboutByLanguageCode = <String, String>{
 void _exerciseAllStrings(AppLocalizations l10n) {
   // Getters (229) ---------------------------------------------------------
   expect(l10n.about, isNotEmpty);
+  expect(l10n.updateUpToDate, isNotEmpty);
+  expect(l10n.updateInstalling, isNotEmpty);
+  expect(l10n.updateChecking, isNotEmpty);
+  expect(l10n.updateCheckFailed, isNotEmpty);
+  expect(l10n.updateAndRestart, isNotEmpty);
+  expect(l10n.settingsTitle, isNotEmpty);
+  expect(l10n.openTitle, isNotEmpty);
+  expect(l10n.checkForUpdates, isNotEmpty);
   expect(l10n.addAsNewLayer, isNotEmpty);
   expect(l10n.addText, isNotEmpty);
   expect(l10n.apply, isNotEmpty);
@@ -260,6 +268,8 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.width, isNotEmpty);
 
   // Parameterised methods (18) -------------------------------------------
+  expect(l10n.aboutVersion('1.0.0', '1'), isNotEmpty);
+  expect(l10n.updateAvailable('1.0.0'), isNotEmpty);
   expect(l10n.colorUsage(_sampleText), contains(_sampleText));
   expect(l10n.degreesValue(_sampleText), contains(_sampleText));
   expect(l10n.deviceScreenResolution(_sampleText), contains(_sampleText));

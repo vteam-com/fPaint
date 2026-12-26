@@ -1,24 +1,30 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/menu_model.dart';
 import 'package:fpaint/pages/settings_page.dart';
 import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/shortcuts_help.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
 
 const String _savedFileName = 'menu_save_test.png';
 const String _tempDirPrefix = 'fpaint_menu_save_';
+const String _exportOnlyFileName = 'imported.psd';
 const Duration _realSavePollStep = Duration(milliseconds: 50);
 const int _realSaveMaxPolls = 100;
 const Duration _snackBarDismissWait = Duration(seconds: 5);
@@ -62,10 +68,10 @@ void main() {
     );
   }
 
-  /// Selects [menuId], letting any clipboard probe run into its timeout (the
+  /// Runs [command], letting any clipboard probe run into its timeout (the
   /// test host has no clipboard plugin) before the UI settles.
-  Future<void> select(WidgetTester tester, int menuId) async {
-    onDropDownMenuSelection(menuContext, menuId);
+  Future<void> select(WidgetTester tester, MainMenuCommand command) async {
+    unawaited(runMainMenuCommand(menuContext, command));
     await tester.pump();
     await tester.pump(AppDefaults.clipboardAccessTimeout);
     await tester.pumpAndSettle();
@@ -79,7 +85,7 @@ void main() {
   testWidgets('New opens the canvas size dialog', (WidgetTester tester) async {
     await pumpHarness(tester);
 
-    await select(tester, MenuIds.newFile);
+    await select(tester, MainMenuCommand.newFile);
     expect(find.text(l10n.newCanvasSize), findsOneWidget);
 
     await popTopRoute(tester);
@@ -89,42 +95,92 @@ void main() {
   testWidgets('Open shows the import sheet', (WidgetTester tester) async {
     await pumpHarness(tester);
 
-    await select(tester, MenuIds.openFile);
+    await select(tester, MainMenuCommand.openFile);
     expect(find.byType(ImportDialog), findsOneWidget);
 
     await popTopRoute(tester);
   });
 
-  testWidgets('New from clipboard with an empty clipboard leaves the document alone', (WidgetTester tester) async {
+  testWidgets('Save offers the export formats when there is no file to save over', (WidgetTester tester) async {
     await pumpHarness(tester);
-    final LayerProvider layerBefore = appProvider.layers.selectedLayer;
 
-    await select(tester, MenuIds.newFromClipboard);
+    for (final String path in <String>['', _exportOnlyFileName]) {
+      shellProvider.loadedFileName = path;
+      await select(tester, MainMenuCommand.save);
+      expect(find.byType(AppBottomSheetContent), findsOneWidget);
+      await popTopRoute(tester);
+    }
+  });
 
-    expect(appProvider.layers.selectedLayer, same(layerBefore));
+  testWidgets('Export and Canvas size open their sheets', (WidgetTester tester) async {
+    await pumpHarness(tester);
+
+    await select(tester, MainMenuCommand.export);
+    expect(find.byType(AppBottomSheetContent), findsOneWidget);
+    await popTopRoute(tester);
+
+    await select(tester, MainMenuCommand.canvasSize);
+    expect(find.byKey(Keys.canvasSettingsApplyButton), findsOneWidget);
+    await popTopRoute(tester);
+  });
+
+  testWidgets('the menu groups its entries and shows shortcuts on desktop only', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: buildLocalizedScaffoldTestApp(
+          bodyBuilder: (BuildContext _) => const Align(alignment: Alignment.topRight, child: MainMenu()),
+        ),
+      ),
+    );
+
+    for (final TargetPlatform platform in <TargetPlatform>[TargetPlatform.macOS, TargetPlatform.android]) {
+      debugDefaultTargetPlatformOverride = platform;
+      final String openShortcut = AppCommand.importFile.shortcut!;
+      await tester.tap(find.byKey(Keys.mainMenuButton));
+      await tester.pumpAndSettle();
+      final bool isDesktop = platform == TargetPlatform.macOS;
+      expect(find.text(openShortcut), isDesktop ? findsOneWidget : findsNothing);
+      expect(find.byType(AppDivider), findsNWidgets(2));
+      // Opened from the right edge, the whole menu stays on screen.
+      expect(
+        tester.getRect(find.byType(AppOverlaySurface)).right,
+        lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio),
+      );
+      expect(find.text(l10n.saveLabel), findsNothing);
+      expect(find.text(l10n.newFromClipboard), findsNothing);
+      await tester.tap(find.text(l10n.about));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.flutterAttribution), findsOneWidget);
+      await tester.tap(find.text(l10n.close));
+      await tester.pumpAndSettle();
+    }
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('Image size, keyboard shortcuts and About open their dialogs', (WidgetTester tester) async {
     await pumpHarness(tester);
 
-    await select(tester, MenuIds.imageSize);
+    await select(tester, MainMenuCommand.imageSize);
     expect(find.text(l10n.imageSizeTitle), findsWidgets);
     await popTopRoute(tester);
 
-    await select(tester, MenuIds.keyboardShortcuts);
+    await select(tester, MainMenuCommand.keyboardShortcuts);
     expect(find.byType(ShortcutsHelpDialog), findsOneWidget);
     await popTopRoute(tester);
 
-    await select(tester, MenuIds.about);
+    await select(tester, MainMenuCommand.about);
     expect(find.text(l10n.flutterAttribution), findsOneWidget);
     await popTopRoute(tester);
   });
 
   testWidgets('Settings in an embedded host pushes the page with the editor scopes', (WidgetTester tester) async {
-    shellProvider.isEmbedded = true;
     await pumpHarness(tester);
 
-    await select(tester, MenuIds.settings);
+    await select(tester, MainMenuCommand.settings);
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(
       InheritedControllerScope.maybeOf<AppProvider>(tester.element(find.byType(SettingsPage)), listen: false),
@@ -142,7 +198,7 @@ void main() {
     await pumpHarness(tester);
 
     await tester.runAsync(() async {
-      onDropDownMenuSelection(menuContext, MenuIds.save);
+      unawaited(runMainMenuCommand(menuContext, MainMenuCommand.save));
       for (int poll = 0; poll < _realSaveMaxPolls && !File(filePath).existsSync(); poll++) {
         await Future<void>.delayed(_realSavePollStep);
       }

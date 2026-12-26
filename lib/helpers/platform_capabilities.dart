@@ -1,5 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+/// Whether the app runs on a desktop operating system, in a browser included:
+/// a keyboard and a mouse or trackpad are at hand.
+bool get isDesktopPlatform => switch (defaultTargetPlatform) {
+  TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => true,
+  TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => false,
+};
+
 /// Whether [platform] can have a touchscreen for multi-finger tap gestures.
 ///
 /// Macs have none: a trackpad never reports finger touches to apps (its

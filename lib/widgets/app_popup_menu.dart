@@ -1,8 +1,11 @@
 // ignore: fcheck_one_class_per_file
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
+import 'package:fpaint/widgets/app_divider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_overlay.dart';
 import 'package:fpaint/widgets/app_text.dart';
@@ -13,15 +16,22 @@ class AppPopupMenuItem<T> {
     required this.value,
     required this.child,
     this.key,
+    this.startsGroup = false,
   });
 
   final T value;
   final Widget child;
   final Key? key;
+
+  /// Whether a divider above this item sets it, and those after it, apart.
+  final bool startsGroup;
 }
 
 /// Builds the standard popup menu entry: an optional leading [icon] (tinted
 /// [iconColor]), the [text] label and an optional [subtitle] line beneath it.
+///
+/// [shortcut] is the keyboard shortcut label shown at the trailing edge, and
+/// [startsGroup] draws a divider above the entry.
 ///
 /// [key] is placed on the entry's content row so tests can find it.
 AppPopupMenuItem<T> buildMenuItem<T>({
@@ -31,9 +41,12 @@ AppPopupMenuItem<T> buildMenuItem<T>({
   AppIcon? icon,
   Color? iconColor,
   Key? key,
+  String? shortcut,
+  bool startsGroup = false,
 }) {
   return AppPopupMenuItem<T>(
     value: value,
+    startsGroup: startsGroup,
     child: Row(
       key: key,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,6 +54,7 @@ AppPopupMenuItem<T> buildMenuItem<T>({
         if (icon != null) AppSvgIcon(icon: icon, size: AppSpacing.large, color: iconColor),
         if (icon != null) const SizedBox(width: AppSpacing.small),
         Flexible(
+          fit: shortcut == null ? FlexFit.loose : FlexFit.tight,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,6 +70,10 @@ AppPopupMenuItem<T> buildMenuItem<T>({
             ],
           ),
         ),
+        if (shortcut != null) ...<Widget>[
+          const SizedBox(width: AppSpacing.large),
+          AppText(shortcut, variant: AppTextVariant.subtitle),
+        ],
       ],
     ),
   );
@@ -120,30 +138,39 @@ Future<T?> showAppMenu<T>({
               behavior: HitTestBehavior.opaque,
             ),
           ),
-          Positioned(
-            left: position.left.clamp(0, overlaySize.width - AppLayout.popupMenuMinWidth),
-            top: position.top.clamp(0, overlaySize.height - AppLayout.popupMenuItemHeight),
-            child: IntrinsicWidth(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: AppLayout.popupMenuMinWidth,
-                  maxHeight:
-                      overlaySize.height - position.top.clamp(0, overlaySize.height - AppLayout.popupMenuItemHeight),
+          Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: _PopupMenuLayoutDelegate(
+                Offset(
+                  position.left,
+                  position.top.clamp(0, math.max(0, overlaySize.height - AppLayout.popupMenuItemHeight)),
                 ),
-                child: AppOverlaySurface(
-                  borderRadius: BorderRadius.circular(AppRadius.medium),
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: items.map((AppPopupMenuItem<T> item) {
-                        return AppOverlayMenuItem(
-                          key: item.key,
-                          onTap: () => Navigator.pop(dialogContext, item.value),
-                          child: item.child,
-                        );
-                      }).toList(),
+              ),
+              child: IntrinsicWidth(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: AppLayout.popupMenuMinWidth),
+                  child: AppOverlaySurface(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          for (final AppPopupMenuItem<T> item in items) ...<Widget>[
+                            if (item.startsGroup)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: AppSpacing.small),
+                                child: AppDivider(),
+                              ),
+                            AppOverlayMenuItem(
+                              key: item.key,
+                              onTap: () => Navigator.pop(dialogContext, item.value),
+                              child: item.child,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -154,6 +181,31 @@ Future<T?> showAppMenu<T>({
       );
     },
   );
+}
+
+/// Lays a popup menu out at [anchor], moved left as far as its real width needs
+/// to stay on screen, and no taller than the space below.
+class _PopupMenuLayoutDelegate extends SingleChildLayoutDelegate {
+  const _PopupMenuLayoutDelegate(this.anchor);
+
+  /// Where the menu's top-left corner goes when it fits.
+  final Offset anchor;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    return BoxConstraints(
+      maxWidth: constraints.maxWidth,
+      maxHeight: math.max(0, constraints.maxHeight - anchor.dy),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    return Offset(anchor.dx.clamp(0, math.max(0, size.width - childSize.width)), anchor.dy);
+  }
+
+  @override
+  bool shouldRelayout(_PopupMenuLayoutDelegate oldDelegate) => oldDelegate.anchor != anchor;
 }
 
 /// A button that opens a popup menu, replacing Material [PopupMenuButton].
