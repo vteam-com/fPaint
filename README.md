@@ -57,10 +57,34 @@ together.
 | Platform | How |
 | --- | --- |
 | Web | Open [paint.vteam.com](https://paint.vteam.com) in a browser |
-| macOS | [fPaint-macos.zip](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-macos.zip): signed and notarized |
+| macOS | [fPaint-macos.zip](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-macos.zip) (signed and notarized), or Homebrew (below) |
 | Windows | [fPaint-windows.zip](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-windows.zip) |
-| Linux | [fPaint-linux.tar.gz](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-linux.tar.gz): see [Linux desktop integration](DEVELOPMENT.md#linux-desktop-integration) |
+| Linux | [fPaint-linux.tar.gz](https://github.com/vteam-com/fPaint/releases/latest/download/fPaint-linux.tar.gz), or the one-line install (below) |
 | iOS, iPadOS and Android | In testing on TestFlight and Google Play. Until then, [build it from source](DEVELOPMENT.md#build-from-source) |
+
+### Install from a terminal
+
+On Ubuntu and other Linux desktops:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vteam-com/fPaint/main/tool/install-linux.sh | sh
+```
+
+That installs the bundle under `~/.local/share/fpaint`, links `fpaint` into
+`~/.local/bin`, and adds fPaint with its icon to the application menu. The
+bundle [updates itself](DEVELOPMENT.md#auto-update). To uninstall, keeping
+documents and preferences:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vteam-com/fPaint/main/tool/install-linux.sh | sh -s -- --uninstall
+```
+
+On macOS with [Homebrew](https://brew.sh):
+
+```sh
+brew tap vteam-com/fpaint https://github.com/vteam-com/fPaint
+brew install --cask vteam-com/fpaint/fpaint
+```
 
 The desktop downloads come from the latest
 [GitHub Release](https://github.com/vteam-com/fPaint/releases/latest) and

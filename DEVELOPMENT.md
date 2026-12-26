@@ -55,6 +55,19 @@ The repository root is both the standalone app and the `fpaint` package:
 
 `flutter build linux` produces a portable bundle, and the same bundle is what the website offers for download. The first time that bundle's executable runs, it publishes the desktop entry and the icon it carries — `share/applications/com.vteam.fpaint.desktop` and `share/icons/hicolor/512x512/apps/com.vteam.fpaint.png` — into the user's data directory (`$XDG_DATA_HOME`, usually `~/.local/share`), with `Exec` aimed at the directory the application runs from. That is what lets a desktop environment draw fPaint's icon and name in the task bar, the window switcher and the window frame, and start the bundle from the application menu; on Wayland it is the only way, since an application cannot set its own window icon there. The entry is refreshed whenever the bundle moves, a desktop entry installed system-wide is left in charge, and `FPAINT_SKIP_DESKTOP_INTEGRATION=1` turns the publishing off for packagers that ship their own entry.
 
+For a one-line user install, `tool/install-linux.sh` downloads the release tarball and installs the bundle in `${XDG_DATA_HOME:-$HOME/.local/share}/fpaint`, links `fpaint` into `~/.local/bin`, and writes the desktop entry and icon into the user's data directory with the same absolute `Exec=` and `Icon=` paths the runner publishes. The README pipes it to `sh`; it also takes `--version vX.Y.Z` for a specific release and `--uninstall` (which keeps documents and preferences in `$XDG_DATA_HOME/com.vteam.fpaint`). `FPAINT_INSTALL_DIR`, `FPAINT_BIN_DIR` and `FPAINT_ARCHIVE` override the install directory, launcher directory and input tarball, which is how it is tested without downloading.
+
+### Homebrew
+
+`Casks/fpaint.rb` installs the notarized macOS build. Tap this repository with its URL, since it is not named `homebrew-fpaint`, then install the fully qualified cask:
+
+```sh
+brew tap vteam-com/fpaint https://github.com/vteam-com/fPaint
+brew install --cask vteam-com/fpaint/fpaint
+```
+
+The cask tracks `releases/latest/download/fPaint-macos.zip` with `version :latest` and `sha256 :no_check`, so a new release needs no edit to the cask. The app updates itself in place; `brew upgrade --cask --greedy fpaint` re-fetches the latest build when wanted. The cask declares macOS 12 Monterey or later, matching `MACOSX_DEPLOYMENT_TARGET` in the Xcode project.
+
 ## Testing
 
 ```bash

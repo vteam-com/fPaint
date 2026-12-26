@@ -70,8 +70,8 @@ test/output/screenshots/video_frames/
 # published package doesn't need.
 # ---------------------------------------------------------------------------
 
-# Platform runners and store listings of the standalone app: an app using the
-# package brings its own.
+# Platform runners, store listings and the Homebrew cask of the standalone app:
+# an app using the package brings its own.
 /android/
 /ios/
 /linux/
@@ -79,6 +79,7 @@ test/output/screenshots/video_frames/
 /web/
 /windows/
 /store/
+/Casks/
 
 # Repository tooling, CI, generated reports and scratch files.
 /.github/
