@@ -107,6 +107,9 @@ groups=$(asc_get "$ASC_API/betaGroups?filter%5Bapp%5D=$APP_ID&limit=$ASC_PAGE_SI
 external=0
 while IFS=$'\t' read -r id name internal all_builds; do
 	[ -n "$id" ] || continue
+	testers=$(asc_get "$ASC_API/betaGroups/$id/betaTesters?limit=$ASC_PAGE_SIZE" | jq length)
+	[ "$testers" -gt 0 ] \
+		|| echo -e "${YELLOW}⚠️  $name has no testers, so no one in it is invited: add them at $ASC_APPS/$APP_ID/testflight/groups/$id${NC}"
 	if [ "$internal" = true ] && [ "$all_builds" = true ]; then
 		echo -e "${GREEN}✅ $name gets it automatically${NC}"
 		continue
@@ -120,9 +123,20 @@ done < <(jq -r '.[] | [.id, .attributes.name, (.attributes.isInternalGroup | tos
 
 # --- 5. Beta App Review -------------------------------------------------------
 if [ "$external" -eq 1 ]; then
-	asc_send POST betaAppReviewSubmissions "$(jq -n --arg build "$BUILD_ID" \
-		'{data: {type: "betaAppReviewSubmissions", relationships: {build: {data: {type: "builds", id: $build}}}}}')" \
-		ok-if-done > /dev/null
-	echo -e "${GREEN}✅ Submitted to Beta App Review; external testers get it once it passes.${NC}"
+	# Asks for the review's state rather than reading a 409 as "already
+	# submitted": Apple also answers 409 when it refuses a submission.
+	review=$(asc_get "$ASC_API/betaAppReviewSubmissions?filter%5Bbuild%5D=$BUILD_ID" \
+		| jq -r '.[0].attributes.betaReviewState // empty')
+	if [ -z "$review" ]; then
+		review=$(asc_send POST betaAppReviewSubmissions "$(jq -n --arg build "$BUILD_ID" \
+			'{data: {type: "betaAppReviewSubmissions", relationships: {build: {data: {type: "builds", id: $build}}}}}')" \
+			| jq -r '.data.attributes.betaReviewState // empty') \
+			|| fail "Apple did not take $FULL_VERSION for Beta App Review (its reason is above), so external testers do not get it. Fix that (often Test Information, Apple step 4 of store/PUBLISH.md), then run tool/testflight_distribute.sh again."
+	fi
+	case "$review" in
+		APPROVED) echo -e "${GREEN}✅ Beta App Review passed; external testers have it.${NC}" ;;
+		REJECTED) fail "Beta App Review rejected $FULL_VERSION; see $ASC_APPS/$APP_ID/testflight/ios" ;;
+		*) echo -e "${GREEN}✅ In Beta App Review (${review:-submitted}); external testers get it once it passes.${NC}" ;;
+	esac
 fi
 echo -e "${GREEN}🎉 $FULL_VERSION is on its way to testers: $ASC_APPS/$APP_ID/testflight/ios${NC}"

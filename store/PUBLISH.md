@@ -203,7 +203,8 @@ alone; no Apple account need be signed in to Xcode.
 | `No App Store Connect app has bundle id com.vteam.fpaint` | Apple step 1. |
 | `Set DEVELOPMENT_TEAM in ios/Flutter/Signing.xcconfig` | Apple step 5. |
 | `No TestFlight group yet` | Apple step 3, then `tool/testflight_distribute.sh`. |
-| Beta App Review refuses the submission for missing information | Apple step 4, then `tool/testflight_distribute.sh`. |
+| `<group> has no testers` | Add people to that group (Apple step 3). No new build is needed. |
+| `Apple did not take … for Beta App Review` | Fix the reason printed above it (missing information: Apple step 4), then `tool/testflight_distribute.sh`. |
 | `Could not make an Apple Distribution certificate`: `maximum number of certificates` | Revoke an unused one under Certificates, Identifiers & Profiles, then release again. |
 | `errSecInternalComponent` when signing | The signing keychain is locked or its key not open to `codesign`: delete `~/Library/Keychains/store-signing.keychain-db` and the `store-signing-keychain` Keychain item, revoke the certificate, release again. |
 | `Push rejected` | Someone pushed to `main` meanwhile. Pull, then release again; nothing was uploaded. |

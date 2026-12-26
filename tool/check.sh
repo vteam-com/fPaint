@@ -143,7 +143,7 @@ if [ "$fcheck_exit_code" -ne 0 ]; then
 fi
 
 echo --- Analyze
-flutter analyze --no-pub
+flutter analyze --no-pub || { echo "Analyze failed"; exit "$CHECK_FAILURE_EXIT_CODE"; }
 
 echo --- Test
 test_started_at="$(date +%s)"
