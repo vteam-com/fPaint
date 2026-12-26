@@ -30,7 +30,7 @@ repository: https://github.com/vteam-com/fPaint
 homepage: https://github.com/vteam-com/fPaint
 issue_tracker: https://github.com/vteam-com/fPaint/issues
 
-version: 2.4.1+11
+version: 2.4.1+12
 
 # Every platform the standalone app ships on. Declared because pub.dev's own
 # detection drops iOS over desktop_drop's dbus import (see below). Claiming
