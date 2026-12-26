@@ -1,7 +1,28 @@
-import 'app_effects.dart';
+import 'dart:ui' show Color;
+
+import 'package:fpaint/constants/app_colors.dart';
+import 'package:fpaint/constants/app_effects.dart';
 
 /// Shared persisted/default app values.
 class AppDefaults {
+  /// Name of the background layer a new document starts with, and of the
+  /// single layer a flattened import (a PSD composite) becomes.
+  static const String backgroundLayerName = 'Background';
+
+  /// Name of an imported layer whose file stores none, and the stem of
+  /// auto-numbered layer names (see [numberedLayerName]).
+  static const String layerName = 'Layer';
+
+  /// Name of the layer a clipboard paste creates when it lands on a new layer.
+  static const String pastedLayerName = 'Pasted';
+
+  /// Separator between [layerName] and an auto-generated layer number.
+  static const String layerNumberSeparator = ' ';
+
+  /// Returns the auto-generated name for the 1-based layer [number], such as
+  /// "Layer 3". Used for new layers and for unnamed layers in imported files.
+  static String numberedLayerName(int number) => '$layerName$layerNumberSeparator$number';
+
   static const double brushSize = 5.0;
   static const double smudgeIntensity = AppEffects.defaultIntensity;
   static const double blurBrushIntensity = AppEffects.defaultIntensity;
@@ -9,6 +30,12 @@ class AppDefaults {
   // then drags on the canvas to grow/shrink the selection from there.
   static const int tolerance = 6;
   static const bool penOnlyDrawing = false;
+
+  /// Brush color of a fresh install, before the user picks one.
+  static const Color brushColor = AppColors.black;
+
+  /// Fill color of a fresh install, before the user picks one.
+  static const Color fillColor = AppColors.blue;
   static const bool keepSaveBackups = false;
   static const bool trackpadPressure = true;
   static const Duration brushSizePreviewDuration = Duration(milliseconds: 700);

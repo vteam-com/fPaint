@@ -43,6 +43,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   static const String keyStreamLine = 'keyStreamLine';
   static const String keyQuickShape = 'keyQuickShape';
   static const String keyFingerTapGestures = 'keyFingerTapGestures';
+  static const String keyControlSize = 'keyControlSize';
+  static const String keyBrushSizeSliderEdge = 'keyBrushSizeSliderEdge';
+
+  /// Set at the first pen contact, when the editor turns pen-only drawing on
+  /// (or finds it on already), so it never turns it on again by itself after
+  /// the user turns it off.
+  static const String keyFirstPenContactHandled = 'keyFirstPenContactHandled';
   static const String keyLanguageCode = 'keyLanguageCode';
   static const String keyRecoveryDraftSourceFilePath = 'keyRecoveryDraftSourceFilePath';
   static const String keyRecentFiles = 'keyRecentFiles';
@@ -63,14 +70,17 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   double _brushSize = AppDefaults.brushSize;
   double _smudgeIntensity = AppDefaults.smudgeIntensity;
   double _blurBrushIntensity = AppDefaults.blurBrushIntensity;
-  Color _brushColor = AppColors.black;
-  Color _fillColor = AppColors.blue;
-  bool _penOnlyDrawing = true;
+  Color _brushColor = AppDefaults.brushColor;
+  Color _fillColor = AppDefaults.fillColor;
+  bool _penOnlyDrawing = AppDefaults.penOnlyDrawing;
   bool _keepSaveBackups = AppDefaults.keepSaveBackups;
   bool _trackpadPressure = AppDefaults.trackpadPressure;
   double _streamLine = AppDrawingAssist.streamLineDefault;
   bool _quickShape = AppDrawingAssist.quickShapeDefault;
   bool _fingerTapGestures = AppDrawingAssist.fingerTapGesturesDefault;
+  ControlSize _controlSize = ControlSize.automatic;
+  CanvasEdge _brushSizeSliderEdge = CanvasEdge.left;
+  bool _firstPenContactHandled = false;
   String? _languageCode;
   List<String> _recentFiles = <String>[];
 
@@ -120,6 +130,16 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   @override
   bool get fingerTapGestures => _fingerTapGestures;
 
+  /// Gets the control-size setting: follow the input in use, or keep one size.
+  ControlSize get controlSize => _controlSize;
+
+  /// Gets the canvas edge the on-canvas brush size slider sits on.
+  CanvasEdge get brushSizeSliderEdge => _brushSizeSliderEdge;
+
+  /// Gets whether the first pen contact has been handled, which turns
+  /// pen-only drawing on once.
+  bool get firstPenContactHandled => _firstPenContactHandled;
+
   /// Gets the preferred app language code.
   ///
   /// Returns null to use system locale.
@@ -161,15 +181,23 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     await (await getPref()).setDouble(keyBrushSize, size);
   }
 
+  /// Clamps a smudge/blur intensity into its valid range. Applied to stored
+  /// values on load too, so a value saved before a range change is repaired.
+  static double _validIntensity(double value) => value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+
+  /// Clamps a StreamLine amount into its valid range, on set and on load.
+  static double _validStreamLine(double value) =>
+      value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
+
   /// Sets the smudge intensity.
   Future<void> setSmudgeIntensity(double value) async {
-    _smudgeIntensity = value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+    _smudgeIntensity = _validIntensity(value);
     await (await getPref()).setDouble(keySmudgeIntensity, _smudgeIntensity);
   }
 
   /// Sets the blur-brush intensity.
   Future<void> setBlurBrushIntensity(double value) async {
-    _blurBrushIntensity = value.clamp(AppEffects.minIntensity, AppEffects.maxIntensity);
+    _blurBrushIntensity = _validIntensity(value);
     await (await getPref()).setDouble(keyBlurBrushIntensity, _blurBrushIntensity);
   }
 
@@ -214,7 +242,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Sets the StreamLine stroke-stabilization amount.
   Future<void> setStreamLine(double value) async {
-    _streamLine = value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
+    _streamLine = _validStreamLine(value);
     notifyListeners();
     await (await getPref()).setDouble(keyStreamLine, _streamLine);
   }
@@ -231,6 +259,26 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _fingerTapGestures = value;
     await (await getPref()).setBool(keyFingerTapGestures, value);
     notifyListeners();
+  }
+
+  /// Sets the control-size setting.
+  Future<void> setControlSize(ControlSize value) async {
+    _controlSize = value;
+    notifyListeners();
+    await (await getPref()).setString(keyControlSize, value.name);
+  }
+
+  /// Sets the canvas edge the on-canvas brush size slider sits on.
+  Future<void> setBrushSizeSliderEdge(CanvasEdge value) async {
+    _brushSizeSliderEdge = value;
+    notifyListeners();
+    await (await getPref()).setString(keyBrushSizeSliderEdge, value.name);
+  }
+
+  /// Records whether the first pen contact has been handled.
+  Future<void> setFirstPenContactHandled(bool value) async {
+    _firstPenContactHandled = value;
+    await (await getPref()).setBool(keyFirstPenContactHandled, value);
   }
 
   /// Sets the preferred app language code.
@@ -408,14 +456,14 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     // Load brush size
     _brushSize = _prefs!.getDouble(keyBrushSize) ?? AppDefaults.brushSize;
 
-    _smudgeIntensity = _prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity;
+    _smudgeIntensity = _validIntensity(_prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity);
 
-    _blurBrushIntensity = _prefs!.getDouble(keyBlurBrushIntensity) ?? AppDefaults.blurBrushIntensity;
+    _blurBrushIntensity = _validIntensity(_prefs!.getDouble(keyBlurBrushIntensity) ?? AppDefaults.blurBrushIntensity);
 
     // Load last used color
-    _brushColor = Color(_prefs!.getInt(keyLastBrushColor) ?? AppColors.black.toARGB32());
+    _brushColor = Color(_prefs!.getInt(keyLastBrushColor) ?? AppDefaults.brushColor.toARGB32());
 
-    _fillColor = Color(_prefs!.getInt(keyLastFillColor) ?? AppColors.blue.toARGB32());
+    _fillColor = Color(_prefs!.getInt(keyLastFillColor) ?? AppDefaults.fillColor.toARGB32());
 
     _penOnlyDrawing = _prefs!.getBool(keyPenOnlyDrawing) ?? AppDefaults.penOnlyDrawing;
 
@@ -423,11 +471,17 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
     _trackpadPressure = _prefs!.getBool(keyTrackpadPressure) ?? AppDefaults.trackpadPressure;
 
-    _streamLine = _prefs!.getDouble(keyStreamLine) ?? AppDrawingAssist.streamLineDefault;
+    _streamLine = _validStreamLine(_prefs!.getDouble(keyStreamLine) ?? AppDrawingAssist.streamLineDefault);
 
     _quickShape = _prefs!.getBool(keyQuickShape) ?? AppDrawingAssist.quickShapeDefault;
 
     _fingerTapGestures = _prefs!.getBool(keyFingerTapGestures) ?? AppDrawingAssist.fingerTapGesturesDefault;
+
+    _controlSize = ControlSize.fromName(_prefs!.getString(keyControlSize));
+
+    _brushSizeSliderEdge = CanvasEdge.fromName(_prefs!.getString(keyBrushSizeSliderEdge));
+
+    _firstPenContactHandled = _prefs!.getBool(keyFirstPenContactHandled) ?? false;
 
     _languageCode = _prefs!.getString(keyLanguageCode);
 

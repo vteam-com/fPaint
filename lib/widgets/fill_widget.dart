@@ -184,21 +184,10 @@ class _FillWidgetState extends State<FillWidget> {
             color: color,
             onSelectedColor: (Color selectedColor) {
               setState(() {
-                // Sync the changed color back into gradientStopColors so the
-                // side-panel editor reflects the pick made on the canvas handle.
-                final List<Color> stops = widget.fillModel.gradientStopColors;
-                if (stops.isNotEmpty) {
-                  stops[handleIndex] = selectedColor;
-                }
-
-                // Keep endpoint handle colors in sync with the first/last stop
-                // so dragging handles still displays the selected colors.
-                if (canDragEndpoint && point != null) {
-                  point.color = selectedColor;
-                  widget.onUpdate(point);
-                } else if (widget.fillModel.gradientPoints.isNotEmpty) {
-                  widget.onUpdate(widget.fillModel.gradientPoints.first);
-                }
+                // The model keeps the side-panel stop list and the endpoint
+                // handles in step with the pick made on the canvas handle.
+                widget.fillModel.setGradientStopColor(handleIndex, selectedColor);
+                widget.onUpdate(point ?? widget.fillModel.gradientPoints.first);
               });
             },
           );

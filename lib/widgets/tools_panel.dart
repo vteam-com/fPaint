@@ -11,6 +11,7 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
@@ -22,7 +23,9 @@ import 'package:fpaint/widgets/halftone_size_picker.dart';
 import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
+import 'package:fpaint/widgets/ruler_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
+import 'package:fpaint/widgets/symmetry_tool_option.dart';
 import 'package:fpaint/widgets/text_attributes_widget.dart';
 import 'package:fpaint/widgets/tolerance_picker.dart';
 import 'package:fpaint/widgets/tool_attribute_widget.dart';
@@ -53,25 +56,19 @@ class ToolsPanel extends StatelessWidget {
         children: <Widget>[
           ToolFamilyRail(
             minimal: minimal,
+            // An armed effect is a brush too: its strokes mirror and follow
+            // the ruler like any other.
+            effectParams: Wrap(
+              runSpacing: minimal ? AppSpacing.small : AppSpacing.thin,
+              alignment: WrapAlignment.center,
+              children: <Widget>[_symmetryOption(appProvider), _rulerOption(appProvider)],
+            ),
             gestureParams: ListenableBuilder(
               listenable: appProvider.toolOptionsRepaintListenable,
               builder: (BuildContext _, Widget? _) {
                 final ToolKind selectedTool = appProvider.selectedTool;
 
-                return AnimatedSwitcher(
-                  duration: AppDefaults.toolPanelRevealAnimationDuration,
-                  reverseDuration: AppDefaults.toolPanelRevealAnimationDuration,
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SizeTransition(
-                        sizeFactor: animation,
-                        child: child,
-                      ),
-                    );
-                  },
+                return AppRevealSwitcher(
                   child: KeyedSubtree(
                     key: ValueKey<ToolKind>(selectedTool),
                     child: Padding(
@@ -261,7 +258,6 @@ class ToolsPanel extends StatelessWidget {
                   isSelected: appProvider.fillModel.mode == FillMode.linear,
                   onPressed: () {
                     appProvider.setFillMode(FillMode.linear);
-                    appProvider.updateGradientPreview();
                   },
                 ),
                 //
@@ -275,7 +271,6 @@ class ToolsPanel extends StatelessWidget {
                   isSelected: appProvider.fillModel.mode == FillMode.radial,
                   onPressed: () {
                     appProvider.setFillMode(FillMode.radial);
-                    appProvider.updateGradientPreview();
                   },
                 ),
               ],
@@ -358,6 +353,14 @@ class ToolsPanel extends StatelessWidget {
           );
         }
 
+        if (selectedTool.isSupported(ActionOptions.symmetry)) {
+          widgets.add(_symmetryOption(appProvider));
+        }
+
+        if (selectedTool.isSupported(ActionOptions.ruler)) {
+          widgets.add(_rulerOption(appProvider));
+        }
+
         if (selectedTool.isSupported(ActionOptions.brushIntensity)) {
           widgets.add(
             PickerSliderToolOption(
@@ -377,13 +380,10 @@ class ToolsPanel extends StatelessWidget {
                   },
                 );
               },
-              inlineControl: AppSlider(
+              inlineControl: buildBrushIntensitySlider(
                 key: Keys.toolBrushIntensitySlider,
+                l10n: l10n,
                 value: appProvider.brushIntensity,
-                min: AppEffects.minIntensity,
-                max: AppEffects.maxIntensity,
-                divisions: AppLimits.sliderDivisions,
-                valueLabel: formatFractionPercent(l10n, appProvider.brushIntensity),
                 onChanged: (double value) {
                   appProvider.brushIntensity = value;
                 },
@@ -469,14 +469,13 @@ class ToolsPanel extends StatelessWidget {
         pattern: appProvider.hatchPattern.copyWith(crossed: fillModel.hatchCrossed),
         onChanged: (HatchPattern next) {
           appProvider.hatchPattern = next;
+          // Last, so the open gradient preview re-renders with both changes.
           appProvider.setFillHatchCrossed(next.crossed);
-          appProvider.updateGradientPreview();
         },
         sliderKey: Keys.toolFillHatchSlider,
         enabled: fillModel.hatchEnabled,
         onEnabledChanged: (bool value) {
           appProvider.setFillHatchEnabled(value);
-          appProvider.updateGradientPreview();
         },
         enabledToggleKey: Keys.toolFillHatchToggle,
       ),
@@ -505,10 +504,7 @@ class ToolsPanel extends StatelessWidget {
                     title: l10n.gradientColors,
                     color: appProvider.fillModel.gradientStopColors.first,
                     onSelectedColor: (Color picked) {
-                      appProvider.fillModel.gradientStopColors[0] = picked;
-                      if (appProvider.fillModel.gradientPoints.isNotEmpty) {
-                        appProvider.fillModel.gradientPoints.first.color = picked;
-                      }
+                      appProvider.fillModel.setGradientStopColor(AppMath.zero, picked);
                       appProvider.updateGradientPreview();
                     },
                   );
@@ -535,15 +531,9 @@ class ToolsPanel extends StatelessWidget {
     final bool halftoneEnabled = appProvider.fillModel.halftoneEnabled;
     final int halftonePercent = appProvider.fillModel.halftoneMaxDotSizePercent;
 
-    void updateHalftonePercent(int value) {
-      appProvider.setFillHalftoneMaxDotSizePercent(value);
-      appProvider.updateGradientPreview();
-    }
+    void updateHalftonePercent(int value) => appProvider.setFillHalftoneMaxDotSizePercent(value);
 
-    void updateHalftoneEnabled(bool value) {
-      appProvider.setFillHalftoneEnabled(value);
-      appProvider.updateGradientPreview();
-    }
+    void updateHalftoneEnabled(bool value) => appProvider.setFillHalftoneEnabled(value);
 
     widgets.add(
       PickerSliderToolOption(
@@ -564,14 +554,11 @@ class ToolsPanel extends StatelessWidget {
             onEnabledChanged: updateHalftoneEnabled,
           );
         },
-        inlineControl: AppSlider(
+        inlineControl: buildHalftoneSizeSlider(
           key: Keys.toolFillHalftoneSlider,
-          valueLabel: l10n.percentageValue(halftonePercent),
-          value: halftonePercent.toDouble(),
-          min: AppMath.zero.toDouble(),
-          max: AppLimits.percentMax.toDouble(),
-          divisions: AppLimits.sliderDivisions,
-          onChanged: halftoneEnabled ? (double value) => updateHalftonePercent(value.toInt()) : null,
+          l10n: l10n,
+          value: halftonePercent,
+          onChanged: halftoneEnabled ? updateHalftonePercent : null,
         ),
       ),
     );
@@ -641,6 +628,25 @@ class ToolsPanel extends StatelessWidget {
       context,
       appProvider.brushStyle,
       (BrushStyle selectedBrushStyle) => appProvider.brushStyle = selectedBrushStyle,
+    );
+  }
+
+  /// The Ruler row, shared by the freehand tools, the line and every armed
+  /// effect brush.
+  Widget _rulerOption(AppProvider appProvider) {
+    return RulerToolOption(
+      key: Keys.toolRulerTool,
+      model: appProvider.rulerModel,
+      compact: minimal,
+    );
+  }
+
+  /// The Symmetry row, shared by every stroke tool and armed effect brush.
+  Widget _symmetryOption(AppProvider appProvider) {
+    return SymmetryToolOption(
+      key: Keys.toolSymmetryTool,
+      model: appProvider.symmetryModel,
+      compact: minimal,
     );
   }
 }

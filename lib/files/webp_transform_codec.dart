@@ -24,10 +24,15 @@ class WebPTransformCodec {
   }
 
   /// Selects the best predictor mode per block to minimise residual cost.
+  ///
+  /// Each candidate is scored with the same RGBA prediction
+  /// [applyPredictorTransform] applies, so the chosen mode is the one that
+  /// actually yields the smallest residuals.
   List<int> selectPredictorModes(
     Uint8List r,
     Uint8List g,
     Uint8List b,
+    Uint8List a,
     int width,
     int height,
     int blockW,
@@ -60,62 +65,14 @@ class WebPTransformCodec {
           for (int y = y0; y < y1; y++) {
             for (int x = x0; x < x1; x++) {
               final int idx = y * width + x;
-              int pR;
-              int pG;
-              int pB;
-              if (y == 0 && x == 0) {
-                pR = 0;
-                pG = 0;
-                pB = 0;
-              } else if (y == 0) {
-                final int li = idx - 1;
-                pR = r[li];
-                pG = g[li];
-                pB = b[li];
-              } else if (x == 0) {
-                final int ti = idx - width;
-                pR = r[ti];
-                pG = g[ti];
-                pB = b[ti];
-              } else {
-                final int li = idx - 1;
-                final int ti = idx - width;
-                switch (m) {
-                  case WebPEncodingConstants.predictorModeLeft:
-                    pR = r[li];
-                    pG = g[li];
-                    pB = b[li];
-                  case WebPEncodingConstants.predictorModeTop:
-                    pR = r[ti];
-                    pG = g[ti];
-                    pB = b[ti];
-                  case WebPEncodingConstants.predictorModeAverage:
-                    pR = (r[li] + r[ti]) >> 1;
-                    pG = (g[li] + g[ti]) >> 1;
-                    pB = (b[li] + b[ti]) >> 1;
-                  default:
-                    final int tli = ti - 1;
-                    final int sl = (r[li] - r[tli]).abs() + (g[li] - g[tli]).abs() + (b[li] - b[tli]).abs();
-                    final int st = (r[ti] - r[tli]).abs() + (g[ti] - g[tli]).abs() + (b[ti] - b[tli]).abs();
-                    if (sl <= st) {
-                      pR = r[ti];
-                      pG = g[ti];
-                      pB = b[ti];
-                    } else {
-                      pR = r[li];
-                      pG = g[li];
-                      pB = b[li];
-                    }
-                }
-              }
-
-              final int dr = (r[idx] - pR) & WebPEncodingConstants.byteMask;
-              final int dg = (g[idx] - pG) & WebPEncodingConstants.byteMask;
-              final int db = (b[idx] - pB) & WebPEncodingConstants.byteMask;
-
-              cost += dr < WebPEncodingConstants.signedWrapThreshold ? dr : WebPEncodingConstants.channelRange - dr;
-              cost += dg < WebPEncodingConstants.signedWrapThreshold ? dg : WebPEncodingConstants.channelRange - dg;
-              cost += db < WebPEncodingConstants.signedWrapThreshold ? db : WebPEncodingConstants.channelRange - db;
+              final int source = _predictorSource(r, g, b, a, m, idx, x, y, width);
+              cost +=
+                  _residualCost(r[idx] - _predictedValue(r, source, idx, width, 0)) +
+                  _residualCost(g[idx] - _predictedValue(g, source, idx, width, 0)) +
+                  _residualCost(b[idx] - _predictedValue(b, source, idx, width, 0)) +
+                  _residualCost(
+                    a[idx] - _predictedValue(a, source, idx, width, WebPEncodingConstants.maxChannelValue),
+                  );
             }
           }
           if (cost < bestCost) {
@@ -146,84 +103,92 @@ class WebPTransformCodec {
     final Uint8List origG = Uint8List.fromList(g);
     final Uint8List origB = Uint8List.fromList(b);
     final Uint8List origA = Uint8List.fromList(a);
+    final int shift = blockSize.bitLength - 1;
 
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
         final int i = y * width + x;
-        int pR;
-        int pG;
-        int pB;
-        int pA;
-        if (y == 0 && x == 0) {
-          pA = WebPEncodingConstants.maxChannelValue;
-          pR = 0;
-          pG = 0;
-          pB = 0;
-        } else if (y == 0) {
-          final int li = i - 1;
-          pR = origR[li];
-          pG = origG[li];
-          pB = origB[li];
-          pA = origA[li];
-        } else if (x == 0) {
-          final int ti = i - width;
-          pR = origR[ti];
-          pG = origG[ti];
-          pB = origB[ti];
-          pA = origA[ti];
-        } else {
-          final int li = i - 1;
-          final int ti = i - width;
-          final int shift = blockSize.bitLength - 1;
-          final int mode = modes[(y >> shift) * blockW + (x >> shift)];
-          switch (mode) {
-            case WebPEncodingConstants.predictorModeLeft:
-              pR = origR[li];
-              pG = origG[li];
-              pB = origB[li];
-              pA = origA[li];
-            case WebPEncodingConstants.predictorModeTop:
-              pR = origR[ti];
-              pG = origG[ti];
-              pB = origB[ti];
-              pA = origA[ti];
-            case WebPEncodingConstants.predictorModeAverage:
-              pR = (origR[li] + origR[ti]) >> 1;
-              pG = (origG[li] + origG[ti]) >> 1;
-              pB = (origB[li] + origB[ti]) >> 1;
-              pA = (origA[li] + origA[ti]) >> 1;
-            default:
-              final int tli = ti - 1;
-              final int sl =
-                  (origR[li] - origR[tli]).abs() +
-                  (origG[li] - origG[tli]).abs() +
-                  (origB[li] - origB[tli]).abs() +
-                  (origA[li] - origA[tli]).abs();
-              final int st =
-                  (origR[ti] - origR[tli]).abs() +
-                  (origG[ti] - origG[tli]).abs() +
-                  (origB[ti] - origB[tli]).abs() +
-                  (origA[ti] - origA[tli]).abs();
-              if (sl <= st) {
-                pR = origR[ti];
-                pG = origG[ti];
-                pB = origB[ti];
-                pA = origA[ti];
-              } else {
-                pR = origR[li];
-                pG = origG[li];
-                pB = origB[li];
-                pA = origA[li];
-              }
-          }
-        }
-
-        r[i] = (origR[i] - pR) & WebPEncodingConstants.byteMask;
-        g[i] = (origG[i] - pG) & WebPEncodingConstants.byteMask;
-        b[i] = (origB[i] - pB) & WebPEncodingConstants.byteMask;
-        a[i] = (origA[i] - pA) & WebPEncodingConstants.byteMask;
+        final int mode = modes[(y >> shift) * blockW + (x >> shift)];
+        final int source = _predictorSource(origR, origG, origB, origA, mode, i, x, y, width);
+        r[i] = (origR[i] - _predictedValue(origR, source, i, width, 0)) & WebPEncodingConstants.byteMask;
+        g[i] = (origG[i] - _predictedValue(origG, source, i, width, 0)) & WebPEncodingConstants.byteMask;
+        b[i] = (origB[i] - _predictedValue(origB, source, i, width, 0)) & WebPEncodingConstants.byteMask;
+        a[i] =
+            (origA[i] - _predictedValue(origA, source, i, width, WebPEncodingConstants.maxChannelValue)) &
+            WebPEncodingConstants.byteMask;
       }
     }
+  }
+
+  /// Returns which neighbour the VP8L [mode] predictor copies for pixel [i]
+  /// at ([x], [y]) of a [width]-wide image: a pixel index, or
+  /// [WebPEncodingConstants.predictorSourceAverage] when it averages the left
+  /// and top pixels, or [WebPEncodingConstants.predictorSourceOpaqueBlack] for
+  /// the first pixel.
+  ///
+  /// The top row always predicts from the left and the left column from the
+  /// top, as the VP8L spec requires. Select compares all four channels.
+  int _predictorSource(
+    Uint8List r,
+    Uint8List g,
+    Uint8List b,
+    Uint8List a,
+    int mode,
+    int i,
+    int x,
+    int y,
+    int width,
+  ) {
+    final int left = i - 1;
+    final int top = i - width;
+    if (y == 0) {
+      return x == 0 ? WebPEncodingConstants.predictorSourceOpaqueBlack : left;
+    }
+    if (x == 0) {
+      return top;
+    }
+    switch (mode) {
+      case WebPEncodingConstants.predictorModeLeft:
+        return left;
+      case WebPEncodingConstants.predictorModeTop:
+        return top;
+      case WebPEncodingConstants.predictorModeAverage:
+        return WebPEncodingConstants.predictorSourceAverage;
+      default:
+        final int topLeft = top - 1;
+        final int leftDistance =
+            (r[left] - r[topLeft]).abs() +
+            (g[left] - g[topLeft]).abs() +
+            (b[left] - b[topLeft]).abs() +
+            (a[left] - a[topLeft]).abs();
+        final int topDistance =
+            (r[top] - r[topLeft]).abs() +
+            (g[top] - g[topLeft]).abs() +
+            (b[top] - b[topLeft]).abs() +
+            (a[top] - a[topLeft]).abs();
+        return leftDistance <= topDistance ? top : left;
+    }
+  }
+
+  /// Returns [channel]'s predicted value for pixel [i] from a
+  /// [_predictorSource] result; [firstPixelValue] is the opaque-black value
+  /// for this channel (0 for colour, 255 for alpha).
+  int _predictedValue(Uint8List channel, int source, int i, int width, int firstPixelValue) {
+    if (source >= 0) {
+      return channel[source];
+    }
+    if (source == WebPEncodingConstants.predictorSourceAverage) {
+      return (channel[i - 1] + channel[i - width]) >> 1;
+    }
+    return firstPixelValue;
+  }
+
+  /// Returns the magnitude of a wrapped 8-bit residual (its distance from 0).
+  int _residualCost(int difference) {
+    final int residual = difference & WebPEncodingConstants.byteMask;
+    return residual < WebPEncodingConstants.signedWrapThreshold
+        ? residual
+        : WebPEncodingConstants.channelRange - residual;
   }
 
   /// Writes the predictor sub-image (mode grid) into the VP8L bitstream.
@@ -239,20 +204,13 @@ class WebPTransformCodec {
       greenFreq[m]++;
     }
 
-    final List<int> greenCl = _huffmanCodec.buildHuffmanCodeLengths(
-      greenFreq,
-      WebPEncodingConstants.greenAlphabetSize,
-    );
-    final List<int> greenCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(greenCl),
-      WebPEncodingConstants.greenAlphabetSize,
-    );
+    final WebPHuffmanTable green = _huffmanCodec.buildTable(greenFreq, WebPEncodingConstants.greenAlphabetSize);
 
     bw.writeBits(0, 1);
     _huffmanCodec.writeHuffmanCode(
       bw,
       WebPEncodingConstants.greenAlphabetSize,
-      greenCl,
+      green.lengths,
     );
 
     bw
@@ -278,7 +236,7 @@ class WebPTransformCodec {
 
     for (int i = 0; i < n; i++) {
       final int mode = modes[i];
-      bw.writeBits(greenCodes[mode], greenCl[mode]);
+      bw.writeBits(green.codes[mode], green.lengths[mode]);
     }
   }
 }

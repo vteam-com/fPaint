@@ -202,13 +202,12 @@ extension _CanvasGestureHandlerStateEyedropperMethods on _CanvasGestureHandlerSt
       return;
     }
     // Apply the tolerance so the preview (and, for solid, the pointer-up commit)
-    // use it, and update the top Fill Tolerance bar.
+    // use it, and update the top Fill Tolerance bar. The setter re-previews an
+    // open gradient session itself; the solid preview follows the drag anchor.
     appProvider.tolerance = tolerance;
     appProvider.showFillTolerancePreview(tolerance);
     if (appProvider.fillModel.mode == FillMode.solid) {
       appProvider.updateSolidFillPreview(_toleranceDragAnchorCanvas!, sampleAllLayers: _toleranceDragSampleAllLayers);
-    } else {
-      appProvider.updateGradientPreview();
     }
   }
 

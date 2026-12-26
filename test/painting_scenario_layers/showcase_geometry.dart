@@ -20,8 +20,10 @@ const double _sceneHeight = 768;
 /// How far shapes overhang the canvas edge so no edge pixel is left unpainted.
 const double _edgeBleed = 12;
 
-/// Sun position (sits low in the notch between the two main peaks).
-const Offset _sunCenter = Offset(612, 372);
+/// Sun position (sits low in the notch between the two main peaks). Kept
+/// clear of the canvas midlines, which the symmetry guide's centre snaps to,
+/// so the guide can be dragged exactly onto it for the rays.
+const Offset _sunCenter = Offset(612, 364);
 
 /// Seeds of the deterministic generators (one per element family).
 const int _starSeed = 7;

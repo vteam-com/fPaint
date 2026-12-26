@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'Darkens the destination by increasing contrast based on the source color.'**
   String get blendModeColorBurnDescription;
 
+  /// No description provided for @blendModeColorBurnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Burn'**
+  String get blendModeColorBurnLabel;
+
   /// No description provided for @blendModeColorDescription.
   ///
   /// In en, this message translates to:
@@ -137,11 +143,53 @@ abstract class AppLocalizations {
   /// **'Brightens the destination by reducing contrast based on the source color.'**
   String get blendModeColorDodgeDescription;
 
+  /// No description provided for @blendModeColorDodgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Dodge'**
+  String get blendModeColorDodgeLabel;
+
+  /// REVIEWED
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get blendModeColorLabel;
+
   /// No description provided for @blendModeDarkenDescription.
   ///
   /// In en, this message translates to:
   /// **'Keeps the darker color of the source and destination pixels.'**
   String get blendModeDarkenDescription;
+
+  /// No description provided for @blendModeDarkenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Darken'**
+  String get blendModeDarkenLabel;
+
+  /// No description provided for @blendModeDifferenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtracts the darker of the source and destination colors from the lighter one.'**
+  String get blendModeDifferenceDescription;
+
+  /// No description provided for @blendModeDifferenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get blendModeDifferenceLabel;
+
+  /// No description provided for @blendModeExclusionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Like Difference, but with lower contrast.'**
+  String get blendModeExclusionDescription;
+
+  /// REVIEWED
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusion'**
+  String get blendModeExclusionLabel;
 
   /// No description provided for @blendModeHardLightDescription.
   ///
@@ -149,11 +197,23 @@ abstract class AppLocalizations {
   /// **'Applies multiply or screen based on the source color\'s intensity, creating a strong contrast.'**
   String get blendModeHardLightDescription;
 
+  /// No description provided for @blendModeHardLightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard Light'**
+  String get blendModeHardLightLabel;
+
   /// No description provided for @blendModeHueDescription.
   ///
   /// In en, this message translates to:
   /// **'Uses the source\'s hue and the destination\'s saturation and luminance.'**
   String get blendModeHueDescription;
+
+  /// No description provided for @blendModeHueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get blendModeHueLabel;
 
   /// No description provided for @blendModeLightenDescription.
   ///
@@ -161,11 +221,23 @@ abstract class AppLocalizations {
   /// **'Keeps the lighter color of the source and destination pixels.'**
   String get blendModeLightenDescription;
 
+  /// No description provided for @blendModeLightenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighten'**
+  String get blendModeLightenLabel;
+
   /// No description provided for @blendModeLinearDodgeDescription.
   ///
   /// In en, this message translates to:
   /// **'Adds the source and destination colors, clamping at white.'**
   String get blendModeLinearDodgeDescription;
+
+  /// No description provided for @blendModeLinearDodgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear Dodge (Add)'**
+  String get blendModeLinearDodgeLabel;
 
   /// No description provided for @blendModeLuminosityDescription.
   ///
@@ -173,11 +245,23 @@ abstract class AppLocalizations {
   /// **'Uses the source\'s luminance and the destination\'s hue and saturation.'**
   String get blendModeLuminosityDescription;
 
+  /// No description provided for @blendModeLuminosityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Luminosity'**
+  String get blendModeLuminosityLabel;
+
   /// No description provided for @blendModeMultiplyDescription.
   ///
   /// In en, this message translates to:
   /// **'Multiplies the source and destination colors, resulting in a darker output.'**
   String get blendModeMultiplyDescription;
+
+  /// No description provided for @blendModeMultiplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply'**
+  String get blendModeMultiplyLabel;
 
   /// No description provided for @blendModeNormalDescription.
   ///
@@ -197,11 +281,23 @@ abstract class AppLocalizations {
   /// **'Combines multiply and screen modes: darkens dark areas, and lightens light areas.'**
   String get blendModeOverlayDescription;
 
+  /// No description provided for @blendModeOverlayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay'**
+  String get blendModeOverlayLabel;
+
   /// No description provided for @blendModeSaturationDescription.
   ///
   /// In en, this message translates to:
   /// **'Uses the source\'s saturation and the destination\'s hue and luminance.'**
   String get blendModeSaturationDescription;
+
+  /// REVIEWED
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get blendModeSaturationLabel;
 
   /// No description provided for @blendModeScreenDescription.
   ///
@@ -209,11 +305,23 @@ abstract class AppLocalizations {
   /// **'Multiplies the inverses of the source and destination colors, resulting in a lighter output.'**
   String get blendModeScreenDescription;
 
+  /// No description provided for @blendModeScreenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen'**
+  String get blendModeScreenLabel;
+
   /// No description provided for @blendModeSoftLightDescription.
   ///
   /// In en, this message translates to:
   /// **'Softens the contrast by darkening or lightening the destination depending on the source.'**
   String get blendModeSoftLightDescription;
+
+  /// No description provided for @blendModeSoftLightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Light'**
+  String get blendModeSoftLightLabel;
 
   /// No description provided for @browseFiles.
   ///
@@ -256,6 +364,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brush Size'**
   String get brushSize;
+
+  /// No description provided for @brushSizeSliderEdgeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get brushSizeSliderEdgeLeft;
+
+  /// No description provided for @brushSizeSliderEdgeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get brushSizeSliderEdgeRight;
+
+  /// No description provided for @brushSizeSliderEdgeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the canvas while the side panel is collapsed or closed. Put it under your free hand.'**
+  String get brushSizeSliderEdgeSubtitle;
+
+  /// No description provided for @brushSizeSliderEdgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size slider'**
+  String get brushSizeSliderEdgeTitle;
 
   /// No description provided for @brushStyle.
   ///
@@ -388,6 +520,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content Alignment'**
   String get contentAlignment;
+
+  /// No description provided for @controlSizeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get controlSizeAutomatic;
+
+  /// No description provided for @controlSizeCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get controlSizeCompact;
+
+  /// No description provided for @controlSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get controlSizeLarge;
+
+  /// No description provided for @controlSizeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic follows your input: compact for a mouse or trackpad, larger for touch and pen.'**
+  String get controlSizeSubtitle;
+
+  /// No description provided for @controlSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control size'**
+  String get controlSizeTitle;
 
   /// No description provided for @copied.
   ///
@@ -869,12 +1031,6 @@ abstract class AppLocalizations {
   /// **'Invalid image size: Dimensions must be numbers.'**
   String get invalidImageSizeDimensionsMustBeNumbers;
 
-  /// No description provided for @invalidSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid size'**
-  String get invalidSize;
-
   /// No description provided for @keepSaveBackupsSubtitle.
   ///
   /// In en, this message translates to:
@@ -1121,6 +1277,12 @@ abstract class AppLocalizations {
   /// **'Pencil Size'**
   String get pencilSize;
 
+  /// No description provided for @penOnlyDrawingAutoEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen detected: only the pen draws now, and touch moves the view.'**
+  String get penOnlyDrawingAutoEnabled;
+
   /// No description provided for @penOnlyDrawingSubtitle.
   ///
   /// In en, this message translates to:
@@ -1204,6 +1366,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rotate Canvas 90° CW'**
   String get rotateCanvasTooltip;
+
+  /// No description provided for @ruler.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler'**
+  String get ruler;
+
+  /// No description provided for @rulerAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler angle'**
+  String get rulerAngle;
+
+  /// No description provided for @rulerCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the ruler'**
+  String get rulerCenter;
+
+  /// No description provided for @rulerMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the ruler. Double-tap to make it horizontal, then vertical.'**
+  String get rulerMoveHint;
+
+  /// No description provided for @rulerTurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to swing the ruler around its other end'**
+  String get rulerTurnHint;
 
   /// No description provided for @runOnMostBrowsers.
   ///
@@ -1312,6 +1504,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stabilizer'**
   String get strokeStabilizer;
+
+  /// No description provided for @symmetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetry'**
+  String get symmetry;
+
+  /// No description provided for @symmetryBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror in four quadrants'**
+  String get symmetryBoth;
+
+  /// No description provided for @symmetryHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror top and bottom'**
+  String get symmetryHorizontal;
+
+  /// No description provided for @symmetryMirrorSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror each segment'**
+  String get symmetryMirrorSegments;
+
+  /// No description provided for @symmetryMoveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the symmetry center. Double-tap to recenter it.'**
+  String get symmetryMoveCenter;
+
+  /// No description provided for @symmetryRadial.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat around the center'**
+  String get symmetryRadial;
+
+  /// No description provided for @symmetryResetAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the axis'**
+  String get symmetryResetAxis;
+
+  /// No description provided for @symmetryRotateAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to rotate the symmetry axis'**
+  String get symmetryRotateAxis;
+
+  /// No description provided for @symmetrySegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments'**
+  String get symmetrySegments;
+
+  /// No description provided for @symmetryVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror left and right'**
+  String get symmetryVertical;
 
   /// No description provided for @textAlignCenter.
   ///
@@ -1540,6 +1792,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translate'**
   String get translate;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 
   /// No description provided for @unsavedChanges.
   ///

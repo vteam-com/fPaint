@@ -50,6 +50,9 @@ class ImagePlacementModel extends VisibleModel {
     ImagePlacementCommitMode commitMode = ImagePlacementCommitMode.newLayer,
     ImagePlacementLayerRestoreState? layerRestoreState,
   }) {
+    if (!identical(image, imageToPlace)) {
+      image?.dispose();
+    }
     image = imageToPlace;
     position = initialPosition;
     scale = 1.0;
@@ -59,9 +62,12 @@ class ImagePlacementModel extends VisibleModel {
     isVisible = true;
   }
 
+  /// Ends the placement and frees [image], which the placement owns (a paste,
+  /// a selection duplicate): a commit bakes its own image from it.
   @override
   void clear() {
     super.clear();
+    image?.dispose();
     image = null;
     position = Offset.zero;
     scale = 1.0;

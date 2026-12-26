@@ -83,21 +83,9 @@ bool _applySmudgeStep({
         continue;
       }
 
-      final int destinationSnapshotIndex = _pixelIndex(
-        width: snapshotWidth,
-        x: x - snapshotLeft,
-        y: y - snapshotTop,
-      );
-      final int sourceSnapshotIndex = _pixelIndex(
-        width: snapshotWidth,
-        x: sourceX - snapshotLeft,
-        y: sourceY - snapshotTop,
-      );
-      final int destinationIndex = _pixelIndex(
-        width: imageWidth,
-        x: x,
-        y: y,
-      );
+      final int destinationSnapshotIndex = AppMath.rgbaOffset(x - snapshotLeft, y - snapshotTop, snapshotWidth);
+      final int sourceSnapshotIndex = AppMath.rgbaOffset(sourceX - snapshotLeft, sourceY - snapshotTop, snapshotWidth);
+      final int destinationIndex = AppMath.rgbaOffset(x, y, imageWidth);
 
       final int srcAlpha = snapshot[sourceSnapshotIndex + AppMath.rgbChannelAlpha];
       final int destAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
@@ -358,9 +346,9 @@ bool _applyPressStep({
         continue;
       }
 
-      final int destinationSnapshotIndex = _pixelIndex(width: rectWidth, x: x - left, y: y - top);
-      final int sourceSnapshotIndex = _pixelIndex(width: rectWidth, x: sourceX - left, y: sourceY - top);
-      final int destinationIndex = _pixelIndex(width: imageWidth, x: x, y: y);
+      final int destinationSnapshotIndex = AppMath.rgbaOffset(x - left, y - top, rectWidth);
+      final int sourceSnapshotIndex = AppMath.rgbaOffset(sourceX - left, sourceY - top, rectWidth);
+      final int destinationIndex = AppMath.rgbaOffset(x, y, imageWidth);
 
       final int srcAlpha = snapshot[sourceSnapshotIndex + AppMath.rgbChannelAlpha];
       final int destAlpha = snapshot[destinationSnapshotIndex + AppMath.rgbChannelAlpha];
@@ -475,7 +463,7 @@ bool _applyBlurStep({
         for (int kx = -kernelHalf; kx <= kernelHalf; kx++) {
           final int sx = _clampPixel(x + kx - left, rectWidth);
           final int sy = _clampPixel(y + ky - top, rectHeight);
-          final int si = _pixelIndex(width: rectWidth, x: sx, y: sy);
+          final int si = AppMath.rgbaOffset(sx, sy, rectWidth);
           final int sampleAlpha = snapshot[si + AppMath.rgbChannelAlpha];
           weightedR += snapshot[si + AppMath.rgbChannelRed] * sampleAlpha;
           weightedG += snapshot[si + AppMath.rgbChannelGreen] * sampleAlpha;
@@ -492,8 +480,8 @@ bool _applyBlurStep({
       final int avgG = sumA > AppMath.zero ? weightedG ~/ sumA : AppMath.zero;
       final int avgB = sumA > AppMath.zero ? weightedB ~/ sumA : AppMath.zero;
 
-      final int di = _pixelIndex(width: imageWidth, x: x, y: y);
-      final int snapshotI = _pixelIndex(width: rectWidth, x: x - left, y: y - top);
+      final int di = AppMath.rgbaOffset(x, y, imageWidth);
+      final int snapshotI = AppMath.rgbaOffset(x - left, y - top, rectWidth);
 
       // Blend the original pixel toward the neighbourhood average in
       // premultiplied space, so a transparent original's undefined RGB (e.g. the
@@ -554,19 +542,10 @@ bool _isMaskVisible(
   if (clipMask == null) {
     return true;
   }
-  return clipMask[_pixelIndex(width: imageWidth, x: x, y: y) + AppMath.rgbChannelAlpha] > AppMath.zero;
+  return clipMask[AppMath.rgbaOffset(x, y, imageWidth) + AppMath.rgbChannelAlpha] > AppMath.zero;
 }
 
 /// Clamps [value] into the valid pixel range for an image extent.
 int _clampPixel(int value, int extent) {
   return value.clamp(AppMath.zero, extent - AppMath.one);
-}
-
-/// Computes the byte offset for an RGBA pixel in a row-major image buffer.
-int _pixelIndex({
-  required int width,
-  required int x,
-  required int y,
-}) {
-  return ((y * width) + x) * AppMath.bytesPerPixel;
 }

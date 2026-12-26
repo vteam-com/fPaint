@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/export_file_name.dart';
-import 'package:fpaint/files/file_heic.dart' if (dart.library.html) 'package:fpaint/files/file_heic_web.dart';
+import 'package:fpaint/files/file_heic.dart' if (dart.library.js_interop) 'package:fpaint/files/file_heic_web.dart';
 import 'package:fpaint/files/file_ora.dart';
 import 'package:fpaint/files/file_psd.dart';
 import 'package:fpaint/files/file_tiff.dart';

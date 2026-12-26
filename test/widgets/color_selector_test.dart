@@ -2,7 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/keys.dart';
-import 'package:fpaint/helpers/color_helper.dart' hide hsvToColor;
+import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
@@ -219,15 +219,15 @@ void main() {
       expect(painter1.shouldRepaint(painter3), isTrue); // Different hue
     });
 
-    testWidgets('AlphaGradientPainter shouldRepaint based on hue or brightness', (WidgetTester tester) async {
-      final AlphaGradientPainter painter1 = AlphaGradientPainter(hue: 0, brightness: 0.5);
-      final AlphaGradientPainter painter2 = AlphaGradientPainter(hue: 0, brightness: 0.5); // Same as painter1
-      final AlphaGradientPainter painter3 = AlphaGradientPainter(hue: 120, brightness: 0.5); // Different hue
-      final AlphaGradientPainter painter4 = AlphaGradientPainter(hue: 0, brightness: 0.8); // Different brightness
+    testWidgets('AlphaGradientPainter spans its color from transparent to opaque', (WidgetTester tester) async {
+      final AlphaGradientPainter painter1 = AlphaGradientPainter(color: hslToColor(0, 0.5));
+      final AlphaGradientPainter painter2 = AlphaGradientPainter(color: hslToColor(0, 0.5, alpha: 0.3));
+      final AlphaGradientPainter painter3 = AlphaGradientPainter(color: hslToColor(120, 0.5));
 
-      expect(painter1.shouldRepaint(painter2), isFalse); // Same properties
-      expect(painter1.shouldRepaint(painter3), isTrue); // Different hue
-      expect(painter1.shouldRepaint(painter4), isTrue); // Different brightness
+      expect(painter1.colors.first.a, 0);
+      expect(painter2.colors.last.a, 1); // The color's own alpha never caps the strip.
+      expect(painter1.shouldRepaint(painter2), isFalse); // Same color, alpha ignored
+      expect(painter1.shouldRepaint(painter3), isTrue); // Different color
     });
   });
 
@@ -315,14 +315,10 @@ void main() {
 
         final AppSlider hueSliderInDialog = tester.widget(sliderInDialogFinder.at(0));
 
-        // Simulate changing hue to 120.0 (Greenish) while preserving lightness/alpha from input color.
+        // Simulate changing hue to 120.0 (Greenish) while preserving
+        // saturation, lightness and alpha from the input color.
         final HSLColor initialHsl = HSLColor.fromColor(Colors.red);
-        final Color expectedSelectedColor = HSLColor.fromAHSL(
-          Colors.red.a,
-          120.0,
-          1.0,
-          initialHsl.lightness,
-        ).toColor();
+        final Color expectedSelectedColor = initialHsl.withHue(120.0).toColor();
 
         hueSliderInDialog.onChanged!(120.0);
         await tester.pumpAndSettle();
@@ -337,18 +333,42 @@ void main() {
     );
   });
 
-  group('hsvToColor Utility (local to color_selector.dart)', () {
-    test('hsvToColor converts correctly', () {
-      // Red: H=0, S=1, V=1 (L=0.5 in HSL if S=1) -> Alpha=1
-      expect(hsvToColor(0, 0.5, 1.0), const Color.fromARGB(255, 255, 0, 0));
-      // Green: H=120, S=1, V=1 (L=0.5) -> Alpha=1
-      expect(hsvToColor(120, 0.5, 1.0), const Color.fromARGB(255, 0, 255, 0));
-      // Blue: H=240, S=1, V=1 (L=0.5) -> Alpha=1
-      expect(hsvToColor(240, 0.5, 1.0), const Color.fromARGB(255, 0, 0, 255));
-      // If we want grey, brightness (Lightness) should be 0.5, and Hue doesn't matter if Saturation was 0.
-      // But the function uses Saturation = 1.0.
-      // Let's test a known grey: H=0, S=0, L=0.5
-      expect(const HSLColor.fromAHSL(1.0, 0, 0.0, 0.5).toColor(), const Color.fromARGB(255, 128, 128, 128));
+  group('ColorSelector saturation', () {
+    Future<List<Color>> pumpSelector(WidgetTester tester, Color color) async {
+      final List<Color> reported = <Color>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ColorSelector(color: color, onColorChanged: reported.add),
+          ),
+        ),
+      );
+      return reported;
+    }
+
+    testWidgets('alpha and brightness edits keep a muted color muted', (WidgetTester tester) async {
+      const Color dustyBlue = Color(0xFF6A7B8C);
+      final double saturation = HSLColor.fromColor(dustyBlue).saturation;
+      final List<Color> reported = await pumpSelector(tester, dustyBlue);
+      final Finder sliders = find.byType(AppSlider);
+
+      tester.widget<AppSlider>(sliders.at(2)).onChanged!(0.5);
+      tester.widget<AppSlider>(sliders.at(1)).onChanged!(0.4);
+      await tester.pump();
+
+      for (final Color color in reported) {
+        expect(HSLColor.fromColor(color).saturation, closeTo(saturation, 0.02));
+      }
+    });
+
+    testWidgets('a hue pick on grey moves to the pure hue', (WidgetTester tester) async {
+      final List<Color> reported = await pumpSelector(tester, const Color(0xFF808080));
+
+      tester.widget<AppSlider>(find.byType(AppSlider).at(0)).onChanged!(120);
+      await tester.pump();
+
+      expect(HSLColor.fromColor(reported.last).saturation, closeTo(1, 0.01));
+      expect(HSLColor.fromColor(reported.last).hue, closeTo(120, 0.5));
     });
   });
 }

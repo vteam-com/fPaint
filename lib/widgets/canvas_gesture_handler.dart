@@ -10,6 +10,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/drawing_assist_settings.dart';
 import 'package:fpaint/helpers/freehand_assist_session.dart';
 import 'package:fpaint/helpers/multi_finger_tap_detector.dart';
+import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/quick_menu_geometry.dart';
 import 'package:fpaint/helpers/quick_shape.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
@@ -21,6 +22,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -28,7 +30,6 @@ import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/gesture_feedback_controller.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/gesture_feedback_banner.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
@@ -123,6 +124,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   /// Fades out the live angle readout once twisting stops.
   Timer? _rotationHudTimer;
 
+  /// The ruler edge the active stroke follows, or null while it is drawn
+  /// freely. Captured when the stroke starts and dropped when it ends.
+  RulerStrokeLock? _rulerLock;
+
   /// Where the current right-button press went down; null once it has moved
   /// far enough to be a pan rather than a click.
   Offset? _secondaryPressPosition;
@@ -198,7 +203,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
       },
       child: Listener(
         onPointerSignal: (PointerSignalEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (event is PointerScrollEvent) {
             if (appProvider.isBrushSizeDragModifierPressed) {
               // Ctrl+Alt (or Cmd+Opt on macOS) + mouse wheel resizes the brush
@@ -225,7 +229,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerHover: (PointerHoverEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (_activePointerId != -1 || !_supportsHoverPreview(event.kind)) {
             return;
           }
@@ -253,12 +256,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerPanZoomStart: (PointerPanZoomStartEvent _) {
-          shellProvider.interactionInputModality = InteractionInputModality.mouse;
           _lastTrackpadRotation = 0;
           _resetGestureTwist();
         },
         onPointerPanZoomUpdate: (PointerPanZoomUpdateEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           // Trackpad rotation arrives as an absolute angle for the gesture, so
           // it is differenced into a per-update delta.
           final double rotationDelta = event.rotation - _lastTrackpadRotation;
@@ -296,7 +297,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           _resetGestureTwist();
         },
         onPointerDown: (PointerDownEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (event.kind == PointerDeviceKind.touch) {
             // A centered brush-size preview may still be visible from a recent
             // size adjustment. Clear it as soon as touch navigation begins so
@@ -347,7 +347,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerMove: (PointerMoveEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (_trackQuickMenuPointer(appProvider, event)) {
             return;
           }

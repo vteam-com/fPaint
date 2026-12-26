@@ -30,16 +30,31 @@ repository: https://github.com/vteam-com/fPaint
 homepage: https://github.com/vteam-com/fPaint
 issue_tracker: https://github.com/vteam-com/fPaint/issues
 
-version: 2.3.3+8
+version: 2.4.1+13
+
+# Every platform the standalone app ships on. Declared because pub.dev's own
+# detection drops iOS over desktop_drop's dbus import (see below). Claiming
+# Web also makes pub.dev check WebAssembly compatibility, which
+# test/wasm_compatibility_test.dart guards.
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
   flutter: ">=3.50.0"
 
 dependencies:
-  archive: ^4.8.0 # Required by the gen-l10n output (lib/l10n/app_localizations.dart imports
-  # both since Flutter 3.50). App code stays Material-free; see
-  # lib/widgets/material_free.dart.
+  archive: ^4.8.0 # ORA (zip) files, and CRC-32 for the parallel PNG encoder.
+  # Native builds only (lib/widgets/file_drop_target.dart). 0.9 adds iOS drag
+  # and drop and drops the dbus import that pub.dev flags for iOS, but needs
+  # cross_file ^0.4, which file_picker (cross_file ^0.3) does not allow yet.
+  # Its 0.9 API also replaces onDragDone with onDrop
+  # (lib/widgets/file_drop_target_io.dart).
   desktop_drop: ^0.8.4
   file_picker: ^13.6.3
   flutter:
@@ -52,7 +67,9 @@ dependencies:
   imclipboard: ^0.3.3
   intl: ^0.20.3
   logging: ^1.3.0
-  # Also required by the gen-l10n output; see cupertino_ui above.
+  # Required by the gen-l10n output (lib/l10n/app_localizations.dart imports it
+  # since Flutter 3.50). App code stays Material-free; see
+  # lib/widgets/material_free.dart.
   material_ui: ^1.14.0
   multi_split_view: ^3.6.2
   path: ^1.9.1

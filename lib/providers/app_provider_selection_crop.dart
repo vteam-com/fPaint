@@ -36,13 +36,7 @@ extension AppProviderSelectionCrop on AppProvider {
       // Capture the undo snapshot before rendering so the layer state is untouched.
       final LayerCropState state = LayerCropState(
         layerState: layer.captureSnapshot(),
-        croppedImage: await _cropLayerToSelection(
-          layer,
-          cropPath: cropPath,
-          bounds: bounds,
-          width: originalWidth,
-          height: originalHeight,
-        ),
+        croppedImage: await this._clipLayerToSelection(layer, selectionPath: cropPath, bounds: bounds),
       );
       cropStates[layer] = state;
 
@@ -54,12 +48,7 @@ extension AppProviderSelectionCrop on AppProvider {
 
     final Rect effectiveBounds = finalContentBounds == null
         ? Rect.fromLTWH(0, 0, bounds.width, bounds.height)
-        : Rect.fromLTRB(
-            finalContentBounds.left.floorToDouble(),
-            finalContentBounds.top.floorToDouble(),
-            finalContentBounds.right.ceilToDouble(),
-            finalContentBounds.bottom.ceilToDouble(),
-          );
+        : roundOutToPixels(finalContentBounds);
 
     if (effectiveBounds.width <= 0 || effectiveBounds.height <= 0) {
       return;
@@ -88,7 +77,7 @@ extension AppProviderSelectionCrop on AppProvider {
     // record leaves history (the reachability check prevents any
     // use-after-free) — the same protocol merge and the pixel brush use.
     undoProvider.executeAction(
-      name: 'Crop',
+      name: UndoRecordNames.crop,
       retainedImages: replacement.retainedImages,
       forward: () {
         replacement.apply(layers);
@@ -125,23 +114,5 @@ extension AppProviderSelectionCrop on AppProvider {
         );
       },
     );
-  }
-
-  /// Clips [layer] to [cropPath] and returns the result cropped to [bounds].
-  Future<ui.Image> _cropLayerToSelection(
-    LayerProvider layer, {
-    required ui.Path cropPath,
-    required Rect bounds,
-    required int width,
-    required int height,
-  }) async {
-    final ui.Image layerImage = layer.renderImageWH(width, height);
-    try {
-      return await clipImageToPath(layerImage, cropPath, bounds);
-    } finally {
-      // The clipped result is fully rasterized once awaited, so the
-      // full-canvas source raster is no longer needed.
-      layerImage.dispose();
-    }
   }
 }

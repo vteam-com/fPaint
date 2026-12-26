@@ -8,6 +8,24 @@ part of 'layer_provider.dart';
 /// hand-roll their own field lists (the copies drift — a cancel path once
 /// restored stacks but not blend mode/opacity).
 extension LayerSnapshot on LayerProvider {
+  /// A cheap fingerprint of everything that affects this layer's rendered
+  /// pixels: its identity, content (both stacks and the newest action) and
+  /// compositing (visibility, opacity, blend mode, background fill).
+  ///
+  /// It deliberately ignores render caches, so it stays stable across
+  /// `clearCache`. The single source for source-cache invalidation (wand
+  /// sampling, smudge/blur source): a field added here covers every cache.
+  int get contentSignature => Object.hash(
+    this,
+    actionStack.length,
+    redoStack.length,
+    lastUserAction,
+    isVisible,
+    opacity,
+    blendMode,
+    backgroundColor,
+  );
+
   /// Captures every field [restoreFromSnapshot] puts back.
   LayerStateSnapshot captureSnapshot() {
     return LayerStateSnapshot(

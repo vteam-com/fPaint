@@ -10,6 +10,7 @@ class StrokeAction extends UserActionDrawing {
     required this.brush,
     this.fillColor,
     this.pressures,
+    this.symmetry,
     super.clipPath,
   });
 
@@ -27,6 +28,19 @@ class StrokeAction extends UserActionDrawing {
   /// gesture is in flight.
   final List<double>? pressures;
 
+  /// The mirrored or rotated copies the stroke is drawn with (symmetry
+  /// painting), or null when it is drawn once.
+  ///
+  /// Mutable like [positions]: whole-layer geometry edits that move the points
+  /// in place re-map it through [mapSymmetry] so the copies move with them.
+  StrokeSymmetry? symmetry;
+
+  /// Keeps the copies on the canvas after the stroke's points were moved by
+  /// [transform].
+  void mapSymmetry(Matrix4 transform) {
+    symmetry = symmetry?.conjugatedBy(transform);
+  }
+
   @override
   StrokeAction copyWith({
     List<ui.Offset>? positions,
@@ -43,6 +57,7 @@ class StrokeAction extends UserActionDrawing {
       brush: brush,
       fillColor: fillColor,
       pressures: pressures,
+      symmetry: symmetry,
       clipPath: clipPath ?? this.clipPath,
     );
   }

@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -30,10 +29,15 @@ const String _errorNoDecodedPsdLayers = 'No layers could be decoded from PSD fil
 Future<void> readPsdFileFromBytes(
   LayersProvider layers,
   Uint8List bytes,
-) async {
+) {
   // PSD stores layers bottom-first, the order applyDecodedDocument stacks
   // them in, so the PSD z-order is preserved. PSD has no selected-layer marker.
-  await applyDecodedDocument(layers, _decodePsdDocument(bytes));
+  // Every failure surfaces as a PsdFileException, like the other readers.
+  return wrapFileOperation<PsdFileException, void>(
+    message: _errorInvalidPsdData,
+    exceptionBuilder: PsdFileException.new,
+    operation: () => applyDecodedDocument(layers, _decodePsdDocument(bytes)),
+  );
 }
 
 /// Runs the PSD decoder, turning malformed input into a null result.
@@ -179,18 +183,14 @@ DecodedRasterLayer _decodeMergedPsd(img.PsdImage psd) {
 
   return DecodedRasterLayer(
     pixels: PackageImagePixels(merged),
-    name: PsdConstants.mergedLayerName,
-    offset: Offset.zero,
-    opacity: 1,
-    blendMode: ui.BlendMode.srcOver,
-    visible: true,
+    name: AppDefaults.backgroundLayerName,
   );
 }
 
 /// Returns a usable layer name, falling back when the PSD stores none.
 String _resolveLayerName(String? name) {
   final String trimmed = name?.trim() ?? '';
-  return trimmed.isEmpty ? PsdConstants.unnamedLayerName : trimmed;
+  return trimmed.isEmpty ? AppDefaults.layerName : trimmed;
 }
 
 /// Returns the embedded PSD composite as PNG bytes, for previews/thumbnails.

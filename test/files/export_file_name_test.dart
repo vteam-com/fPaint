@@ -51,6 +51,12 @@ void main() {
       expect(fileExtensionOf('trailing.'), isEmpty);
       expect(fileExtensionOf('/tmp/some.dir/photo'), isEmpty);
     });
+
+    test('treats a dotfile name as having no extension, like the path package', () {
+      expect(fileExtensionOf('/tmp/.tif'), isEmpty);
+      expect(normalizeTiffExportFileName('/tmp/.tif'), '/tmp/.tif.tif');
+      expect(fileNameOf('/tmp/.tif'), '.tif');
+    });
   });
 
   group('fileNameOf', () {

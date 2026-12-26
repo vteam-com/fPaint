@@ -81,10 +81,12 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     return _canStartDrawingOnSelectedLayer(appProvider);
   }
 
-  /// Releases the active pointer and forgets the gesture it started.
+  /// Releases the active pointer and forgets the gesture it started, and the
+  /// ruler edge that gesture followed.
   void _releaseActivePointer() {
     _activePointerId = -1;
     _activeGesture = null;
+    _rulerLock = null;
   }
 
   void _clearSelectionTapTracking() {
@@ -304,7 +306,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     }
 
     if ((event.buttons & kPrimaryButton) != 0 && _activePointerId == event.pointer) {
-      _activeGesture?.move(this, appProvider, event, adjustedPosition);
+      _activeGesture?.move(this, appProvider, event, _followRuler(adjustedPosition));
     }
   }
 
@@ -381,6 +383,10 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   }
 
   /// Makes [gesture] the active pointer's gesture and starts it.
+  ///
+  /// A stroke that starts beside the ruler locks onto its nearer edge here,
+  /// and every later point of the stroke is projected onto that edge
+  /// ([_followRuler]) until the pointer is released.
   FutureOr<void> _startGesture(
     _ToolGesture gesture,
     AppProvider appProvider,
@@ -389,8 +395,13 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   ) {
     _activePointerId = event.pointer;
     _activeGesture = gesture;
-    return gesture.start(this, appProvider, event, adjustedPosition);
+    _rulerLock = gesture.followsRuler ? appProvider.rulerStrokeLockAt(adjustedPosition) : null;
+    return gesture.start(this, appProvider, event, _followRuler(adjustedPosition));
   }
+
+  /// [canvasPosition] moved onto the ruler edge the active stroke follows, or
+  /// unchanged when the stroke is drawn freely.
+  ui.Offset _followRuler(ui.Offset canvasPosition) => _rulerLock?.project(canvasPosition) ?? canvasPosition;
 
   /// Begins a selection at [adjustedPosition], applying modifier math and
   /// closing an in-progress straight-line selection on a double tap.
@@ -492,25 +503,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   }
 
   /// Returns whether the current keyboard state requests sampling from all visible layers.
-  bool _isSampleAllLayersModifierPressed() {
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    return keyboard.isControlPressed || keyboard.isMetaPressed;
-  }
-
-  /// Updates the shell interaction modality based on the current pointer kind.
-  void _registerInputModality(ShellProvider shellProvider, PointerDeviceKind kind) {
-    switch (kind) {
-      case PointerDeviceKind.touch:
-        shellProvider.interactionInputModality = InteractionInputModality.touch;
-      case PointerDeviceKind.stylus:
-      case PointerDeviceKind.invertedStylus:
-        shellProvider.interactionInputModality = InteractionInputModality.pen;
-      case PointerDeviceKind.mouse:
-      case PointerDeviceKind.trackpad:
-      case PointerDeviceKind.unknown:
-        shellProvider.interactionInputModality = InteractionInputModality.mouse;
-    }
-  }
+  bool _isSampleAllLayersModifierPressed() => CanvasModifierChords.current().sampleAllLayers;
 
   /// Restores [selectorModel.math] to the value captured before a
   /// modifier-key override, then clears the saved value.
@@ -557,11 +550,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     // is this?" and "what color is this?".
     final Color? color = pick.color;
     if (color != null) {
-      if (appProvider.selectedTool == ToolKind.fill) {
-        appProvider.fillColor = color;
-      } else {
-        appProvider.brushColor = color;
-      }
+      appProvider.applyColorToActiveSlot(color);
     }
     appProvider.update();
   }
@@ -575,28 +564,25 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     showAppBottomSheet<void>(
       context: context,
       barrierColor: AppColors.transparent,
+      // [showAppBottomSheet] re-provides the editor's controller scopes around
+      // the sheet, so a color picker opened from the text editor still
+      // resolves [LayersProvider.of].
       builder: (BuildContext _) {
-        // The sheet is pushed onto the overlay, above the editor's provider
-        // scope; re-provide the layer model so a color picker opened from the
-        // text editor can still resolve [LayersProvider.of].
-        return InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: TextEditorDialog(
-            title: l10n.addText,
-            submitLabel: l10n.addText,
-            position: position,
-            initialText: '',
-            initialStyle: appProvider.textToolState.copy(),
-            onSubmitted: (TextObject textObject) {
-              appProvider.adoptTextToolStateFromObject(textObject);
-              appProvider.recordExecuteDrawingActionToSelectedLayer(
-                action: TextAction(
-                  positions: <ui.Offset>[position],
-                  textObject: textObject,
-                ),
-              );
-            },
-          ),
+        return TextEditorDialog(
+          title: l10n.addText,
+          submitLabel: l10n.addText,
+          position: position,
+          initialText: '',
+          initialStyle: appProvider.textToolState.copy(),
+          onSubmitted: (TextObject textObject) {
+            appProvider.adoptTextToolStateFromObject(textObject);
+            appProvider.recordExecuteDrawingActionToSelectedLayer(
+              action: TextAction(
+                positions: <ui.Offset>[position],
+                textObject: textObject,
+              ),
+            );
+          },
         );
       },
     );
@@ -622,6 +608,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
         brush: appProvider.currentBrush,
         fillColor: appProvider.fillColor,
         pressures: pressures,
+        symmetry: appProvider.activeStrokeSymmetry,
       ),
     );
   }
@@ -657,6 +644,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
         ],
         action: ActionType.eraser,
         brush: appProvider.currentBrush,
+        symmetry: appProvider.activeStrokeSymmetry,
         clipPath: appProvider.selectorModel.activeClipPath,
       ),
     );
@@ -715,9 +703,13 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
       return;
     }
 
+    // A stroke on the ruler shows its brush ring on the edge it follows, where
+    // the paint lands, rather than under the pointer.
     appProvider.showDrawingToolPreviewAt(
       size: appProvider.brushSize,
-      position: localPosition,
+      position: _rulerLock == null
+          ? localPosition
+          : appProvider.fromCanvas(_followRuler(appProvider.toCanvas(localPosition))),
     );
   }
 }

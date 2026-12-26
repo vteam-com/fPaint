@@ -15,8 +15,8 @@ import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/recovery/draft_recovery_controller.dart';
 import 'package:fpaint/updates/app_update_controller.dart';
+import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/inherited_scope.dart';
-import 'package:fpaint/widgets/interaction_density.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
 const String _clearPendingFileMethod = 'clearPendingFile';
@@ -229,29 +229,14 @@ String _normalizePlatformFilePath(String filePathOrUrl) {
 Future<void> _handleFileOpened(String filePath) async {
   // Check if there are unsaved changes before clearing
   if (mainApp.appProvider.layers.hasChanged) {
-    final bool shouldProceed =
-        await showAppDialog<bool>(
-          context: mainApp.navigatorKey.currentContext!,
-          builder: (BuildContext context) {
-            final AppLocalizations l10n = context.l10n;
-
-            return AppDialog(
-              title: l10n.unsavedChanges,
-              content: AppText(l10n.unsavedChangesDiscardAndOpenPrompt),
-              actions: <Widget>[
-                AppRowSecondaryButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  text: l10n.cancel,
-                ),
-                AppRowDangerButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  text: l10n.discardAndOpen,
-                ),
-              ],
-            );
-          },
-        ) ??
-        false;
+    final BuildContext promptContext = mainApp.navigatorKey.currentContext!;
+    final AppLocalizations l10n = promptContext.l10n;
+    final bool shouldProceed = await confirmDestructiveAction(
+      context: promptContext,
+      title: l10n.unsavedChanges,
+      message: l10n.unsavedChangesDiscardAndOpenPrompt,
+      confirmLabel: l10n.discardAndOpen,
+    );
 
     if (!shouldProceed) {
       return;
@@ -336,96 +321,80 @@ class MyApp extends StatelessWidget {
       controller: draftRecoveryController,
       child: InheritedControllerScope<AppUpdateController>(
         controller: appUpdateController,
-        child: InheritedControllerScope<ShellProvider>(
-          controller: shellProvider,
-          child: InheritedControllerScope<AppPreferences>(
-            controller: appPreferences,
-            child: InheritedControllerScope<AppProvider>(
-              controller: appProvider,
-              child: InheritedControllerScope<LayersProvider>(
-                controller: layersProvider,
-                child: InheritedControllerScope<UndoProvider>(
-                  controller: undoProvider,
-                  // Only the locale is read here: listening to AppProvider too
-                  // rebuilt the whole app shell on every editor notification.
-                  child: ListenableBuilder(
-                    listenable: appPreferences,
-                    builder: (BuildContext _, Widget? _) {
-                      return RepaintBoundary(
-                        key: Keys.appScreenshotBoundary,
-                        child: WidgetsApp(
-                          debugShowCheckedModeBanner: false,
-                          navigatorKey: navigatorKey,
-                          title: appName,
-                          color: AppColors.primary,
-                          pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) {
-                            return PageRouteBuilder<T>(
-                              settings: settings,
-                              pageBuilder: (
-                                BuildContext context,
-                                Animation<double> _,
-                                Animation<double> _,
-                              ) => builder(context),
-                            );
-                          },
-                          localizationsDelegates: AppLocalizations.localizationsDelegates,
-                          supportedLocales: AppLocalizations.supportedLocales,
-                          locale: appPreferences.preferredLocale,
-                          localeResolutionCallback: (Locale? locale, Iterable<Locale> supportedLocales) {
-                            if (locale == null) {
-                              return const Locale('en');
-                            }
+        child: provideEditorControllerScopes(
+          shell: shellProvider,
+          preferences: appPreferences,
+          app: appProvider,
+          layers: layersProvider,
+          undo: undoProvider,
+          // Only the locale is read here: listening to AppProvider too
+          // rebuilt the whole app shell on every editor notification.
+          child: ListenableBuilder(
+            listenable: appPreferences,
+            builder: (BuildContext _, Widget? _) {
+              return RepaintBoundary(
+                key: Keys.appScreenshotBoundary,
+                child: WidgetsApp(
+                  debugShowCheckedModeBanner: false,
+                  navigatorKey: navigatorKey,
+                  title: appName,
+                  color: AppColors.primary,
+                  pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) {
+                    return PageRouteBuilder<T>(
+                      settings: settings,
+                      pageBuilder: (
+                        BuildContext context,
+                        Animation<double> _,
+                        Animation<double> _,
+                      ) => builder(context),
+                    );
+                  },
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  locale: appPreferences.preferredLocale,
+                  localeResolutionCallback: (Locale? locale, Iterable<Locale> supportedLocales) {
+                    if (locale == null) {
+                      return const Locale('en');
+                    }
 
-                            for (final Locale supportedLocale in supportedLocales) {
-                              if (supportedLocale.languageCode == locale.languageCode) {
-                                return supportedLocale;
-                              }
-                            }
+                    for (final Locale supportedLocale in supportedLocales) {
+                      if (supportedLocale.languageCode == locale.languageCode) {
+                        return supportedLocale;
+                      }
+                    }
 
-                            return const Locale('en');
-                          },
-                          routes: <String, WidgetBuilder>{
-                            '/': (BuildContext context) => shortCutsForMainApp(
-                              context,
-                              shellProvider,
-                              appProvider,
-                              const MainScreen(),
-                              onSave: () => saveLoadedFileWithFeedback(
-                                shellProvider,
-                                appProvider.layers,
-                                appPreferences,
-                              ),
-                              onOpen: () => showImportSheet(context),
-                              onNewFromClipboard: () => newDocumentFromClipboardGuarded(
-                                context,
-                                appProvider: appProvider,
-                                shellProvider: shellProvider,
-                              ),
-                            ),
-                            '/settings': (_) => const SettingsPage(),
-                            '/platforms': (_) => const PlatformsPage(),
-                          },
-                          builder: (BuildContext _, Widget? child) {
-                            // Above the navigator, so pages, dialogs, and popups
-                            // all follow the input modality's control density.
-                            return ListenableBuilder(
-                              listenable: shellProvider,
-                              builder: (BuildContext _, Widget? _) => InteractionDensity(
-                                profile: shellProvider.interactionLayoutProfile,
-                                child: DefaultTextStyle(
-                                  style: const TextStyle(fontFamily: appFontFamily),
-                                  child: child ?? const SizedBox.shrink(),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
+                    return const Locale('en');
+                  },
+                  routes: <String, WidgetBuilder>{
+                    '/': (BuildContext context) => shortCutsForMainApp(
+                      context,
+                      shellProvider,
+                      appProvider,
+                      const MainScreen(),
+                      onSave: () => saveLoadedFileWithFeedback(
+                        shellProvider,
+                        appProvider.layers,
+                        appPreferences,
+                      ),
+                      onOpen: () => showImportSheet(context),
+                      onNewFromClipboard: () => newDocumentFromClipboardGuarded(
+                        context,
+                        appProvider: appProvider,
+                        shellProvider: shellProvider,
+                      ),
+                    ),
+                    '/settings': (_) => const SettingsPage(),
+                    '/platforms': (_) => const PlatformsPage(),
+                  },
+                  // Control density comes from the editor scopes above
+                  // WidgetsApp, so pages, dialogs, and popups follow it too.
+                  builder: (BuildContext _, Widget? child) => DefaultTextStyle(
+                    style: const TextStyle(fontFamily: appFontFamily),
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

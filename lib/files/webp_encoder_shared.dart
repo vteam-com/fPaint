@@ -8,8 +8,6 @@ class WebPEncodingConstants {
   static const String webpContainerTag = 'WEBP';
   static const String vp8lChunkTag = 'VP8L';
 
-  static const int rgbaChannelCount = 4;
-
   static const int vp8lSignatureByte = 0x2F;
   static const int byteMask = 0xFF;
   static const int byteShift1 = 8;
@@ -30,14 +28,20 @@ class WebPEncodingConstants {
   static const int predictorModeAverage = 7;
   static const int predictorModeSelect = 11;
 
+  /// Predictor source marker: the first pixel predicts opaque black.
+  static const int predictorSourceOpaqueBlack = -1;
+
+  /// Predictor source marker: the pixel predicts the left/top average.
+  static const int predictorSourceAverage = -2;
+
   static const int maxVp8lBackRefDistance = 1048456;
   static const int minMatchLength = 3;
   static const int maxMatchLength = 4096;
   static const int maxHashChainLength = 64;
 
-  static const int shortLengthThreshold = 4;
-  static const int shortLengthSymbolBase = 255;
-  static const int longLengthSymbolBase = 256;
+  /// First green-alphabet symbol of the back-reference length prefix codes
+  /// (they follow the 256 literal green values).
+  static const int lengthPrefixSymbolBase = 256;
 
   static const int prefixDirectCodes = 4;
   static const int prefixBaseMultiplier = 2;
@@ -81,8 +85,6 @@ class WebPEncodingConstants {
 
   static const int predSizeBits = 5;
   static const int predBlockSize = 1 << predSizeBits;
-
-  static const int rgbaBytesPerPixel = 4;
 
   static const List<int> codeLengthOrder = <int>[
     17,

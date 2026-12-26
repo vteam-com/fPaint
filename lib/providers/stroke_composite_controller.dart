@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
+import 'package:fpaint/helpers/stale_request_guard.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 import 'package:fpaint/providers/stroke_layer_composite.dart';
 
@@ -23,8 +24,8 @@ class StrokeCompositeController {
   StrokeLayerComposite? _current;
   bool _building = false;
 
-  /// Bumped on every release so a build that finishes late is discarded.
-  int _generation = 0;
+  /// Invalidated on every release so a build that finishes late is discarded.
+  final StaleRequestGuard _builds = StaleRequestGuard();
 
   /// Returns the composite for the stroke in progress on [layers], scheduling a
   /// build when there is none yet, or null when the painter must draw every
@@ -46,7 +47,7 @@ class StrokeCompositeController {
 
   /// Drops the current composite and invalidates any build in flight.
   void release() {
-    _generation++;
+    _builds.invalidate();
     _building = false;
     _current?.dispose();
     _current = null;
@@ -70,14 +71,14 @@ class StrokeCompositeController {
   /// unless a [release] invalidated this build while it was rendering.
   Future<void> _build(List<LayerProvider> layers, LayerProvider active) async {
     _building = true;
-    final int generation = _generation;
+    final int build = _builds.current;
     final int activeIndex = layers.indexOf(active);
     // The list is top-first: lower indices are drawn above the active layer.
     final List<LayerProvider> above = layers.sublist(0, activeIndex);
     final List<LayerProvider> below = layers.sublist(activeIndex + 1);
     final ui.Image? aboveImage = await _flatten(above, active.size);
     final ui.Image? belowImage = await _flatten(below, active.size);
-    if (generation != _generation) {
+    if (!_builds.isCurrent(build)) {
       aboveImage?.dispose();
       belowImage?.dispose();
       return;

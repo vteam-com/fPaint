@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,7 +7,9 @@ import 'dart:ui' as ui;
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:flutter/foundation.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/files/zlib_deflate.dart';
 import 'package:fpaint/helpers/image_helper.dart';
+import 'package:fpaint/helpers/worker_isolate.dart';
 
 /// The eight-byte PNG file signature.
 const List<int> _pngSignature = <int>[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -32,9 +32,6 @@ const int _ihdrLength = 13;
 
 /// Per-row filter type "Sub": each byte minus the same channel one pixel left.
 const int _filterSub = 1;
-
-/// Bytes per RGBA pixel.
-const int _bytesPerPixel = 4;
 
 /// Bytes in a chunk's length, type and CRC fields.
 const int _chunkFieldBytes = 4;
@@ -87,10 +84,10 @@ Future<Uint8List?> encodeImageToPngFast(ui.Image image, {bool disposeAfterReadba
   if (rgba == null) {
     return null;
   }
-  final TransferableTypedData pixels = TransferableTypedData.fromList(<TypedData>[rgba]);
-  return Isolate.run(
+  final TransferableBytes pixels = TransferableBytes(rgba);
+  return runInWorkerIsolate(
     () => encodeStraightRgbaPng(
-      rgba: pixels.materialize().asUint8List(),
+      rgba: pixels.materialize(),
       width: width,
       height: height,
     ),
@@ -113,7 +110,9 @@ class PngEncodePool {
   /// for large canvases on mobile, whose per-app memory limit parallel
   /// exports used to overrun during draft autosave.
   static int get platformPixelBudget =>
-      !kIsWeb && (Platform.isIOS || Platform.isAndroid) ? _mobilePixelBudget : _desktopPixelBudget;
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android)
+      ? _mobilePixelBudget
+      : _desktopPixelBudget;
 
   /// Runs [job], which works on [pixels] source pixels, once they fit the
   /// budget.
@@ -148,14 +147,15 @@ Uint8List encodeStraightRgbaPng({
   required int height,
   int level = _defaultDeflateLevel,
 }) {
-  final int stride = width * _bytesPerPixel;
+  final int stride = width * AppMath.bytesPerPixel;
   final int filteredStride = stride + AppMath.one;
   final int rowsPerChunk = max(AppMath.one, _deflateChunkBytes ~/ filteredStride);
   final Uint8List scratch = Uint8List(filteredStride * rowsPerChunk);
 
   late final Uint8List deflated;
-  final ByteConversionSink zlib = ZLibEncoder(level: level).startChunkedConversion(
-    ByteConversionSink.withCallback(
+  final ByteConversionSink zlib = startZlibDeflate(
+    level: level,
+    output: ByteConversionSink.withCallback(
       (List<int> bytes) => deflated = bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
     ),
   );
@@ -164,11 +164,11 @@ Uint8List encodeStraightRgbaPng({
     final int row = y * stride;
     int out = rowsInScratch * filteredStride;
     scratch[out++] = _filterSub;
-    for (int i = AppMath.zero; i < _bytesPerPixel; i++) {
+    for (int i = AppMath.zero; i < AppMath.bytesPerPixel; i++) {
       scratch[out++] = rgba[row + i];
     }
-    for (int i = _bytesPerPixel; i < stride; i++) {
-      scratch[out++] = (rgba[row + i] - rgba[row + i - _bytesPerPixel]) & _byteMask;
+    for (int i = AppMath.bytesPerPixel; i < stride; i++) {
+      scratch[out++] = (rgba[row + i] - rgba[row + i - AppMath.bytesPerPixel]) & _byteMask;
     }
     rowsInScratch++;
     if (rowsInScratch == rowsPerChunk || y == height - AppMath.one) {

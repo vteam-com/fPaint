@@ -361,6 +361,35 @@ void main() {
       expect(layer.size, _canvasSize);
     });
 
+    test('ensureCachePrimed discards a render an edit overtook', () async {
+      final LayerProvider layer = _layer();
+      layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
+
+      final Future<void> priming = layer.ensureCachePrimed();
+      // A pixel-brush commit lands while the full-res render is in flight.
+      layer.invalidateFullResCache();
+      await priming;
+
+      // Regression: the pre-edit render was installed after the await, so the
+      // renderLayer fast path kept drawing content without the edit.
+      expect(layer.cachedImage, isNull);
+    });
+
+    test('ensureCachePrimed never replaces a cache installed during its render', () async {
+      final LayerProvider layer = _layer();
+      layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
+
+      final Future<void> first = layer.ensureCachePrimed();
+      final Future<void> second = layer.ensureCachePrimed();
+      await first;
+      final ui.Image? installed = layer.cachedImage;
+      await second;
+
+      expect(installed, isNotNull);
+      expect(layer.cachedImage, same(installed));
+      expect(installed!.debugDisposed, isFalse);
+    });
+
     test('ensureCachePrimed keeps no full-res cache past the pixel limit', () async {
       // Just over the limit: priming every layer of a canvas this size is what
       // held gigabytes on iPad, so the layer must stay on the replay path.

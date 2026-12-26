@@ -95,6 +95,30 @@ void main() {
 
       expect(appProvider.brushColor, _paletteColor);
     });
+
+    for (final ToolKind tool in ToolKind.values) {
+      test('the Alt eyedropper targets the same slot as the palette for ${tool.name}', () {
+        appProvider.selectedTool = tool;
+        final bool paletteTargetsFill = appProvider.activeToolPaintsWithFillColor;
+
+        appProvider.activateEyeDropShortcut(position: _anchor);
+
+        // Palette, quick menu, eyedropper and layer picker share one rule, so a
+        // color picked any of these ways lands in the same slot.
+        expect(appProvider.eyeDropPositionForFill != null, paletteTargetsFill);
+        expect(appProvider.eyeDropPositionForBrush != null, !paletteTargetsFill);
+        appProvider.deactivateEyeDropShortcut();
+      });
+    }
+
+    test('shapes and the paint bucket paint with the fill color', () {
+      for (final ToolKind tool in <ToolKind>[ToolKind.rectangle, ToolKind.circle, ToolKind.fill]) {
+        appProvider.selectedTool = tool;
+        expect(appProvider.activeToolPaintsWithFillColor, isTrue, reason: tool.name);
+      }
+      appProvider.selectedTool = ToolKind.line;
+      expect(appProvider.activeToolPaintsWithFillColor, isFalse);
+    });
   });
 
   group('quick menu', () {

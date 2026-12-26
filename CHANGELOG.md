@@ -4,6 +4,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1+13] - 2026-12-26
+
+### Change
+
+- Publish the package to pub.dev with test builds too
+- Release every platform with one command
+- Show the brush size edge slider only when the panel's slider is out of view
+- Adapt the layout to the editor's size, not the device
+- Rewrite the README around the screenshot and a features image
+
+## [2.4.1+10] - 2026-12-25
+
+### Change
+
+- Release iOS and Android builds to testers from this Mac
+- Release iOS and Android builds to testers from this Mac
+- Fix bugs where duplicated logic had drifted apart
+
+## [2.4.0+9] - 2026-12-25
+
+### Change
+
+- new feature "Ruler"
+- New feature "Symmetry painting"
+- Support all six platforms and make the web build WebAssembly-ready
+- Make the package + standalone app duality explicit
+- Remove duplication across files, providers, widgets and tests
+
 ## [2.3.3+8] - 2026-12-24
 
 ### Change

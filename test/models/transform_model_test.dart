@@ -30,6 +30,22 @@ void main() {
   });
 
   group('TransformModel', () {
+    test('clear() frees the source image and start() frees a replaced one', () async {
+      final TransformModel model = TransformModel();
+      final ui.Image first = await _createTestImage();
+      final ui.Image second = await _createTestImage();
+      const Rect bounds = Rect.fromLTWH(0, 0, 10, 10);
+
+      model.start(image: first, bounds: bounds);
+      model.start(image: second, bounds: bounds);
+      expect(first.debugDisposed, isTrue);
+      expect(second.debugDisposed, isFalse);
+
+      model.clear();
+      expect(second.debugDisposed, isTrue);
+      expect(model.sourceImage, isNull);
+    });
+
     test('starts hidden with no image', () {
       final TransformModel model = TransformModel();
       expect(model.isVisible, isFalse);

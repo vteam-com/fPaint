@@ -10,7 +10,8 @@ extension _CanvasGestureHandlerDrawingAssist on _CanvasGestureHandlerState {
   /// Called by the session once the pointer rests at the end of a freehand
   /// stroke: snaps the stroke when it is still live and a shape is recognized.
   void _onQuickShapeHold() {
-    if (!mounted || _activePointerId == -1) {
+    // A stroke on the ruler is already straight: resting on it never snaps.
+    if (!mounted || _activePointerId == -1 || _rulerLock != null) {
       return;
     }
     final AppProvider appProvider = AppProvider.of(context);

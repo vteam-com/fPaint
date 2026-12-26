@@ -9,13 +9,17 @@ import 'package:fpaint/files/decoded_layer_pixels.dart';
 /// the same way.
 class DecodedRasterLayer {
   /// Creates a decoded layer.
+  ///
+  /// Every property but [pixels] and [name] defaults to a plain, visible,
+  /// fully opaque Normal layer at the canvas origin, so readers only spell out
+  /// what the file actually stored.
   const DecodedRasterLayer({
     required this.pixels,
     required this.name,
-    required this.offset,
-    required this.opacity,
-    required this.blendMode,
-    required this.visible,
+    this.offset = Offset.zero,
+    this.opacity = 1.0,
+    this.blendMode = ui.BlendMode.srcOver,
+    this.visible = true,
     this.locked = false,
     this.selected = false,
     this.parentGroupName = '',
@@ -52,4 +56,23 @@ class DecodedRasterLayer {
 
   /// Whether painting on the layer keeps its existing alpha.
   final bool preserveAlpha;
+
+  /// Returns this layer's metadata carried onto [pixels] placed at [offset].
+  ///
+  /// Readers that parse metadata before decoding the raster build a
+  /// pixel-less layer first and attach the pixels with this.
+  DecodedRasterLayer withPixels(DecodedLayerPixels? pixels, Offset offset) {
+    return DecodedRasterLayer(
+      pixels: pixels,
+      name: name,
+      offset: offset,
+      opacity: opacity,
+      blendMode: blendMode,
+      visible: visible,
+      locked: locked,
+      selected: selected,
+      parentGroupName: parentGroupName,
+      preserveAlpha: preserveAlpha,
+    );
+  }
 }

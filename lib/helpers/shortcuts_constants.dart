@@ -50,6 +50,7 @@ abstract class ShortcutActions {
   static const String wandSampleAllLayers = 'Edge Detection: Sample All Layers';
   static const String floodFillSampleAllLayers = 'Flood Fill: Sample All Layers';
   static const String newLayer = 'New Layer';
+  static const String selectAll = 'Select All';
   static const String eraseSelection = 'Erase Selection';
   static const String selectLayerAtPixel = 'Select Layer at Tapped Pixel';
 }
@@ -94,6 +95,7 @@ abstract class ShortcutKeys {
   static const String bracketRight = ']';
   static const String four = '4';
   static const String six = '6';
+  static const String a = 'A';
   static const String b = 'B';
   static const String c = 'C';
   static const String d = 'D';

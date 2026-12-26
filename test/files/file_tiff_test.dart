@@ -42,6 +42,7 @@ const String _blankLayerName = 'Blank';
 const int _closingBraceCode = 0x7D; // '}'
 const int _fillerCode = 0x78; // 'x'
 const ui.Size _croppedLayerImageSize = ui.Size(4, 3);
+const String _groupName = 'Sky group';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -197,6 +198,28 @@ void main() {
 
       expect(restored.selectedLayer.name, 'Foreground');
       expect(restored.getLayerIndex(restored.selectedLayer), 1);
+    });
+
+    test('round-trips layer group and preserve-alpha', () async {
+      final LayersProvider layers = LayersProvider()
+        ..clear()
+        ..size = _layeredExportCanvasSize;
+      layers.addWhiteBackgroundLayer('Background');
+      layers.addTop(name: 'Grouped')
+        ..backgroundColor = Colors.red
+        ..parentGroupName = _groupName
+        ..preserveAlpha = false;
+
+      final Uint8List bytes = await convertLayersToTiff(layers);
+      final LayersProvider restored = LayersProvider()..clear();
+      await readTiffFileFromBytes(restored, bytes);
+
+      final LayerProvider grouped = restored.list.firstWhere((LayerProvider layer) => layer.name == 'Grouped');
+      expect(grouped.parentGroupName, _groupName);
+      expect(grouped.preserveAlpha, isFalse);
+      final LayerProvider background = restored.list.firstWhere((LayerProvider layer) => layer.name == 'Background');
+      expect(background.parentGroupName, isEmpty);
+      expect(background.preserveAlpha, isTrue);
     });
 
     test('defaults selection to first layer for TIFFs without a selected marker', () async {
@@ -376,7 +399,7 @@ void main() {
         expect(layers.length, 1);
         expect(
           layers.get(0).name,
-          '${TiffConstants.fallbackLayerNamePrefix}${TiffConstants.fallbackLayerNameSeparator}1',
+          AppDefaults.numberedLayerName(1),
         );
       });
 
@@ -399,7 +422,7 @@ void main() {
       });
     });
 
-    test('exports a blank layer at full canvas size and reads malformed JSON names verbatim', () async {
+    test('exports a blank layer and reads malformed JSON names verbatim', () async {
       final LayersProvider source = LayersProvider()
         ..clear()
         ..size = _layeredExportCanvasSize;

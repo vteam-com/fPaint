@@ -93,4 +93,16 @@ class AppColors {
   // Gradient defaults
   static const Color gradientDefaultStart = Color(0xFF4FC3F7); // Light blue
   static const Color gradientDefaultEnd = Color(0xFF0D47A1); // Dark blue
+
+  /// The fully saturated hue spectrum, red through every hue back to red: the
+  /// stops of the hue slider strip and of the color-wheel ring.
+  static const List<Color> hueSpectrum = <Color>[
+    Color(0xFFFF0000), // Red
+    Color(0xFFFFFF00), // Yellow
+    Color(0xFF00FF00), // Green
+    Color(0xFF00FFFF), // Cyan
+    Color(0xFF0000FF), // Blue
+    Color(0xFFFF00FF), // Magenta
+    Color(0xFFFF0000), // Red again, closing the loop
+  ];
 }

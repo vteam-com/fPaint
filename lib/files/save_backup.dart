@@ -5,12 +5,36 @@ import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 final Logger _log = Logger(logNameSaveBackup);
 
 const String _backupFileNameMarker = '_back-';
 const String _temporarySaveFileNamePrefix = 'fpaint-save-';
 typedef BackupFileAction = Future<File> Function(File targetFile);
+
+/// Saves [filePath] through its security-scoped bookmark and records it as the
+/// most recent file.
+///
+/// Reuses the bookmark [preferences] already holds for the path, creating one
+/// (macOS) only when there is none, and hands that same bookmark to the recent
+/// files list so it is never created twice. Shared by Save and Export.
+Future<void> saveToPathWithFileAccess({
+  required String filePath,
+  required AppPreferences? preferences,
+  required Future<void> Function(String) saveAction,
+}) async {
+  final String? bookmark =
+      preferences?.getBookmark(filePath) ?? await SecurityScopedFileService.createBookmark(filePath);
+
+  await saveWithOptionalBackupAndResolvedFileAccess(
+    filePath: filePath,
+    bookmarkBase64: bookmark,
+    preferences: preferences,
+    saveAction: saveAction,
+  );
+  await preferences?.addRecentFile(filePath, bookmark: bookmark);
+}
 
 /// Resolves sandboxed file access before saving with optional backup rotation.
 Future<void> saveWithOptionalBackupAndResolvedFileAccess({
@@ -196,7 +220,7 @@ Future<List<File>> _listBackupFiles(File targetFile) async {
       continue;
     }
 
-    final String candidateName = _fileNameFor(entity);
+    final String candidateName = p.basename(entity.path);
     if (candidateName.startsWith(backupPrefix) && candidateName.endsWith(extension)) {
       backupFiles.add(entity);
     }
@@ -211,7 +235,7 @@ String _buildBackupPath(
   DateTime timestamp,
 ) {
   final String backupFileName = _buildBackupFileName(targetFile, timestamp);
-  return '${targetFile.parent.path}${Platform.pathSeparator}$backupFileName';
+  return p.join(targetFile.parent.path, backupFileName);
 }
 
 /// Builds the sibling backup file name for [targetFile] using [timestamp].
@@ -231,7 +255,7 @@ File _buildTemporarySaveFile(
   final ({String extension, String stem}) nameParts = _splitFileName(targetFile);
   final String temporaryFileName =
       '$_temporarySaveFileNamePrefix${nameParts.stem}-${_formatBackupTimestamp(timestamp)}${nameParts.extension}';
-  return File('${Directory.systemTemp.path}${Platform.pathSeparator}$temporaryFileName');
+  return File(p.join(Directory.systemTemp.path, temporaryFileName));
 }
 
 /// Formats [timestamp] for deterministic, sortable backup file names.
@@ -247,22 +271,7 @@ String _formatBackupTimestamp(DateTime timestamp) {
   return '$year$month$day-$hour$minute$second-$millisecond$microsecond';
 }
 
-/// Returns the file name portion of [entity].
-String _fileNameFor(FileSystemEntity entity) {
-  final List<String> pathSegments = entity.uri.pathSegments;
-  if (pathSegments.isEmpty) {
-    return entity.path;
-  }
-  return pathSegments.last;
-}
-
-/// Splits [entity]'s file name into a stem and extension.
+/// Splits [entity]'s file name into a stem and extension (with its dot).
 ({String extension, String stem}) _splitFileName(FileSystemEntity entity) {
-  final String fileName = _fileNameFor(entity);
-  final int extensionSeparator = fileName.lastIndexOf('.');
-  final String extension = extensionSeparator >= AppMath.zero ? fileName.substring(extensionSeparator) : '';
-  final String stem = extensionSeparator >= AppMath.zero
-      ? fileName.substring(AppMath.zero, extensionSeparator)
-      : fileName;
-  return (extension: extension, stem: stem);
+  return (extension: p.extension(entity.path), stem: p.basenameWithoutExtension(entity.path));
 }

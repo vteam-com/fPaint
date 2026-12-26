@@ -158,9 +158,6 @@ class TiffConstants {
   /// RGB channel count (3).
   static const int rgbChannelCount = 3;
 
-  /// RGBA channel count (4).
-  static const int rgbaChannelCount = 4;
-
   // -- Structural sizes ---------------------------------------------------
   /// Size of the TIFF header in bytes.
   static const int headerSize = 8;
@@ -173,6 +170,13 @@ class TiffConstants {
 
   /// Size of the IFD entry-count field in bytes.
   static const int ifdCountSize = 2;
+
+  /// Size of a SHORT (uint16) value in bytes.
+  static const int shortSize = 2;
+
+  /// Size of a LONG (uint32) value in bytes; also the most a tag can store
+  /// inline in its value field.
+  static const int longSize = 4;
 
   /// Size of a single RATIONAL value in bytes (two uint32).
   static const int rationalSize = 8;
@@ -242,12 +246,6 @@ class TiffConstants {
   /// Fixed-point denominator used by SketchBook for layer positions.
   static const int sketchBookPositionDenominator = 262144;
 
-  /// Fallback prefix for imported TIFF layers without embedded names.
-  static const String fallbackLayerNamePrefix = 'Layer';
-
-  /// Separator between the fallback layer prefix and numeric suffix.
-  static const String fallbackLayerNameSeparator = ' ';
-
   // -- Layer metadata JSON keys -------------------------------------------
   /// JSON key for the layer name in the ImageDescription payload.
   static const String metaKeyName = 'name';
@@ -267,6 +265,12 @@ class TiffConstants {
   /// JSON key marking the last-selected layer in the ImageDescription payload.
   static const String metaKeySelected = 'selected';
 
+  /// JSON key for the layer's group name in the ImageDescription payload.
+  static const String metaKeyParentGroupName = 'parentGroupName';
+
+  /// JSON key for the layer's preserve-alpha flag in the ImageDescription payload.
+  static const String metaKeyPreserveAlpha = 'preserveAlpha';
+
   /// JSON key declaring the stored channel order in the ImageDescription payload.
   static const String metaKeyChannelOrder = 'channelOrder';
 
@@ -282,6 +286,29 @@ class TiffConstants {
   // -- SketchBook LayerModel payload layout -------------------------------
   /// Separator between fields of the SketchBook LayerModel payload.
   static const String layerModelFieldSeparator = ',';
+
+  /// Separator written between LayerModel fields (comma plus a space, as
+  /// SketchBook writes them).
+  static const String layerModelFieldJoiner = '$layerModelFieldSeparator ';
+
+  /// The LayerModel payload SketchBook writes for a visible, fully opaque,
+  /// Normal layer. The writer copies it and overwrites the fields at
+  /// [layerModelIndexOpacity], [layerModelIndexVisible] and
+  /// [layerModelIndexBlendMode], so the indexes the reader parses are the only
+  /// layout definition.
+  static const List<String> layerModelTemplate = <String>[
+    '1.000',
+    '00000000',
+    '1',
+    '0',
+    '1',
+    '0',
+    '161',
+    '0',
+    '0',
+    '0',
+    '00000',
+  ];
 
   /// Field index of the layer opacity (0.000–1.000) in the LayerModel payload.
   static const int layerModelIndexOpacity = 0;
@@ -304,4 +331,7 @@ class TiffConstants {
 
   /// LayerModel visibility value meaning the layer is hidden.
   static const int layerModelHidden = 0;
+
+  /// LayerModel visibility flag value for a visible layer.
+  static const int layerModelVisible = 1;
 }

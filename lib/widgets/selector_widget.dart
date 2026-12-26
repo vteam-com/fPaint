@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/platform_modifiers.dart';
-import 'package:fpaint/helpers/transform_helper.dart';
-import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/overlay_gesture_feedback.dart';
+import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/providers/shell_provider.dart';
@@ -18,12 +18,12 @@ import 'package:fpaint/widgets/marching_ants_path.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
-enum _SelectionOverlayFeedbackMode {
+/// The non-readout drag running on the selection overlay; scale and rotate
+/// readouts live in [OverlayGestureFeedback].
+enum _SelectionOverlayDragMode {
   none,
   translate,
   resize,
-  scale,
-  rotate,
 }
 
 typedef DuplicateMoveCallback = Future<void> Function(Offset offset, bool duplicateOnNewLayer);
@@ -164,9 +164,7 @@ const List<_HandleDescriptor> _resizeHandles = <_HandleDescriptor>[
   ),
 ];
 
-const int _selectionModeButtonCount = AppMath.four;
 const int _selectionQuickActionButtonCount = AppMath.triple;
-const double _selectionToolbarSurfacePadding = AppSpacing.small;
 
 Offset _topLeft(Rect b) => b.topLeft;
 Offset _topRight(Rect b) => b.topRight;
@@ -179,10 +177,9 @@ Offset _centerBottom(Rect b) => Offset(b.center.dx, b.bottom);
 
 class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFocusMixin<SelectionRectWidget> {
   Size _activeResizeDimensions = Size.zero;
-  double _activeRotationDegrees = 0;
-  double _activeScalePercent = AppMath.percentScale;
+  _SelectionOverlayDragMode _dragMode = _SelectionOverlayDragMode.none;
   bool _duplicateMoveOnNewLayer = false;
-  _SelectionOverlayFeedbackMode _feedbackMode = _SelectionOverlayFeedbackMode.none;
+  final OverlayGestureFeedback _gestureFeedback = OverlayGestureFeedback();
   bool _isDuplicateMovePending = false;
   Offset _pendingDuplicateMoveDelta = Offset.zero;
   @override
@@ -268,15 +265,15 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
   void onEscapePressed() => widget.onCancel();
   void _beginRotateFeedback() {
     setState(() {
-      _feedbackMode = _SelectionOverlayFeedbackMode.rotate;
-      _activeRotationDegrees = 0;
+      _dragMode = _SelectionOverlayDragMode.none;
+      _gestureFeedback.beginRotate();
     });
   }
 
   void _beginScaleFeedback() {
     setState(() {
-      _feedbackMode = _SelectionOverlayFeedbackMode.scale;
-      _activeScalePercent = AppMath.percentScale;
+      _dragMode = _SelectionOverlayDragMode.none;
+      _gestureFeedback.beginScale();
     });
   }
 
@@ -285,7 +282,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     _pendingDuplicateMoveDelta = Offset.zero;
     _isDuplicateMovePending = false;
     setState(() {
-      _feedbackMode = _SelectionOverlayFeedbackMode.translate;
+      _gestureFeedback.end();
+      _dragMode = _SelectionOverlayDragMode.translate;
     });
   }
 
@@ -314,94 +312,63 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
       isFeedbackVisible: _isFeedbackVisible,
     );
     final double controlsLeft = bounds.center.dx - controlsWidth / AppMath.pair;
-    final double modeButtonsLeft = controlsLeft + _selectionToolbarSurfacePadding;
-    final double controlsTop = placement.controlsTop + _selectionToolbarSurfacePadding;
-    final Offset scaleHandleCenter = overlayModeHandleCenter(
-      rowLeft: modeButtonsLeft,
-      rowTop: controlsTop,
+    Offset handleCenter(int buttonIndex) => overlayModeHandleCenter(
+      surfaceLeft: controlsLeft,
+      surfaceTop: placement.controlsTop,
       buttonSize: buttonSize,
       spacing: spacing,
-      buttonIndex: overlayScaleButtonIndex,
+      buttonIndex: buttonIndex,
     );
-    final Offset rotateHandleCenter = overlayModeHandleCenter(
-      rowLeft: modeButtonsLeft,
-      rowTop: controlsTop,
-      buttonSize: buttonSize,
-      spacing: spacing,
-      buttonIndex: overlayRotateButtonIndex,
-    );
+    final Offset scaleHandleCenter = handleCenter(overlayScaleButtonIndex);
+    final Offset rotateHandleCenter = handleCenter(overlayRotateButtonIndex);
 
     final Widget feedbackBubble = buildOverlayFeedbackBubble(label: _feedbackLabel(l10n));
-    final Widget modeButtons = buildOverlayControlSurface(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: spacing,
-        children: <Widget>[
-          buildOverlayModeButton(
-            tooltip: l10n.translate,
-            icon: AppIcon.move,
-            size: buttonSize,
-            iconSize: iconSize,
-            isSelected: _feedbackMode == _SelectionOverlayFeedbackMode.translate,
-            cursor: SystemMouseCursors.move,
-            onPanStart: (DragStartDetails _) => _beginTranslateFeedback(),
-            onPanUpdate: (DragUpdateDetails details) => _handleMoveDelta(details.delta),
-            onPanEnd: (DragEndDetails _) => _endFeedback(),
-            onPanCancel: _endFeedback,
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.scale,
-            icon: AppIcon.openInFull,
-            size: buttonSize,
-            iconSize: iconSize,
-            isSelected: _feedbackMode == _SelectionOverlayFeedbackMode.scale,
-            cursor: SystemMouseCursors.grab,
-            onPanStart: (DragStartDetails _) => _beginScaleFeedback(),
-            onPanUpdate: (DragUpdateDetails details) {
-              final double? factor = scaleFactorForHandleDrag(
-                handleCenter: scaleHandleCenter,
-                pivot: bounds.center,
-                dragDelta: details.delta,
-              );
-              if (factor == null) {
-                return;
-              }
-              _updateScaleFeedback(factor);
-              widget.onScale(factor);
-            },
-            onPanEnd: (DragEndDetails _) => _endFeedback(),
-            onPanCancel: _endFeedback,
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.resizeRotate,
-            icon: AppIcon.rotateRight,
-            size: buttonSize,
-            iconSize: iconSize,
-            isSelected: _feedbackMode == _SelectionOverlayFeedbackMode.rotate,
-            cursor: SystemMouseCursors.grab,
-            onPanStart: (DragStartDetails _) => _beginRotateFeedback(),
-            onPanUpdate: (DragUpdateDetails details) {
-              final double angleDelta = angleDeltaForHandleDrag(
-                handleCenter: rotateHandleCenter,
-                pivot: bounds.center,
-                dragDelta: details.delta,
-              );
-              _updateRotateFeedback(angleDelta);
-              widget.onRotate(angleDelta);
-            },
-            onPanEnd: (DragEndDetails _) => _endFeedback(),
-            onPanCancel: _endFeedback,
-          ),
-          buildOverlayModeButton(
-            tooltip: l10n.transform,
-            icon: AppIcon.transform,
-            size: buttonSize,
-            iconSize: iconSize,
-            cursor: SystemMouseCursors.click,
-            onTap: widget.onToggleTransformMode,
-          ),
-        ],
+    final Widget modeButtons = buildOverlayModeRow(
+      l10n: l10n,
+      buttonSize: buttonSize,
+      iconSize: iconSize,
+      spacing: spacing,
+      translate: OverlayModeAction(
+        isSelected: _dragMode == _SelectionOverlayDragMode.translate,
+        onPanStart: (DragStartDetails _) => _beginTranslateFeedback(),
+        onPanUpdate: (DragUpdateDetails details) => _handleMoveDelta(details.delta),
+        onPanEnd: (DragEndDetails _) => _endFeedback(),
+        onPanCancel: _endFeedback,
       ),
+      scale: OverlayModeAction(
+        isSelected: _gestureFeedback.isScaleVisible,
+        onPanStart: (DragStartDetails _) => _beginScaleFeedback(),
+        onPanUpdate: (DragUpdateDetails details) {
+          final double? factor = scaleFactorForHandleDrag(
+            handleCenter: scaleHandleCenter,
+            pivot: bounds.center,
+            dragDelta: details.delta,
+          );
+          if (factor == null) {
+            return;
+          }
+          _updateScaleFeedback(factor);
+          widget.onScale(factor);
+        },
+        onPanEnd: (DragEndDetails _) => _endFeedback(),
+        onPanCancel: _endFeedback,
+      ),
+      rotate: OverlayModeAction(
+        isSelected: _gestureFeedback.isRotationVisible,
+        onPanStart: (DragStartDetails _) => _beginRotateFeedback(),
+        onPanUpdate: (DragUpdateDetails details) {
+          final double angleDelta = angleDeltaForHandleDrag(
+            handleCenter: rotateHandleCenter,
+            pivot: bounds.center,
+            dragDelta: details.delta,
+          );
+          _updateRotateFeedback(angleDelta);
+          widget.onRotate(angleDelta);
+        },
+        onPanEnd: (DragEndDetails _) => _endFeedback(),
+        onPanCancel: _endFeedback,
+      ),
+      transform: OverlayModeAction(onTap: widget.onToggleTransformMode),
     );
     final Widget? quickActions = showQuickActions
         ? buildOverlayControlSurface(
@@ -410,8 +377,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
               spacing: spacing,
               children: <Widget>[
                 buildOverlayCircleButton(
-                  tooltip: l10n.copyToClipboard,
-                  icon: AppIcon.clipboardCopy,
+                  tooltip: SelectionCommand.copy.tooltip(l10n),
+                  icon: SelectionCommand.copy.icon,
                   contentSemantic: AppButtonContentSemantic.enabled,
                   cursor: SystemMouseCursors.click,
                   showBorder: false,
@@ -420,8 +387,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
                   onTap: () => _handleCopy(l10n),
                 ),
                 buildOverlayCircleButton(
-                  tooltip: l10n.duplicate,
-                  icon: AppIcon.copy,
+                  tooltip: SelectionCommand.duplicate.tooltip(l10n),
+                  icon: SelectionCommand.duplicate.icon,
                   contentSemantic: AppButtonContentSemantic.enabled,
                   cursor: SystemMouseCursors.click,
                   size: buttonSize,
@@ -450,17 +417,6 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     );
   }
 
-  /// Returns the full grouped-surface width of a [buttonCount] toolbar group,
-  /// including the shared panel padding on both sides.
-  double _controlSurfaceWidth({
-    required double buttonSize,
-    required double spacing,
-    required int buttonCount,
-  }) {
-    return overlayControlGroupContentWidth(buttonSize: buttonSize, spacing: spacing, buttonCount: buttonCount) +
-        (_selectionToolbarSurfacePadding * AppMath.pair);
-  }
-
   bool get _duplicateMoveCreatesNewLayer {
     return HardwareKeyboard.instance.isShiftPressed;
   }
@@ -471,9 +427,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     _pendingDuplicateMoveDelta = Offset.zero;
     _isDuplicateMovePending = false;
     setState(() {
-      _feedbackMode = _SelectionOverlayFeedbackMode.none;
-      _activeScalePercent = AppMath.percentScale;
-      _activeRotationDegrees = 0;
+      _dragMode = _SelectionOverlayDragMode.none;
+      _gestureFeedback.end();
       _activeResizeDimensions = Size.zero;
     });
   }
@@ -487,19 +442,22 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
         bounds.height.round(),
       );
     }
-    switch (_feedbackMode) {
-      case _SelectionOverlayFeedbackMode.scale:
-        return l10n.percentageValue(_activeScalePercent.round());
-      case _SelectionOverlayFeedbackMode.rotate:
-        return l10n.degreesValue(_activeRotationDegrees.round());
-      case _SelectionOverlayFeedbackMode.translate:
-        return '';
-      case _SelectionOverlayFeedbackMode.resize:
+    switch (_gestureFeedback.kind) {
+      case OverlayFeedbackKind.scale:
+        return l10n.percentageValue(_gestureFeedback.scalePercent.round());
+      case OverlayFeedbackKind.rotate:
+        return l10n.degreesValue(_gestureFeedback.rotationDegrees.round());
+      case OverlayFeedbackKind.none:
+        break;
+    }
+    switch (_dragMode) {
+      case _SelectionOverlayDragMode.resize:
         return l10n.dimensionsValue(
           _activeResizeDimensions.width.round(),
           _activeResizeDimensions.height.round(),
         );
-      case _SelectionOverlayFeedbackMode.none:
+      case _SelectionOverlayDragMode.translate:
+      case _SelectionOverlayDragMode.none:
         return '';
     }
   }
@@ -556,9 +514,7 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
   }
 
   bool get _isFeedbackVisible =>
-      (_feedbackMode != _SelectionOverlayFeedbackMode.none &&
-          _feedbackMode != _SelectionOverlayFeedbackMode.translate) ||
-      widget.isDrawing;
+      _gestureFeedback.isVisible || _dragMode == _SelectionOverlayDragMode.resize || widget.isDrawing;
 
   /// Returns the total width of the contextual toolbar for the current state.
   double _selectionToolbarWidth({
@@ -566,21 +522,11 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     required double spacing,
     required bool showQuickActions,
   }) {
-    final double modeControlsWidth = _controlSurfaceWidth(
+    return overlayControlRowWidth(
       buttonSize: buttonSize,
       spacing: spacing,
-      buttonCount: _selectionModeButtonCount,
+      groupButtonCounts: <int>[overlayModeButtonCount, if (showQuickActions) _selectionQuickActionButtonCount],
     );
-    if (!showQuickActions) {
-      return modeControlsWidth;
-    }
-
-    final double quickActionsWidth = _controlSurfaceWidth(
-      buttonSize: buttonSize,
-      spacing: spacing,
-      buttonCount: _selectionQuickActionButtonCount,
-    );
-    return modeControlsWidth + spacing + quickActionsWidth;
   }
 
   bool get _shouldDuplicateMoveGesture {
@@ -596,7 +542,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
       return;
     }
     setState(() {
-      _feedbackMode = _SelectionOverlayFeedbackMode.resize;
+      _gestureFeedback.end();
+      _dragMode = _SelectionOverlayDragMode.resize;
       final Rect bounds = widget.path1!.getBounds();
       _activeResizeDimensions = bounds.size;
     });
@@ -606,13 +553,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
   /// haptic feedback when the cumulative angle crosses a snap interval.
   void _updateRotateFeedback(double angleRadians) {
     setState(() {
-      if (_feedbackMode != _SelectionOverlayFeedbackMode.rotate) {
-        _feedbackMode = _SelectionOverlayFeedbackMode.rotate;
-        _activeRotationDegrees = 0;
-      }
-      final double previousDegrees = _activeRotationDegrees;
-      _activeRotationDegrees += radiansToDegrees(angleRadians);
-      triggerRotationSnapHaptic(previousDegrees, _activeRotationDegrees);
+      _dragMode = _SelectionOverlayDragMode.none;
+      _gestureFeedback.addRotation(angleRadians);
     });
   }
 
@@ -620,13 +562,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
   /// feedback when the cumulative scale crosses a snap interval.
   void _updateScaleFeedback(double factor) {
     setState(() {
-      if (_feedbackMode != _SelectionOverlayFeedbackMode.scale) {
-        _feedbackMode = _SelectionOverlayFeedbackMode.scale;
-        _activeScalePercent = AppMath.percentScale;
-      }
-      final double previousPercent = _activeScalePercent;
-      _activeScalePercent *= factor;
-      triggerScaleSnapHaptic(previousPercent, _activeScalePercent);
+      _dragMode = _SelectionOverlayDragMode.none;
+      _gestureFeedback.addScale(factor);
     });
   }
 }

@@ -8,11 +8,12 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/render_helper.dart';
 import 'package:fpaint/models/selection_effect.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/brush_size_edge_slider.dart';
+import 'package:fpaint/widgets/brush_size_edge_slider_overlay.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/canvas_panel.dart';
 import 'package:fpaint/widgets/effect_preview_bottom_sheet.dart';
@@ -21,11 +22,14 @@ import 'package:fpaint/widgets/fill_widget.dart';
 import 'package:fpaint/widgets/layer_picker_puck.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/looping_animation_controller.dart';
+import 'package:fpaint/widgets/looping_paint.dart';
 import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/quick_menu.dart';
+import 'package:fpaint/widgets/ruler_guide_overlay.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
+import 'package:fpaint/widgets/symmetry_guide_overlay.dart';
 import 'package:fpaint/widgets/text_editor.dart';
 import 'package:fpaint/widgets/transform_widget.dart';
 
@@ -205,18 +209,12 @@ class _MainViewState extends State<MainView> {
                         onCancel: () {
                           appProvider.clearSelectionAndRestorePreviousTool();
                         },
-                        onEffectSelected: (SelectionEffect effect, BuildContext _) async {
-                          if (!guardSelectedLayerUnlocked(context, appProvider)) {
-                            return;
-                          }
-
-                          await startEffectPreviewWithBottomSheet(
-                            context,
-                            appProvider: appProvider,
-                            l10n: context.l10n,
-                            effect: effect,
-                          );
-                        },
+                        onEffectSelected: (SelectionEffect effect, BuildContext _) => applySelectionEffectChoice(
+                          context,
+                          appProvider: appProvider,
+                          l10n: context.l10n,
+                          effect: effect,
+                        ),
                       ),
 
                     //
@@ -262,19 +260,42 @@ class _MainViewState extends State<MainView> {
 
                     // On-canvas brush size slider (Procreate-style edge
                     // control): the touch-first counterpart of `[` / `]` and
-                    // the Ctrl+Alt drag, usable by mouse and trackpad too.
+                    // the Ctrl+Alt drag, shown while the side panel's own
+                    // size slider is off screen.
                     if (!hasActiveTransformOverlay && appProvider.canAdjustBrushSize)
-                      Positioned(
-                        left: AppSpacing.medium,
-                        top: AppMath.zero.toDouble(),
-                        bottom: AppMath.zero.toDouble(),
-                        child: BrushSizeEdgeSlider(
-                          appProvider: appProvider,
-                          interactionProfile: shellProvider.interactionLayoutProfile,
-                        ),
+                      BrushSizeEdgeSliderOverlay(
+                        appProvider: appProvider,
+                        shellProvider: shellProvider,
                       ),
 
                     if (!hasActiveTransformOverlay && appProvider.selectedTextObject != null) const TextEditor(),
+
+                    // Ruler (straightedge + grips). It shows and hides itself
+                    // from the ruler model; only the ruler takes input, so a
+                    // stroke started beside it reaches the canvas, which locks
+                    // it onto the ruler's edge. Below the symmetry guide, so
+                    // that guide's small handles stay reachable over it.
+                    if (!hasActiveTransformOverlay)
+                      Positioned.fill(
+                        child: RulerGuideOverlay(
+                          model: appProvider.rulerModel,
+                          viewport: appProvider.viewportTransform,
+                          isToolActive: appProvider.toolHonorsRuler,
+                        ),
+                      ),
+
+                    // Symmetry guide (axes + move/rotate handles). It shows and
+                    // hides itself from the symmetry model; only its handles
+                    // take input, so painting beside it reaches the canvas.
+                    if (!hasActiveTransformOverlay)
+                      Positioned.fill(
+                        child: SymmetryGuideOverlay(
+                          model: appProvider.symmetryModel,
+                          viewport: appProvider.viewportTransform,
+                          canvasSize: appProvider.layers.size,
+                          isToolActive: appProvider.toolHonorsSymmetry,
+                        ),
+                      ),
 
                     //
                     // Transform overlay (perspective/skew)
@@ -357,12 +378,14 @@ class _MainViewState extends State<MainView> {
                     points: appProvider.pixelBrushGesturePoints!,
                     brushSize: appProvider.pixelBrushGestureSize,
                     viewport: appProvider.viewportTransform,
+                    symmetry: appProvider.pixelBrushGestureSymmetry,
                   )
                 : CustomPaint(
                     painter: _PixelBrushGestureMarqueePainter(
                       points: appProvider.pixelBrushGesturePoints!,
                       brushSize: appProvider.pixelBrushGestureSize,
                       viewport: appProvider.viewportTransform,
+                      symmetry: appProvider.pixelBrushGestureSymmetry,
                     ),
                   ),
           ),
@@ -555,32 +578,27 @@ class _BrushSizePreviewOverlayPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius, fillPaint);
 
-    final Rect borderRect = Rect.fromCircle(center: center, radius: radius);
-    final double circumference = AppMath.pair * math.pi * radius;
+    // Alternating black/white dashes sized to divide the ring evenly, so the
+    // pattern closes seamlessly and reads on any background.
+    final double circumference = AppMath.radiansPerFullTurn * radius;
     final int segmentCount = math.max(
       AppMath.eight,
       (circumference / AppLayout.brushSizePreviewDashLength).round(),
     );
-    final double sweepAngle = (AppMath.pair * math.pi) / segmentCount;
+    drawTwoToneDashedPath(
+      canvas,
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+      dashLength: circumference / segmentCount,
+      firstPaint: _ringPaint(AppColors.black),
+      secondPaint: _ringPaint(AppColors.white),
+    );
+  }
 
-    final Paint blackPaint = Paint()
-      ..color = AppColors.black
+  Paint _ringPaint(Color color) {
+    return Paint()
+      ..color = color
       ..strokeWidth = AppLayout.brushSizePreviewBorderWidth
       ..style = PaintingStyle.stroke;
-    final Paint whitePaint = Paint()
-      ..color = AppColors.white
-      ..strokeWidth = AppLayout.brushSizePreviewBorderWidth
-      ..style = PaintingStyle.stroke;
-
-    for (int index = AppMath.zero; index < segmentCount; index += AppMath.one) {
-      canvas.drawArc(
-        borderRect,
-        index * sweepAngle,
-        sweepAngle,
-        false,
-        index.isEven ? blackPaint : whitePaint,
-      );
-    }
   }
 
   @override
@@ -594,16 +612,18 @@ const double _kPixelBrushBandMinWidth = 1.5;
 
 /// Builds the on-screen centre-line path for a smudge/blur gesture: gesture
 /// [points] (canvas space) mapped through [viewport] — the same transform the
-/// canvas panel uses. A single point yields a zero-length segment so a round cap
-/// renders the footprint.
-Path _pixelBrushStrokePath(List<Offset> points, ViewportTransform viewport) {
+/// canvas panel uses — with one sub-path per [symmetry] copy. A single point
+/// yields a zero-length segment so a round cap renders the footprint.
+Path _pixelBrushStrokePath(List<Offset> points, ViewportTransform viewport, StrokeSymmetry? symmetry) {
   final Path path = Path();
-  final Offset first = viewport.toScreen(points.first);
-  path.moveTo(first.dx, first.dy);
-  if (points.length == AppMath.one) {
-    path.lineTo(first.dx, first.dy);
-  } else {
-    for (final Offset point in points.skip(AppMath.one)) {
+  for (final List<Offset> stroke in symmetry?.pointsForEachCopy(points) ?? <List<Offset>>[points]) {
+    final Offset first = viewport.toScreen(stroke.first);
+    path.moveTo(first.dx, first.dy);
+    if (stroke.length == AppMath.one) {
+      path.lineTo(first.dx, first.dy);
+      continue;
+    }
+    for (final Offset point in stroke.skip(AppMath.one)) {
       final Offset local = viewport.toScreen(point);
       path.lineTo(local.dx, local.dy);
     }
@@ -620,11 +640,13 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
     required this.points,
     required this.brushSize,
     required this.viewport,
+    required this.symmetry,
   });
 
   final List<Offset> points;
   final double brushSize;
   final ViewportTransform viewport;
+  final StrokeSymmetry? symmetry;
 
   /// Alpha of the soft dark band edge (0–255) — for definition on any content,
   /// deliberately lighter than a hard outline.
@@ -653,7 +675,7 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
       return;
     }
 
-    final Path path = _pixelBrushStrokePath(points, viewport);
+    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
     final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
 
     // A soft translucent band showing the affected brush-width area, with a
@@ -706,6 +728,7 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PixelBrushGestureMarqueePainter oldDelegate) {
     return !identical(oldDelegate.points, points) ||
+        !identical(oldDelegate.symmetry, symmetry) ||
         oldDelegate.brushSize != brushSize ||
         oldDelegate.viewport != viewport;
   }
@@ -713,48 +736,32 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
 
 /// Processing overlay shown over the affected region while a smudge/blur commit
 /// generates the image: a light "shimmer" sweeps across the swept band (à la
-/// iOS Photos Clean Up). Isolated in a [RepaintBoundary] so its per-frame
-/// repaint re-runs only this tiny painter and never re-rasterizes the canvas.
-class _PixelBrushProcessingShimmer extends StatefulWidget {
+/// iOS Photos Clean Up). [LoopingPaint] isolates it in a [RepaintBoundary] so
+/// its per-frame repaint re-runs only this tiny painter and never
+/// re-rasterizes the canvas.
+class _PixelBrushProcessingShimmer extends StatelessWidget {
   const _PixelBrushProcessingShimmer({
     required this.points,
     required this.brushSize,
     required this.viewport,
+    required this.symmetry,
   });
+  static const Duration _sweepPeriod = Duration(milliseconds: 1100);
   final double brushSize;
   final List<Offset> points;
+  final StrokeSymmetry? symmetry;
   final ViewportTransform viewport;
   @override
-  State<_PixelBrushProcessingShimmer> createState() => _PixelBrushProcessingShimmerState();
-}
-
-class _PixelBrushProcessingShimmerState extends State<_PixelBrushProcessingShimmer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = createLoopingAnimationController(
-    this,
-    duration: _sweepPeriod,
-  );
-  static const Duration _sweepPeriod = Duration(milliseconds: 1100);
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext _, Widget? _) => CustomPaint(
-          size: Size.infinite,
-          painter: _PixelBrushProcessingShimmerPainter(
-            points: widget.points,
-            brushSize: widget.brushSize,
-            viewport: widget.viewport,
-            progress: _controller.value,
-          ),
-        ),
+    return LoopingPaint(
+      duration: _sweepPeriod,
+      size: Size.infinite,
+      painterBuilder: (Animation<double> loop) => _PixelBrushProcessingShimmerPainter(
+        loop,
+        points: points,
+        brushSize: brushSize,
+        viewport: viewport,
+        symmetry: symmetry,
       ),
     );
   }
@@ -764,18 +771,19 @@ class _PixelBrushProcessingShimmerState extends State<_PixelBrushProcessingShimm
 /// affected area plus a bright light stripe swept across it by [progress]
 /// (0→1, looping). The stripe is masked to the band by using it as the stroke
 /// shader, so the shimmer only lights up the pixels being generated.
-class _PixelBrushProcessingShimmerPainter extends CustomPainter {
-  const _PixelBrushProcessingShimmerPainter({
+class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
+  _PixelBrushProcessingShimmerPainter(
+    super.animation, {
     required this.points,
     required this.brushSize,
     required this.viewport,
-    required this.progress,
+    required this.symmetry,
   });
 
   final List<Offset> points;
   final double brushSize;
   final ViewportTransform viewport;
-  final double progress;
+  final StrokeSymmetry? symmetry;
 
   /// Alpha of the faint base band so the region stays visible between sweeps.
   static const int _baseAlpha = 45;
@@ -792,7 +800,7 @@ class _PixelBrushProcessingShimmerPainter extends CustomPainter {
       return;
     }
 
-    final Path path = _pixelBrushStrokePath(points, viewport);
+    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
     final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
 
     // Faint base band so the affected region reads as "busy" between sweeps.
@@ -838,8 +846,9 @@ class _PixelBrushProcessingShimmerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PixelBrushProcessingShimmerPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
+    return !identical(oldDelegate.animation, animation) ||
         !identical(oldDelegate.points, points) ||
+        !identical(oldDelegate.symmetry, symmetry) ||
         oldDelegate.brushSize != brushSize ||
         oldDelegate.viewport != viewport;
   }

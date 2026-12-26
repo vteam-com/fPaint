@@ -6,12 +6,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
-import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/image_helper.dart';
+import 'package:fpaint/helpers/stale_request_guard.dart';
 import 'package:fpaint/helpers/stylus_pressure.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/render_helper.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 
@@ -235,6 +236,9 @@ class LayerProvider extends ChangeNotifier {
           offset.dy,
         );
       }
+      if (action is StrokeAction) {
+        action.mapSymmetry(Matrix4.translationValues(offset.dx, offset.dy, 0));
+      }
 
       if (action.textObject != null) {
         action.textObject!.position = action.textObject!.position.translate(
@@ -265,6 +269,9 @@ class LayerProvider extends ChangeNotifier {
           action.positions[i].dx * scale,
           action.positions[i].dy * scale,
         );
+      }
+      if (action is StrokeAction) {
+        action.mapSymmetry(Matrix4.diagonal3Values(scale, scale, 1));
       }
     }
     clearCache();
@@ -407,9 +414,9 @@ class LayerProvider extends ChangeNotifier {
   /// Guards against overlapping mid-stroke folds.
   bool _liveStrokeFoldInFlight = false;
 
-  /// Bumped when the in-progress stroke is rewritten (QuickShape), so a
+  /// Invalidated when the in-progress stroke is rewritten (QuickShape), so a
   /// mid-stroke fold still rendering the old points is discarded.
-  int _strokeFoldEpoch = 0;
+  final StaleRequestGuard _liveStrokeFolds = StaleRequestGuard();
 
   /// The display baseline captured at stroke start, kept while mid-stroke folds
   /// replace [_strokeBaselineDisplay] so the pen-up fold renders the whole
@@ -425,6 +432,10 @@ class LayerProvider extends ChangeNotifier {
   // Thumbnail image
   //
   ui.Image? _cachedImage;
+
+  /// Invalidated on every install into [_cachedImage] (an edit installs none),
+  /// so a full-res render that started before an edit is discarded.
+  final StaleRequestGuard _fullResRenders = StaleRequestGuard();
 
   /// The cached thumbnail image of the layer.
   ui.Image? _cachedThumbnailImage;
@@ -457,16 +468,15 @@ class LayerProvider extends ChangeNotifier {
   /// (layer_provider_display_cache.dart).
   bool _displayCacheBuilding = false;
 
-  /// Bumped whenever the display cache is invalidated, so a build that was
-  /// rendering stale content (an edit landed mid-build) is discarded.
-  int _displayCacheRevision = 0;
+  /// Invalidated whenever the display cache is, so a build that was rendering
+  /// stale content (an edit landed mid-build) is discarded.
+  final StaleRequestGuard _displayCacheBuilds = StaleRequestGuard();
 
   /// Clears the cached image and refreshes the thumbnail.
   void clearCache() {
     // Free the full-res render cache now — it is only read inside renderLayer,
     // which null-checks it every paint, so dropping it here can't be drawn stale.
-    _cachedImage?.dispose();
-    _cachedImage = null;
+    this._installFullResCache(null);
     // A finished stroke is being folded into the display projection, and the
     // stack is exactly what that fold draws: the fold installs the projection
     // and refreshes the thumbnail itself, so skip the full-history replay.
@@ -499,13 +509,22 @@ class LayerProvider extends ChangeNotifier {
   /// Cancels any pending thumbnail rebuilds.
   void cancelPendingThumbnailRebuild() => _debounceTimer.cancel();
 
+  /// Called when the layer leaves the document (deleted, or its creation
+  /// undone): defers a pending thumbnail rebuild, which would otherwise
+  /// render images that may be freed once the layer's undo record leaves
+  /// history, until [resumeThumbnailRebuild].
+  void suspendThumbnailRebuild() => _debounceTimer.suspend();
+
+  /// Called when the layer rejoins the document (redo, undo of a delete):
+  /// reschedules a rebuild that [suspendThumbnailRebuild] deferred.
+  void resumeThumbnailRebuild() => _debounceTimer.resume();
+
   @override
   void dispose() {
     // Cancel the pending thumbnail-rebuild debounce so no timer outlives this
     // layer (e.g. a headless render that never mounts a UI to consume it).
     cancelPendingThumbnailRebuild();
-    _cachedImage?.dispose();
-    _cachedImage = null;
+    this._installFullResCache(null);
     _cachedThumbnailImage?.dispose();
     _cachedThumbnailImage = null;
     _disposeStrokeBaselines();
@@ -529,22 +548,17 @@ class LayerProvider extends ChangeNotifier {
     _strokeFoldedActionIndex = _strokeBaselineActionCount;
     _strokeFoldedPointCount = 0;
 
-    // Prefer the small on-screen projection. Taking ownership keeps
-    // appendDrawingAction/clearCache from disposing it immediately afterwards.
-    if (_displayCache != null) {
-      _strokeBaselineDisplay = _displayCache;
-      _strokeBaselineDisplayOrigin = _displayCache;
-      _displayCache = null;
-      _displayCacheScale = 0.0;
+    // Prefer the small on-screen projection, else the committed raster. Taking
+    // ownership keeps appendDrawingAction/clearCache from disposing it
+    // immediately afterwards.
+    final ui.Image? display = this._takeDisplayCache();
+    if (display != null) {
+      _strokeBaselineDisplay = display;
+      _strokeBaselineDisplayOrigin = display;
       return;
     }
-
-    // Reuse the committed raster when no display projection is available.
-    // Taking ownership keeps
-    // appendDrawingAction/clearCache from disposing it immediately afterwards.
-    if (_cachedImage != null) {
-      _strokeBaseline = _cachedImage;
-      _cachedImage = null;
+    _strokeBaseline = this._takeFullResCache();
+    if (_strokeBaseline != null) {
       return;
     }
 
@@ -770,7 +784,7 @@ class LayerProvider extends ChangeNotifier {
   void _renderAction(Canvas canvas, UserActionDrawing userAction) {
     switch (userAction) {
       case StrokeAction():
-        _renderStrokeAction(canvas, userAction, userAction.positions);
+        _renderStrokeAction(canvas, userAction, userAction.positions, userAction.pressures);
 
       case RegionAction():
         applyAction(
@@ -807,86 +821,39 @@ class LayerProvider extends ChangeNotifier {
   }
 
   /// Renders a [StrokeAction] over [points], which is the whole stroke or the
-  /// unrendered tail of one.
-  void _renderStrokeAction(Canvas canvas, StrokeAction action, List<Offset> points) {
+  /// unrendered tail of one, once per symmetry copy. [pressures] are the
+  /// per-point pressures of [points] for a Brush stroke (null for none).
+  void _renderStrokeAction(Canvas canvas, StrokeAction action, List<Offset> points, [List<double>? pressures]) {
+    final void Function(Canvas)? draw = _strokeDrawer(action, points, pressures);
+    if (draw == null) {
+      return;
+    }
+    // The selection clip stays in canvas space: every copy is clipped by it.
+    applyAction(canvas, action.clipPath, (Canvas target) => paintWithSymmetry(target, action.symmetry, draw));
+  }
+
+  /// The draw call that renders [action] over [points], or null for record
+  /// types that are not stroke-rendered (they arrive as their own variants).
+  void Function(Canvas)? _strokeDrawer(StrokeAction action, List<Offset> points, List<double>? pressures) {
+    final MyBrush brush = action.brush;
     // Shape strokes are always constructed with a fill; falling back to the
     // brush color keeps a malformed action from crashing a whole-stack replay.
-    final Color fillColor = action.fillColor ?? action.brush.color;
-    switch (action.action) {
-      case ActionType.pencil:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderPencilStroke(theCanvasToUse, points, action.brush),
-        );
-
-      case ActionType.eraser:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderPencilEraserStroke(theCanvasToUse, points, action.brush),
-        );
-
-      case ActionType.brush:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderPath(
-            theCanvasToUse,
-            points,
-            action.brush,
-            pressures: action.pressures,
-          ),
-        );
-
-      case ActionType.line:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderLine(
-            theCanvasToUse,
-            points.first,
-            points.last,
-            action.brush,
-          ),
-        );
-
-      case ActionType.circle:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderCircle(
-            theCanvasToUse,
-            points.first,
-            points.last,
-            action.brush,
-            fillColor,
-          ),
-        );
-
-      case ActionType.rectangle:
-        applyAction(
-          canvas,
-          action.clipPath,
-          (Canvas theCanvasToUse) => renderRectangle(
-            theCanvasToUse,
-            points.first,
-            points.last,
-            action.brush,
-            fillColor,
-          ),
-        );
-
-      case ActionType.smudge:
-      case ActionType.blurBrush:
-      case ActionType.fill:
-      case ActionType.region:
-      case ActionType.cut:
-      case ActionType.image:
-      case ActionType.text:
-        // Not stroke-rendered: these arrive as their own action variants.
-        break;
-    }
+    final Color fillColor = action.fillColor ?? brush.color;
+    return switch (action.action) {
+      ActionType.pencil => (Canvas target) => renderPencilStroke(target, points, brush),
+      ActionType.eraser => (Canvas target) => renderPencilEraserStroke(target, points, brush),
+      ActionType.brush => (Canvas target) => renderPath(target, points, brush, pressures: pressures),
+      ActionType.line => (Canvas target) => renderLine(target, points.first, points.last, brush),
+      ActionType.circle => (Canvas target) => renderCircle(target, points.first, points.last, brush, fillColor),
+      ActionType.rectangle => (Canvas target) => renderRectangle(target, points.first, points.last, brush, fillColor),
+      ActionType.smudge ||
+      ActionType.blurBrush ||
+      ActionType.fill ||
+      ActionType.region ||
+      ActionType.cut ||
+      ActionType.image ||
+      ActionType.text => null,
+    };
   }
 
   /// Draws an [ImageAction]: a stamped image, or a committed smudge/blur patch.

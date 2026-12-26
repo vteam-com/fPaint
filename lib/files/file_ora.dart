@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -13,6 +12,7 @@ import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/png_encoder.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/log_helper.dart';
+import 'package:fpaint/models/app_blend_mode.dart';
 import 'package:fpaint/models/list_helper.dart';
 import 'package:fpaint/providers/layer_provider_storage_export.dart';
 import 'package:fpaint/providers/layers_provider.dart';
@@ -22,8 +22,6 @@ import 'package:xml/xml.dart';
 final Logger _log = Logger(logNameFileOra);
 
 // ORA file format element and attribute identifiers
-/// Name given to an ORA layer that stores none.
-const String _oraUnnamedLayer = 'Unnamed';
 const String _oraElementImage = 'image';
 const String _oraElementStack = 'stack';
 const String _oraElementLayer = 'layer';
@@ -104,56 +102,9 @@ Future<({Uint8List bytes, ui.Offset offset})> _prepareOraLayerExport({
   });
 }
 
-// SVG composite operation identifiers used in the ORA format
-const String _svgSourceOver = 'svg:source-over';
-const String _svgMultiply = 'svg:multiply';
-const String _svgScreen = 'svg:screen';
-const String _svgOverlay = 'svg:overlay';
-const String _svgDarken = 'svg:darken';
-const String _svgLighten = 'svg:lighten';
-const String _svgColorDodge = 'svg:color-dodge';
-const String _svgColorBurn = 'svg:color-burn';
-const String _svgHardLight = 'svg:hard-light';
-const String _svgSoftLight = 'svg:soft-light';
-const String _svgDifference = 'svg:difference';
-const String _svgExclusion = 'svg:exclusion';
-const String _svgPlus = 'svg:plus';
-const String _svgHue = 'svg:hue';
-const String _svgSaturation = 'svg:saturation';
-const String _svgColor = 'svg:color';
-const String _svgLuminosity = 'svg:luminosity';
-const String _svgSrcOverLegacy = 'svg:src-over';
-
-/// ORA `composite-op` values and the blend modes they map to, one per mode.
-const Map<String, ui.BlendMode> _oraCompositeOpBlendModes = <String, ui.BlendMode>{
-  _svgSourceOver: ui.BlendMode.srcOver,
-  _svgMultiply: ui.BlendMode.multiply,
-  _svgScreen: ui.BlendMode.screen,
-  _svgOverlay: ui.BlendMode.overlay,
-  _svgDarken: ui.BlendMode.darken,
-  _svgLighten: ui.BlendMode.lighten,
-  _svgColorDodge: ui.BlendMode.colorDodge,
-  _svgColorBurn: ui.BlendMode.colorBurn,
-  _svgHardLight: ui.BlendMode.hardLight,
-  _svgSoftLight: ui.BlendMode.softLight,
-  _svgDifference: ui.BlendMode.difference,
-  _svgExclusion: ui.BlendMode.exclusion,
-  _svgPlus: ui.BlendMode.plus,
-  _svgHue: ui.BlendMode.hue,
-  _svgSaturation: ui.BlendMode.saturation,
-  _svgColor: ui.BlendMode.color,
-  _svgLuminosity: ui.BlendMode.luminosity,
-};
-
-/// Read-only aliases accepted on import but never written on export.
-const Map<String, ui.BlendMode> _oraLegacyCompositeOpBlendModes = <String, ui.BlendMode>{
-  _svgSrcOverLegacy: ui.BlendMode.srcOver,
-};
-
-/// Blend modes mapped back onto their canonical ORA `composite-op` for export.
-final Map<ui.BlendMode, String> _oraBlendModeCompositeOps = <ui.BlendMode, String>{
-  for (final MapEntry<String, ui.BlendMode> entry in _oraCompositeOpBlendModes.entries) entry.value: entry.key,
-};
+/// Legacy `composite-op` spelling of source-over, accepted on import but never
+/// written on export.
+const String _oraSrcOverLegacy = 'svg:src-over';
 
 /// Read the file from  bytes
 Future<void> readOraFileFromBytes(
@@ -175,7 +126,7 @@ Future<void> readOraFileFromBytes(
 
       // Parse the stack.xml content
       final XmlDocument xmlDoc = XmlDocument.parse(
-        String.fromCharCodes(stackFile.content),
+        utf8.decode(stackFile.content),
       );
 
       await applyDecodedDocument(layers, await decodeOraStack(archive, xmlDoc));
@@ -262,12 +213,12 @@ Future<DecodedRasterLayer> _decodeLayer(
   // an empty layer keeps the defaults.
   return DecodedRasterLayer(
     pixels: src == null ? null : await _decodeLayerPixels(archive, src),
-    name: xmlLayer.getAttribute(_oraAttributeName) ?? _oraUnnamedLayer,
+    name: xmlLayer.getAttribute(_oraAttributeName) ?? AppDefaults.layerName,
     offset: offset,
     opacity: double.parse(opacityAsText),
     blendMode: src == null
         ? ui.BlendMode.srcOver
-        : getBlendModeFromOraCompositOp(xmlLayer.getAttribute(_oraAttributeCompositeOp) ?? _svgSrcOverLegacy),
+        : getBlendModeFromOraCompositOp(xmlLayer.getAttribute(_oraAttributeCompositeOp) ?? _oraSrcOverLegacy),
     visible: _isLayerVisible(visibleAsText),
     locked: xmlLayer.getAttribute(_oraAttributeEditLocked) == _booleanTextTrue,
     selected: xmlLayer.getAttribute(_oraAttributeSelected) == _booleanTextTrue,
@@ -316,14 +267,17 @@ bool _isLayerVisible(String visibilityAsText) {
 /// [ui.BlendMode.srcOver] is returned.
 ///
 ui.BlendMode getBlendModeFromOraCompositOp(String compositeOp) {
-  return _oraCompositeOpBlendModes[compositeOp] ?? _oraLegacyCompositeOpBlendModes[compositeOp] ?? ui.BlendMode.srcOver;
+  if (compositeOp == _oraSrcOverLegacy) {
+    return AppBlendMode.normal.blendMode;
+  }
+  return (AppBlendMode.fromOraCompositeOp(compositeOp) ?? AppBlendMode.normal).blendMode;
 }
 
 /// Encodes a Flutter [ui.BlendMode] as an ORA `composite-op` value.
 ///
 /// Modes ORA cannot express are written as `svg:source-over`.
 String _getOraCompositeOpFromBlendMode(ui.BlendMode blendMode) {
-  return _oraBlendModeCompositeOps[blendMode] ?? _svgSourceOver;
+  return (AppBlendMode.fromBlendMode(blendMode) ?? AppBlendMode.normal).oraCompositeOp;
 }
 
 /// Decodes the archive entry [imageName] with the engine's image decoder.
@@ -337,8 +291,7 @@ Future<DecodedLayerPixels?> _decodeLayerPixels(Archive archive, String imageName
       _log.warning('$imageName not found in the archive');
       return null;
     }
-    final List<int> bytes = file.content as List<int>;
-    return UiImagePixels(await fromBytesToImage(bytes is Uint8List ? bytes : Uint8List.fromList(bytes)));
+    return UiImagePixels(await fromBytesToImage(file.content));
   } catch (e) {
     _log.severe('Failed to decode layer image', e);
     return null;
@@ -357,19 +310,11 @@ Future<Uint8List?> extractOraPreviewPngBytes(List<int> archiveBytes) async {
       return null;
     }
 
-    final Object content = previewFile.content;
-    if (content is Uint8List) {
-      return content;
-    }
-    if (content is List<int>) {
-      return Uint8List.fromList(content);
-    }
+    return previewFile.content;
   } catch (e, stackTrace) {
     _log.warning('Failed to read ORA preview content', e, stackTrace);
     return null;
   }
-
-  return null;
 }
 
 /// Finds the first standard OpenRaster preview asset present in [archive].
@@ -400,9 +345,9 @@ ArchiveFile? _findOraPreviewFile(Archive archive) {
 ///   - includePreviews: When true, embeds merged and thumbnail preview PNGs.
 ///     Disable for internal snapshots when save latency is prioritized.
 ///
-/// - Returns: A `Future` that resolves to a `List<int>` representing the
-///   binary data of the created ORA archive.
-Future<List<int>> createOraArchive(
+/// - Returns: A `Future` that resolves to the binary data of the created ORA
+///   archive.
+Future<Uint8List> createOraArchive(
   LayersProvider layers, {
   bool includePreviews = true,
 }) async {
@@ -510,10 +455,7 @@ Future<List<int>> createOraArchive(
     ),
   );
 
-  // Write archive to file
-  final List<int> encodedData = ZipEncoder().encode(archive);
-
-  return encodedData;
+  return ZipEncoder().encodeBytes(archive);
 }
 
 class _OraLayerExportRequest {
@@ -601,33 +543,16 @@ Future<Uint8List?> _safeImageToPngBytes(ui.Image image, String entryName, {bool 
   }
 }
 
-/// Builds the ORA thumbnail directly from the merged image without a PNG round-trip.
+/// Builds the ORA thumbnail directly from the merged image without a PNG
+/// round-trip, sized and filtered like the layer-panel thumbnail.
 ui.Image _createOraThumbnailImage(ui.Image mergedImage) {
-  final int targetHeight = math.max(AppLayout.thumbnailMaxHeight.toInt(), AppMath.one);
-  final double scale = targetHeight / mergedImage.height;
-  final int targetWidth = math.max((mergedImage.width * scale).round(), AppMath.one);
-
+  final ({int width, int height}) pixelSize = thumbnailPixelSize(
+    ui.Size(mergedImage.width.toDouble(), mergedImage.height.toDouble()),
+  );
   return renderCanvasImageSync(
-    width: targetWidth,
-    height: targetHeight,
-    draw: (ui.Canvas canvas) {
-      canvas.drawImageRect(
-        mergedImage,
-        ui.Rect.fromLTWH(
-          AppMath.zero.toDouble(),
-          AppMath.zero.toDouble(),
-          mergedImage.width.toDouble(),
-          mergedImage.height.toDouble(),
-        ),
-        ui.Rect.fromLTWH(
-          AppMath.zero.toDouble(),
-          AppMath.zero.toDouble(),
-          targetWidth.toDouble(),
-          targetHeight.toDouble(),
-        ),
-        ui.Paint(),
-      );
-    },
+    width: pixelSize.width,
+    height: pixelSize.height,
+    draw: (ui.Canvas canvas) => drawImageDownscaled(canvas, mergedImage, pixelSize.width, pixelSize.height),
   );
 }
 

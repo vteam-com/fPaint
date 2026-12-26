@@ -136,6 +136,23 @@ void main() {
       expect(canvasAfter.dy, closeTo(canvasBefore.dy, 1));
     });
 
+    test('anchor point stays fixed on a rotated view', () {
+      const Offset anchor = Offset(300, 200);
+      appProvider.canvasOffset = const Offset(40, 60);
+      appProvider.layers.scale = 1.0;
+      appProvider.layers.rotation = 0.5;
+      final Offset canvasBefore = appProvider.toCanvas(anchor);
+
+      appProvider.applyScaleToCanvas(scaleDelta: 2.0, anchorPoint: anchor);
+
+      // The canvas point under the fingers must stay under them: a zoom that
+      // re-anchors in canvas space ignores the rotation and slides the view.
+      final Offset anchorAfter = appProvider.fromCanvas(canvasBefore);
+      expect(anchorAfter.dx, closeTo(anchor.dx, AppMath.tinyPercentage));
+      expect(anchorAfter.dy, closeTo(anchor.dy, AppMath.tinyPercentage));
+      expect(appProvider.layers.rotation, 0.5);
+    });
+
     test('notifyListener false suppresses notification', () {
       int notifyCount = 0;
       appProvider.addListener(() => notifyCount++);

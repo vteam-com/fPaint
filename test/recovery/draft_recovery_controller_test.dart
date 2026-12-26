@@ -20,7 +20,7 @@ void main() {
       layers: layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[1, 2, 3],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
       saveDebounce: Duration.zero,
     );
 
@@ -197,7 +197,7 @@ void main() {
       layers: layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[4, 5, 6],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[4, 5, 6]),
       saveDebounce: const Duration(seconds: 60),
     );
 
@@ -251,7 +251,7 @@ void main() {
       layers: layers,
       shellProvider: shellProvider,
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[7, 8, 9],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[7, 8, 9]),
       restorer: (LayersProvider targetLayers, Uint8List bytes) async {
         targetLayers.insertAt(targetLayers.length, 'Restored');
       },
@@ -285,7 +285,7 @@ void main() {
       layers: layers,
       shellProvider: ShellProvider(),
       storage: storage,
-      encoder: (LayersProvider _) async => <int>[4, 5, 6],
+      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[4, 5, 6]),
       saveDebounce: debounce,
       saveMaxWait: maxWait,
     );

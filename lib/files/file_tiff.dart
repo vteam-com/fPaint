@@ -12,6 +12,8 @@ import 'package:fpaint/files/package_image_bridge.dart';
 import 'package:fpaint/files/tiff_constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/log_helper.dart';
+import 'package:fpaint/models/app_blend_mode.dart';
+import 'package:fpaint/providers/layer_provider_storage_export.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
@@ -48,6 +50,8 @@ String _encodeLayerMetadata(
     TiffConstants.metaKeyVisible: layer.isVisible,
     TiffConstants.metaKeyLocked: layer.isLocked,
     TiffConstants.metaKeySelected: selected,
+    TiffConstants.metaKeyParentGroupName: layer.parentGroupName,
+    TiffConstants.metaKeyPreserveAlpha: layer.preserveAlpha,
     TiffConstants.metaKeyChannelOrder: TiffConstants.channelOrderBgra,
   });
 }
@@ -59,22 +63,16 @@ String _encodeLayerMetadata(
 /// ordinal for are written as Normal, matching how the importer treats unknown
 /// ordinals.
 String _encodeSketchBookLayerModel(LayerProvider layer) {
-  final int blendOrdinal = _sketchBookBlendModeOrdinals[layer.blendMode] ?? 0;
-  final int visibleFlag = layer.isVisible ? 1 : TiffConstants.layerModelHidden;
-
-  return <String>[
-    layer.opacity.toStringAsFixed(TiffConstants.layerModelOpacityDecimals),
-    '00000000',
-    '$visibleFlag',
-    '0',
-    '1',
-    '0',
-    '161',
-    '$blendOrdinal',
-    '0',
-    '0',
-    '00000',
-  ].join('${TiffConstants.layerModelFieldSeparator} ');
+  final AppBlendMode blendMode = AppBlendMode.fromBlendMode(layer.blendMode) ?? AppBlendMode.normal;
+  final List<String> fields = List<String>.of(TiffConstants.layerModelTemplate);
+  fields[TiffConstants.layerModelIndexOpacity] = layer.opacity.toStringAsFixed(
+    TiffConstants.layerModelOpacityDecimals,
+  );
+  fields[TiffConstants.layerModelIndexVisible] =
+      '${layer.isVisible ? TiffConstants.layerModelVisible : TiffConstants.layerModelHidden}';
+  fields[TiffConstants.layerModelIndexBlendMode] =
+      '${blendMode.sketchBookOrdinal ?? AppBlendMode.normal.sketchBookOrdinal}';
+  return fields.join(TiffConstants.layerModelFieldJoiner);
 }
 
 /// A decoded layer frame ready for TIFF encoding.
@@ -109,28 +107,22 @@ class _LayerFrame {
   final String layerModel;
 }
 
-/// Renders each layer, crops away transparent margins, and prepares TIFF pages.
+/// Renders each layer cropped to its content and prepares TIFF pages.
+///
+/// Uses the same content-bounded render as the ORA writer, so a layer is
+/// rasterized only over what it paints instead of the whole canvas.
 Future<List<_LayerFrame>> _buildLayerFrames(LayersProvider layers) async {
   final List<_LayerFrame> frames = <_LayerFrame>[];
 
   for (int i = layers.length - 1; i >= 0; i--) {
     final LayerProvider layer = layers.get(i);
-    final ui.Image layerImage = layer.toImageForStorage(layers.size);
-    final Rect exportBounds;
+    final Rect exportBounds = layer.estimateContentBoundsForStorage();
+    final ui.Image layerImage = layer.toImageForStorageBounds(exportBounds);
     final img.Image? decoded;
     try {
-      exportBounds = await _resolveLayerExportBounds(layerImage, layers.size);
-      final ui.Image croppedLayerImage = cropImage(layerImage, exportBounds);
-      try {
-        decoded = await uiImageToPackageImage(croppedLayerImage);
-      } finally {
-        // Both textures are export-only: free them once the readback is done
-        // (full-canvas per layer, so leaking them added up fast on big
-        // canvases). The crop is disposed first since it is drawn from
-        // layerImage.
-        croppedLayerImage.dispose();
-      }
+      decoded = await uiImageToPackageImage(layerImage);
     } finally {
+      // Export-only texture: free it once the readback is done.
       layerImage.dispose();
     }
 
@@ -144,7 +136,11 @@ Future<List<_LayerFrame>> _buildLayerFrames(LayersProvider layers) async {
         description: _encodeLayerMetadata(layer, selected: i == layers.selectedLayerIndex),
         layerName: layer.name,
         offset: exportBounds.topLeft,
-        bottomUpOffsetY: layers.size.height - exportBounds.bottom,
+        bottomUpOffsetY: _mirrorSketchBookY(
+          y: exportBounds.top,
+          tileHeight: exportBounds.height,
+          canvasHeight: layers.size.height,
+        ),
         layerModel: _encodeSketchBookLayerModel(layer),
       ),
     );
@@ -159,7 +155,7 @@ Future<List<_LayerFrame>> _buildLayerFrames(LayersProvider layers) async {
 
 Future<img.Image> _buildCompositeFrame(LayersProvider layers) async {
   final img.Image? compositeImage = await uiImageToPackageImage(
-    await layers.capturePainterToImage(),
+    await layers.captureCompositeForExport(),
   );
 
   if (compositeImage == null) {
@@ -167,24 +163,6 @@ Future<img.Image> _buildCompositeFrame(LayersProvider layers) async {
   }
 
   return compositeImage;
-}
-
-/// Returns the export bounds for a layer, falling back to the full canvas when blank.
-Future<Rect> _resolveLayerExportBounds(
-  ui.Image layerImage,
-  Size canvasSize,
-) async {
-  final Rect? bounds = await getNonTransparentBounds(layerImage);
-  if (bounds == null) {
-    return Offset.zero & canvasSize;
-  }
-
-  return Rect.fromLTRB(
-    bounds.left.floorToDouble(),
-    bounds.top.floorToDouble(),
-    bounds.right.ceilToDouble(),
-    bounds.bottom.ceilToDouble(),
-  );
 }
 
 final Logger _log = Logger(logNameFileTiff);
@@ -198,8 +176,14 @@ final Logger _log = Logger(logNameFileTiff);
 Future<void> readTiffFileFromBytes(
   LayersProvider layers,
   Uint8List bytes,
-) async {
-  await applyDecodedDocument(layers, _decodeTiffDocument(bytes));
+) {
+  // Malformed SubIFDs can make the decoder throw low-level errors
+  // (`RangeError`); report every failure as a TiffFileException, like ORA.
+  return wrapFileOperation<TiffFileException, void>(
+    message: _errorInvalidTiffData,
+    exceptionBuilder: TiffFileException.new,
+    operation: () => applyDecodedDocument(layers, _decodeTiffDocument(bytes)),
+  );
 }
 
 /// Decodes [bytes] into a validated TIFF document model ready to apply.
@@ -252,7 +236,7 @@ List<DecodedRasterLayer> _decodeFrameLayers(
       continue;
     }
 
-    decodedLayers.add(_extractLayerMeta(tiffInfo, i).toDecodedLayer(frame, Offset.zero));
+    decodedLayers.add(_extractLayerMeta(tiffInfo, i).withPixels(PackageImagePixels(frame), Offset.zero));
   }
 
   return decodedLayers;
@@ -304,8 +288,8 @@ List<DecodedRasterLayer>? _tryDecodeSubIfdLayers(
     }
 
     decodedLayers.add(
-      _extractSubIfdLayerMeta(subIfdImage, decodedLayers.length).toDecodedLayer(
-        decodedImage,
+      _extractSubIfdLayerMeta(subIfdImage, decodedLayers.length).withPixels(
+        PackageImagePixels(decodedImage),
         _extractSubIfdOffset(subIfdImage, canvasHeight),
       ),
     );
@@ -399,72 +383,51 @@ Offset _extractSubIfdOffset(
     return Offset(xPosition, 0.0);
   }
 
-  return Offset(xPosition, canvasHeight - yPosition - tiffImage.height);
+  return Offset(
+    xPosition,
+    _mirrorSketchBookY(y: yPosition, tileHeight: tiffImage.height.toDouble(), canvasHeight: canvasHeight),
+  );
 }
 
-/// Builds layer metadata for a SketchBook-style SubIFD image.
-_LayerMeta _extractSubIfdLayerMeta(
+/// Converts between a tile's top-left `y` and SketchBook's bottom-up
+/// YPosition (canvas bottom to tile bottom).
+///
+/// The mapping is its own inverse, so the writer and the reader share it.
+double _mirrorSketchBookY({
+  required double y,
+  required double tileHeight,
+  required double canvasHeight,
+}) {
+  return canvasHeight - y - tileHeight;
+}
+
+/// Builds pixel-less layer metadata for a SketchBook-style SubIFD image.
+DecodedRasterLayer _extractSubIfdLayerMeta(
   img.TiffImage tiffImage,
   int layerIndex,
 ) {
   final String? description = _readDescriptionTag(tiffImage);
   if (description != null && description.isNotEmpty) {
-    final _LayerMeta? parsed = _tryParseJsonMeta(description, layerIndex);
-    if (parsed != null) {
-      return parsed;
-    }
-
-    return _LayerMeta(
-      name: description,
-      opacity: 1.0,
-      blendMode: ui.BlendMode.srcOver,
-      visible: true,
-      locked: false,
-    );
+    return _tryParseJsonMeta(description, layerIndex) ?? DecodedRasterLayer(pixels: null, name: description);
   }
 
-  final String? pageName = _readTextTag(tiffImage, TiffConstants.tagPageName);
-  final String? sketchBookLayerName = _readTextTag(tiffImage, TiffConstants.tagSketchBookLayerName);
+  final String name =
+      _readTextTag(tiffImage, TiffConstants.tagPageName) ??
+      _readTextTag(tiffImage, TiffConstants.tagSketchBookLayerName) ??
+      _fallbackLayerName(layerIndex);
   final _SketchBookLayerModel? layerModel = _parseSketchBookLayerModel(tiffImage);
+  if (layerModel == null) {
+    return DecodedRasterLayer(pixels: null, name: name);
+  }
 
-  return _LayerMeta(
-    name: pageName ?? sketchBookLayerName ?? _fallbackLayerName(layerIndex),
-    opacity: layerModel?.opacity ?? 1.0,
-    blendMode: layerModel?.blendMode ?? ui.BlendMode.srcOver,
-    visible: layerModel?.visible ?? true,
-    locked: false,
+  return DecodedRasterLayer(
+    pixels: null,
+    name: name,
+    opacity: layerModel.opacity,
+    blendMode: layerModel.blendMode,
+    visible: layerModel.visible,
   );
 }
-
-/// SketchBook blend-mode ordinals mapped onto Flutter blend modes.
-///
-/// The ordinal lives in field 7 of the SketchBook LayerModel payload (tag 272 /
-/// tag 50784) and follows SketchBook's own layer-mode menu order. Modes with no
-/// Flutter equivalent are left out so they fall back to [ui.BlendMode.srcOver]
-/// rather than rendering as something visibly wrong.
-const Map<int, ui.BlendMode> _sketchBookBlendModes = <int, ui.BlendMode>{
-  0: ui.BlendMode.srcOver, // Normal
-  1: ui.BlendMode.multiply,
-  2: ui.BlendMode.screen,
-  3: ui.BlendMode.overlay,
-  4: ui.BlendMode.darken,
-  5: ui.BlendMode.lighten,
-  6: ui.BlendMode.colorDodge,
-  7: ui.BlendMode.colorBurn,
-  8: ui.BlendMode.hardLight,
-  9: ui.BlendMode.softLight,
-  10: ui.BlendMode.difference,
-  11: ui.BlendMode.exclusion,
-  12: ui.BlendMode.hue,
-  13: ui.BlendMode.saturation,
-  14: ui.BlendMode.color,
-  15: ui.BlendMode.luminosity,
-};
-
-/// Flutter blend modes mapped back onto SketchBook ordinals for export.
-final Map<ui.BlendMode, int> _sketchBookBlendModeOrdinals = <ui.BlendMode, int>{
-  for (final MapEntry<int, ui.BlendMode> entry in _sketchBookBlendModes.entries) entry.value: entry.key,
-};
 
 /// Layer properties recovered from a SketchBook LayerModel payload.
 class _SketchBookLayerModel {
@@ -510,17 +473,14 @@ _SketchBookLayerModel? _parseSketchBookLayerModel(img.TiffImage tiffImage) {
 
   return _SketchBookLayerModel(
     opacity: opacity,
-    blendMode: _sketchBookBlendModes[blendOrdinal] ?? ui.BlendMode.srcOver,
+    blendMode:
+        (blendOrdinal == null ? null : AppBlendMode.fromSketchBookOrdinal(blendOrdinal))?.blendMode ??
+        AppBlendMode.normal.blendMode,
     visible: visibleFlag != TiffConstants.layerModelHidden,
   );
 }
 
-String _fallbackLayerName(int layerIndex) {
-  final StringBuffer buffer = StringBuffer(TiffConstants.fallbackLayerNamePrefix);
-  buffer.write(TiffConstants.fallbackLayerNameSeparator);
-  buffer.write(layerIndex + 1);
-  return buffer.toString();
-}
+String _fallbackLayerName(int layerIndex) => AppDefaults.numberedLayerName(layerIndex + 1);
 
 /// Reads the value of [tag], or null when the tag is absent or empty.
 img.IfdValue? _readTagValue(
@@ -585,73 +545,19 @@ String? _readTextTag(
   return text.isEmpty ? null : text;
 }
 
-/// Parsed layer metadata extracted from a TIFF frame's ImageDescription tag.
-class _LayerMeta {
-  _LayerMeta({
-    required this.name,
-    required this.opacity,
-    required this.blendMode,
-    required this.visible,
-    required this.locked,
-    this.selected = false,
-  });
-
-  final String name;
-  final double opacity;
-  final ui.BlendMode blendMode;
-  final bool visible;
-  final bool locked;
-
-  /// Whether this layer was the selected layer when the TIFF was written.
-  final bool selected;
-
-  /// Pairs this metadata with the decoded [image] placed at [offset].
-  DecodedRasterLayer toDecodedLayer(img.Image image, Offset offset) {
-    return DecodedRasterLayer(
-      pixels: PackageImagePixels(image),
-      name: name,
-      offset: offset,
-      opacity: opacity,
-      blendMode: blendMode,
-      visible: visible,
-      locked: locked,
-      selected: selected,
-    );
-  }
-}
-
 /// Reads the ImageDescription tag from the [frameIndex]-th frame of
-/// [tiffInfo] and parses layer metadata.  Falls back to sensible defaults
-/// when the tag is missing or not JSON.
-_LayerMeta _extractLayerMeta(img.TiffInfo tiffInfo, int frameIndex) {
-  String layerName = _fallbackLayerName(frameIndex);
-  const double opacity = 1.0;
-  const ui.BlendMode blendMode = ui.BlendMode.srcOver;
-  const bool visible = true;
-  const bool locked = false;
-
-  if (frameIndex < tiffInfo.images.length) {
-    final img.TiffImage tiffImage = tiffInfo.images[frameIndex];
-    final String? description = _readDescriptionTag(tiffImage);
-
-    if (description != null && description.isNotEmpty) {
-      // Try to parse as our JSON metadata format.
-      final _LayerMeta? parsed = _tryParseJsonMeta(description, frameIndex);
-      if (parsed != null) {
-        return parsed;
-      }
-      // Otherwise treat the whole string as a plain layer name.
-      layerName = description;
-    }
+/// [tiffInfo] and parses pixel-less layer metadata. Falls back to default
+/// metadata when the tag is missing, and to a plain layer name when it is not
+/// JSON.
+DecodedRasterLayer _extractLayerMeta(img.TiffInfo tiffInfo, int frameIndex) {
+  final String? description = frameIndex < tiffInfo.images.length
+      ? _readDescriptionTag(tiffInfo.images[frameIndex])
+      : null;
+  if (description == null || description.isEmpty) {
+    return DecodedRasterLayer(pixels: null, name: _fallbackLayerName(frameIndex));
   }
 
-  return _LayerMeta(
-    name: layerName,
-    opacity: opacity,
-    blendMode: blendMode,
-    visible: visible,
-    locked: locked,
-  );
+  return _tryParseJsonMeta(description, frameIndex) ?? DecodedRasterLayer(pixels: null, name: description);
 }
 
 /// Reads the ImageDescription string from a [tiffImage]'s tag map.
@@ -661,7 +567,7 @@ String? _readDescriptionTag(img.TiffImage tiffImage) {
 
 /// Attempts to decode [description] as a JSON object carrying layer metadata.
 /// Returns `null` if parsing fails or the string is not valid JSON object.
-_LayerMeta? _tryParseJsonMeta(String description, int frameIndex) {
+DecodedRasterLayer? _tryParseJsonMeta(String description, int frameIndex) {
   if (!description.startsWith('{')) {
     return null;
   }
@@ -675,13 +581,16 @@ _LayerMeta? _tryParseJsonMeta(String description, int frameIndex) {
     final ui.BlendMode blendMode =
         ui.BlendMode.values.asNameMap()[map[TiffConstants.metaKeyBlendMode] as String?] ?? ui.BlendMode.srcOver;
 
-    return _LayerMeta(
+    return DecodedRasterLayer(
+      pixels: null,
       name: name,
       opacity: opacity,
       blendMode: blendMode,
       visible: visible,
       locked: locked,
       selected: selected,
+      parentGroupName: (map[TiffConstants.metaKeyParentGroupName] as String?) ?? '',
+      preserveAlpha: (map[TiffConstants.metaKeyPreserveAlpha] as bool?) ?? true,
     );
   } on FormatException {
     return null;

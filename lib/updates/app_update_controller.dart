@@ -1,13 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/models/version.dart';
 import 'package:fpaint/updates/app_release.dart';
 import 'package:fpaint/updates/app_update_constants.dart';
-import 'package:fpaint/updates/app_updater.dart';
-import 'package:http/http.dart' as http;
+import 'package:fpaint/updates/platform_updater.dart';
+import 'package:fpaint/updates/release_updater.dart';
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -33,21 +32,14 @@ class AppUpdateController extends ChangeNotifier {
     required this.updater,
     required this.runningVersion,
     AppQuit? quit,
-  }) : _quit = quit ?? _exitApp;
+  }) : _quit = quit ?? exitApp;
 
   /// The controller of this build: updating only release builds the Release
   /// workflow published, on desktop; otherwise one that never finds updates.
   factory AppUpdateController.forThisBuild() {
     final bool enabled = kReleaseMode && !kIsWeb && AppUpdates.channel == AppUpdates.githubChannel;
     return AppUpdateController(
-      updater: enabled
-          ? AppUpdater.forOperatingSystem(
-              Platform.operatingSystem,
-              client: http.Client(),
-              executable: Platform.resolvedExecutable,
-              processId: pid,
-            )
-          : null,
+      updater: enabled ? createPlatformUpdater() : null,
       runningVersion: Version.parse(packageVersion),
     );
   }
@@ -56,7 +48,7 @@ class AppUpdateController extends ChangeNotifier {
   final Version runningVersion;
 
   /// Finds and installs releases; null where the app does not update itself.
-  final AppUpdater? updater;
+  final ReleaseUpdater? updater;
 
   final AppQuit _quit;
   AppRelease? _available;
@@ -82,7 +74,7 @@ class AppUpdateController extends ChangeNotifier {
 
   /// Asks GitHub for the latest release now; failures are logged, never thrown.
   Future<void> check() async {
-    final AppUpdater? activeUpdater = updater;
+    final ReleaseUpdater? activeUpdater = updater;
     if (activeUpdater == null) {
       return;
     }
@@ -106,7 +98,7 @@ class AppUpdateController extends ChangeNotifier {
   /// then running on unchanged.
   Future<void> install({required AppUpdateQuitConfirmation confirmQuit}) async {
     final AppRelease? release = _available;
-    final AppUpdater? activeUpdater = updater;
+    final ReleaseUpdater? activeUpdater = updater;
     if (release == null || activeUpdater == null || _installing) {
       return;
     }
@@ -132,6 +124,4 @@ class AppUpdateController extends ChangeNotifier {
     _installing = value;
     notifyListeners();
   }
-
-  static void _exitApp() => exit(0);
 }

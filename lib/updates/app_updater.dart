@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fpaint/models/app_update_exception.dart';
 import 'package:fpaint/updates/app_release.dart';
 import 'package:fpaint/updates/app_update_constants.dart';
+import 'package:fpaint/updates/release_updater.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
@@ -34,7 +35,7 @@ const String _shellInline = '-c';
 /// replacer that waits for fPaint to quit, swaps the new build in, and starts
 /// it. One subclass per operating system, as the Release workflow packages
 /// each build its own way.
-abstract class AppUpdater {
+abstract class AppUpdater implements ReleaseUpdater {
   /// Creates the updater of the app run from [executable] as [processId].
   AppUpdater({
     required this.client,
@@ -115,13 +116,9 @@ abstract class AppUpdater {
   ///
   /// Throws [AppUpdateException] when GitHub can't be reached or answers with
   /// an error.
+  @override
   Future<AppRelease?> latestRelease() async {
-    final http.Response response;
-    try {
-      response = await client.get(latestReleaseUrl);
-    } on Exception catch (error) {
-      throw AppUpdateException(AppUpdateFailure.network, '$latestReleaseUrl $error');
-    }
+    final http.Response response = await _request(latestReleaseUrl, () => client.get(latestReleaseUrl));
     _checkAnswered(response, latestReleaseUrl);
     return AppRelease.fromGitHub(jsonDecode(response.body), assetName);
   }
@@ -131,6 +128,7 @@ abstract class AppUpdater {
   ///
   /// Throws [AppUpdateException], leaving nothing behind, when fPaint can't
   /// write in [writtenFolder] or a step fails.
+  @override
   Future<void> stage(AppRelease release) async {
     await _checkWritable();
     final Directory staging = await Directory.systemTemp.createTemp(AppUpdates.stagingPrefix);
@@ -195,12 +193,7 @@ abstract class AppUpdater {
 
   /// Downloads [url] into the file [path].
   Future<void> _download(Uri url, String path) async {
-    final http.StreamedResponse response;
-    try {
-      response = await client.send(http.Request(_httpGet, url));
-    } on Exception catch (error) {
-      throw AppUpdateException(AppUpdateFailure.network, '$url $error');
-    }
+    final http.StreamedResponse response = await _request(url, () => client.send(http.Request(_httpGet, url)));
     if (response.statusCode != HttpStatus.ok) {
       await response.stream.drain<void>();
     }
@@ -209,6 +202,16 @@ abstract class AppUpdater {
   }
 
   static const String _httpGet = 'GET';
+
+  /// Runs the HTTP [send] to [url], reporting any transport failure as a
+  /// network [AppUpdateException].
+  static Future<T> _request<T extends http.BaseResponse>(Uri url, Future<T> Function() send) async {
+    try {
+      return await send();
+    } on Exception catch (error) {
+      throw AppUpdateException(AppUpdateFailure.network, '$url $error');
+    }
+  }
 
   /// Throws when [response], from [url], is no success.
   static void _checkAnswered(http.BaseResponse response, Uri url) {

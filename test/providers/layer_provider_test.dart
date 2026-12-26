@@ -876,4 +876,30 @@ void main() {
       expect(() => layer.cancelPendingThumbnailRebuild(), returnsNormally);
     });
   });
+
+  group('contentSignature', () {
+    test('is stable across a render-cache flush', () {
+      final LayerProvider layer = _createLayer();
+      final int before = layer.contentSignature;
+
+      layer.clearCache();
+
+      expect(layer.contentSignature, before);
+    });
+
+    test('changes with compositing state and with layer identity', () {
+      final LayerProvider layer = _createLayer();
+      final int initial = layer.contentSignature;
+
+      layer.opacity = 0.5;
+      final int afterOpacity = layer.contentSignature;
+      expect(afterOpacity, isNot(initial));
+
+      layer.isVisible = false;
+      expect(layer.contentSignature, isNot(afterOpacity));
+
+      // Two blank layers with identical fields are still different sources.
+      expect(_createLayer().contentSignature, isNot(_createLayer().contentSignature));
+    });
+  });
 }

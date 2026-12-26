@@ -4,20 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('ColorHelper Actual Tests', () {
-    group('Brightness', () {
-      test('adjustBrightness', () {
-        const MaterialColor color = Colors.blue; // L: 0.5 for HSL Blue if pure
-        final Color brighter = adjustBrightness(color, 0.8);
-        final Color darker = adjustBrightness(color, 0.2);
-
-        expect(HSLColor.fromColor(brighter).lightness, closeTo(0.8, 0.01));
-        expect(HSLColor.fromColor(darker).lightness, closeTo(0.2, 0.01));
-
-        final Color same = adjustBrightness(color, HSLColor.fromColor(color).lightness);
-        expect(same.toARGB32(), color.toARGB32()); // Should be very close
-      });
-    });
-
     group('Hex String Conversions', () {
       test('colorToHexString', () {
         expect(colorToHexString(const Color(0xFF112233)), '#FF112233');
@@ -44,17 +30,20 @@ void main() {
     });
 
     group('Color Properties and Conversions', () {
-      test('hsvToColor and adjustBrightness interaction', () {
-        // hsvToColor uses adjustBrightness internally.
-        // Test if HSV(H, S=1, V=1) with adjustBrightness(V) yields correct color.
-        final Color colorFromHsv = hsvToColor(120.0, 0.5); // Hue 120 (Green), Value/Brightness 0.5
+      test('hslToColor defaults to a fully saturated, opaque color', () {
+        expect(hslToColor(0, 0.5), const Color.fromARGB(255, 255, 0, 0));
+        expect(hslToColor(120, 0.5), const Color.fromARGB(255, 0, 255, 0));
+        expect(hslToColor(240, 0.5), const Color.fromARGB(255, 0, 0, 255));
+      });
 
-        final HSLColor hslColor = HSLColor.fromColor(colorFromHsv);
-        // Hue should be preserved
-        expect(hslColor.hue, closeTo(120.0, 0.1));
-        // Lightness should match the target brightness for V=0.5 (not a direct mapping for S=1)
-        // For HSV with S=1, V=0.5, L is 0.25. The hsvToColor uses lightness.
-        expect(hslColor.lightness, closeTo(0.5, 0.01));
+      test('hslToColor honors saturation and alpha', () {
+        expect(hslToColor(0, 0.5, saturation: 0), const Color.fromARGB(255, 128, 128, 128));
+        expect(hslToColor(120, 0.5, alpha: 0.5).a, closeTo(0.5, 0.01));
+      });
+
+      test('pureHueColor is the full-saturation, full-value hue', () {
+        expect(pureHueColor(0), const Color(0xFFFF0000));
+        expect(pureHueColor(240), const Color(0xFF0000FF));
       });
     });
   });

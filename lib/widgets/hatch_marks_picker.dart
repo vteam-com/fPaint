@@ -6,6 +6,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/base_picker.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
 /// Live controls for [HatchMarks]: angle (relative to the stroke), spacing,
@@ -47,55 +48,50 @@ class _HatchMarksControlsState extends State<HatchMarksControls> {
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.small,
       children: <Widget>[
-        AppSlider(
+        buildIntSlider(
           key: Keys.hatchMarksAngleSlider,
           label: l10n.hatchAngle,
           valueLabel: l10n.degreesValue(_marks.angleDegrees),
-          value: _marks.angleDegrees.toDouble(),
-          min: AppHatchMarks.minAngleDegrees.toDouble(),
-          max: AppHatchMarks.maxAngleDegrees.toDouble(),
+          value: _marks.angleDegrees,
+          min: AppHatchMarks.minAngleDegrees,
+          max: AppHatchMarks.maxAngleDegrees,
           divisions: AppHatchMarks.angleDivisions,
-          onChanged: (double value) => _update(_marks.copyWith(angleDegrees: value.round())),
+          onChanged: (int value) => _update(_marks.copyWith(angleDegrees: value)),
         ),
-        AppSlider(
+        buildIntSlider(
           key: Keys.hatchMarksSpacingSlider,
           label: l10n.hatchSpacing,
           valueLabel: l10n.pixelsValue(_marks.spacing),
-          value: _marks.spacing.toDouble(),
-          min: AppHatchMarks.minSpacing.toDouble(),
-          max: AppHatchMarks.maxSpacing.toDouble(),
-          divisions: AppHatchMarks.maxSpacing - AppHatchMarks.minSpacing,
-          onChanged: (double value) => _update(_marks.copyWith(spacing: value.round())),
+          value: _marks.spacing,
+          min: AppHatchMarks.minSpacing,
+          max: AppHatchMarks.maxSpacing,
+          onChanged: (int value) => _update(_marks.copyWith(spacing: value)),
         ),
-        AppSlider(
+        buildHatchMarksLengthSlider(
           key: Keys.hatchMarksLengthSlider,
-          label: l10n.hatchLength,
-          valueLabel: l10n.pixelsValue(_marks.length),
-          value: _marks.length.toDouble(),
-          min: AppHatchMarks.minLength.toDouble(),
-          max: AppHatchMarks.maxLength.toDouble(),
-          divisions: AppHatchMarks.maxLength - AppHatchMarks.minLength,
-          onChanged: (double value) => _update(_marks.copyWith(length: value.round())),
+          l10n: l10n,
+          length: _marks.length,
+          onChanged: (int value) => _update(_marks.copyWith(length: value)),
         ),
-        AppSlider(
+        buildIntSlider(
           key: Keys.hatchMarksTaperSlider,
           label: l10n.hatchTaper,
           valueLabel: l10n.percentageValue(_marks.taperPercent),
-          value: _marks.taperPercent.toDouble(),
-          min: AppMath.zero.toDouble(),
-          max: AppLimits.percentMax.toDouble(),
+          value: _marks.taperPercent,
+          min: AppMath.zero,
+          max: AppLimits.percentMax,
           divisions: AppLimits.sliderDivisions,
-          onChanged: (double value) => _update(_marks.copyWith(taperPercent: value.round())),
+          onChanged: (int value) => _update(_marks.copyWith(taperPercent: value)),
         ),
-        AppSlider(
+        buildIntSlider(
           key: Keys.hatchMarksCurveSlider,
           label: l10n.hatchCurve,
           valueLabel: l10n.percentageValue(_marks.curvePercent),
-          value: _marks.curvePercent.toDouble(),
-          min: AppHatchMarks.minCurvePercent.toDouble(),
-          max: AppHatchMarks.maxCurvePercent.toDouble(),
+          value: _marks.curvePercent,
+          min: AppHatchMarks.minCurvePercent,
+          max: AppHatchMarks.maxCurvePercent,
           divisions: AppHatchMarks.curveDivisions,
-          onChanged: (double value) => _update(_marks.copyWith(curvePercent: value.round())),
+          onChanged: (int value) => _update(_marks.copyWith(curvePercent: value)),
         ),
       ],
     );
@@ -109,6 +105,26 @@ class _HatchMarksControlsState extends State<HatchMarksControls> {
   }
 }
 
+/// Builds the hatch-marks **length** slider shared by [HatchMarksControls] and
+/// the inline hatch-marks tool option row. It reports the new length alone,
+/// so each caller merges it into its *current* marks.
+AppSlider buildHatchMarksLengthSlider({
+  required AppLocalizations l10n,
+  required int length,
+  required ValueChanged<int> onChanged,
+  Key? key,
+}) {
+  return buildIntSlider(
+    key: key,
+    label: l10n.hatchLength,
+    valueLabel: l10n.pixelsValue(length),
+    value: length,
+    min: AppHatchMarks.minLength,
+    max: AppHatchMarks.maxLength,
+    onChanged: onChanged,
+  );
+}
+
 /// Shows the hatch-marks settings ([HatchMarksControls]) in a bottom sheet
 /// that leaves the canvas visible.
 void showHatchMarksPicker({
@@ -116,19 +132,13 @@ void showHatchMarksPicker({
   required HatchMarks marks,
   required ValueChanged<HatchMarks> onChanged,
 }) {
-  final AppLocalizations l10n = context.l10n;
-  showAppBottomSheet<void>(
+  showPickerDialog(
     context: context,
-    barrierColor: AppColors.transparent,
-    builder: (BuildContext _) {
-      return AppBottomSheetContent(
-        title: l10n.toolHatchMarks,
-        titleIcon: const AppSvgIcon(icon: AppIcon.hatch),
-        child: HatchMarksControls(
-          marks: marks,
-          onChanged: onChanged,
-        ),
-      );
-    },
+    title: context.l10n.toolHatchMarks,
+    titleIcon: const AppSvgIcon(icon: AppIcon.hatch),
+    child: HatchMarksControls(
+      marks: marks,
+      onChanged: onChanged,
+    ),
   );
 }

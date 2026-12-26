@@ -52,27 +52,12 @@ extension AppProviderCanvas on AppProvider {
     bool notifyListener = true,
     bool notifyViewport = false,
   }) {
-    final Offset before = anchorPoint == null ? Offset.zero : toCanvas(anchorPoint);
-
-    for (final GradientPoint point in fillModel.gradientPoints) {
-      point.offset = toCanvas(point.offset);
-    }
-
-    layers.scale = layers.scale * scaleDelta;
-
-    final Offset after = anchorPoint == null ? Offset.zero : toCanvas(anchorPoint);
-    final Offset offsetDelta = (before - after);
-
-    canvasOffset -= offsetDelta * layers.scale;
-
-    for (final GradientPoint point in fillModel.gradientPoints) {
-      point.offset = fromCanvas(point.offset);
-    }
-    if (notifyListener) {
-      update();
-    } else if (notifyViewport) {
-      repaintViewport();
-    }
+    _changeViewportAbout(
+      anchorPoint,
+      () => layers.scale = layers.scale * scaleDelta,
+      notifyListener: notifyListener,
+      notifyViewport: notifyViewport,
+    );
   }
 
   /// Applies a rotation delta to the viewport, keeping [anchorPoint] fixed.
@@ -90,24 +75,48 @@ extension AppProviderCanvas on AppProvider {
       return;
     }
 
-    final Offset before = anchorPoint == null ? Offset.zero : toCanvas(anchorPoint);
+    _changeViewportAbout(
+      anchorPoint,
+      () => layers.rotation = layers.rotation + rotationDelta,
+      notifyListener: notifyListener,
+      notifyViewport: notifyViewport,
+    );
+  }
+
+  /// Applies [changeView] (a zoom or rotation) while keeping the canvas point
+  /// under [anchorPoint] fixed on screen, and carries the screen-space gradient
+  /// handles along with the view.
+  ///
+  /// The correction is made in screen space: translate by however far the
+  /// anchored canvas point drifted. A canvas-space delta scaled by the zoom
+  /// would ignore the rotation, so a rotated view would slide while zooming.
+  void _changeViewportAbout(
+    ui.Offset? anchorPoint,
+    void Function() changeView, {
+    required bool notifyListener,
+    required bool notifyViewport,
+  }) {
+    final Offset? anchoredCanvasPoint = anchorPoint == null ? null : toCanvas(anchorPoint);
 
     for (final GradientPoint point in fillModel.gradientPoints) {
       point.offset = toCanvas(point.offset);
     }
 
-    layers.rotation = layers.rotation + rotationDelta;
+    changeView();
 
-    if (anchorPoint != null) {
-      // Re-anchor in screen space: the canvas point that was under the anchor
-      // has moved, so translate by that screen-space discrepancy.
-      final Offset afterScreen = fromCanvas(before);
-      canvasOffset += anchorPoint - afterScreen;
+    if (anchorPoint != null && anchoredCanvasPoint != null) {
+      canvasOffset += anchorPoint - fromCanvas(anchoredCanvasPoint);
     }
 
     for (final GradientPoint point in fillModel.gradientPoints) {
       point.offset = fromCanvas(point.offset);
     }
+    _notifyViewportChange(notifyListener: notifyListener, notifyViewport: notifyViewport);
+  }
+
+  /// Rebuilds listeners after a viewport change ([notifyListener]), or only
+  /// repaints the viewport ([notifyViewport]) for high-rate gesture updates.
+  void _notifyViewportChange({required bool notifyListener, required bool notifyViewport}) {
     if (notifyListener) {
       update();
     } else if (notifyViewport) {
@@ -157,11 +166,7 @@ extension AppProviderCanvas on AppProvider {
         (GradientPoint point) => point.offset += offsetDelta,
       );
     }
-    if (notifyListener) {
-      update();
-    } else if (notifyViewport) {
-      repaintViewport();
-    }
+    _notifyViewportChange(notifyListener: notifyListener, notifyViewport: notifyViewport);
   }
 
   /// Centers the canvas within the view.
@@ -193,24 +198,13 @@ extension AppProviderCanvas on AppProvider {
   }
 
   /// Whether the live viewport-rotation angle readout should be shown.
-  bool get isViewportRotationFeedbackVisible => _isViewportRotationFeedbackVisible;
+  bool get isViewportRotationFeedbackVisible => _viewportRotationHud.isVisible;
 
-  /// Shows the live viewport-angle readout during a rotate gesture.
-  void showViewportRotationFeedback() {
-    if (!_isViewportRotationFeedbackVisible) {
-      _isViewportRotationFeedbackVisible = true;
-    }
-    repaintHudOverlay();
-  }
+  /// Shows the live viewport-angle readout for the current rotation.
+  void showViewportRotationFeedback() => _viewportRotationHud.show(canvasRotation);
 
   /// Hides the live viewport-angle readout.
-  void hideViewportRotationFeedback() {
-    if (!_isViewportRotationFeedbackVisible) {
-      return;
-    }
-    _isViewportRotationFeedbackVisible = false;
-    repaintHudOverlay();
-  }
+  void hideViewportRotationFeedback() => _viewportRotationHud.hide();
 
   /// Resets the view.
   void resetView() {
@@ -275,7 +269,7 @@ extension AppProviderCanvas on AppProvider {
       await rotateSelection90(actionName);
       update();
     } else {
-      await layers.rotateCanvas90Clockwise();
+      await layers.rotateCanvas90Clockwise(actionName);
       resetView();
     }
   }
@@ -284,22 +278,21 @@ extension AppProviderCanvas on AppProvider {
   ///
   /// When a selection exists, only the selected region on the active layer
   /// is flipped.  Otherwise the entire canvas (all layers) is flipped.
-  Future<void> flipCanvasHorizontal(String actionName) async {
-    if (selectorModel.isVisible) {
-      await flipSelectionHorizontal(actionName);
-    } else {
-      await layers.flipCanvasHorizontal(actionName);
-    }
-    update();
-  }
+  Future<void> flipCanvasHorizontal(String actionName) => this._flipCanvasOrSelection(actionName, isHorizontal: true);
 
   /// Flips vertically (top ↔ bottom).
   ///
   /// When a selection exists, only the selected region on the active layer
   /// is flipped.  Otherwise the entire canvas (all layers) is flipped.
-  Future<void> flipCanvasVertical(String actionName) async {
+  Future<void> flipCanvasVertical(String actionName) => this._flipCanvasOrSelection(actionName, isHorizontal: false);
+
+  /// Flips the selected region on the active layer when a selection exists,
+  /// otherwise the entire canvas (all layers), on one axis.
+  Future<void> _flipCanvasOrSelection(String actionName, {required bool isHorizontal}) async {
     if (selectorModel.isVisible) {
-      await flipSelectionVertical(actionName);
+      await this._flipSelection(actionName, isHorizontal: isHorizontal);
+    } else if (isHorizontal) {
+      await layers.flipCanvasHorizontal(actionName);
     } else {
       await layers.flipCanvasVertical(actionName);
     }

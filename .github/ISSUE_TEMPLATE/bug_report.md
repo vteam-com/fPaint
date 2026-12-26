@@ -24,9 +24,11 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Environment:**
- - OS: [e.g. Windows 11, macOS 12.0, Ubuntu 20.04]
- - Flutter Version: [e.g. 3.35.7]
- - fPaint Version: [e.g. 1.1.0]
+ - Platform: [Android, iOS, macOS, Windows, Linux or Web]
+ - OS or browser version: [e.g. Windows 11, macOS 26, Ubuntu 24.04, Chrome 140]
+ - How you use fPaint: [the standalone app, or the `fpaint` package embedded in your own app]
+ - fPaint Version: [e.g. 2.3.3]
+ - Flutter Version (if you build from source or embed the package): [e.g. 3.50.4]
 
 **Additional context**
 Add any other context about the problem here.

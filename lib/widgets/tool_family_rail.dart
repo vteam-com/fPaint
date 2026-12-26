@@ -43,8 +43,13 @@ class ToolFamilyRail extends StatelessWidget {
     super.key,
     required this.minimal,
     this.gestureParams,
+    this.effectParams,
     this.port,
   });
+
+  /// Extra controls shown under an armed effect's size and strength (the
+  /// brush modifiers an effect brush shares with the gesture tools).
+  final Widget? effectParams;
 
   /// Parameter controls for the currently selected gesture tool.
   final Widget? gestureParams;
@@ -96,7 +101,7 @@ class ToolFamilyRail extends StatelessWidget {
             label: effectLabel(l10n, armedEffect),
             value: rail.effectStrength,
             valueLabel: formatFractionPercent(l10n, rail.effectStrength),
-            min: armedEffect.bipolar ? -AppEffects.maxIntensity : AppEffects.minIntensity,
+            min: armedEffect.minStrength,
             max: AppEffects.maxIntensity,
             onChanged: (double value) => rail.setEffectStrength(value),
           ),
@@ -177,9 +182,10 @@ class ToolFamilyRail extends StatelessWidget {
           SidePanelHeader(title: l10n.toolSectionBrush, padding: EdgeInsets.zero),
           const SizedBox(height: AppSpacing.small),
           _toolGrid(l10n, rail, brushSectionTools(), armedEffect),
-          if (armedEffect != null)
-            _effectControls(l10n, rail, armedEffect)
-          else if (kBrushToolOrder.contains(selectedTool) && gestureParams != null)
+          if (armedEffect != null) ...<Widget>[
+            _effectControls(l10n, rail, armedEffect),
+            ?effectParams,
+          ] else if (kBrushToolOrder.contains(selectedTool) && gestureParams != null)
             gestureParams!,
           // Divider separating the Brush and Elements sections.
           const SizedBox(height: AppSpacing.medium),

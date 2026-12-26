@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:fpaint/files/file_heic.dart' if (dart.library.html) 'package:fpaint/files/file_heic_web.dart';
+import 'package:fpaint/files/file_heic.dart' if (dart.library.js_interop) 'package:fpaint/files/file_heic_web.dart';
 import 'package:fpaint/files/file_jpeg.dart';
 import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/file_ora.dart';
@@ -32,10 +32,7 @@ Future<Uint8List> prepareJpegBytes(LayersProvider layers) async {
 }
 
 /// Creates an ORA archive from the current layers.
-Future<Uint8List> prepareOraBytes(LayersProvider layers) async {
-  final List<int> encodedData = await createOraArchive(layers);
-  return Uint8List.fromList(encodedData);
-}
+Future<Uint8List> prepareOraBytes(LayersProvider layers) => createOraArchive(layers);
 
 /// Captures the current canvas and converts to WebP-encoded bytes.
 Future<Uint8List> prepareWebpBytes(LayersProvider layers) async {

@@ -1,73 +1,81 @@
-# UX Layout Modes
+# UX: Adaptive Layout
 
-This document defines the 4 primary application layouts.
+fPaint adapts on three independent axes, and each follows its own signal. It
+never picks a layout from the device or the platform, and it has no "phone
+mode" or "tablet mode" for the user to choose.
 
-## 1. Desktop
+| Axis | Decided by | Result | User override |
+| --- | --- | --- | --- |
+| **Layout** | The editor's own width and height, live | Compact, medium or expanded | None. The panel button's state is remembered for each size class |
+| **Control size** | The input of the last completed contact | Compact (mouse, trackpad) or large (touch, pen) | Settings › Control size: Automatic, Compact, Large |
+| **Pen behavior** | The first pen contact | Pen-only drawing turns on | Settings › Pen-only drawing, and the notice's Undo |
 
-Full tool access with persistent controls and fast multi-step editing.
+## Why not device templates or a mode setting
 
-- Context: Large desktop landscape mode.
-- Structure: Wide Side Panel on the left.
-- Action FAB: On the right side.
-- Available action buttons:
-  - Selector toggle (Selector / Selector Cancel)
-  - Undo (only when undo history exists)
-  - Redo (only when redo history exists)
-  - Zoom In
-  - Center / Fit Canvas
-  - Zoom Out
-  - Hide Shell
+- **The device is the wrong signal.** The web build runs on every device,
+  iPads take trackpads, touchscreen laptops have a mouse too, desktop windows
+  get narrow, phones rotate, and a host app may give the editor only part of
+  its window. Templates per device, orientation and input multiply into
+  combinations nobody designs or tests.
+- **A mode setting asks a question users can't answer** and can't follow
+  rotation or resizing. The default would still have to be guessed, and that
+  guess is the first impression.
 
-## 2. Tablet
+Settings exist only to override an automatic choice that is wrong for someone.
 
-Preserve canvas visibility while keeping key actions one tap away.
+## 1. Layout: size classes
 
-- Context: Tablet landscape/portrait workflows.
-- Structure: Left Side Panel is collapsed.
-- Action FAB: On the right side.
-- Available action buttons:
-  - Selector toggle (Selector / Selector Cancel)
-  - Undo (only when undo history exists)
-  - Redo (only when redo history exists)
-  - Zoom In
-  - Center / Fit Canvas
-  - Zoom Out
-  - Hide Shell
+`MainScreen` measures its own box, not the screen, with a `LayoutBuilder`
+above everything that reads the result. Embedded in a 500 pt pane of a wide
+host window, the editor lays out for 500 pt. `WindowSizeClass.fromSize`
+(`lib/constants/window_size_class.dart`) maps that size to a class, and
+`ShellProvider.windowSizeClass` holds it.
 
-## 3. Phone
+| Class | When | Layout |
+| --- | --- | --- |
+| **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the current tool (opens the panel) and its color (opens the color picker). Brush size stays on the canvas edge slider. The full side panel opens as an overlay from the left, under the menu button, covering at most 85% of the width and never wider than 400 pt |
+| **Medium** | 600 to 1099 wide: tablets in portrait, split view, narrow desktop windows | The side panel sits beside the canvas and starts as the 100 pt rail, so the canvas gets the width |
+| **Expanded** | 1100 wide and up | The side panel sits beside the canvas and starts expanded at 400 pt, at most about a third of the width |
 
-Single-hand, quick-access editing flow on compact screens.
+The breakpoints are `AppLayout.compactWidthBreakpoint`,
+`AppLayout.compactHeightBreakpoint` and `AppLayout.expandedWidthBreakpoint`.
 
-- Context: Small-screen mobile usage.
-- Structure: UI prioritizes canvas area over persistent panels.
-- Action FAB: Bottom-right cluster.
-- Available action buttons (menu closed):
-  - LEFT TO RIGHT
-    - Undo (only when undo history exists)
-    - Redo (only when redo history exists)
-    - Tool/Menu Toggle (current tool icon)
-    - Color Picker
-    - Selector toggle (Selector / Selector Cancel)
-- Available action buttons (menu open):
-  - Close Menu
+**Full Surface Canvas** works in every class: the shell button cycle or the
+`Tab` key hides everything but the canvas.
 
-## 4. Full Surface Canvas
+### Shell Visibility Rules
 
-Use the entire surface for drawing, selection, and visual review.
+Side panel visibility is explicit shell state. Only the top-left shell button,
+the desktop splitter bar, the `Tab` keyboard shortcut and, in the compact
+layout, the tool strip and the dimmed backdrop may change it. Moving to
+another size class shows the state remembered for that class.
 
-- Context: Maximum drawing/viewing space mode.
-- Structure: Side Panel is hidden.
-- Action FAB: Minimal bottom-right trigger.
-- Available action buttons:
-  - Open Shell / More Actions
+Canvas gestures, editing overlays and placement/transform gestures must
+preserve the current side panel state. See
+[SCENARIO_SIDE_PANEL_VISIBILITY](scenarios/SCENARIO_SIDE_PANEL_VISIBILITY.md).
 
-## Shell Visibility Rules
+### Brush Size Edge Slider
 
-Side panel visibility is explicit shell state. Only the top-left shell button, the desktop splitter bar, or the `Tab` keyboard shortcut may change it.
+A vertical slider on the canvas edge sizes the brush. It shows only while the
+side panel's own Brush Size slider is off screen
+(`ShellProvider.isFullSidePanelVisible` is false), so one size control is in
+view at a time:
 
-Canvas gestures, editing overlays, placement/transform gestures, and scrim taps must preserve the current side panel state. See [SCENARIO_SIDE_PANEL_VISIBILITY](scenarios/SCENARIO_SIDE_PANEL_VISIBILITY.md).
+| Panel state | Edge slider |
+| --- | --- |
+| Expanded beside the canvas (medium or expanded) | Hidden: the panel has the size slider |
+| Collapsed to the rail (medium or expanded) | Shown |
+| Compact overlay closed | Shown |
+| Compact overlay open | Hidden: the panel has the size slider |
+| Full Surface Canvas | Shown |
 
-## Top Toolbar Grouping Rules
+It sits on the left edge, under a right-handed painter's free hand. The
+**Brush size slider** setting (`AppPreferences.brushSizeSliderEdge`) moves it
+to the right edge. Handedness can't be detected, so this is a setting, like
+the control size override. With a keyboard, `[` and `]` and the Ctrl+Alt
+(Cmd+Opt on macOS) drag resize the brush in every layout.
+
+### Top Toolbar Grouping Rules
 
 Top shell toolbar controls are organized into stable domains rather than a flat list of independent buttons.
 
@@ -76,3 +84,54 @@ Top shell toolbar controls are organized into stable domains rather than a flat 
 - Responsive compaction may remove lower-priority buttons from inside a domain, but it must not split a domain into separate standalone buttons or redistribute that domain across multiple surfaces.
 - If a preserved domain still exceeds its responsive allocation, that domain may scroll horizontally inside its own grouped surface instead of forcing the overall top toolbar to overflow or ungroup adjacent domains.
 - Entering selection mode may change only the selection domain contents. It must not ungroup the history, document, or zoom domains.
+
+## 2. Control size
+
+Two profiles in `AppInteractionProfiles` size every control:
+
+- **Compact** (`mouse`): 18 pt icons and 36 pt buttons, like native desktop
+  toolbars.
+- **Large** (`touch`): 24 pt icons and 48 pt buttons, finger-sized. A pen uses
+  it too, so lifting the pen to pinch-zoom with two fingers resizes nothing.
+
+The input switches only when a contact completes anywhere in the editor
+(`InputContactListener`): a lifted finger, pen or mouse button. Hovering,
+scrolling and pinching never switch it, and nothing resizes under a pointer
+that is still down. Before any contact, iOS and Android start large and
+desktops start compact.
+
+The Control size setting is stored in `AppPreferences.controlSize`.
+`provideEditorControllerScopes` keeps `ShellProvider.controlSize` in step with
+it and publishes the resolved profile as an `InteractionDensity`, so pages,
+dialogs and an embedding host's routes follow it too.
+
+## 3. Pen behavior
+
+At the first pen contact, the editor turns on pen-only drawing: the pen
+draws, and fingers pan, zoom, rotate and tap to undo. A notice says so and
+offers Undo. This happens once per install. If the user turns pen-only
+drawing off, it stays off.
+
+## Embedding
+
+All three axes live in package code. A host that provides the editor scopes
+and shows `MainScreen` gets them without wiring anything: the layout follows
+the pane the host gives the editor, and control size and pen behavior follow
+the input. A host that wants to fix these settings without asking the user
+calls `AppPreferences.setControlSize` or
+`AppPreferences.setBrushSizeSliderEdge` (persisted), or sets
+`ShellProvider.controlSize` (this session only).
+
+## Rules for new UI
+
+- Key layout decisions off `ShellProvider.windowSizeClass`, never off
+  `Platform`, `defaultTargetPlatform` or the screen size from `MediaQuery`.
+- Size controls from the interaction profile
+  (`ShellProvider.interactionLayoutProfile` or `InteractionDensity.of`).
+- Don't add a mode toggle, and don't make a capability reachable in only one
+  size class.
+- An on-canvas control that repeats a panel option shows only while
+  `ShellProvider.isFullSidePanelVisible` is false, as the brush size edge
+  slider does, so each option has one control in view.
+- Cover a layout change in all three classes and inside a narrow host pane,
+  as `test/main_screen_adaptive_layout_test.dart` does.

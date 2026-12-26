@@ -118,6 +118,23 @@ class FillModel extends VisibleModel {
     this.isVisible = false;
   }
 
+  /// Sets the color of the stop at [index] and keeps the canvas endpoint
+  /// handles in step with it (see [syncGradientHandleColors]).
+  void setGradientStopColor(int index, Color color) {
+    gradientStopColors[index] = color;
+    syncGradientHandleColors();
+  }
+
+  /// Mirrors the first / last stop colors onto the start / end canvas handles
+  /// once both exist, so a dragged handle shows the color it renders with.
+  void syncGradientHandleColors() {
+    if (gradientPoints.length < AppMath.pair) {
+      return;
+    }
+    gradientPoints.first.color = gradientStopColors.first;
+    gradientPoints.last.color = gradientStopColors.last;
+  }
+
   /// Adds a gradient point to the list of gradient points.
   void addPoint(GradientPoint pointToAdd) {
     this.gradientPoints.add(pointToAdd);

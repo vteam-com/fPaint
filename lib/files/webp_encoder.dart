@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:fpaint/files/package_image_bridge.dart';
 import 'package:fpaint/files/webp_encoder_shared.dart';
 import 'package:fpaint/files/webp_vp8l_encoder.dart';
 import 'package:image/image.dart' as img;
@@ -34,15 +33,4 @@ class WebPEncoder {
 
     return out.getBytes();
   }
-}
-
-/// Convenience helper that encodes raw RGBA bytes into a lossless WebP file.
-Uint8List encodeWebpLossless(
-  Uint8List rgba,
-  int width,
-  int height,
-) {
-  assert(rgba.length == width * height * WebPEncodingConstants.rgbaBytesPerPixel);
-
-  return WebPEncoder().encode(packageImageFromRgbaBytes(rgba, width, height));
 }

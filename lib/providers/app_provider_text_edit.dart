@@ -1,11 +1,5 @@
 part of 'app_provider.dart';
 
-/// Undo-history name of an in-place text edit.
-const String _textEditRecordName = 'Edit Text';
-
-/// Undo-history name of a text deletion.
-const String _textDeleteRecordName = 'Delete Text';
-
 /// Recorded (undoable) edits and deletions of existing text objects.
 ///
 /// New text goes through [AppProvider.recordExecuteDrawingActionToSelectedLayer];
@@ -23,7 +17,7 @@ extension AppProviderTextEdit on AppProvider {
     final TextObject after = updated.copyWith();
 
     undoProvider.executeAction(
-      name: _textEditRecordName,
+      name: UndoRecordNames.editText,
       forward: () => this._assignText(layer, textObject, after),
       backward: () => this._assignText(layer, textObject, before),
     );
@@ -43,7 +37,7 @@ extension AppProviderTextEdit on AppProvider {
     final UserActionDrawing action = layer.actionStack[index];
 
     undoProvider.executeAction(
-      name: _textDeleteRecordName,
+      name: UndoRecordNames.deleteText,
       forward: () {
         layer.removeDrawingActionAt(index);
         update();

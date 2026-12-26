@@ -789,22 +789,29 @@ bool _tooltipMatchesLabel(String message, String label) {
   return message == label || message.startsWith('$label (');
 }
 
+/// Finds the [AppTooltip] for [label], preferring an exact match: the Undo /
+/// Redo tooltips echo the last action's name with their shortcut, so right
+/// after a toolbar action its own label also appears as "<label> (⌘Z)".
+Finder _findTooltip(String label) {
+  final Finder exact = find.byWidgetPredicate((Widget w) => w is AppTooltip && w.message == label);
+  if (exact.evaluate().isNotEmpty) {
+    return exact;
+  }
+  return find.byWidgetPredicate((Widget w) => w is AppTooltip && _tooltipMatchesLabel(w.message, label));
+}
+
 /// Finds the widget matching [tooltip] and taps it.
 Future<void> tapByTooltip(
   WidgetTester tester,
   String tooltip,
 ) async {
-  Finder found = find.byWidgetPredicate(
-    (Widget w) => w is AppTooltip && _tooltipMatchesLabel(w.message, tooltip),
-  );
+  Finder found = _findTooltip(tooltip);
 
   // Retry once after toggling shell mode in case the tool strip is hidden.
   if (found.evaluate().isEmpty) {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    found = find.byWidgetPredicate(
-      (Widget w) => w is AppTooltip && _tooltipMatchesLabel(w.message, tooltip),
-    );
+    found = _findTooltip(tooltip);
   }
 
   expect(found, findsOneWidget, reason: 'Should find widget with tooltip: $tooltip');
@@ -818,9 +825,7 @@ Future<void> dragByTooltip(
   required String tooltip,
   required Offset delta,
 }) async {
-  final Finder found = find.byWidgetPredicate(
-    (Widget w) => w is AppTooltip && _tooltipMatchesLabel(w.message, tooltip),
-  );
+  final Finder found = _findTooltip(tooltip);
   expect(found, findsOneWidget, reason: 'Should find draggable widget with tooltip: $tooltip');
   final Offset start = tester.getCenter(found.first);
   await dragLikeHuman(tester, start, start + delta);

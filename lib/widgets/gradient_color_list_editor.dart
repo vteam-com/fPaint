@@ -323,11 +323,7 @@ class _GradientColorListEditorState extends State<GradientColorListEditor> {
   }
 
   void _notifyChanged() {
-    // Keep the two canvas handles in sync with the first / last stop colors.
-    if (widget.fillModel.gradientPoints.length >= AppMath.pair) {
-      widget.fillModel.gradientPoints.first.color = _stops.first;
-      widget.fillModel.gradientPoints.last.color = _stops.last;
-    }
+    widget.fillModel.syncGradientHandleColors();
     widget.onChanged();
   }
 

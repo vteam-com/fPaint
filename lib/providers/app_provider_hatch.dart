@@ -34,13 +34,13 @@ extension AppProviderHatch on AppProvider {
   /// off, the two being mutually exclusive).
   void setFillHatchEnabled(bool value) {
     fillModel.hatchEnabled = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets whether the hatch fill pattern is cross-hatched.
   void setFillHatchCrossed(bool value) {
     fillModel.hatchCrossed = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Generates the plain and crossed tiles for the current hatch geometry.

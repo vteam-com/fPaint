@@ -36,7 +36,7 @@ Uint8List _encodeLayeredTiff({
   byteData.setUint8(offset++, TiffConstants.byteOrderLE1);
   byteData.setUint8(offset++, TiffConstants.byteOrderLE2);
   byteData.setUint16(offset, TiffConstants.magic, Endian.little);
-  offset += AppMath.pair;
+  offset += TiffConstants.shortSize;
   byteData.setUint32(offset, TiffConstants.headerSize, Endian.little);
 
   _writeDirectoryLayout(byteData, bytes, rootLayout);
@@ -72,7 +72,7 @@ _TiffDirectoryLayout _buildRootDirectoryLayout({
   entries.add(_shortValueEntry(TiffConstants.tagFillOrder, TiffConstants.fillOrderMsbToLsb));
   entries.add(_offsetBlockEntry(TiffConstants.tagStripOffsets, TiffConstants.typeLong, 1, pixelBlock));
   entries.add(_shortValueEntry(TiffConstants.tagOrientation, TiffConstants.orientationTopLeft));
-  entries.add(_shortValueEntry(TiffConstants.tagSamplesPerPixel, TiffConstants.rgbaChannelCount));
+  entries.add(_shortValueEntry(TiffConstants.tagSamplesPerPixel, AppMath.bytesPerPixel));
   entries.add(_longValueEntry(TiffConstants.tagRowsPerStrip, compositeImage.height));
   entries.add(_longValueEntry(TiffConstants.tagStripByteCounts, pixelBlock.bytes.length));
   entries.add(
@@ -133,7 +133,7 @@ _TiffDirectoryLayout _buildLayerDirectoryLayout(_LayerFrame frame) {
   entries.add(_asciiEntry(TiffConstants.tagModel, frame.layerModel, blocks));
   entries.add(_offsetBlockEntry(TiffConstants.tagStripOffsets, TiffConstants.typeLong, 1, pixelBlock));
   entries.add(_shortValueEntry(TiffConstants.tagOrientation, TiffConstants.orientationBottomLeft));
-  entries.add(_shortValueEntry(TiffConstants.tagSamplesPerPixel, TiffConstants.rgbaChannelCount));
+  entries.add(_shortValueEntry(TiffConstants.tagSamplesPerPixel, AppMath.bytesPerPixel));
   entries.add(_longValueEntry(TiffConstants.tagRowsPerStrip, frame.image.height));
   entries.add(_longValueEntry(TiffConstants.tagStripByteCounts, pixelBlock.bytes.length));
   entries.add(_shortValueEntry(TiffConstants.tagPlanarConfiguration, TiffConstants.planarChunky));
@@ -177,18 +177,18 @@ void _writeDirectoryLayout(
   int offset = layout.startOffset;
 
   byteData.setUint16(offset, layout.entries.length, Endian.little);
-  offset += AppMath.pair;
+  offset += TiffConstants.ifdCountSize;
 
   for (final _TiffTagEntry entry in layout.entries) {
     byteData.setUint16(offset, entry.tag, Endian.little);
-    offset += AppMath.pair;
+    offset += TiffConstants.shortSize;
     byteData.setUint16(offset, entry.type, Endian.little);
-    offset += AppMath.pair;
+    offset += TiffConstants.shortSize;
     byteData.setUint32(offset, entry.count, Endian.little);
-    offset += AppMath.bytesPerPixel;
+    offset += TiffConstants.longSize;
 
     if (entry.inlineBytes != null) {
-      for (int i = 0; i < entry.inlineBytes!.length && i < AppMath.bytesPerPixel; i++) {
+      for (int i = 0; i < entry.inlineBytes!.length && i < TiffConstants.longSize; i++) {
         bytes[offset + i] = entry.inlineBytes![i];
       }
     } else if (entry.inlineValue != null) {
@@ -197,7 +197,7 @@ void _writeDirectoryLayout(
       byteData.setUint32(offset, entry.offsetValueBlock!.offset, Endian.little);
     }
 
-    offset += AppMath.bytesPerPixel;
+    offset += TiffConstants.longSize;
   }
 
   byteData.setUint32(offset, TiffConstants.noValue, Endian.little);
@@ -210,7 +210,7 @@ void _writeDirectoryLayout(
 /// Returns the standard 8-bit RGBA bit-depth array used for TIFF pages.
 List<int> _rgbaBitsPerSampleValues() {
   return List<int>.filled(
-    TiffConstants.rgbaChannelCount,
+    AppMath.bytesPerPixel,
     TiffConstants.bitsPerChannel,
     growable: false,
   );
@@ -219,7 +219,7 @@ List<int> _rgbaBitsPerSampleValues() {
 /// Returns the unsigned-integer sample-format array used for TIFF RGBA pages.
 List<int> _rgbaSampleFormatValues() {
   return List<int>.filled(
-    TiffConstants.rgbaChannelCount,
+    AppMath.bytesPerPixel,
     TiffConstants.sampleFormatUnsignedInteger,
     growable: false,
   );
@@ -335,7 +335,7 @@ _TiffTagEntry _inlineOrBlockEntry({
   required Uint8List data,
   required List<_TiffDataBlock> blocks,
 }) {
-  if (data.length <= AppMath.bytesPerPixel) {
+  if (data.length <= TiffConstants.longSize) {
     return _TiffTagEntry(
       tag: tag,
       type: type,
@@ -352,12 +352,12 @@ _TiffTagEntry _inlineOrBlockEntry({
 
 /// Encodes a list of integers as little-endian SHORT values.
 Uint8List _encodeShortValues(List<int> values) {
-  final ByteData data = ByteData(values.length * AppMath.pair);
+  final ByteData data = ByteData(values.length * TiffConstants.shortSize);
   int offset = TiffConstants.noValue;
 
   for (final int value in values) {
     data.setUint16(offset, value, Endian.little);
-    offset += AppMath.pair;
+    offset += TiffConstants.shortSize;
   }
 
   return data.buffer.asUint8List();
@@ -380,7 +380,7 @@ int _encodeSketchBookPosition(double coordinate) {
 
 /// Encodes a list of integers as little-endian LONG values.
 Uint8List _encodeLongValues(List<int> values) {
-  final ByteData data = ByteData(values.length * AppMath.bytesPerPixel);
+  final ByteData data = ByteData(values.length * TiffConstants.longSize);
   _writeLongValues(data, values);
   return data.buffer.asUint8List();
 }
@@ -391,7 +391,7 @@ void _writeLongValues(ByteData data, List<int> values) {
 
   for (final int value in values) {
     data.setUint32(offset, value, Endian.little);
-    offset += AppMath.bytesPerPixel;
+    offset += TiffConstants.longSize;
   }
 }
 
@@ -419,7 +419,7 @@ _TiffDataBlock _pixelBlock(
 _TiffDataBlock _rationalBlock(int numerator, int denominator) {
   final ByteData data = ByteData(TiffConstants.rationalSize);
   data.setUint32(TiffConstants.noValue, numerator, Endian.little);
-  data.setUint32(AppMath.bytesPerPixel, denominator, Endian.little);
+  data.setUint32(TiffConstants.longSize, denominator, Endian.little);
   return _TiffDataBlock(data.buffer.asUint8List());
 }
 

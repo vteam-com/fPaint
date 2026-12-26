@@ -7,6 +7,9 @@ import 'package:web/web.dart' as web;
 
 const String _htmlAnchorTag = 'a';
 
+/// A web save has no dialog to title.
+const String _noDialogTitle = '';
+
 /// Writes the file straight to the browser's downloads.
 ///
 /// The web build has no save dialog, so the dialog arguments are ignored; the
@@ -25,6 +28,21 @@ Future<void> exportToDestination({
   _ignoreDesktopOnlyArguments(dialogTitle, preferences);
   final String downloadName = resolveRecentFilePath?.call(suggestedFileName) ?? suggestedFileName;
   await write(downloadName);
+}
+
+/// The web build's `saveToPathWithFileAccess`: a browser can't write a file
+/// in place, so saving is an export, delivered as a download named [filePath].
+Future<void> saveToPathWithFileAccess({
+  required String filePath,
+  required AppPreferences? preferences,
+  required Future<void> Function(String) saveAction,
+}) {
+  return exportToDestination(
+    dialogTitle: _noDialogTitle,
+    suggestedFileName: filePath,
+    write: saveAction,
+    preferences: preferences,
+  );
 }
 
 /// Consumes the arguments the desktop save dialog needs and the web build has
@@ -56,12 +74,14 @@ Future<void> writeExportBytes(
 /// [image] The image bytes to be downloaded.
 /// [fileName] The name of the file to be downloaded.
 void downloadBlob(Uint8List image, String fileName) {
-  // Convert Uint8List to a JS-compatible ArrayBuffer
-  final JSArrayBuffer jsArrayBuffer = image.buffer.toJS;
+  // Hand the Blob the bytes view itself, not its backing buffer: encoders
+  // return a view into a larger, over-allocated buffer, and `image.buffer`
+  // would append that buffer's unused tail to the downloaded file.
+  final JSUint8Array jsBytes = image.toJS;
 
-  // Create a Blob from the ArrayBuffer
+  // Create a Blob from exactly those bytes
   final web.Blob blob = web.Blob(
-    <JSArrayBuffer>[jsArrayBuffer].toJS,
+    <JSUint8Array>[jsBytes].toJS,
     web.BlobPropertyBag(type: 'application/octet-stream'),
   );
 

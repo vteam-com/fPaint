@@ -22,9 +22,14 @@ class AppLimits {
   static const int transparentPatternSize = 10;
   static const int hexRgbLength = 6;
   static const int hexArgbLength = 8;
-  static const int textSizeMin = 8;
-  static const int textSizeMax = 72;
-  static const int textSizeDivisions = 32;
+
+  /// Smallest font size the text tool and the text editor offer. The text
+  /// tool starts from the brush size, so this stays as low as the brush range.
+  static const int textSizeMin = 1;
+
+  /// Largest font size the text tool and the text editor offer; one range for
+  /// both, so a size picked in one is never out of range in the other.
+  static const int textSizeMax = brushSizeMax;
   static const int truncatedTextLength = 6;
   static const int opacityPrecision = 5;
   static const int sliderDivisions = 100;

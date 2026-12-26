@@ -5,11 +5,10 @@ import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 final Logger _log = Logger(logNameFileHeic);
 
-const String _errorConvertPrefix = 'Failed to decode HEIC image';
-const String _errorEncodePrefix = 'Failed to encode HEIC image';
 const String _errorEncodeSipsFailedPrefix = 'sips exited with error:';
 
 const String _sipsCommand = 'sips';
@@ -49,17 +48,17 @@ Future<Uint8List> decodeHeicBytes(Uint8List heicBytes) async {
 /// Throws [HeicConversionException] on unsupported platforms or failure.
 Future<Uint8List> encodeToHeic(Uint8List pngBytes) async {
   if (!Platform.isMacOS) {
-    throw const HeicConversionException(_errorEncodePrefix);
+    throw const HeicConversionException(HeicConversionException.encodeFailedMessage);
   }
 
   final Directory tempDir = await Directory.systemTemp.createTemp(_tempDirPrefix);
   try {
     return await wrapFileOperation<HeicConversionException, Uint8List>(
-      message: _errorEncodePrefix,
+      message: HeicConversionException.encodeFailedMessage,
       exceptionBuilder: HeicConversionException.new,
       operation: () async {
-        final File pngFile = File('${tempDir.path}/$_tempInputFileName');
-        final File heicFile = File('${tempDir.path}/$_tempOutputFileName');
+        final File pngFile = File(p.join(tempDir.path, _tempInputFileName));
+        final File heicFile = File(p.join(tempDir.path, _tempOutputFileName));
         await pngFile.writeAsBytes(pngBytes);
 
         final ProcessResult result = await Process.run(_sipsCommand, <String>[
@@ -96,15 +95,15 @@ Future<Uint8List> _decodeHeicBytesWithImagePackage(
   Uint8List heicBytes,
 ) async {
   return wrapFileOperation<HeicConversionException, Uint8List>(
-    message: _errorConvertPrefix,
+    message: HeicConversionException.decodeFailedMessage,
     exceptionBuilder: HeicConversionException.new,
     operation: () async {
       final img.Image? decodedImage = img.decodeImage(heicBytes);
       if (decodedImage == null) {
-        throw const HeicConversionException(_errorConvertPrefix);
+        throw const HeicConversionException(HeicConversionException.decodeFailedMessage);
       }
 
-      return Uint8List.fromList(img.encodePng(decodedImage));
+      return img.encodePng(decodedImage);
     },
   );
 }

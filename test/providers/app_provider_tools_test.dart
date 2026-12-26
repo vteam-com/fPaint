@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/app_interaction.dart';
 import 'package:fpaint/constants/app_limits.dart';
+import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/models/fill_model.dart';
@@ -17,27 +18,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 const ui.Rect _selectionRect = ui.Rect.fromLTWH(1, 1, 3, 3);
 
 void main() {
-  group('isBrushSizeDragModifierPressedForPlatform', () {
+  group('CanvasModifierChords.brushSizeDrag', () {
     test('requires Cmd+Option on Apple platforms', () {
       expect(
-        isBrushSizeDragModifierPressedForPlatform(
+        const CanvasModifierChords(
           platform: TargetPlatform.macOS,
           isAltPressed: true,
           isControlPressed: false,
           isMetaPressed: true,
-        ),
+        ).brushSizeDrag,
         isTrue,
       );
     });
 
     test('requires Ctrl+Alt elsewhere', () {
       expect(
-        isBrushSizeDragModifierPressedForPlatform(
+        const CanvasModifierChords(
           platform: TargetPlatform.windows,
           isAltPressed: true,
           isControlPressed: true,
           isMetaPressed: false,
-        ),
+        ).brushSizeDrag,
         isTrue,
       );
     });
@@ -46,22 +47,22 @@ void main() {
       // Option alone is the eyedropper; Cmd/Ctrl alone is sample-all-layers.
       for (final TargetPlatform platform in <TargetPlatform>[TargetPlatform.macOS, TargetPlatform.windows]) {
         expect(
-          isBrushSizeDragModifierPressedForPlatform(
+          CanvasModifierChords(
             platform: platform,
             isAltPressed: true,
             isControlPressed: false,
             isMetaPressed: false,
-          ),
+          ).brushSizeDrag,
           isFalse,
           reason: 'Alt alone must not arm the resize on $platform',
         );
         expect(
-          isBrushSizeDragModifierPressedForPlatform(
+          CanvasModifierChords(
             platform: platform,
             isAltPressed: false,
             isControlPressed: true,
             isMetaPressed: true,
-          ),
+          ).brushSizeDrag,
           isFalse,
           reason: 'Ctrl/Cmd alone must not arm the resize on $platform',
         );
@@ -71,12 +72,12 @@ void main() {
     test('does not accept the Windows chord on macOS', () {
       // Ctrl+Alt on a Mac must stay inert: Ctrl+click is the secondary click.
       expect(
-        isBrushSizeDragModifierPressedForPlatform(
+        const CanvasModifierChords(
           platform: TargetPlatform.macOS,
           isAltPressed: true,
           isControlPressed: true,
           isMetaPressed: false,
-        ),
+        ).brushSizeDrag,
         isFalse,
       );
     });
@@ -318,73 +319,113 @@ void main() {
       expect(applied, appProvider.activeBrushSizeMin);
     });
   });
-  group('isFloodFillOriginModifierPressedForPlatform', () {
+  group('CanvasModifierChords.primaryAlt', () {
     test('uses Option on Apple platforms', () {
-      final bool result = isFloodFillOriginModifierPressedForPlatform(
+      final bool result = const CanvasModifierChords(
         platform: TargetPlatform.macOS,
         isAltPressed: true,
         isControlPressed: false,
-      );
+      ).primaryAlt;
 
       expect(result, isTrue);
     });
 
     test('ignores Control on Apple platforms', () {
-      final bool result = isFloodFillOriginModifierPressedForPlatform(
+      final bool result = const CanvasModifierChords(
         platform: TargetPlatform.iOS,
         isAltPressed: false,
         isControlPressed: true,
-      );
+      ).primaryAlt;
 
       expect(result, isFalse);
     });
 
     test('uses Control on non-Apple platforms', () {
-      final bool result = isFloodFillOriginModifierPressedForPlatform(
+      final bool result = const CanvasModifierChords(
         platform: TargetPlatform.windows,
         isAltPressed: false,
         isControlPressed: true,
-      );
+      ).primaryAlt;
 
       expect(result, isTrue);
     });
 
     test('ignores Option on non-Apple platforms', () {
-      final bool result = isFloodFillOriginModifierPressedForPlatform(
+      final bool result = const CanvasModifierChords(
         platform: TargetPlatform.linux,
         isAltPressed: true,
         isControlPressed: false,
-      );
+      ).primaryAlt;
 
       expect(result, isFalse);
     });
   });
 
-  group('isLayerPickerModifierPressed', () {
+  group('CanvasModifierChords.eyedropper and sampleAllLayers', () {
+    test('Alt alone is the eyedropper; adding Ctrl/Cmd escalates past it', () {
+      for (final TargetPlatform platform in <TargetPlatform>[TargetPlatform.macOS, TargetPlatform.windows]) {
+        expect(CanvasModifierChords(platform: platform, isAltPressed: true).eyedropper, isTrue);
+        expect(
+          CanvasModifierChords(platform: platform, isAltPressed: true, isMetaPressed: true).eyedropper,
+          isFalse,
+        );
+        expect(
+          CanvasModifierChords(platform: platform, isAltPressed: true, isControlPressed: true).eyedropper,
+          isFalse,
+        );
+      }
+    });
+
+    test('either Ctrl or Cmd samples all layers on every platform', () {
+      for (final TargetPlatform platform in <TargetPlatform>[TargetPlatform.macOS, TargetPlatform.linux]) {
+        expect(CanvasModifierChords(platform: platform, isControlPressed: true).sampleAllLayers, isTrue);
+        expect(CanvasModifierChords(platform: platform, isMetaPressed: true).sampleAllLayers, isTrue);
+        expect(CanvasModifierChords(platform: platform, isAltPressed: true).sampleAllLayers, isFalse);
+      }
+    });
+  });
+
+  group('CanvasModifierChords.layerPicker', () {
     test('requires both Shift and Alt', () {
       expect(
-        isLayerPickerModifierPressed(isShiftPressed: true, isAltPressed: true),
+        const CanvasModifierChords(
+          platform: TargetPlatform.macOS,
+          isShiftPressed: true,
+          isAltPressed: true,
+        ).layerPicker,
         isTrue,
       );
     });
 
     test('rejects Shift alone, which selection math already claims', () {
       expect(
-        isLayerPickerModifierPressed(isShiftPressed: true, isAltPressed: false),
+        const CanvasModifierChords(
+          platform: TargetPlatform.macOS,
+          isShiftPressed: true,
+          isAltPressed: false,
+        ).layerPicker,
         isFalse,
       );
     });
 
     test('rejects Alt alone, which the eyedropper shortcut already claims', () {
       expect(
-        isLayerPickerModifierPressed(isShiftPressed: false, isAltPressed: true),
+        const CanvasModifierChords(
+          platform: TargetPlatform.macOS,
+          isShiftPressed: false,
+          isAltPressed: true,
+        ).layerPicker,
         isFalse,
       );
     });
 
     test('rejects no modifiers', () {
       expect(
-        isLayerPickerModifierPressed(isShiftPressed: false, isAltPressed: false),
+        const CanvasModifierChords(
+          platform: TargetPlatform.macOS,
+          isShiftPressed: false,
+          isAltPressed: false,
+        ).layerPicker,
         isFalse,
       );
     });
@@ -403,7 +444,11 @@ void main() {
       // the keys alone pick nothing.
       expect(shortcut, '\u21E7 + \u2325 + Click');
       expect(
-        isLayerPickerModifierPressed(isShiftPressed: true, isAltPressed: true),
+        const CanvasModifierChords(
+          platform: TargetPlatform.macOS,
+          isShiftPressed: true,
+          isAltPressed: true,
+        ).layerPicker,
         isTrue,
       );
       expect(tooltipWithShortcut('Pick layer', shortcut), 'Pick layer ($shortcut)');
@@ -806,6 +851,41 @@ void main() {
       expect(appProvider.undoProvider.canUndo, isTrue);
       appProvider.undoAction();
       expect(appProvider.undoProvider.canUndo, isFalse);
+    });
+
+    test('every fill-option setter re-previews an open gradient session', () async {
+      final List<void Function()> settingChanges = <void Function()>[
+        () => appProvider.tolerance = appProvider.tolerance + 1,
+        () => appProvider.setFillMode(FillMode.radial),
+        () => appProvider.setFillHalftoneEnabled(true),
+        () => appProvider.setFillHalftoneMaxDotSizePercent(appProvider.fillModel.halftoneMaxDotSizePercent + 1),
+        () => appProvider.setFillHatchEnabled(true),
+        () => appProvider.setFillHatchCrossed(true),
+      ];
+      startLinearSession();
+
+      for (final void Function() changeSetting in settingChanges) {
+        appProvider.clearFillPreview();
+        expect(appProvider.fillPreviewAction, isNull);
+
+        // The side-panel controls call only the setter: the refresh must not
+        // depend on each control remembering to ask for it.
+        changeSetting();
+        await settlePreview();
+
+        expect(appProvider.fillPreviewAction, isNotNull);
+      }
+    });
+
+    test('switching to solid ends the gradient session without re-previewing', () async {
+      startLinearSession();
+
+      appProvider.setFillMode(FillMode.solid);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      // Solid mode clears the gradient handles; no gradient preview is built.
+      expect(appProvider.fillModel.isVisible, isFalse);
+      expect(appProvider.fillPreviewAction, isNull);
     });
 
     test('the preview is held, never appended to the layer', () async {

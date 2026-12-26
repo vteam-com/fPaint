@@ -82,7 +82,7 @@ class LayerSelector extends StatelessWidget {
       if (!layer.isVisible) l10n.layerHidden,
       if (layer.isLocked) l10n.layerEditsLocked,
       '${l10n.layerOpacity}${layer.opacity.toStringAsFixed(0)}',
-      '${l10n.layerBlend}${blendModeToText(layer.blendMode, AppLocalizations.of(context))}',
+      '${l10n.layerBlend}${blendModeToText(layer.blendMode, l10n)}',
     ];
     return texts.join('\n');
   }
@@ -214,7 +214,7 @@ class LayerSelector extends StatelessWidget {
           _buildActionButton(
             LayerAction.blendMode,
             layers,
-            tooltip: '${l10n.layerBlendMode}\n"${blendModeToText(layer.blendMode, AppLocalizations.of(context))}"',
+            tooltip: '${l10n.layerBlendMode}\n"${blendModeToText(layer.blendMode, l10n)}"',
           ),
         ],
         if (this.layer.backgroundColor != null)

@@ -29,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Darkens the destination by increasing contrast based on the source color.';
 
   @override
+  String get blendModeColorBurnLabel => 'Color Burn';
+
+  @override
   String get blendModeColorDescription =>
       'Uses the source\'s hue and saturation, but keeps the destination\'s luminance.';
 
@@ -37,28 +40,68 @@ class AppLocalizationsEn extends AppLocalizations {
       'Brightens the destination by reducing contrast based on the source color.';
 
   @override
+  String get blendModeColorDodgeLabel => 'Color Dodge';
+
+  @override
+  String get blendModeColorLabel => 'Color';
+
+  @override
   String get blendModeDarkenDescription => 'Keeps the darker color of the source and destination pixels.';
+
+  @override
+  String get blendModeDarkenLabel => 'Darken';
+
+  @override
+  String get blendModeDifferenceDescription =>
+      'Subtracts the darker of the source and destination colors from the lighter one.';
+
+  @override
+  String get blendModeDifferenceLabel => 'Difference';
+
+  @override
+  String get blendModeExclusionDescription => 'Like Difference, but with lower contrast.';
+
+  @override
+  String get blendModeExclusionLabel => 'Exclusion';
 
   @override
   String get blendModeHardLightDescription =>
       'Applies multiply or screen based on the source color\'s intensity, creating a strong contrast.';
 
   @override
+  String get blendModeHardLightLabel => 'Hard Light';
+
+  @override
   String get blendModeHueDescription => 'Uses the source\'s hue and the destination\'s saturation and luminance.';
+
+  @override
+  String get blendModeHueLabel => 'Hue';
 
   @override
   String get blendModeLightenDescription => 'Keeps the lighter color of the source and destination pixels.';
 
   @override
+  String get blendModeLightenLabel => 'Lighten';
+
+  @override
   String get blendModeLinearDodgeDescription => 'Adds the source and destination colors, clamping at white.';
+
+  @override
+  String get blendModeLinearDodgeLabel => 'Linear Dodge (Add)';
 
   @override
   String get blendModeLuminosityDescription =>
       'Uses the source\'s luminance and the destination\'s hue and saturation.';
 
   @override
+  String get blendModeLuminosityLabel => 'Luminosity';
+
+  @override
   String get blendModeMultiplyDescription =>
       'Multiplies the source and destination colors, resulting in a darker output.';
+
+  @override
+  String get blendModeMultiplyLabel => 'Multiply';
 
   @override
   String get blendModeNormalDescription => 'Places the source image over the destination without blending.';
@@ -71,16 +114,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Combines multiply and screen modes: darkens dark areas, and lightens light areas.';
 
   @override
+  String get blendModeOverlayLabel => 'Overlay';
+
+  @override
   String get blendModeSaturationDescription =>
       'Uses the source\'s saturation and the destination\'s hue and luminance.';
+
+  @override
+  String get blendModeSaturationLabel => 'Saturation';
 
   @override
   String get blendModeScreenDescription =>
       'Multiplies the inverses of the source and destination colors, resulting in a lighter output.';
 
   @override
+  String get blendModeScreenLabel => 'Screen';
+
+  @override
   String get blendModeSoftLightDescription =>
       'Softens the contrast by darkening or lightening the destination depending on the source.';
+
+  @override
+  String get blendModeSoftLightLabel => 'Soft Light';
 
   @override
   String get browseFiles => 'Browse Files...';
@@ -102,6 +157,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brushSize => 'Brush Size';
+
+  @override
+  String get brushSizeSliderEdgeLeft => 'Left';
+
+  @override
+  String get brushSizeSliderEdgeRight => 'Right';
+
+  @override
+  String get brushSizeSliderEdgeSubtitle =>
+      'Shown on the canvas while the side panel is collapsed or closed. Put it under your free hand.';
+
+  @override
+  String get brushSizeSliderEdgeTitle => 'Brush size slider';
 
   @override
   String get brushStyle => 'Brush Style';
@@ -170,6 +238,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentAlignment => 'Content Alignment';
+
+  @override
+  String get controlSizeAutomatic => 'Automatic';
+
+  @override
+  String get controlSizeCompact => 'Compact';
+
+  @override
+  String get controlSizeLarge => 'Large';
+
+  @override
+  String get controlSizeSubtitle =>
+      'Automatic follows your input: compact for a mouse or trackpad, larger for touch and pen.';
+
+  @override
+  String get controlSizeTitle => 'Control size';
 
   @override
   String get copied => 'Copied';
@@ -433,9 +517,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidImageSizeDimensionsMustBeNumbers => 'Invalid image size: Dimensions must be numbers.';
 
   @override
-  String get invalidSize => 'Invalid size';
-
-  @override
   String get keepSaveBackupsSubtitle =>
       'Before overwriting a saved file, keep up to 3 timestamped backups of the previous version.';
 
@@ -564,6 +645,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pencilSize => 'Pencil Size';
 
   @override
+  String get penOnlyDrawingAutoEnabled => 'Pen detected: only the pen draws now, and touch moves the view.';
+
+  @override
   String get penOnlyDrawingSubtitle =>
       'When enabled, drawing tools accept pen input only; touch remains available for canvas navigation.';
 
@@ -610,6 +694,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rotateCanvasTooltip => 'Rotate Canvas 90° CW';
+
+  @override
+  String get ruler => 'Ruler';
+
+  @override
+  String get rulerAngle => 'Ruler angle';
+
+  @override
+  String get rulerCenter => 'Center the ruler';
+
+  @override
+  String get rulerMoveHint => 'Drag to move the ruler. Double-tap to make it horizontal, then vertical.';
+
+  @override
+  String get rulerTurnHint => 'Drag to swing the ruler around its other end';
 
   @override
   String get runOnMostBrowsers => 'Run on any OS with most browsers.';
@@ -668,6 +767,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strokeStabilizer => 'Stabilizer';
+
+  @override
+  String get symmetry => 'Symmetry';
+
+  @override
+  String get symmetryBoth => 'Mirror in four quadrants';
+
+  @override
+  String get symmetryHorizontal => 'Mirror top and bottom';
+
+  @override
+  String get symmetryMirrorSegments => 'Mirror each segment';
+
+  @override
+  String get symmetryMoveCenter => 'Drag to move the symmetry center. Double-tap to recenter it.';
+
+  @override
+  String get symmetryRadial => 'Repeat around the center';
+
+  @override
+  String get symmetryResetAxis => 'Center the axis';
+
+  @override
+  String get symmetryRotateAxis => 'Drag to rotate the symmetry axis';
+
+  @override
+  String get symmetrySegments => 'Segments';
+
+  @override
+  String get symmetryVertical => 'Mirror left and right';
 
   @override
   String get textAlignCenter => 'Center';
@@ -785,6 +914,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translate => 'Translate';
+
+  @override
+  String get undo => 'Undo';
 
   @override
   String get unsavedChanges => 'Unsaved Changes';

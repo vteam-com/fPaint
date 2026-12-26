@@ -6,6 +6,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
@@ -215,6 +216,25 @@ void main() {
       await tester.pump();
 
       expect(find.text('Save'), findsOneWidget);
+    });
+
+    testWidgets('lists Select All and both Redo bindings from the command table', (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+
+      expect(capsForRow(tester, ShortcutActions.selectAll), <String>[primaryModifier, 'A']);
+      expect(
+        capsForRow(tester, ShortcutActions.redo),
+        <String>[primaryModifier, 'Y', 'or', primaryModifier, shiftModifier, 'Z'],
+      );
+    });
+
+    test('every command has a listed binding, so the dialog shows it', () {
+      final Set<ShortcutCommand> listed = <ShortcutCommand>{
+        for (final CommandShortcut binding in kCommandShortcuts)
+          if (binding.listed) binding.command,
+      };
+      expect(listed, ShortcutCommand.values.toSet());
     });
 
     testWidgets('shows Undo shortcut', (WidgetTester tester) async {
@@ -472,6 +492,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(saveCount, 1);
+    });
+
+    testWidgets('Cmd/Ctrl+A selects the whole canvas', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final AppPreferences preferences = AppPreferences();
+      await preferences.getPref();
+      final AppProvider appProvider = AppProvider(preferences: preferences);
+      final ShellProvider shellProvider = ShellProvider();
+
+      await tester.pumpWidget(
+        buildShortcutHandlerTestWidget(
+          appProvider: appProvider,
+          shellProvider: shellProvider,
+        ),
+      );
+      await tester.pump();
+      expect(appProvider.selectorModel.isVisible, isFalse);
+
+      final LogicalKeyboardKey modifierKey = duplicateShortcutModifierKey();
+      await tester.sendKeyDownEvent(modifierKey);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await tester.sendKeyUpEvent(modifierKey);
+      await tester.pump();
+
+      expect(appProvider.selectorModel.isVisible, isTrue);
+      expect(appProvider.selectorModel.boundingRect, Offset.zero & appProvider.layers.size);
     });
 
     testWidgets('single-key tool shortcuts switch the selected tool', (WidgetTester tester) async {

@@ -1,6 +1,8 @@
-# Copy to android/key.properties (git-ignored) and fill in. Paths are relative
-# to the android/ directory, or absolute. Keep the keystore out of the repo.
-storeFile=/absolute/path/to/fpaint-upload-keystore.jks
-storePassword=
+# Copy to android/key.properties (git-ignored); see "Android upload key" in
+# store/PUBLISH.md. No secrets here: the upload-keystore password (PKCS12, one
+# password for store and key) comes from $FPAINT_UPLOAD_KEYSTORE_PASSWORD or
+# the macOS Keychain item named by keychainService. Keep the keystore out of
+# the repo; storeFile is absolute, or relative to the android/ directory.
 keyAlias=upload
-keyPassword=
+storeFile=/absolute/path/to/fpaint-upload.jks
+keychainService=fpaint-upload-keystore

@@ -2,51 +2,28 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/widgets/looping_animation_controller.dart';
+import 'package:fpaint/widgets/looping_paint.dart';
 
 /// A loading indicator replacing Material [CircularProgressIndicator].
-class AppProgressIndicator extends StatefulWidget {
+class AppProgressIndicator extends StatelessWidget {
   const AppProgressIndicator({super.key});
 
   @override
-  State<AppProgressIndicator> createState() => _AppProgressIndicatorState();
-}
-
-class _AppProgressIndicatorState extends State<AppProgressIndicator> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = createLoopingAnimationController(this);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (BuildContext _, Widget? _) {
-        return CustomPaint(
-          size: const Size(AppLayout.loaderRadius, AppLayout.loaderRadius),
-          painter: _SpinnerPainter(
-            progress: _controller.value,
-            color: AppColors.primary,
-            strokeWidth: AppLayout.loaderStrokeWidth,
-          ),
-        );
-      },
+    return LoopingPaint(
+      size: const Size(AppLayout.loaderRadius, AppLayout.loaderRadius),
+      painterBuilder: (Animation<double> loop) => _SpinnerPainter(
+        loop,
+        color: AppColors.primary,
+        strokeWidth: AppLayout.loaderStrokeWidth,
+      ),
     );
   }
 }
 
-class _SpinnerPainter extends CustomPainter {
-  _SpinnerPainter({
-    required this.progress,
+class _SpinnerPainter extends LoopingPainter {
+  _SpinnerPainter(
+    super.animation, {
     required this.color,
     required this.strokeWidth,
   });
@@ -54,7 +31,6 @@ class _SpinnerPainter extends CustomPainter {
   static const double _startAngle = -1.5708; // -pi/2
   static const double _sweepAngle = 4.7124; // 3*pi/4 * 2
 
-  final double progress;
   final Color color;
   final double strokeWidth;
 
@@ -78,6 +54,8 @@ class _SpinnerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SpinnerPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return !identical(oldDelegate.animation, animation) ||
+        oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

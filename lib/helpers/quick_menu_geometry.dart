@@ -57,8 +57,8 @@ int? quickMenuSlotAt({
   final double sweep = _slotSweep(count);
   // Shift by half a sweep so each slot owns the wedge centred on it.
   final double angleFromFirst = math.atan2(delta.dy, delta.dx) - _firstSlotAngle + sweep / AppMath.pair;
-  final double fullTurn = math.pi * AppMath.pair;
-  final double normalized = (angleFromFirst % fullTurn + fullTurn) % fullTurn;
+  // Dart's % is non-negative for a positive divisor, so this wraps into [0, 2π).
+  final double normalized = angleFromFirst % AppMath.radiansPerFullTurn;
   return normalized ~/ sweep % count;
 }
 
@@ -79,4 +79,4 @@ double _clampAxis(double value, double margin, double extent) {
   return value.clamp(margin, extent - margin);
 }
 
-double _slotSweep(int count) => math.pi * AppMath.pair / count;
+double _slotSweep(int count) => AppMath.radiansPerFullTurn / count;

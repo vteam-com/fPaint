@@ -15,12 +15,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const Size _desktopViewSize = Size(1600, 900);
 
-/// A phone-class width (below [AppLayout.desktopBreakpoint]) wide enough that
-/// the responsive top bar fits; narrower phones currently overflow it.
+/// A phone-class width (below [AppLayout.compactWidthBreakpoint]) wide enough
+/// that the responsive top bar fits; narrower phones currently overflow it.
 const Size _phoneViewSize = Size(500, 800);
 const String _unsupportedDropPath = '/tmp/dropped.unsupported';
 const String _unsupportedDropMessage = 'File format .unsupported is not supported';
-const Offset _phoneOverlayTapPoint = Offset(10, 400);
+
+/// On the dimmed backdrop: right of the panel, which opens from the left.
+const Offset _phoneOverlayTapPoint = Offset(490, 400);
 const Duration _snackBarDismissWait = Duration(seconds: 5);
 
 void main() {

@@ -11,6 +11,10 @@ const String _testSecondRecentFilePath = '/tmp/b.png';
 const double _outOfRangeIntensity = 2.5;
 const double _midIntensity = 0.4;
 
+/// A stored control-size name no version of the app ever wrote.
+const String _unknownControlSizeName = 'huge';
+const String _unknownCanvasEdgeName = 'top';
+
 void main() {
   late AppPreferences preferences;
 
@@ -21,6 +25,19 @@ void main() {
   });
 
   group('defaults', () {
+    test('match the loaded defaults before getPref completes', () {
+      // Read before the async load: a field initialiser that disagrees with the
+      // load fallback would apply the wrong value until (or unless) it loads.
+      final AppPreferences unloaded = AppPreferences();
+      expect(unloaded.isLoaded, isFalse);
+      expect(unloaded.penOnlyDrawing, AppDefaults.penOnlyDrawing);
+      expect(unloaded.brushColor, AppDefaults.brushColor);
+      expect(unloaded.fillColor, AppDefaults.fillColor);
+      expect(unloaded.penOnlyDrawing, preferences.penOnlyDrawing);
+      expect(unloaded.brushColor, preferences.brushColor);
+      expect(unloaded.fillColor, preferences.fillColor);
+    });
+
     test('isLoaded is true after getPref', () {
       expect(preferences.isLoaded, isTrue);
     });
@@ -518,6 +535,74 @@ void main() {
       expect(reloaded.streamLine, _midIntensity);
       expect(reloaded.quickShape, isFalse);
       expect(reloaded.fingerTapGestures, isFalse);
+    });
+  });
+
+  group('adaptive UI settings', () {
+    test('default to automatic control size and no pen seen yet', () {
+      expect(preferences.controlSize, ControlSize.automatic);
+      expect(preferences.firstPenContactHandled, isFalse);
+    });
+
+    test('control size notifies, persists and reloads', () async {
+      int notifications = 0;
+      preferences.addListener(() => notifications++);
+
+      await preferences.setControlSize(ControlSize.compact);
+      expect(notifications, 1);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.controlSize, ControlSize.compact);
+    });
+
+    test('an unknown stored control size falls back to automatic', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{AppPreferences.keyControlSize: _unknownControlSizeName});
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.controlSize, ControlSize.automatic);
+      expect(ControlSize.fromName(null), ControlSize.automatic);
+      expect(ControlSize.fromName(ControlSize.large.name), ControlSize.large);
+    });
+
+    test('the first pen contact flag persists and reloads', () async {
+      await preferences.setFirstPenContactHandled(true);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.firstPenContactHandled, isTrue);
+    });
+
+    test('the brush size slider starts on the left edge', () {
+      expect(preferences.brushSizeSliderEdge, CanvasEdge.left);
+    });
+
+    test('the brush size slider edge notifies, persists and reloads', () async {
+      int notifications = 0;
+      preferences.addListener(() => notifications++);
+
+      await preferences.setBrushSizeSliderEdge(CanvasEdge.right);
+      expect(notifications, 1);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.brushSizeSliderEdge, CanvasEdge.right);
+    });
+
+    test('an unknown stored edge falls back to the left', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AppPreferences.keyBrushSizeSliderEdge: _unknownCanvasEdgeName,
+      });
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.brushSizeSliderEdge, CanvasEdge.left);
+      expect(CanvasEdge.fromName(null), CanvasEdge.left);
+      expect(CanvasEdge.fromName(CanvasEdge.right.name), CanvasEdge.right);
     });
   });
 }

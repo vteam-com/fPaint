@@ -187,10 +187,10 @@ extension AppProviderSelectionEffects on AppProvider {
       return;
     }
 
-    final int requestVersion = ++effectPreviewRenderVersion;
+    final int request = effectPreviewRequests.begin();
     final ui.Image previewImage = await effectRenderer.buildMaskedImage(state);
 
-    if (!effectPreviewModel.isVisible || requestVersion != effectPreviewRenderVersion) {
+    if (!effectPreviewModel.isVisible || !effectPreviewRequests.isCurrent(request)) {
       previewImage.dispose();
       return;
     }
@@ -207,7 +207,7 @@ extension AppProviderSelectionEffects on AppProvider {
       return false;
     }
     effectPreviewModel.clear();
-    effectPreviewRenderVersion++;
+    effectPreviewRequests.invalidate();
     return true;
   }
 
@@ -234,6 +234,11 @@ extension AppProviderSelectionEffects on AppProvider {
   /// of the selected layer, masks it to the stroke band (and the active
   /// selection, if any), and overlays the result as one undoable action.
   ///
+  /// With a [symmetry], every mirrored copy of the stroke gets its own patch,
+  /// each read from the layer as it was before the stroke, so the effect never
+  /// applies twice where copies overlap; all patches land as the one undo
+  /// entry.
+  ///
   /// Cost scales with the brushed region, not the whole canvas, so this avoids
   /// the full-canvas readback stall a layer-wide filter would incur.
   Future<void> commitEffectBrushStroke({
@@ -244,15 +249,57 @@ extension AppProviderSelectionEffects on AppProvider {
     required Rect strokeBounds,
     required double brushSize,
     required Path? clipPath,
+    StrokeSymmetry? symmetry,
   }) async {
     if (isSelectedLayerLocked || strokePoints.isEmpty) {
       return;
     }
 
+    final List<UserActionDrawing> patches = <UserActionDrawing>[];
+    final List<List<Offset>> copies = symmetry?.pointsForEachCopy(strokePoints) ?? <List<Offset>>[strokePoints];
+    for (int index = AppMath.zero; index < copies.length; index++) {
+      final ImageAction? patch = await _renderEffectBrushPatch(
+        effect: effect,
+        strength: strength,
+        size: size,
+        strokePoints: copies[index],
+        strokeBounds: index == AppMath.zero ? strokeBounds : pixelBrushPatchBounds(copies[index], brushSize),
+        brushSize: brushSize,
+        clipPath: clipPath,
+      );
+      if (patch != null) {
+        patches.add(patch);
+      }
+    }
+    if (patches.isEmpty) {
+      return;
+    }
+
+    this._executeLayerAppend(
+      name: effect.name,
+      resolveTargets: this._selectedLayerTarget,
+      buildActions: (_) => List<UserActionDrawing>.of(patches),
+    );
+    update();
+  }
+
+  /// Renders the patch [effect] paints along [strokePoints]: the effect applied
+  /// to the brushed region of the selected layer, masked to the stroke band
+  /// and [clipPath]. Null when the stroke misses the canvas or the effect is a
+  /// no-op at [strength].
+  Future<ImageAction?> _renderEffectBrushPatch({
+    required SelectionEffect effect,
+    required double strength,
+    required double size,
+    required List<Offset> strokePoints,
+    required Rect strokeBounds,
+    required double brushSize,
+    required Path? clipPath,
+  }) async {
     final double radius = resolvePixelBrushRadius(brushSize);
     final Rect? regionRect = inflateClampToCanvas(strokeBounds, radius, layers.size);
     if (regionRect == null) {
-      return;
+      return null;
     }
     final ui.Image layerImage = await layers.captureLayerRegion(layers.selectedLayerIndex, regionRect);
     final ui.Image processed = await effect.apply(layerImage, strength: strength, size: size);
@@ -262,7 +309,7 @@ extension AppProviderSelectionEffects on AppProvider {
       // nothing to paint. Dispose the single image and bail — disposing it and
       // then drawing it would crash with "non-genuine Image".
       layerImage.dispose();
-      return;
+      return null;
     }
     layerImage.dispose();
 
@@ -285,13 +332,7 @@ extension AppProviderSelectionEffects on AppProvider {
       },
     );
     processed.dispose();
-
-    this._executeLayerAppend(
-      name: effect.name,
-      resolveTargets: this._selectedLayerTarget,
-      buildActions: (_) => <UserActionDrawing>[ImageAction.placedAt(image: patch, offset: regionOrigin)],
-    );
-    update();
+    return ImageAction.placedAt(image: patch, offset: regionOrigin);
   }
 
   /// Builds a fillable "capsule chain" path covering the brushed stroke, in

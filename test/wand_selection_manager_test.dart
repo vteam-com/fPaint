@@ -14,31 +14,32 @@ void main() {
       expect(manager.cachedImageData(0), isNull);
     });
 
-    test('queueRequest stores the request and bumps the version', () {
+    test('queueRequest stores the request and makes older tickets stale', () {
       final WandSelectionManager manager = WandSelectionManager();
-      final int before = manager.requestVersion;
+      manager.queueRequest(position: const Offset(1, 1), sampleAllLayers: false);
+      final int first = manager.takePendingRequest()!.version;
 
       manager.queueRequest(position: const Offset(4, 6), sampleAllLayers: true);
 
       expect(manager.hasPendingRequest, isTrue);
-      expect(manager.requestVersion, before + 1);
+      expect(manager.isRequestCurrent(first), isFalse);
 
       final WandSelectionRequest? request = manager.takePendingRequest();
       expect(request!.position, const Offset(4, 6));
       expect(request.sampleAllLayers, isTrue);
+      expect(manager.isRequestCurrent(request.version), isTrue);
     });
 
     test('takePendingRequest returns the queued request once then null', () {
       final WandSelectionManager manager = WandSelectionManager();
       manager.queueRequest(position: const Offset(1, 2), sampleAllLayers: false);
-      final int version = manager.requestVersion;
 
       final WandSelectionRequest? request = manager.takePendingRequest();
 
       expect(request, isNotNull);
       expect(request!.position, const Offset(1, 2));
       expect(request.sampleAllLayers, isFalse);
-      expect(request.version, version);
+      expect(manager.isRequestCurrent(request.version), isTrue);
       expect(manager.hasPendingRequest, isFalse);
       expect(manager.takePendingRequest(), isNull);
     });
@@ -46,12 +47,14 @@ void main() {
     test('cancelPendingRequest clears the queue and invalidates in-flight results', () {
       final WandSelectionManager manager = WandSelectionManager();
       manager.queueRequest(position: const Offset(3, 3), sampleAllLayers: true);
-      final int before = manager.requestVersion;
-
       manager.cancelPendingRequest();
-
       expect(manager.hasPendingRequest, isFalse);
-      expect(manager.requestVersion, before + 1);
+
+      manager.queueRequest(position: const Offset(3, 3), sampleAllLayers: true);
+      final int inFlight = manager.takePendingRequest()!.version;
+      expect(manager.isRequestCurrent(inFlight), isTrue);
+      manager.cancelPendingRequest();
+      expect(manager.isRequestCurrent(inFlight), isFalse);
     });
 
     test('cache round-trips data only while the signature matches', () {

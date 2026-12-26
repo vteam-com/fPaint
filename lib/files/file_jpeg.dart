@@ -15,19 +15,11 @@ const String _errorFailedToGetJpegRgbaBytes = 'Failed to get raw RGBA bytes for 
 /// [image] The source image.
 /// Returns the image bytes in JPEG format.
 Future<Uint8List> convertToJpg(ui.Image image) async {
-  final ByteData byteData = await requireImageByteData<JpegConversionException>(
-    image: image,
-    format: ui.ImageByteFormat.rawStraightRgba,
-    errorMessage: _errorFailedToGetJpegRgbaBytes,
-    exceptionBuilder: JpegConversionException.new,
+  return img.encodeJpg(
+    await requirePackageImage<JpegConversionException>(
+      image: image,
+      errorMessage: _errorFailedToGetJpegRgbaBytes,
+      exceptionBuilder: JpegConversionException.new,
+    ),
   );
-
-  final img.Image packageImage = packageImageFromRgbaBytes(
-    byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes),
-    image.width,
-    image.height,
-  );
-
-  final Uint8List outputBytes = img.encodeJpg(packageImage);
-  return Uint8List.fromList(outputBytes);
 }

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -9,6 +8,7 @@ import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/flat_image_reader.dart';
 import 'package:fpaint/files/import_file_format.dart';
+import 'package:fpaint/files/local_file.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -20,6 +20,7 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/providers/undo_provider.dart';
 import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/new_canvas_dialog.dart';
 import 'package:logging/logging.dart';
 
 const String _defaultCanvasDimension = '800';
@@ -91,7 +92,6 @@ Future<bool> newDocumentFromClipboardGuarded(
 Future<void> onFileNew(BuildContext context) async {
   final AppProvider appProvider = AppProvider.of(context);
   final ShellProvider shellProvider = ShellProvider.of(context);
-  final AppLocalizations l10n = context.l10n;
 
   if (!await confirmDiscardIfChanged(context, appProvider.layers)) {
     return;
@@ -101,66 +101,19 @@ Future<void> onFileNew(BuildContext context) async {
   final bool offNewDocFromClipboard = await clipboardHasImage();
 
   if (context.mounted) {
-    await showAppDialog<Size>(
+    await showAppDialog<void>(
       context: context,
-      builder: (BuildContext context) {
-        final TextEditingController widthController = TextEditingController(text: _defaultCanvasDimension);
-        final TextEditingController heightController = TextEditingController(text: _defaultCanvasDimension);
-
-        return AppDialog(
-          title: l10n.newCanvasSize,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.large,
-            children: <Widget>[
-              AppTextField(
-                controller: widthController,
-                keyboardType: TextInputType.number,
-                hintText: l10n.width,
-                selectAllOnFocus: true,
-              ),
-              AppTextField(
-                controller: heightController,
-                keyboardType: TextInputType.number,
-                hintText: l10n.height,
-                selectAllOnFocus: true,
-              ),
-            ],
-          ),
-          actions: <Widget>[
-            if (offNewDocFromClipboard)
-              AppRowSecondaryButton(
-                onPressed: () {
-                  // Discard was already confirmed at the top of onFileNew.
-                  createDocumentFromClipboard(appProvider, shellProvider);
-                  Navigator.of(context).pop();
-                },
-                text: l10n.newFromClipboard,
-              ),
-            AppRowSecondaryButton(
-              onPressed: () {
-                Navigator.of(context).pop(null);
-              },
-              text: l10n.cancel,
-            ),
-            AppRowPrimaryButton(
-              onPressed: () {
-                final double? width = double.tryParse(widthController.text);
-                final double? height = double.tryParse(heightController.text);
-                if (width != null && height != null) {
-                  appProvider.canvasClear(Size(width, height));
-                  shellProvider.requestCanvasFit();
-                  Navigator.of(context).pop();
-                } else {
-                  // Show error message if input is invalid
-                  context.showSnackBarMessage(l10n.invalidSize);
-                }
-              },
-              text: l10n.create,
-            ),
-          ],
-        );
-      },
+      builder: (BuildContext _) => NewCanvasDialog(
+        initialDimension: _defaultCanvasDimension,
+        onCreate: (Size size) {
+          appProvider.canvasClear(size);
+          shellProvider.requestCanvasFit();
+        },
+        // Discard was already confirmed at the top of onFileNew.
+        onNewFromClipboard: offNewDocFromClipboard
+            ? () => createDocumentFromClipboard(appProvider, shellProvider)
+            : null,
+      ),
     );
   }
 }
@@ -381,7 +334,7 @@ Future<bool> openFileFromPath({
 /// Reads [path]'s bytes, reporting a read failure and returning null.
 Future<Uint8List?> _readFileBytes(String path, AppLocalizations l10n) async {
   try {
-    return await File(path).readAsBytes();
+    return await localFileSystem.readBytes(path);
   } catch (e) {
     _showImportError(l10n.errorReadingFile(e.toString()));
     return null;

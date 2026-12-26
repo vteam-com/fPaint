@@ -57,10 +57,15 @@ class AppBottomSheetContent extends StatelessWidget {
     this.title,
     this.titleIcon,
     this.titleTrailing,
+    this.padding = AppSpacing.large,
   });
 
   /// The content to display inside the sheet scaffolding.
   final Widget child;
+
+  /// The inset around the content on every side; compact sheets that must
+  /// keep the canvas in view pass a smaller value.
+  final double padding;
 
   /// Optional title displayed above the sheet content.
   final String? title;
@@ -102,7 +107,7 @@ class AppBottomSheetContent extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.large),
+          padding: EdgeInsets.all(padding),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppLayout.modalSheetContentMaxWidth),

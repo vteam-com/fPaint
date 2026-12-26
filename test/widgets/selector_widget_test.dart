@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/effect_labels.dart';
+import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
@@ -179,8 +180,8 @@ void main() {
       final BuildContext context = tester.element(find.byType(SelectionRectWidget));
       final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-      final Finder copyTooltip = findTooltipByMessage(l10n.copyToClipboard);
-      final Finder duplicateTooltip = findTooltipByMessage(l10n.duplicate);
+      final Finder copyTooltip = findTooltipByMessage(SelectionCommand.copy.tooltip(l10n));
+      final Finder duplicateTooltip = findTooltipByMessage(SelectionCommand.duplicate.tooltip(l10n));
       final Finder transformTooltip = findTooltipByMessage(l10n.transform);
 
       await tester.tap(copyTooltip);
@@ -215,8 +216,8 @@ void main() {
 
       final BuildContext context = tester.element(find.byType(SelectionRectWidget));
       final AppLocalizations l10n = AppLocalizations.of(context)!;
-      final Finder copyTooltip = findTooltipByMessage(l10n.copyToClipboard);
-      final Finder duplicateTooltip = findTooltipByMessage(l10n.duplicate);
+      final Finder copyTooltip = findTooltipByMessage(SelectionCommand.copy.tooltip(l10n));
+      final Finder duplicateTooltip = findTooltipByMessage(SelectionCommand.duplicate.tooltip(l10n));
       final Finder effectsButton = find.byKey(Keys.effectsButton);
 
       final Finder copyScale = find.descendant(of: copyTooltip, matching: find.byType(AnimatedScale));
@@ -289,7 +290,7 @@ void main() {
         of: find.byType(SelectionRectWidget),
         matching: find.byType(Stack),
       );
-      final Finder copyTooltip = findTooltipByMessage(l10n.copyToClipboard);
+      final Finder copyTooltip = findTooltipByMessage(SelectionCommand.copy.tooltip(l10n));
       final Finder effectsTooltip = findTooltipByMessage(l10n.effects);
 
       expect(selectionStack, findsOneWidget);

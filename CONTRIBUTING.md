@@ -10,6 +10,30 @@ Whether you're fixing bugs, adding features, improving documentation, or spreadi
 
 fPaint isn't just another drawing app. We're building a **free alternative to paid commercial graphics editors** that artists, designers, and creators can rely on. Your code could be part of the next generation of creative tools that empower millions.
 
+## One Codebase, Two Products
+
+This repository is both:
+
+- **The standalone fPaint app** for Android, iOS, macOS, Windows, Linux and
+  Web: [lib/main.dart](lib/main.dart) and the platform runners.
+- **The [`fpaint`](https://pub.dev/packages/fpaint) package on pub.dev**,
+  which other Flutter apps add to embed the editor. Its public API is what
+  [lib/fpaint.dart](lib/fpaint.dart) exports, and
+  [example/main.dart](example/main.dart) shows how a host app uses it.
+
+The app is built on the package's public library, so a change under `lib/`
+reaches both. Before you open a pull request, make sure your change:
+
+- works in the standalone app and when the editor is embedded. Editor code
+  never relies on the app's `mainApp` global or on scopes only the app
+  provides, and loads assets with `package: appAssetsPackage`;
+- keeps all six platforms building, with platform-specific code behind
+  conditional imports or platform guards;
+- treats a change to what `lib/fpaint.dart` exports as a public API change,
+  and says so in the pull request.
+
+[AGENTS.md](AGENTS.md) holds the complete rules.
+
 ## Code of Conduct
 
 This project follows a code of conduct to ensure a welcoming environment for all contributors. Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
@@ -25,7 +49,9 @@ If you find a bug, please create an issue on GitHub with the following informati
 - Expected behavior
 - Actual behavior
 - Screenshots if applicable
-- Your environment (OS, Flutter version, etc.)
+- Your environment: the platform (Android, iOS, macOS, Windows, Linux or
+  Web), whether you use the standalone app or the `fpaint` package in your own
+  app, and the fPaint and Flutter versions
 
 ### Suggesting Features
 
@@ -41,7 +67,7 @@ Feature requests are welcome! Please create an issue with:
 1. Fork the repository
 2. Create a feature branch from `main`
 3. Make your changes
-4. Ensure all tests pass
+4. Ensure `tool/check.sh` passes
 5. Update documentation if necessary
 6. Submit a pull request
 
@@ -60,19 +86,34 @@ Feature requests are welcome! Please create an issue with:
    flutter pub get
    ```
 
-3. Run tests:
+3. Run the quality gate (fCheck at 100%, format, analyze, tests and the
+   coverage floor):
 
    ```bash
-   flutter test
+   tool/check.sh
    ```
 
-4. Run the app:
+4. Run the standalone app, or the embedding example:
 
    ```bash
-   flutter run
+   flutter run -d <device>                     # e.g. chrome, macos, windows, linux
+   flutter run -d <device> -t example/main.dart
    ```
+
+[DEVELOPMENT.md](DEVELOPMENT.md) covers prerequisites, each platform's build
+host, the tests, CI and releases.
 
 ### Code Style
+
+We follow the **DRY** (Don't Repeat Yourself) principle: avoid code
+duplication by extracting reusable logic into functions, classes, or
+constants. We also adhere to the **SOLID** principles:
+
+- Single Responsibility: Each class/module should have one responsibility.
+- Open/Closed: Code should be open for extension, closed for modification.
+- Liskov Substitution: Subtypes must be substitutable for their base types.
+- Interface Segregation: Prefer many small, specific interfaces over large, general ones.
+- Dependency Inversion: Depend on abstractions, not concretions.
 
 This project uses:
 
@@ -85,8 +126,9 @@ This project uses:
 
 - Write unit tests for new functionality
 - Update existing tests when modifying code
-- Run `flutter test` to ensure all tests pass
-- Integration tests are located in `integration_test/`
+- Run `tool/check.sh` and make sure it passes with a clean report
+- The end-to-end painting scenario is `test/painting_scenario_test.dart`; it
+  drives the real UI and records `test/output/unit_test_video.mp4`
 
 ### Commit Messages
 
@@ -116,6 +158,29 @@ Use clear, descriptive commit messages following this format:
 - UI/UX improvements
 - Platform-specific enhancements
 - Test coverage improvements
+
+## Roadmap
+
+We're building toward feature parity with commercial graphics editors. Current priorities include:
+
+### Phase 1: Core Enhancement (Current)
+
+- [x] Multi-layer system with blending modes
+- [x] Advanced selection tools (Magic Wand, Lasso)
+- [x] Professional color management
+- [x] Multiple file format support
+- [ ] **Advanced brush engines** (contributions needed!)
+- [ ] **Text tool improvements** (contributions needed!)
+- [ ] **Performance optimizations** (contributions needed!)
+
+### Phase 2: Professional Features
+
+- [ ] Non-destructive filters and effects
+- [ ] Advanced typography and text-on-path
+- [ ] CMYK color management
+- [ ] Scripting/automation
+
+**Your expertise in any of these areas would accelerate our progress tremendously!**
 
 ## Getting Help
 

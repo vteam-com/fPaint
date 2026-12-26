@@ -27,8 +27,11 @@ jobs:
           node-version: 24
 
       - uses: ./.github/actions/setup-flutter
+      # WebAssembly build: browsers with WasmGC run the skwasm renderer, others
+      # fall back to the JavaScript build. firebase.json sends the
+      # cross-origin isolation headers skwasm needs to render multi-threaded.
       - name: Build web
-        run: flutter build web
+        run: flutter build web --wasm
 
       # The /info page (web/info/index.html) plays the painting session that
       # the scenario test records; GitHub would only offer the MP4 as a download.

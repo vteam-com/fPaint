@@ -5,15 +5,45 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
-// Upload-key signing for Google Play. android/key.properties (git-ignored) holds
-// storeFile, storePassword, keyAlias and keyPassword; see store/README.md.
-// Without it, release builds fall back to the debug key so `flutter run --release`
-// still works locally, and tool/build_play.sh refuses to build the bundle.
+// Upload-key signing for Google Play. android/key.properties (git-ignored, no
+// secrets) holds storeFile, keyAlias and keychainService. The upload-keystore
+// password comes from $FPAINT_UPLOAD_KEYSTORE_PASSWORD or the macOS Keychain
+// item named by keychainService, and is only looked up when a release task
+// runs. Without key.properties, release builds fall back to the debug key so
+// `flutter run --release` still works, but release bundle builds (the Play
+// upload) fail rather than produce a debug-signed .aab. See store/PUBLISH.md.
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file("key.properties")
 def hasUploadKey = keystorePropertiesFile.exists()
 if (hasUploadKey) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def requestedTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+def isReleaseBuild = requestedTasks.any { it.contains("release") }
+def isReleaseBundleBuild = requestedTasks.any { it.contains("bundle") && it.contains("release") }
+
+if (isReleaseBundleBuild && !hasUploadKey) {
+    throw new GradleException("android/key.properties is missing; refusing to build a debug-signed app bundle. See store/PUBLISH.md.")
+}
+
+/** The upload-keystore password: $FPAINT_UPLOAD_KEYSTORE_PASSWORD, else the macOS Keychain. */
+def uploadKeystorePassword = {
+    def fromEnvironment = System.getenv("FPAINT_UPLOAD_KEYSTORE_PASSWORD")
+    if (fromEnvironment?.trim()) {
+        return fromEnvironment
+    }
+    def service = keystoreProperties["keychainService"]
+    if (!service) {
+        throw new GradleException("Set FPAINT_UPLOAD_KEYSTORE_PASSWORD or keychainService in android/key.properties.")
+    }
+    def lookup = providers.exec {
+        commandLine "security", "find-generic-password", "-s", service, "-w"
+        ignoreExitValue = true
+    }
+    if (lookup.result.get().exitValue != 0) {
+        throw new GradleException("No Keychain item '${service}'; add it with: security add-generic-password -a \"\$USER\" -s ${service} -w")
+    }
+    return lookup.standardOutput.asText.get().trim()
 }
 
 android {
@@ -26,15 +56,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         applicationId = "com.vteam.fpaint"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdkVersion = flutter.minSdkVersion
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -44,9 +70,13 @@ android {
         if (hasUploadKey) {
             release {
                 storeFile = rootProject.file(keystoreProperties["storeFile"])
-                storePassword = keystoreProperties["storePassword"]
                 keyAlias = keystoreProperties["keyAlias"]
-                keyPassword = keystoreProperties["keyPassword"]
+                if (isReleaseBuild) {
+                    // PKCS12 keystores use one password for the store and the key.
+                    def password = uploadKeystorePassword()
+                    storePassword = password
+                    keyPassword = password
+                }
             }
         }
     }
@@ -55,6 +85,12 @@ android {
         release {
             signingConfig = hasUploadKey ? signingConfigs.release : signingConfigs.debug
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

@@ -82,10 +82,11 @@ class _TextEditorDialogState extends State<TextEditorDialog> {
           AppSlider(
             label: l10n.fontSizeLabel,
             valueLabel: _style.size.round().toString(),
-            value: _style.size,
-            min: AppSpacing.small + AppMath.pair.toDouble(),
+            value: _style.size.clamp(AppLimits.textSizeMin.toDouble(), AppLimits.textSizeMax.toDouble()),
+            min: AppLimits.textSizeMin.toDouble(),
             max: AppLimits.textSizeMax.toDouble(),
-            divisions: AppLimits.textSizeDivisions,
+            // Whole-point steps across the shared text-size range.
+            divisions: AppLimits.textSizeMax - AppLimits.textSizeMin,
             onChanged: (double value) {
               setState(() {
                 _style.size = value;

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
@@ -25,12 +26,14 @@ ActionType pixelBrushActionType(PixelBrushMode mode) {
 }
 
 /// Restores the target layer baseline state and applies [patch] as the latest
-/// pixel-brush action for [mode].
+/// pixel-brush action for [mode], followed by the [mirroredPatches] a
+/// symmetric stroke painted.
 void applyPixelBrushPatchToLayer({
   required ImagePlacementLayerRestoreState restoreState,
   required LayerProvider targetLayer,
   required PixelBrushLayerPatch patch,
   required PixelBrushMode mode,
+  List<PixelBrushLayerPatch> mirroredPatches = const <PixelBrushLayerPatch>[],
   bool retainCache = false,
 }) {
   final LayerStateSnapshot layerState = restoreState.layerState;
@@ -54,13 +57,15 @@ void applyPixelBrushPatchToLayer({
   // a clear-then-srcOver pair leaves a sub-1 alpha ring at anti-aliased edges
   // when replayed under the display cache's fractional scale — the white
   // rectangle around the stroke. src replaces cleanly at any scale.
-  append(
-    ImageAction.placed(
-      action: pixelBrushActionType(mode),
-      bounds: patch.bounds,
-      image: patch.image,
-    ),
-  );
+  for (final PixelBrushLayerPatch committed in <PixelBrushLayerPatch>[patch, ...mirroredPatches]) {
+    append(
+      ImageAction.placed(
+        action: pixelBrushActionType(mode),
+        bounds: committed.bounds,
+        image: committed.image,
+      ),
+    );
+  }
 }
 
 /// Compacts historical pixel-brush actions once the layer holds more than
@@ -154,12 +159,7 @@ ui.Rect _unionPixelBounds(List<UserActionDrawing> patches) {
         action.positions.first & ui.Size(action.image.width.toDouble(), action.image.height.toDouble());
     union = union?.expandToInclude(bounds) ?? bounds;
   }
-  return ui.Rect.fromLTRB(
-    union!.left.floorToDouble(),
-    union.top.floorToDouble(),
-    union.right.ceilToDouble(),
-    union.bottom.ceilToDouble(),
-  );
+  return roundOutToPixels(union!);
 }
 
 /// Whether [current] still holds exactly the [expected] action instances.

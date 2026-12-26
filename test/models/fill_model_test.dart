@@ -156,6 +156,41 @@ void main() {
     });
   });
 
+  group('setGradientStopColor', () {
+    const Color picked = Color(0xFF123456);
+
+    FillModel modelWithHandles(int stopCount) {
+      final FillModel model = FillModel()
+        ..gradientStopColors = List<Color>.generate(stopCount, (int i) => Color(0xFF000000 + i))
+        ..addPoint(GradientPoint(offset: Offset.zero, color: const Color(0xFF000000)))
+        ..addPoint(GradientPoint(offset: const Offset(10, 0), color: const Color(0xFF000000)));
+      return model;
+    }
+
+    test('an endpoint stop recolors its canvas handle', () {
+      final FillModel model = modelWithHandles(3);
+      model.setGradientStopColor(2, picked);
+      expect(model.gradientStopColors.last, picked);
+      expect(model.gradientPoints.last.color, picked);
+      expect(model.gradientPoints.first.color, model.gradientStopColors.first);
+    });
+
+    test('an inner stop leaves the handles on the endpoint colors', () {
+      final FillModel model = modelWithHandles(3);
+      model.setGradientStopColor(1, picked);
+      expect(model.gradientStopColors[1], picked);
+      expect(model.gradientPoints.first.color, model.gradientStopColors.first);
+      expect(model.gradientPoints.last.color, model.gradientStopColors.last);
+    });
+
+    test('without both handles only the stop list changes', () {
+      final FillModel model = FillModel();
+      model.setGradientStopColor(0, picked);
+      expect(model.gradientStopColors.first, picked);
+      expect(model.gradientPoints, isEmpty);
+    });
+  });
+
   group('FillMode enum', () {
     test('has 3 values', () {
       expect(FillMode.values.length, 3);

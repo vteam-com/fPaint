@@ -8,12 +8,10 @@ import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/image_placement_model.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/transform_model.dart';
+import 'package:fpaint/models/undo_record_kind.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/transform_session.dart';
 import 'package:fpaint/providers/transform_session_host.dart';
-
-/// Undo-history name of a committed selection transform.
-const String _transformRecordName = 'Transform';
 
 /// Runs floating transform/placement sessions: duplicate, paste, layer modify
 /// and perspective transform — starting them, and confirming or cancelling
@@ -158,9 +156,8 @@ class TransformSessionController {
       case TransformSessionKind.crossLayer:
         await _host.confirmTransformAllLayers();
         _selector.clear();
+        // Frees the merged overlay preview, which was never committed.
         _transform.clear();
-        // The merged overlay preview was never committed anywhere; free it.
-        sourceImage.dispose();
       case TransformSessionKind.preparedImage:
         await _confirmPreparedImageTransform();
       case TransformSessionKind.layerModify:
@@ -179,10 +176,8 @@ class TransformSessionController {
 
     switch (_session.kind) {
       case TransformSessionKind.crossLayer:
-        final ui.Image? mergedPreview = _transform.sourceImage;
         _session.disposeCrossLayerLift();
         _transform.clear();
-        mergedPreview?.dispose();
       case TransformSessionKind.preparedImage:
         _transform.clear();
         _placement.clear();
@@ -375,7 +370,7 @@ class TransformSessionController {
     final Rect quadBounds = _transform.quadBounds;
 
     _host.replaceRegion(
-      name: _transformRecordName,
+      name: UndoRecordNames.transform,
       erasePath: Path.from(_selector.path1!),
       replacement: transformedImage,
       offset: Offset(quadBounds.left, quadBounds.top),

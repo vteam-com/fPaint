@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/image_helper.dart';
+import 'package:fpaint/helpers/worker_isolate.dart';
 
 // Low-level per-step pixel operations (smudge / press / blur dabs and the
 // shared premultiplied blend + pixel-rect utilities) live in a part file to
@@ -60,8 +60,8 @@ class _PixelBrushIsolateInput {
     required this.mode,
   });
 
-  final TransferableTypedData livePixelData;
-  final TransferableTypedData? clipMaskData;
+  final TransferableBytes livePixelData;
+  final TransferableBytes? clipMaskData;
   final int imageWidth;
   final int imageHeight;
 
@@ -81,7 +81,7 @@ class _PixelBrushIsolateOutput {
     required this.hasChanges,
   });
 
-  final TransferableTypedData resultData;
+  final TransferableBytes resultData;
   final int imageWidth;
   final int imageHeight;
   final bool hasChanges;
@@ -149,9 +149,9 @@ double resolvePixelBrushStepSpacing(double brushSize) {
 /// Returns `null` when the segment cannot produce a visible change (no points,
 /// no affected pixels, etc.).
 ///
-/// The CPU work runs in a separate [Isolate] on native platforms and falls
-/// back to synchronous execution on web where `dart:isolate` transfer APIs are
-/// unavailable.
+/// The CPU work runs in a worker isolate ([runInWorkerIsolate]) on native
+/// platforms and falls back to synchronous execution on web, which has no
+/// isolates.
 Future<PixelBrushSegmentResult?> rasterizePixelBrushSegment({
   required Uint8List livePixels,
   required int imageWidth,
@@ -192,12 +192,10 @@ Future<PixelBrushSegmentResult?> rasterizePixelBrushSegment({
 
   // Extract values into locals before the isolate closure to avoid
   // capturing non-sendable objects.
-  final TransferableTypedData livePixelData = TransferableTypedData.fromList(<Uint8List>[livePixels]);
-  final TransferableTypedData? clipMaskData = clipMask == null
-      ? null
-      : TransferableTypedData.fromList(<Uint8List>[clipMask]);
+  final TransferableBytes livePixelData = TransferableBytes(livePixels);
+  final TransferableBytes? clipMaskData = clipMask == null ? null : TransferableBytes(clipMask);
 
-  final _PixelBrushIsolateOutput output = await Isolate.run<_PixelBrushIsolateOutput>(
+  final _PixelBrushIsolateOutput output = await runInWorkerIsolate<_PixelBrushIsolateOutput>(
     () => _runPixelBrushTask(
       _PixelBrushIsolateInput(
         livePixelData: livePixelData,
@@ -217,7 +215,7 @@ Future<PixelBrushSegmentResult?> rasterizePixelBrushSegment({
   }
 
   return PixelBrushSegmentResult(
-    pixels: output.resultData.materialize().asUint8List(),
+    pixels: output.resultData.materialize(),
     width: output.imageWidth,
     height: output.imageHeight,
   );
@@ -236,8 +234,8 @@ Future<PixelBrushSegmentResult?> rasterizePixelBrushSegment({
 /// O(full-stroke) and ensures effects accumulate correctly.
 _PixelBrushIsolateOutput _runPixelBrushTask(_PixelBrushIsolateInput input) {
   final _PixelBrushComputationResult result = _runPixelBrushComputationLod(
-    livePixels: input.livePixelData.materialize().asUint8List(),
-    clipMask: input.clipMaskData?.materialize().asUint8List(),
+    livePixels: input.livePixelData.materialize(),
+    clipMask: input.clipMaskData?.materialize(),
     imageWidth: input.imageWidth,
     imageHeight: input.imageHeight,
     segmentPoints: input.segmentPoints,
@@ -247,7 +245,7 @@ _PixelBrushIsolateOutput _runPixelBrushTask(_PixelBrushIsolateInput input) {
   );
 
   return _PixelBrushIsolateOutput(
-    resultData: TransferableTypedData.fromList(<Uint8List>[result.pixels]),
+    resultData: TransferableBytes(result.pixels),
     imageWidth: result.imageWidth,
     imageHeight: result.imageHeight,
     hasChanges: result.hasChanges,

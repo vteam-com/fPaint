@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/layers_provider.dart';
-import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 
 /// Method the native side calls to ask whether the app may terminate.
 const String quitRequestedMethod = 'quitRequested';
@@ -30,25 +30,10 @@ Future<bool> confirmQuitWithUnsavedChanges({
   }
 
   final AppLocalizations l10n = context.l10n;
-  final bool? shouldQuit = await showAppDialog<bool>(
+  return confirmDestructiveAction(
     context: context,
-    builder: (BuildContext dialogContext) {
-      return AppDialog(
-        title: l10n.unsavedChanges,
-        content: AppText(l10n.unsavedChangesQuitPrompt),
-        actions: <Widget>[
-          AppRowSecondaryButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            text: l10n.cancel,
-          ),
-          AppRowDangerButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            text: l10n.quitWithoutSaving,
-          ),
-        ],
-      );
-    },
+    title: l10n.unsavedChanges,
+    message: l10n.unsavedChangesQuitPrompt,
+    confirmLabel: l10n.quitWithoutSaving,
   );
-
-  return shouldQuit == true;
 }

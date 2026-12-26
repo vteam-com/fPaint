@@ -81,6 +81,7 @@ enum AppIcon {
   refresh('assets/icons/refresh.svg'),
   rotate90DegreesCw('assets/icons/rotate_90_degrees_cw.svg'),
   rotateRight('assets/icons/rotate_right.svg'),
+  ruler('assets/icons/ruler.svg'),
 
   selectorBrush('assets/icons/selector_brush.svg'),
   selectorCancel('assets/icons/selector_cancel.svg'),
@@ -100,6 +101,9 @@ enum AppIcon {
   stabilizer('assets/icons/stabilizer.svg'),
   square('assets/icons/square.svg'),
   support('assets/icons/support.svg'),
+  symmetry('assets/icons/symmetry.svg'),
+  symmetryBoth('assets/icons/symmetry_both.svg'),
+  symmetryRadial('assets/icons/symmetry_radial.svg'),
   transform('assets/icons/transform.svg'),
   undo('assets/icons/undo.svg'),
   visibility('assets/icons/visibility.svg'),

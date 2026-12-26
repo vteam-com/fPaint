@@ -1,8 +1,8 @@
 part of 'app_provider.dart';
 
 /// Owns the live paint-bucket fill preview session: the fill configuration,
-/// the held (never-baked) preview action, and the monotonic render version
-/// that invalidates stale async region resolves.
+/// the held (never-baked) preview action, and the guard that invalidates
+/// stale async region resolves.
 ///
 /// Follows the [WandSelectionManager] pattern: the session is a plain state
 /// owner; committing the held action into undo history stays on [AppProvider]
@@ -19,8 +19,8 @@ class FillPreviewSession {
   /// action; cancelling drops it.
   UserActionDrawing? heldAction;
 
-  /// Monotonic token that invalidates stale async fill-region resolves.
-  int renderVersion = 0;
+  /// Invalidates stale async fill-region resolves.
+  final StaleRequestGuard regionRequests = StaleRequestGuard();
 
   /// Whether a live gradient-fill preview session is active. Only
   /// [FillModel.isVisible] gradient sessions set this; solid fills preview
@@ -30,7 +30,7 @@ class FillPreviewSession {
   /// Invalidates any in-flight region resolve and returns the held preview
   /// action (clearing it), or null when nothing has been previewed yet.
   UserActionDrawing? takeHeldAction() {
-    renderVersion++;
+    regionRequests.invalidate();
     final UserActionDrawing? held = heldAction;
     heldAction = null;
     return held;
@@ -38,7 +38,7 @@ class FillPreviewSession {
 
   /// Invalidates any in-flight region resolve and drops the held preview.
   void clearHeldAction() {
-    renderVersion++;
+    regionRequests.invalidate();
     heldAction = null;
   }
 }

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/export_download_non_web.dart'
-    if (dart.library.html) 'package:fpaint/files/export_download_web.dart';
+    if (dart.library.js_interop) 'package:fpaint/files/export_download_web.dart';
 import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/export_prepare.dart';
 import 'package:fpaint/files/file_tiff.dart';

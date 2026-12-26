@@ -1,10 +1,15 @@
+// ignore: fcheck_dead_code
+// ShellProvider is public API: members kept for hosts written against earlier
+// versions (deviceSizeSmall, syncDeviceSizeSmall) have no caller in lib/.
 // Imports
 import 'dart:core';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/canvas_resize.dart';
+import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 
 // Exports
@@ -66,24 +71,59 @@ class ShellProvider extends ChangeNotifier {
   /// host when constructing the provider.
   bool isEmbedded = false;
 
-  bool _deviceSizeSmall = false;
+  WindowSizeClass _windowSizeClass = WindowSizeClass.expanded;
 
-  /// Whether the device size is small.
-  bool get deviceSizeSmall => _deviceSizeSmall;
+  /// How much room the editor has: decides where its panels go. [MainScreen]
+  /// derives it from its own laid-out size, so it follows rotation, window
+  /// resizing and the pane a host app gives the embedded editor.
+  WindowSizeClass get windowSizeClass => _windowSizeClass;
 
-  /// Sets whether the device size is small and rebuilds shell layout when needed.
-  set deviceSizeSmall(bool value) {
-    if (_deviceSizeSmall == value) {
+  /// Sets [windowSizeClass] and rebuilds the shell layout when it changes.
+  set windowSizeClass(WindowSizeClass value) {
+    if (_windowSizeClass == value) {
       return;
     }
-    _deviceSizeSmall = value;
-    _mainScreenLayoutNotifier.notifyListeners();
-    update();
+    _windowSizeClass = value;
+    _notifyLayoutChanged();
   }
 
-  /// Synchronizes the viewport size class without notifying listeners.
+  /// Synchronizes [windowSizeClass] during layout without notifying listeners
+  /// then; a change is announced after the frame, for listeners outside the
+  /// layout pass that measured it.
+  void syncWindowSizeClass(WindowSizeClass value) {
+    if (_windowSizeClass == value) {
+      return;
+    }
+    _windowSizeClass = value;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _notifyLayoutChanged());
+  }
+
+  /// Whether the editor uses the compact layout ([WindowSizeClass.compact]).
+  ///
+  /// Kept for hosts written against earlier versions; [windowSizeClass] is
+  /// the full answer.
+  bool get deviceSizeSmall => _windowSizeClass == WindowSizeClass.compact;
+
+  /// Switches between the compact and expanded layouts.
+  ///
+  /// Kept for hosts written against earlier versions; prefer
+  /// [windowSizeClass]. Setting the value it already has changes nothing.
+  set deviceSizeSmall(bool value) {
+    if (deviceSizeSmall == value) {
+      return;
+    }
+    windowSizeClass = value ? WindowSizeClass.compact : WindowSizeClass.expanded;
+  }
+
+  /// Synchronizes the compact flag without notifying listeners.
+  ///
+  /// Kept for hosts written against earlier versions; prefer
+  /// [syncWindowSizeClass].
   void syncDeviceSizeSmall(bool value) {
-    _deviceSizeSmall = value;
+    if (deviceSizeSmall == value) {
+      return;
+    }
+    _windowSizeClass = value ? WindowSizeClass.compact : WindowSizeClass.expanded;
   }
 
   /// The canvas auto placement setting.
@@ -130,9 +170,42 @@ class ShellProvider extends ChangeNotifier {
     update();
   }
 
-  /// Resolved interaction layout profile for the active [interactionInputModality].
+  /// Records the input that just finished a deliberate contact (a tap, click
+  /// or stroke) as the dominant one.
+  ///
+  /// Only completed contacts count: hovering, scrolling and pinching never
+  /// change it, so the controls do not resize under a passing pointer or in
+  /// the middle of a gesture.
+  void registerPointerContact(PointerDeviceKind kind) {
+    interactionInputModality = interactionInputModalityForPointer(kind);
+  }
+
+  ControlSize _controlSize = ControlSize.automatic;
+
+  /// The control-size setting: follow [interactionInputModality], or keep one
+  /// size. Persisted by [AppPreferences.controlSize], which the editor's
+  /// scopes keep this in step with.
+  ControlSize get controlSize => _controlSize;
+
+  /// Sets [controlSize] and notifies listeners only on change.
+  set controlSize(ControlSize value) {
+    if (_controlSize == value) {
+      return;
+    }
+    _controlSize = value;
+    update();
+  }
+
+  /// Synchronizes [controlSize] without notifying listeners, for adopting the
+  /// persisted setting while the tree builds, before anything reads it.
+  void syncControlSize(ControlSize value) {
+    _controlSize = value;
+  }
+
+  /// Resolved interaction layout profile for [controlSize] and the active
+  /// [interactionInputModality].
   InteractionLayoutProfile get interactionLayoutProfile =>
-      AppInteractionProfiles.forModality(_interactionInputModality);
+      AppInteractionProfiles.resolve(_controlSize, _interactionInputModality);
 
   //=============================================================================
   // Shell
@@ -154,20 +227,29 @@ class ShellProvider extends ChangeNotifier {
     update();
   }
 
-  bool _isSidePanelExpanded = true;
+  /// Whether the side panel is expanded, remembered for each size class: a
+  /// tablet turned from landscape to portrait finds the rail it last left
+  /// there, and the open panel again when turned back. Medium starts
+  /// collapsed to give the canvas the width; the compact overlay always shows
+  /// the full panel.
+  final Map<WindowSizeClass, bool> _sidePanelExpandedBySizeClass = <WindowSizeClass, bool>{
+    WindowSizeClass.compact: true,
+    WindowSizeClass.medium: false,
+    WindowSizeClass.expanded: true,
+  };
 
-  /// Gets whether the side panel is expanded.
-  bool get isSidePanelExpanded => _isSidePanelExpanded;
+  /// Gets whether the side panel is expanded in the current size class.
+  bool get isSidePanelExpanded => _sidePanelExpandedBySizeClass[_windowSizeClass]!;
 
   /// Listenable used by side-panel UI that only depends on expansion state.
   Listenable get sidePanelExpandedListenable => _sidePanelExpandedNotifier;
 
-  /// Sets whether the side panel is expanded.
+  /// Sets whether the side panel is expanded in the current size class.
   set isSidePanelExpanded(bool value) {
-    if (_isSidePanelExpanded == value) {
+    if (isSidePanelExpanded == value) {
       return;
     }
-    _isSidePanelExpanded = value;
+    _sidePanelExpandedBySizeClass[_windowSizeClass] = value;
     _mainScreenLayoutNotifier.notifyListeners();
     _sidePanelExpandedNotifier.notifyListeners();
     update();
@@ -187,6 +269,28 @@ class ShellProvider extends ChangeNotifier {
     update();
   }
 
+  /// Whether the full side panel, with the active tool's options, is on
+  /// screen: the open overlay in the compact layout, or the expanded panel
+  /// beside the canvas in the medium and expanded layouts. An on-canvas
+  /// control that repeats a panel option, such as the brush size edge
+  /// slider, steps aside while it is.
+  bool get isFullSidePanelVisible {
+    if (_shellMode == ShellMode.hidden) {
+      return false;
+    }
+    if (_windowSizeClass == WindowSizeClass.compact) {
+      return _showMenu;
+    }
+    return isSidePanelExpanded;
+  }
+
+  /// Rebuilds the shell layout, and the panel, after a size-class change.
+  void _notifyLayoutChanged() {
+    _mainScreenLayoutNotifier.notifyListeners();
+    _sidePanelExpandedNotifier.notifyListeners();
+    update();
+  }
+
   @override
   void dispose() {
     _mainScreenLayoutNotifier.dispose();
@@ -203,5 +307,16 @@ InteractionInputModality defaultInteractionInputModality(TargetPlatform platform
   return switch (platform) {
     TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => InteractionInputModality.touch,
     TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => InteractionInputModality.mouse,
+  };
+}
+
+/// The input modality a completed contact by a [kind] pointer stands for.
+InteractionInputModality interactionInputModalityForPointer(PointerDeviceKind kind) {
+  return switch (kind) {
+    PointerDeviceKind.touch => InteractionInputModality.touch,
+    PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => InteractionInputModality.pen,
+    PointerDeviceKind.mouse ||
+    PointerDeviceKind.trackpad ||
+    PointerDeviceKind.unknown => InteractionInputModality.mouse,
   };
 }

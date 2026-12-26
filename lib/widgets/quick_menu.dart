@@ -9,6 +9,7 @@ import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/selector_mode_display.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
@@ -32,7 +33,7 @@ const double _halfSwatch = AppLayout.quickMenuSwatchSize / AppMath.pair;
 const double _halfPuck = AppLayout.quickMenuPuckSize / AppMath.pair;
 const double _halfDisc = AppLayout.quickMenuDiscSize / AppMath.pair;
 
-/// The on-canvas radial quick menu (Sketchbook "lagoon" / Krita pop-up
+/// The on-canvas radial quick menu (in the manner of Krita's pop-up
 /// palette): recent tools plus Select and Undo on the ring, recent colors on
 /// an inner arc, and a centre puck that scrubs brush size (and, for an armed
 /// effect, strength). Select and Undo each fan out an outer sub-ring beside
@@ -306,10 +307,10 @@ class _QuickMenuState extends State<QuickMenu> {
       QuickMenuCommand.selection => AppCommand.selector.icon,
       QuickMenuCommand.undo => AppCommand.undo.icon,
       QuickMenuCommand.redo => AppCommand.redo.icon,
-      QuickMenuCommand.selectAdd => AppIcon.selectorMathAdd,
-      QuickMenuCommand.selectRemove => AppIcon.selectorMathRemove,
-      QuickMenuCommand.invertSelection => AppIcon.selectorMathInvert,
-      QuickMenuCommand.cancelSelection => AppIcon.selectorCancel,
+      QuickMenuCommand.selectAdd => SelectionCommand.add.icon,
+      QuickMenuCommand.selectRemove => SelectionCommand.remove.icon,
+      QuickMenuCommand.invertSelection => SelectionCommand.invert.icon,
+      QuickMenuCommand.cancelSelection => SelectionCommand.cancel.icon,
     };
   }
 
@@ -325,12 +326,12 @@ class _QuickMenuState extends State<QuickMenu> {
     }
     return switch (slot.command!) {
       QuickMenuCommand.selection => AppCommand.selector.tooltip(l10n.toolSelector),
-      QuickMenuCommand.undo => AppCommand.undo.tooltip(ShortcutActions.undo),
-      QuickMenuCommand.redo => AppCommand.redo.tooltip(ShortcutActions.redo),
-      QuickMenuCommand.selectAdd => tooltipWithShortcut(l10n.toolAdd, shiftModifierShortcutLabel()),
-      QuickMenuCommand.selectRemove => tooltipWithShortcut(l10n.toolRemove, secondaryModifierShortcutLabel()),
-      QuickMenuCommand.invertSelection => l10n.toolInvert,
-      QuickMenuCommand.cancelSelection => tooltipWithShortcut(l10n.cancel, singleKeyShortcut(ShortcutKeys.escape)),
+      QuickMenuCommand.undo => AppCommand.undo.tooltip(l10n.gestureUndo),
+      QuickMenuCommand.redo => AppCommand.redo.tooltip(l10n.gestureRedo),
+      QuickMenuCommand.selectAdd => SelectionCommand.add.tooltip(l10n),
+      QuickMenuCommand.selectRemove => SelectionCommand.remove.tooltip(l10n),
+      QuickMenuCommand.invertSelection => SelectionCommand.invert.tooltip(l10n),
+      QuickMenuCommand.cancelSelection => SelectionCommand.cancel.tooltip(l10n),
     };
   }
 }

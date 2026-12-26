@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/webp_encoder_shared.dart';
 import 'package:fpaint/files/webp_huffman_codec.dart';
 import 'package:fpaint/files/webp_transform_codec.dart';
@@ -17,14 +18,11 @@ class WebPVp8LEncoder {
   Uint8List encode(img.Image image, int width, int height) {
     final img.OutputBuffer out = img.OutputBuffer();
 
-    final bool hasAlpha = image.numChannels >= WebPEncodingConstants.rgbaChannelCount;
+    final bool hasAlpha = image.numChannels >= AppMath.bytesPerPixel;
     final int header = (width - 1) | ((height - 1) << 14) | ((hasAlpha ? 1 : 0) << 28);
     out
       ..writeByte(WebPEncodingConstants.vp8lSignatureByte)
-      ..writeByte(header & WebPEncodingConstants.byteMask)
-      ..writeByte((header >> WebPEncodingConstants.byteShift1) & WebPEncodingConstants.byteMask)
-      ..writeByte((header >> WebPEncodingConstants.byteShift2) & WebPEncodingConstants.byteMask)
-      ..writeByte((header >> WebPEncodingConstants.byteShift3) & WebPEncodingConstants.byteMask);
+      ..writeUint32(header);
 
     final int predBlockW = (width + WebPEncodingConstants.predBlockSize - 1) ~/ WebPEncodingConstants.predBlockSize;
     final int predBlockH = (height + WebPEncodingConstants.predBlockSize - 1) ~/ WebPEncodingConstants.predBlockSize;
@@ -54,6 +52,7 @@ class WebPVp8LEncoder {
       r,
       g,
       b,
+      a,
       width,
       height,
       predBlockW,
@@ -120,83 +119,38 @@ class WebPVp8LEncoder {
       }
     }
 
-    final List<int> greenCl = _huffmanCodec.buildHuffmanCodeLengths(
-      greenFreq,
-      WebPEncodingConstants.greenAlphabetSize,
-    );
-    final List<int> redCl = _huffmanCodec.buildHuffmanCodeLengths(
-      redFreq,
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> blueCl = _huffmanCodec.buildHuffmanCodeLengths(
-      blueFreq,
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> alphaCl = _huffmanCodec.buildHuffmanCodeLengths(
-      alphaFreq,
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> distCl = _huffmanCodec.buildHuffmanCodeLengths(
-      distFreq,
-      WebPEncodingConstants.distAlphabetSize,
-    );
+    final WebPHuffmanTable green = _huffmanCodec.buildTable(greenFreq, WebPEncodingConstants.greenAlphabetSize);
+    final WebPHuffmanTable red = _huffmanCodec.buildTable(redFreq, WebPEncodingConstants.colorAlphabetSize);
+    final WebPHuffmanTable blue = _huffmanCodec.buildTable(blueFreq, WebPEncodingConstants.colorAlphabetSize);
+    final WebPHuffmanTable alpha = _huffmanCodec.buildTable(alphaFreq, WebPEncodingConstants.colorAlphabetSize);
+    final WebPHuffmanTable distance = _huffmanCodec.buildTable(distFreq, WebPEncodingConstants.distAlphabetSize);
 
-    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.greenAlphabetSize, greenCl);
-    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, redCl);
-    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, blueCl);
-    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, alphaCl);
-    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.distAlphabetSize, distCl);
-
-    final List<int> greenCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(greenCl),
-      WebPEncodingConstants.greenAlphabetSize,
-    );
-    final List<int> redCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(redCl),
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> blueCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(blueCl),
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> alphaCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(alphaCl),
-      WebPEncodingConstants.colorAlphabetSize,
-    );
-    final List<int> distCodes = _huffmanCodec.canonicalCodes(
-      Int32List.fromList(distCl),
-      WebPEncodingConstants.distAlphabetSize,
-    );
+    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.greenAlphabetSize, green.lengths);
+    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, red.lengths);
+    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, blue.lengths);
+    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.colorAlphabetSize, alpha.lengths);
+    _huffmanCodec.writeHuffmanCode(bw, WebPEncodingConstants.distAlphabetSize, distance.lengths);
 
     litPtr = 0;
     refPtr = 0;
     for (final bool isLit in tokens.tokenIsLit) {
       if (isLit) {
         final int idx = tokens.tokenLitIdx[litPtr++];
-        bw
-          ..writeBits(greenCodes[g[idx]], greenCl[g[idx]])
-          ..writeBits(redCodes[r[idx]], redCl[r[idx]])
-          ..writeBits(blueCodes[b[idx]], blueCl[b[idx]])
-          ..writeBits(alphaCodes[a[idx]], alphaCl[a[idx]]);
+        _writeSymbol(bw, green, g[idx]);
+        _writeSymbol(bw, red, r[idx]);
+        _writeSymbol(bw, blue, b[idx]);
+        _writeSymbol(bw, alpha, a[idx]);
       } else {
         final int len = tokens.tokenLen[refPtr];
         final int dist = tokens.tokenDist[refPtr];
         refPtr++;
 
-        final int lSym = _lengthSymbol(len);
-        bw.writeBits(greenCodes[lSym], greenCl[lSym]);
-        final (int lExtra, int lVal) = _lengthExtra(len);
-        if (lExtra > 0) {
-          bw.writeBits(lVal, lExtra);
-        }
+        _writeSymbol(bw, green, _lengthSymbol(len));
+        _writePrefixExtraBits(bw, len);
 
         final int planeCode = _distToPlaneCode(width, dist);
-        final int dSym = _prefixCode(planeCode);
-        bw.writeBits(distCodes[dSym], distCl[dSym]);
-        final (int dExtra, int dVal) = _prefixExtra(planeCode);
-        if (dExtra > 0) {
-          bw.writeBits(dVal, dExtra);
-        }
+        _writeSymbol(bw, distance, _prefixCode(planeCode));
+        _writePrefixExtraBits(bw, planeCode);
       }
     }
 
@@ -220,13 +174,14 @@ class WebPVp8LEncoder {
 
     final Map<int, List<int>> hashChain = <int, List<int>>{};
 
+    int pixelKey(int pos) =>
+        (g[pos] << WebPEncodingConstants.byteShift3) |
+        (r[pos] << WebPEncodingConstants.byteShift2) |
+        (b[pos] << WebPEncodingConstants.byteShift1) |
+        a[pos];
+
     void addToHash(int pos) {
-      final int key =
-          (g[pos] << WebPEncodingConstants.byteShift3) |
-          (r[pos] << WebPEncodingConstants.byteShift2) |
-          (b[pos] << WebPEncodingConstants.byteShift1) |
-          a[pos];
-      final List<int> list = hashChain.putIfAbsent(key, () => <int>[]);
+      final List<int> list = hashChain.putIfAbsent(pixelKey(pos), () => <int>[]);
       if (list.length >= WebPEncodingConstants.maxHashChainLength) {
         list.removeAt(0);
       }
@@ -235,15 +190,9 @@ class WebPVp8LEncoder {
 
     int j = 0;
     while (j < numPixels) {
-      final int key =
-          (g[j] << WebPEncodingConstants.byteShift3) |
-          (r[j] << WebPEncodingConstants.byteShift2) |
-          (b[j] << WebPEncodingConstants.byteShift1) |
-          a[j];
-
       int bestLen = 0;
       int bestDist = 0;
-      final List<int>? candidates = hashChain[key];
+      final List<int>? candidates = hashChain[pixelKey(j)];
       if (j > 0 && candidates != null) {
         for (int ci = candidates.length - 1; ci >= 0; ci--) {
           final int c = candidates[ci];
@@ -287,26 +236,24 @@ class WebPVp8LEncoder {
     return _WebPTokenStream(tokenIsLit, tokenLitIdx, tokenLen, tokenDist);
   }
 
+  /// Returns the green-alphabet symbol for a back-reference [length]: the
+  /// length's VP8L prefix code, after the literal symbols.
   int _lengthSymbol(int length) {
     assert(length >= 1 && length <= WebPEncodingConstants.maxMatchLength);
-    if (length <= WebPEncodingConstants.shortLengthThreshold) {
-      return WebPEncodingConstants.shortLengthSymbolBase + length;
-    }
-    final int msb = _log2Floor(length - 1);
-    final int half = (length - 1) >> (msb - 1) & 1;
-    return WebPEncodingConstants.longLengthSymbolBase + WebPEncodingConstants.prefixBaseMultiplier * msb + half;
+    return WebPEncodingConstants.lengthPrefixSymbolBase + _prefixCode(length);
   }
 
-  /// Returns the extra-bits count and value for a VP8L length prefix code.
-  (int extraBits, int extraValue) _lengthExtra(int length) {
-    if (length <= WebPEncodingConstants.shortLengthThreshold) {
-      return (0, 0);
+  /// Writes the symbol [symbol] with its code from [table].
+  void _writeSymbol(WebPBitWriter bw, WebPHuffmanTable table, int symbol) {
+    bw.writeBits(table.codes[symbol], table.lengths[symbol]);
+  }
+
+  /// Writes the extra bits that follow the prefix code of [value], if any.
+  void _writePrefixExtraBits(WebPBitWriter bw, int value) {
+    final (int extraBits, int extraValue) = _prefixExtra(value);
+    if (extraBits > 0) {
+      bw.writeBits(extraValue, extraBits);
     }
-    final int msb = _log2Floor(length - 1);
-    final int half = (length - 1) >> (msb - 1) & 1;
-    final int eb = msb - 1;
-    final int base = (WebPEncodingConstants.prefixBaseMultiplier + half) << eb;
-    return (eb, (length - 1) - base);
   }
 
   /// Converts a pixel distance to a VP8L plane code using the lookup table.
@@ -328,6 +275,8 @@ class WebPVp8LEncoder {
     return dist + WebPEncodingConstants.distancePlaneOffset;
   }
 
+  /// Returns the VP8L prefix code of the 1-based [v] (a length or a
+  /// distance plane code).
   int _prefixCode(int v) {
     final int val = v - 1;
     if (val < WebPEncodingConstants.prefixDirectCodes) {
@@ -338,7 +287,7 @@ class WebPVp8LEncoder {
     return WebPEncodingConstants.prefixBaseMultiplier * msb + half;
   }
 
-  /// Returns the extra-bits count and value for a VP8L distance prefix code.
+  /// Returns the extra-bits count and value for the VP8L prefix code of [v].
   (int extraBits, int extraValue) _prefixExtra(int v) {
     final int val = v - 1;
     if (val < WebPEncodingConstants.prefixDirectCodes) {

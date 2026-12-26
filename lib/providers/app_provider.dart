@@ -11,6 +11,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
+import 'package:fpaint/helpers/stale_request_guard.dart';
 import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/models/brush_grain.dart';
@@ -25,23 +26,30 @@ import 'package:fpaint/models/image_placement_model.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/ruler_model.dart';
+import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
+import 'package:fpaint/models/symmetry_model.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/text_tool_state.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/tool_scope.dart';
 import 'package:fpaint/models/transform_model.dart';
+import 'package:fpaint/models/undo_record_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/canvas_view_commands.dart';
 import 'package:fpaint/providers/cross_layer_lift_entry.dart';
 import 'package:fpaint/providers/fill_service.dart';
+import 'package:fpaint/providers/hud_slot.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/layer_crop_state.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/pixel_brush_commit.dart';
+import 'package:fpaint/providers/sampled_layers_signature.dart';
 import 'package:fpaint/providers/selection_effect_preview_state.dart';
 import 'package:fpaint/providers/selection_effect_renderer.dart';
 import 'package:fpaint/providers/selector_geometry_controller.dart';
@@ -63,11 +71,13 @@ part 'app_provider_hatch.dart';
 part 'app_provider_layer_append.dart';
 part 'app_provider_pixel_brush.dart';
 part 'app_provider_quick_menu.dart';
+part 'app_provider_ruler.dart';
 part 'app_provider_selection.dart';
 part 'app_provider_selection_commit.dart';
 part 'app_provider_selection_crop.dart';
 part 'app_provider_selection_cross_layer.dart';
 part 'app_provider_selection_effects.dart';
+part 'app_provider_symmetry.dart';
 part 'app_provider_text_edit.dart';
 part 'app_provider_tool_rail.dart';
 part 'app_provider_tools.dart';
@@ -111,22 +121,39 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   final ChangeNotifier _toolOptionsNotifier = ChangeNotifier();
   final ChangeNotifier _viewportRepaintNotifier = ChangeNotifier();
   final ChangeNotifier _selectedActionNotifier = ChangeNotifier();
-  Timer? _brushSizePreviewTimer;
-  double? _brushSizePreviewSize;
-  Offset? _brushSizePreviewPosition;
 
-  // Live Edge Detection tolerance HUD: the value (raw 1–100) and main-view
-  // anchor shown while dragging the wand tolerance. Null when not dragging.
-  bool _isViewportRotationFeedbackVisible = false;
-  int? _wandToleranceHudTolerance;
-  Offset? _wandToleranceHudPosition;
+  // Transient HUD readouts; each repaints the HUD overlay as it changes.
+
+  /// Brush-size ring: its diameter (canvas units) and main-view anchor, or a
+  /// null anchor to centre it while a size control is being changed.
+  late final HudSlot<({double size, Offset? position})> _brushSizePreview = HudSlot<({double size, Offset? position})>(
+    repaintHudOverlay,
+  );
+
+  /// Viewport angle readout during a rotate gesture, holding the angle shown.
+  late final HudSlot<double> _viewportRotationHud = HudSlot<double>(repaintHudOverlay);
+
+  /// Live Edge Detection tolerance badge: the value (raw 1–100) and main-view
+  /// anchor shown while dragging the wand tolerance.
+  late final HudSlot<({int tolerance, Offset position})> _wandToleranceHud =
+      HudSlot<({int tolerance, Offset position})>(repaintHudOverlay);
+
+  /// Top "Fill Tolerance" bar value while a paint-bucket tolerance drag runs.
+  late final HudSlot<int> _fillToleranceHud = HudSlot<int>(repaintHudOverlay);
+
+  /// Screen-space anchor a tolerance drag pins the pointer to. Also rebuilds
+  /// the tool options, whose cursor region hides the OS cursor while pinned.
+  late final HudSlot<Offset> _tolerancePointerHud = HudSlot<Offset>(() {
+    repaintToolOptions();
+    repaintHudOverlay();
+  });
 
   // Live smudge/blur gesture marquee: the in-progress stroke's sampled points
   // (canvas space) and brush size. The effect itself is rendered once on
   // pointer-up; during the drag we only show this swept-band outline so the
   // gesture stays responsive without any per-move rasterization.
-  List<Offset>? _pixelBrushGesturePoints;
-  double _pixelBrushGestureSize = 0.0;
+  late final HudSlot<({List<Offset> points, double size, StrokeSymmetry? symmetry})> _pixelBrushGesture =
+      HudSlot<({List<Offset> points, double size, StrokeSymmetry? symmetry})>(repaintHudOverlay);
 
   /// Whether the pointer-up smudge/blur commit is running. Drives the processing
   /// shimmer over the affected region while the (async) commit generates the
@@ -224,7 +251,16 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   void dispose() {
     preferences.removeListener(_handlePreferencesChanged);
     layers.layerListStructureListenable.removeListener(_handleLayerStructureChanged);
-    _brushSizePreviewTimer?.cancel();
+    for (final HudSlot<Object> slot in <HudSlot<Object>>[
+      _brushSizePreview,
+      _viewportRotationHud,
+      _wandToleranceHud,
+      _fillToleranceHud,
+      _tolerancePointerHud,
+      _pixelBrushGesture,
+    ]) {
+      slot.dispose();
+    }
     _mainViewRepaintNotifier.dispose();
     _hudOverlayNotifier.dispose();
     _layerModifyModeNotifier.dispose();
@@ -232,6 +268,8 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     _viewportRepaintNotifier.dispose();
     _selectedActionNotifier.dispose();
     quickMenuModel.dispose();
+    symmetryModel.dispose();
+    rulerModel.dispose();
     super.dispose();
   }
 
@@ -449,25 +487,25 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   double get brushSize => preferences.brushSize;
 
   /// Gets whether the live brush-size preview overlay is visible.
-  bool get isBrushSizePreviewVisible => _brushSizePreviewSize != null;
+  bool get isBrushSizePreviewVisible => _brushSizePreview.isVisible;
 
   /// Gets the current live brush-size preview diameter in canvas units.
-  double? get brushSizePreviewSize => _brushSizePreviewSize;
+  double? get brushSizePreviewSize => _brushSizePreview.value?.size;
 
   /// Gets the current live brush-size preview position in main-view space.
-  Offset? get brushSizePreviewPosition => _brushSizePreviewPosition;
+  Offset? get brushSizePreviewPosition => _brushSizePreview.value?.position;
 
   /// Gets an inverse of the active brush color for preview visibility.
   Color get brushSizePreviewColor => brushColor;
 
   /// Whether an in-progress smudge/blur gesture marquee should be drawn.
-  bool get isPixelBrushGestureVisible => _pixelBrushGesturePoints != null;
+  bool get isPixelBrushGestureVisible => _pixelBrushGesture.isVisible;
 
   /// The in-progress smudge/blur gesture points, in canvas space.
-  List<Offset>? get pixelBrushGesturePoints => _pixelBrushGesturePoints;
+  List<Offset>? get pixelBrushGesturePoints => _pixelBrushGesture.value?.points;
 
   /// The brush size (canvas units) of the in-progress smudge/blur gesture.
-  double get pixelBrushGestureSize => _pixelBrushGestureSize;
+  double get pixelBrushGestureSize => _pixelBrushGesture.value?.size ?? 0.0;
 
   /// Whether the pointer-up smudge/blur commit is currently generating the
   /// image, so the main view should show the processing shimmer.
@@ -485,26 +523,24 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   }
 
   /// Publishes the in-progress smudge/blur gesture so the main view can draw its
-  /// swept-band marquee. Snapshots [points] so later mutation of the stroke list
-  /// can't tear a frame mid-paint.
+  /// swept-band marquee, once per [symmetry] copy. Snapshots [points] so later
+  /// mutation of the stroke list can't tear a frame mid-paint.
   void showPixelBrushGesture({
     required List<Offset> points,
     required double size,
+    StrokeSymmetry? symmetry,
   }) {
-    _pixelBrushGesturePoints = List<Offset>.of(points);
-    _pixelBrushGestureSize = size;
-    repaintHudOverlay();
+    _pixelBrushGesture.show((points: List<Offset>.of(points), size: size, symmetry: symmetry));
   }
 
   /// Clears the smudge/blur gesture marquee and processing state (on commit or
   /// abandon).
   void clearPixelBrushGesture() {
-    if (_pixelBrushGesturePoints == null && !_isPixelBrushCommitting) {
-      return;
-    }
-    _pixelBrushGesturePoints = null;
+    final bool wasCommitting = _isPixelBrushCommitting;
     _isPixelBrushCommitting = false;
-    repaintHudOverlay();
+    if (!_pixelBrushGesture.hide() && wasCommitting) {
+      repaintHudOverlay();
+    }
   }
 
   /// Sets the brush size.
@@ -515,11 +551,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   }
 
   void _showBrushSizePreview(double value) {
-    _brushSizePreviewTimer?.cancel();
-    _brushSizePreviewSize = value;
-    _brushSizePreviewPosition = null;
-    repaintHudOverlay();
-    _brushSizePreviewTimer = Timer(AppDefaults.brushSizePreviewDuration, _hideBrushSizePreview);
+    _brushSizePreview.show((size: value, position: null), linger: AppDefaults.brushSizePreviewDuration);
   }
 
   /// Shows the brush-size preview at the current pointer position while the user draws.
@@ -527,52 +559,27 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     required double size,
     required Offset position,
   }) {
-    _brushSizePreviewTimer?.cancel();
-    _brushSizePreviewSize = size;
-    _brushSizePreviewPosition = position;
-    repaintHudOverlay();
-  }
-
-  void _hideBrushSizePreview() {
-    if (_brushSizePreviewSize == null) {
-      return;
-    }
-    _brushSizePreviewTimer?.cancel();
-    _brushSizePreviewSize = null;
-    _brushSizePreviewPosition = null;
-    repaintHudOverlay();
+    _brushSizePreview.show((size: size, position: position));
   }
 
   /// Hides any active drawing-time brush-size preview immediately.
-  void hideDrawingToolPreview() {
-    _hideBrushSizePreview();
-  }
+  void hideDrawingToolPreview() => _brushSizePreview.hide();
 
   /// Whether the live Edge Detection tolerance HUD should be shown.
-  bool get isWandToleranceHudVisible => _wandToleranceHudTolerance != null;
+  bool get isWandToleranceHudVisible => _wandToleranceHud.isVisible;
 
   /// The tolerance shown in the live wand HUD (raw 1–100, read as a percentage).
-  int? get wandToleranceHudTolerance => _wandToleranceHudTolerance;
+  int? get wandToleranceHudTolerance => _wandToleranceHud.value?.tolerance;
 
   /// The main-view-space position the wand HUD is anchored to.
-  Offset? get wandToleranceHudPosition => _wandToleranceHudPosition;
+  Offset? get wandToleranceHudPosition => _wandToleranceHud.value?.position;
 
   /// Shows or updates the live Edge Detection tolerance HUD at [position].
-  void showWandToleranceHud({required int tolerance, required Offset position}) {
-    _wandToleranceHudTolerance = tolerance;
-    _wandToleranceHudPosition = position;
-    repaintHudOverlay();
-  }
+  void showWandToleranceHud({required int tolerance, required Offset position}) =>
+      _wandToleranceHud.show((tolerance: tolerance, position: position));
 
   /// Hides the live Edge Detection tolerance HUD.
-  void hideWandToleranceHud() {
-    if (_wandToleranceHudTolerance == null) {
-      return;
-    }
-    _wandToleranceHudTolerance = null;
-    _wandToleranceHudPosition = null;
-    repaintHudOverlay();
-  }
+  void hideWandToleranceHud() => _wandToleranceHud.hide();
 
   /// Gets the active pixel-brush intensity for the selected tool.
   double get brushIntensity {
@@ -660,7 +667,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   @override
   set tolerance(int value) {
     _tolerance = max(1, min(AppLimits.percentMax, value));
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   //-------------------------
@@ -682,58 +689,31 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// during the pointer press and commit on release.
   bool get isGradientPreviewActive => fillPreviewSession.isGradientPreviewActive;
 
-  int? _fillTolerancePreview;
-
   /// The tolerance shown in the top "Fill Tolerance" bar while a paint-bucket
   /// tolerance drag is active, or null when the bar is hidden.
-  int? get fillTolerancePreview => _fillTolerancePreview;
+  int? get fillTolerancePreview => _fillToleranceHud.value;
 
   /// Shows/updates the top "Fill Tolerance" bar with [value].
-  void showFillTolerancePreview(int value) {
-    if (_fillTolerancePreview == value) {
-      return;
-    }
-    _fillTolerancePreview = value;
-    repaintHudOverlay();
-  }
+  void showFillTolerancePreview(int value) => _fillToleranceHud.show(value);
 
   /// Hides the top "Fill Tolerance" bar.
-  void hideFillTolerancePreview() {
-    if (_fillTolerancePreview == null) {
-      return;
-    }
-    _fillTolerancePreview = null;
-    repaintHudOverlay();
-  }
-
-  Offset? _tolerancePointerAnchor;
+  void hideFillTolerancePreview() => _fillToleranceHud.hide();
 
   /// Screen-space start point of an active horizontal tolerance drag (wand or
   /// paint bucket), or null when no such drag is active. While set, the OS
   /// cursor is hidden and a fixed marker is pinned here, so the tolerance scrub
   /// reads as adjusting a value in place rather than dragging across the canvas.
-  Offset? get tolerancePointerAnchor => _tolerancePointerAnchor;
+  Offset? get tolerancePointerAnchor => _tolerancePointerHud.value;
 
   /// Whether a horizontal tolerance drag is holding the pointer at its start.
-  bool get isTolerancePointerLocked => _tolerancePointerAnchor != null;
+  bool get isTolerancePointerLocked => _tolerancePointerHud.isVisible;
 
   /// Pins the tolerance drag to [screenAnchor]: hides the cursor and shows the
   /// fixed anchor marker.
-  void beginTolerancePointerLock(Offset screenAnchor) {
-    _tolerancePointerAnchor = screenAnchor;
-    repaintToolOptions(); // rebuild the cursor MouseRegion to hide the cursor
-    repaintHudOverlay(); // draw the fixed anchor marker
-  }
+  void beginTolerancePointerLock(Offset screenAnchor) => _tolerancePointerHud.show(screenAnchor);
 
   /// Releases the tolerance pointer lock, restoring the cursor.
-  void endTolerancePointerLock() {
-    if (_tolerancePointerAnchor == null) {
-      return;
-    }
-    _tolerancePointerAnchor = null;
-    repaintToolOptions();
-    repaintHudOverlay();
-  }
+  void endTolerancePointerLock() => _tolerancePointerHud.hide();
 
   /// Commits the held fill preview action (if any) as exactly one undoable
   /// action, then clears it. What is committed is exactly what the overlay shows
@@ -960,8 +940,15 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// The on-canvas quick menu (recent tools, colors, size puck).
   final QuickMenuModel quickMenuModel = QuickMenuModel();
 
-  /// Monotonic token that invalidates stale async effect preview renders.
-  int effectPreviewRenderVersion = 0;
+  /// Symmetry painting: whether and how strokes are mirrored.
+  final SymmetryModel symmetryModel = SymmetryModel();
+
+  /// The ruler: a straightedge on the canvas that strokes started beside it
+  /// follow.
+  final RulerModel rulerModel = RulerModel();
+
+  /// Invalidates stale async effect preview renders.
+  final StaleRequestGuard effectPreviewRequests = StaleRequestGuard();
 
   /// Owns the magic-wand selection request queue and rasterized source cache.
   final WandSelectionManager wandSelection = WandSelectionManager();
@@ -984,19 +971,19 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// Sets the active fill mode and rebuilds tool options.
   void setFillMode(FillMode value) {
     fillModel.mode = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets whether flood fill should render as a halftone pattern.
   void setFillHalftoneEnabled(bool value) {
     fillModel.halftoneEnabled = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets the maximum halftone dot size percentage.
   void setFillHalftoneMaxDotSizePercent(int value) {
     fillModel.halftoneMaxDotSizePercent = value;
-    updateWithToolOptions();
+    updateWithFillOptions();
   }
 
   /// Sets the active selector mode and rebuilds tool options.

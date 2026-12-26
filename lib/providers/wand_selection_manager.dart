@@ -9,7 +9,7 @@ class WandSelectionManager implements WandSourceCache {
   /// Whether a magic-wand computation is currently running.
   bool isInProgress = false;
 
-  int _requestVersion = AppMath.zero;
+  final StaleRequestGuard _requests = StaleRequestGuard();
   Offset? _pendingPosition;
   bool _pendingSampleAllLayers = false;
 
@@ -20,8 +20,8 @@ class WandSelectionManager implements WandSourceCache {
   double _cachedCanvasScaleX = AppVisual.full;
   double _cachedCanvasScaleY = AppVisual.full;
 
-  /// Monotonic token that invalidates stale async magic-wand computations.
-  int get requestVersion => _requestVersion;
+  /// Whether [version] belongs to the latest queued request.
+  bool isRequestCurrent(int version) => _requests.isCurrent(version);
 
   /// Whether a request is waiting to be processed.
   bool get hasPendingRequest => _pendingPosition != null;
@@ -31,7 +31,7 @@ class WandSelectionManager implements WandSourceCache {
     required Offset position,
     required bool sampleAllLayers,
   }) {
-    _requestVersion += AppMath.one;
+    _requests.begin();
     _pendingPosition = position;
     _pendingSampleAllLayers = sampleAllLayers;
   }
@@ -45,7 +45,7 @@ class WandSelectionManager implements WandSourceCache {
     final WandSelectionRequest request = WandSelectionRequest(
       position: position,
       sampleAllLayers: _pendingSampleAllLayers,
-      version: _requestVersion,
+      version: _requests.current,
     );
     _pendingPosition = null;
     _pendingSampleAllLayers = false;
@@ -54,7 +54,7 @@ class WandSelectionManager implements WandSourceCache {
 
   /// Invalidates any queued request without touching the cached raster.
   void cancelPendingRequest() {
-    _requestVersion += AppMath.one;
+    _requests.invalidate();
     _pendingPosition = null;
     _pendingSampleAllLayers = false;
   }

@@ -42,6 +42,32 @@ void main() {
       expect(model.rotation, 0.0);
     });
 
+    test('clear() frees the placed image it owns', () async {
+      final ImagePlacementModel model = ImagePlacementModel();
+      final ui.Image image = await _createTestImage();
+      model.start(imageToPlace: image, initialPosition: Offset.zero);
+
+      model.clear();
+
+      expect(image.debugDisposed, isTrue);
+      expect(model.image, isNull);
+    });
+
+    test('start() frees a previous image but keeps a re-started one', () async {
+      final ImagePlacementModel model = ImagePlacementModel();
+      final ui.Image first = await _createTestImage();
+      final ui.Image second = await _createTestImage();
+      model.start(imageToPlace: first, initialPosition: Offset.zero);
+
+      model.start(imageToPlace: first, initialPosition: Offset.zero);
+      expect(first.debugDisposed, isFalse);
+
+      model.start(imageToPlace: second, initialPosition: Offset.zero);
+      expect(first.debugDisposed, isTrue);
+      expect(second.debugDisposed, isFalse);
+      model.clear();
+    });
+
     test('displayWidth and displayHeight reflect scale', () async {
       final ImagePlacementModel model = ImagePlacementModel();
       final ui.Image image = await _createTestImage(width: 200, height: 100);

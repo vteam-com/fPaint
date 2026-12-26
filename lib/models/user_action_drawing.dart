@@ -5,6 +5,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/brush_style.dart';
 import 'package:fpaint/models/halftone_fill.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
+import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/text_object.dart';
 export 'package:fpaint/models/brush_style.dart';
 

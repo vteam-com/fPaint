@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/render_helper.dart';
 import 'package:fpaint/widgets/looping_animation_controller.dart';
+import 'package:fpaint/widgets/looping_paint.dart';
 
 /// Length of each marching-ants dash (px).
 const double _antDashWidth = 4;
@@ -42,23 +43,14 @@ class AnimatedMarchingAntsPath extends StatefulWidget {
 }
 
 /// The state for [AnimatedMarchingAntsPath].
-class _AnimatedMarchingAntsPathState extends State<AnimatedMarchingAntsPath> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
+class _AnimatedMarchingAntsPathState extends State<AnimatedMarchingAntsPath> {
   /// Measured contours of [AnimatedMarchingAntsPath.path], computed once per
   /// path so each animation tick only re-extracts dashes.
   List<ui.PathMetric>? _pathMetrics;
   @override
   void initState() {
     super.initState();
-    _controller = createLoopingAnimationController(this);
     _measurePath();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -71,22 +63,15 @@ class _AnimatedMarchingAntsPathState extends State<AnimatedMarchingAntsPath> wit
 
   @override
   Widget build(BuildContext context) {
-    // The ants animate every frame for as long as a selection is visible; the
-    // boundary keeps those ticks from repainting the canvas beneath them.
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext _, Widget? _) {
-          return CustomPaint(
-            painter: MarchingAntsPainter(
-              path: widget.path,
-              pathMetrics: _pathMetrics,
-              linePointStart: widget.linePointStart,
-              linePointEnd: widget.linePointEnd,
-              phase: _controller.value * AppMath.baseTen,
-            ),
-          );
-        },
+    // The ants animate every frame for as long as a selection is visible;
+    // [LoopingPaint]'s boundary keeps those ticks off the canvas beneath them.
+    return LoopingPaint(
+      painterBuilder: (Animation<double> loop) => MarchingAntsPainter(
+        loop,
+        path: widget.path,
+        pathMetrics: _pathMetrics,
+        linePointStart: widget.linePointStart,
+        linePointEnd: widget.linePointEnd,
       ),
     );
   }
@@ -96,18 +81,18 @@ class _AnimatedMarchingAntsPathState extends State<AnimatedMarchingAntsPath> wit
   }
 }
 
-/// A custom painter that draws a "marching ants" path.
-class MarchingAntsPainter extends CustomPainter {
-  /// Creates a [MarchingAntsPainter].
+/// A custom painter that draws a "marching ants" path whose dashes march as
+/// its looping animation ticks.
+class MarchingAntsPainter extends LoopingPainter {
+  /// Creates a [MarchingAntsPainter] driven by [animation].
   ///
   /// The [path] parameter specifies the path to draw.
-  /// The [phase] parameter specifies the animation phase.
   /// The [linePointStart] and [linePointEnd] parameters specify the start and end points of a line to draw.
   /// The optional [pathMetrics] are [path]'s precomputed contours.
-  MarchingAntsPainter({
+  MarchingAntsPainter(
+    super.animation, {
     required this.path,
     this.pathMetrics,
-    required this.phase,
     required this.linePointStart,
     required this.linePointEnd,
   });
@@ -124,8 +109,8 @@ class MarchingAntsPainter extends CustomPainter {
   /// The end point of a line to draw.
   final Offset? linePointEnd;
 
-  /// The animation phase.
-  final double phase;
+  /// How far along the dash pattern starts (px), advancing with the loop.
+  double get phase => progress * AppMath.baseTen;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -163,30 +148,19 @@ class MarchingAntsPainter extends CustomPainter {
       paint.color = AppColors.black;
       paint.strokeWidth = AppStroke.thin;
 
-      final double totalLength = (linePointEnd! - linePointStart!).distance;
-
-      double segmentDistance = phase;
-      while (segmentDistance < totalLength) {
-        final double nextDistance = segmentDistance + _antDashWidth;
-        final Offset start = Offset.lerp(
-          linePointStart!,
-          linePointEnd!,
-          segmentDistance / totalLength,
-        )!;
-        final Offset end = Offset.lerp(
-          linePointStart!,
-          linePointEnd!,
-          nextDistance / totalLength,
-        )!;
-        canvas.drawLine(start, end, paint);
-        segmentDistance = nextDistance + _antDashSpace;
-      }
+      final Path line = Path()
+        ..moveTo(linePointStart!.dx, linePointStart!.dy)
+        ..lineTo(linePointEnd!.dx, linePointEnd!.dy);
+      canvas.drawPath(
+        createDashedPath(line, dashWidth: _antDashWidth, dashGap: _antDashSpace, phase: phase),
+        paint,
+      );
     }
   }
 
   @override
   bool shouldRepaint(covariant MarchingAntsPainter oldDelegate) {
-    return oldDelegate.phase != phase ||
+    return !identical(oldDelegate.animation, animation) ||
         !identical(oldDelegate.path, path) ||
         oldDelegate.linePointStart != linePointStart ||
         oldDelegate.linePointEnd != linePointEnd;

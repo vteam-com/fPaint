@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
@@ -162,40 +160,6 @@ Path scalePathAroundCenter(
   return path.transform(matrix.storage);
 }
 
-/// Scales the [inputSize] to fit within the specified [maxWith] and [maxHeight],
-/// while maintaining the aspect ratio.
-///
-/// If both [maxWith] and [maxHeight] are null, the original [inputSize] is returned.
-/// If only one of [maxWith] or [maxHeight] is provided, the size is scaled to fit within that dimension while maintaining aspect ratio.
-Size scaleSizeTo(
-  Size inputSize, {
-  double? maxWith,
-  double? maxHeight,
-}) {
-  if (maxWith == null && maxHeight == null) {
-    return inputSize;
-  }
-
-  double scaleWidth = 1.0;
-  double scaleHeight = 1.0;
-
-  if (maxWith != null) {
-    scaleWidth = maxWith / inputSize.width;
-  }
-
-  if (maxHeight != null) {
-    scaleHeight = maxHeight / inputSize.height;
-  }
-
-  // Use the smaller scale to maintain aspect ratio
-  final double scale = min(scaleWidth, scaleHeight);
-
-  return Size(
-    inputSize.width * scale,
-    inputSize.height * scale,
-  );
-}
-
 /// Returns the axis-aligned bounding box of [points], or `null` when empty.
 Rect? boundsOfPoints(Iterable<Offset> points) {
   final Iterator<Offset> iterator = points.iterator;
@@ -222,6 +186,17 @@ Rect? boundsOfPoints(Iterable<Offset> points) {
     }
   }
   return Rect.fromLTRB(minX, minY, maxX, maxY);
+}
+
+/// Snaps [rect] outward to whole-pixel edges (floors left/top, ceils
+/// right/bottom), so a raster crop to it never cuts a partly covered pixel.
+Rect roundOutToPixels(Rect rect) {
+  return Rect.fromLTRB(
+    rect.left.floorToDouble(),
+    rect.top.floorToDouble(),
+    rect.right.ceilToDouble(),
+    rect.bottom.ceilToDouble(),
+  );
 }
 
 /// Grows [rect] by [inflate] on every side, snaps it outward to whole pixels

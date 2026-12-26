@@ -2,8 +2,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -290,15 +292,13 @@ class _MainAppShortcutScopeState extends State<_MainAppShortcutScope> {
       return false;
     }
 
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    final bool isAltPressed = keyboard.isAltPressed;
-    final bool isControlOrMetaPressed = keyboard.isControlPressed || keyboard.isMetaPressed;
+    final bool isEyedropperChord = CanvasModifierChords.current().eyedropper;
 
-    if (event is KeyDownEvent && isAltKey && !isControlOrMetaPressed) {
-      if (!appProvider.isEyeDropShortcutActive && isAltPressed) {
+    if (event is KeyDownEvent && isAltKey && isEyedropperChord) {
+      if (!appProvider.isEyeDropShortcutActive) {
         appProvider.activateEyeDropShortcut();
       }
-    } else if (appProvider.isEyeDropShortcutActive && (!isAltPressed || isControlOrMetaPressed)) {
+    } else if (appProvider.isEyeDropShortcutActive && !isEyedropperChord) {
       // Releasing Alt ends the shortcut — and so does *adding* Ctrl/Cmd, which
       // escalates the chord into the brush-resize gesture (Cmd+Opt / Ctrl+Alt).
       // Without the second test, pressing Option before Cmd would leave the
@@ -484,40 +484,33 @@ void addPrimaryModifierShortcut(
   shortcuts[SingleActivator(key, control: true, shift: shift)] = intent;
 }
 
+/// The intent each [ShortcutCommand] in [kCommandShortcuts] dispatches.
+Intent _commandIntent(ShortcutCommand command) => switch (command) {
+  ShortcutCommand.save => const SaveIntent(),
+  ShortcutCommand.open => const OpenIntent(),
+  ShortcutCommand.newFromClipboard => const NewDocumentFromClipboardImage(),
+  ShortcutCommand.undo => const UndoIntent(),
+  ShortcutCommand.redo => const RedoIntent(),
+  ShortcutCommand.cut => const CutIntent(),
+  ShortcutCommand.copy => const CopyIntent(),
+  ShortcutCommand.paste => const PasteIntent(),
+  ShortcutCommand.duplicate => const DuplicateIntent(),
+  ShortcutCommand.duplicateNewLayer => const DuplicateNewLayerIntent(),
+  ShortcutCommand.zoomIn => const ZoomInIntent(),
+  ShortcutCommand.zoomOut => const ZoomOutIntent(),
+  ShortcutCommand.fitCanvasToView => const ResetZoomIntent(),
+  ShortcutCommand.selectAll => const SelectAllIntent(),
+  ShortcutCommand.newLayer => const NewLayerIntent(),
+};
+
 /// Builds the keyboard shortcuts map, combining platform-specific shortcuts.
 Map<ShortcutActivator, Intent> _buildShortcuts() {
   final Map<ShortcutActivator, Intent> shortcuts = <ShortcutActivator, Intent>{};
 
-  // Helper function to add cross-platform shortcuts
-  void addCrossPlatformShortcut(
-    LogicalKeyboardKey primaryKey,
-    Intent intent, {
-    LogicalKeyboardKey? secondaryKey,
-  }) {
-    // Add Control/Cmd + primary
-    shortcuts[LogicalKeySet(LogicalKeyboardKey.control, primaryKey)] = intent;
-    shortcuts[LogicalKeySet(LogicalKeyboardKey.meta, primaryKey)] = intent;
-
-    // Add Control/Cmd + secondary + primary if secondary is provided
-    if (secondaryKey != null) {
-      shortcuts[LogicalKeySet(LogicalKeyboardKey.control, primaryKey, secondaryKey)] = intent;
-      shortcuts[LogicalKeySet(LogicalKeyboardKey.meta, primaryKey, secondaryKey)] = intent;
-    }
+  // Cmd/Ctrl commands, from the table the shortcuts help is generated from.
+  for (final CommandShortcut binding in kCommandShortcuts) {
+    addPrimaryModifierShortcut(shortcuts, binding.key, _commandIntent(binding.command), shift: binding.shift);
   }
-
-  // Undo / Redo
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyZ, const UndoIntent());
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyZ, const RedoIntent(), shift: true);
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyY, const RedoIntent());
-
-  // Zoom in (Cmd/Ctrl + '=' and Cmd/Ctrl + Shift + '=' for '+').
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.equal, const ZoomInIntent());
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.equal, const ZoomInIntent(), shift: true);
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.numpadAdd, const ZoomInIntent());
-
-  // Zoom out (Cmd/Ctrl + '-').
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.minus, const ZoomOutIntent());
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.numpadSubtract, const ZoomOutIntent());
 
   // Brush size: bare `[` / `]`, the convention every major paint app shares.
   shortcuts[const SingleActivator(LogicalKeyboardKey.bracketLeft)] = const BrushSizeDecreaseIntent();
@@ -530,37 +523,6 @@ Map<ShortcutActivator, Intent> _buildShortcuts() {
   shortcuts[const SingleActivator(LogicalKeyboardKey.digit6)] = const RotateViewClockwiseIntent();
   shortcuts[const SingleActivator(LogicalKeyboardKey.numpad6)] = const RotateViewClockwiseIntent();
 
-  // Reset zoom (Cmd/Ctrl + '0').
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.digit0, const ResetZoomIntent());
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.numpad0, const ResetZoomIntent());
-
-  // Save
-  addCrossPlatformShortcut(LogicalKeyboardKey.keyS, const SaveIntent());
-
-  // Open
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyO, const OpenIntent());
-
-  // New layer above the selected one (exactly Shift + Cmd/Ctrl + N).
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyN, const NewLayerIntent(), shift: true);
-
-  // Cut
-  addCrossPlatformShortcut(LogicalKeyboardKey.keyX, const CutIntent());
-
-  // Copy
-  addCrossPlatformShortcut(LogicalKeyboardKey.keyC, const CopyIntent());
-
-  // Paste
-  addCrossPlatformShortcut(LogicalKeyboardKey.keyV, const PasteIntent());
-
-  // Duplicate in the selected layer (exactly Cmd/Ctrl + D).
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyD, const DuplicateIntent());
-
-  // Duplicate to a new layer (exactly Shift + Cmd/Ctrl + D).
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyD, const DuplicateNewLayerIntent(), shift: true);
-
-  // Select All
-  addCrossPlatformShortcut(LogicalKeyboardKey.keyA, const SelectAllIntent());
-
   // Tools (bare keys, from the shared tool-shortcut table)
   for (final ToolShortcut tool in kToolShortcuts) {
     shortcuts[SingleActivator(tool.key)] = SelectToolIntent(tool.tool);
@@ -568,9 +530,6 @@ Map<ShortcutActivator, Intent> _buildShortcuts() {
 
   // Tab key (no duplicates needed)
   shortcuts[LogicalKeySet(LogicalKeyboardKey.tab)] = const ToggleShellModeIntent();
-
-  // New document from Clipboard (exactly Cmd/Ctrl + N, as in macOS Preview).
-  addPrimaryModifierShortcut(shortcuts, LogicalKeyboardKey.keyN, const NewDocumentFromClipboardImage());
 
   // Escape
   shortcuts[LogicalKeySet(LogicalKeyboardKey.escape)] = const EscapeIntent();

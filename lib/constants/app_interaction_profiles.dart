@@ -1,9 +1,10 @@
 import 'package:fpaint/constants/app_interaction.dart';
 import 'package:fpaint/constants/app_layout.dart';
+import 'package:fpaint/constants/control_size.dart';
 import 'package:fpaint/constants/interaction_input_modality.dart';
 import 'package:fpaint/constants/interaction_layout_profile.dart';
 
-/// Shared interaction profiles for desktop mouse and tablet touch/pen flows.
+/// Shared interaction profiles: compact for a mouse, large for touch and pen.
 class AppInteractionProfiles {
   /// Desktop density: compact icons and tight spacing like native desktop
   /// toolbars, since a mouse pointer needs no finger-sized targets.
@@ -17,48 +18,47 @@ class AppInteractionProfiles {
     iconSize: AppLayout.iconSizeDense,
   );
 
-  static const double _tabletButtonSize = 42.0;
-  static const double _tabletTouchButtonSize = 48.0;
-  static const double _tabletPenDragHandleSize = 24.0;
-  static const double _tabletTouchDragHandleSize = 28.0;
-  static const double _tabletPenImageHandleSize = 20.0;
-  static const double _tabletTouchImageHandleSize = 24.0;
-  static const double _tabletEdgeHandleSize = 18.0;
-  static const double _tabletPenFloatingButtonSize = 56.0;
-  static const double _tabletTouchFloatingButtonSize = 60.0;
-  static const double _tabletButtonSpacing = 10.0;
-  static const double _tabletTouchButtonSpacing = 12.0;
-  static const double _tabletIconSize = 24.0;
+  static const double _touchButtonSize = 48.0;
+  static const double _touchDragHandleSize = 28.0;
+  static const double _touchImageHandleSize = 24.0;
+  static const double _touchEdgeHandleSize = 18.0;
+  static const double _touchFloatingButtonSize = 60.0;
+  static const double _touchButtonSpacing = 12.0;
+  static const double _touchIconSize = 24.0;
 
-  static const InteractionLayoutProfile pen = InteractionLayoutProfile(
-    buttonSize: _tabletButtonSize,
-    buttonSpacing: _tabletButtonSpacing,
-    dragHandleSize: _tabletPenDragHandleSize,
-    edgeHandleSize: _tabletEdgeHandleSize,
-    imagePlacementHandleSize: _tabletPenImageHandleSize,
-    floatingButtonSize: _tabletPenFloatingButtonSize,
-    iconSize: _tabletIconSize,
-  );
-
+  /// Touch and pen density: finger-sized targets. A pen shares it, so lifting
+  /// the pen to pinch-zoom with two fingers never resizes the controls.
   static const InteractionLayoutProfile touch = InteractionLayoutProfile(
-    buttonSize: _tabletTouchButtonSize,
-    buttonSpacing: _tabletTouchButtonSpacing,
-    dragHandleSize: _tabletTouchDragHandleSize,
-    edgeHandleSize: _tabletEdgeHandleSize,
-    imagePlacementHandleSize: _tabletTouchImageHandleSize,
-    floatingButtonSize: _tabletTouchFloatingButtonSize,
-    iconSize: _tabletIconSize,
+    buttonSize: _touchButtonSize,
+    buttonSpacing: _touchButtonSpacing,
+    dragHandleSize: _touchDragHandleSize,
+    edgeHandleSize: _touchEdgeHandleSize,
+    imagePlacementHandleSize: _touchImageHandleSize,
+    floatingButtonSize: _touchFloatingButtonSize,
+    iconSize: _touchIconSize,
   );
 
   /// Returns the interaction layout profile that matches [modality].
   static InteractionLayoutProfile forModality(InteractionInputModality modality) {
     switch (modality) {
       case InteractionInputModality.pen:
-        return pen;
       case InteractionInputModality.touch:
         return touch;
       case InteractionInputModality.mouse:
         return mouse;
+    }
+  }
+
+  /// Returns the profile for the [controlSize] setting: a fixed size, or the
+  /// one that matches [modality] when the setting is automatic.
+  static InteractionLayoutProfile resolve(ControlSize controlSize, InteractionInputModality modality) {
+    switch (controlSize) {
+      case ControlSize.automatic:
+        return forModality(modality);
+      case ControlSize.compact:
+        return mouse;
+      case ControlSize.large:
+        return touch;
     }
   }
 }

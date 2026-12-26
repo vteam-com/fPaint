@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/draw_path_helper.dart';
 
 /// The clean shape a QuickShape snap turned a freehand stroke into.
 enum QuickShapeKind {
@@ -99,7 +100,8 @@ QuickShapeFit? _fitClosed(List<Offset> samples) {
     return null;
   }
   if (corners.length == AppDrawingAssist.quickShapeRectangleVertices && _isAxisAligned(corners)) {
-    final Rect bounds = _bounds(corners);
+    // Non-null: the vertex-count check above guarantees corners.
+    final Rect bounds = boundsOfPoints(corners)!;
     return QuickShapeFit(QuickShapeKind.rectangle, <Offset>[
       bounds.topLeft,
       bounds.topRight,
@@ -137,7 +139,7 @@ List<Offset>? _fitArc(List<Offset> samples) {
   final double toEnd = _normalizeAngle(_angleOf(b - center) - start);
   final double toMiddle = _normalizeAngle(_angleOf(m - center) - start);
   // Sweep the way that passes through the middle of the stroke.
-  final double sweep = toMiddle < toEnd ? toEnd : toEnd - _fullTurn;
+  final double sweep = toMiddle < toEnd ? toEnd : toEnd - AppMath.radiansPerFullTurn;
   const int segments = AppDrawingAssist.quickShapeCurveSegments;
   return <Offset>[
     for (int i = AppMath.zero; i <= segments; i++) center + Offset.fromDirection(start + sweep * i / segments, radius),
@@ -194,7 +196,9 @@ List<Offset>? _fitEllipse(List<Offset> samples) {
   const int segments = AppDrawingAssist.quickShapeCurveSegments;
   return <Offset>[
     for (int i = AppMath.zero; i <= segments; i++)
-      center + u * (radiusU * math.cos(_fullTurn * i / segments)) + v * (radiusV * math.sin(_fullTurn * i / segments)),
+      center +
+          u * (radiusU * math.cos(AppMath.radiansPerFullTurn * i / segments)) +
+          v * (radiusV * math.sin(AppMath.radiansPerFullTurn * i / segments)),
   ];
 }
 
@@ -288,7 +292,7 @@ double _cornerTolerance(List<Offset> samples) => _diagonal(samples) * AppDrawing
 
 /// The length of the bounding-box diagonal of [points].
 double _diagonal(List<Offset> points) {
-  final Rect bounds = _bounds(points);
+  final Rect bounds = boundsOfPoints(points) ?? Rect.zero;
   return math.sqrt(bounds.width * bounds.width + bounds.height * bounds.height);
 }
 
@@ -323,21 +327,6 @@ double _pathLength(List<Offset> points) {
     length += (points[i] - points[i - AppMath.one]).distance;
   }
   return length;
-}
-
-/// The bounding box of [points].
-Rect _bounds(List<Offset> points) {
-  double left = points.first.dx;
-  double right = left;
-  double top = points.first.dy;
-  double bottom = top;
-  for (final Offset point in points) {
-    left = math.min(left, point.dx);
-    right = math.max(right, point.dx);
-    top = math.min(top, point.dy);
-    bottom = math.max(bottom, point.dy);
-  }
-  return Rect.fromLTRB(left, top, right, bottom);
 }
 
 /// The center of the circle through [a], [b] and [c], or null when they are
@@ -383,13 +372,9 @@ double _cross(Offset a, Offset b) => a.dx * b.dy - a.dy * b.dx;
 
 double _angleOf(Offset vector) => math.atan2(vector.dy, vector.dx);
 
-/// [angle] wrapped into [0, 2π).
-double _normalizeAngle(double angle) {
-  final double wrapped = angle % _fullTurn;
-  return wrapped < 0 ? wrapped + _fullTurn : wrapped;
-}
-
-const double _fullTurn = math.pi * AppMath.pair;
+/// [angle] wrapped into [0, 2π) (Dart's % is non-negative for a positive
+/// divisor).
+double _normalizeAngle(double angle) => angle % AppMath.radiansPerFullTurn;
 
 /// Below this a circumcenter determinant means collinear points.
 const double _epsilon = 1e-9;

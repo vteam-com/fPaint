@@ -1,5 +1,25 @@
 # Rules
 
+## Project shape: one codebase, two products
+
+fPaint is both the `fpaint` package on pub.dev, which Flutter apps embed, and
+the standalone fPaint app on Android, iOS, macOS, Windows, Linux and Web. The
+app (`lib/main.dart`) is built on the package's public library
+(`lib/fpaint.dart`). Every change keeps both working:
+
+- Editor code works embedded: no `mainApp` global, no app-only scopes, and
+  assets loaded with `package: appAssetsPackage`.
+- What `lib/fpaint.dart` exports is the public API; breaking it needs a major
+  version.
+- All six platforms keep building, and the web build stays
+  WebAssembly-compatible: `dart:io` and `dart:isolate` code goes in an
+  `_io.dart` file behind an `if (dart.library.js_interop)` conditional
+  (`test/wasm_compatibility_test.dart` enforces it).
+
+The full list is in [AGENTS.md](AGENTS.md#project-shape-one-codebase-two-products).
+
+## Code
+
 - fCheck shall always score 100%.
 - When adding or fixing code, make sure there is a test for that change.
   - Apply the DRY principle (Don't Repeat Yourself): Avoid code duplication by extracting reusable logic into functions, classes, or constants.

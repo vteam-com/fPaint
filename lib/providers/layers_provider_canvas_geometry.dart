@@ -6,18 +6,17 @@ part of 'layers_provider.dart';
 /// responsibility — rewriting every layer's geometry as one undoable step —
 /// rather than part of owning the stack itself.
 extension LayersProviderCanvasGeometry on LayersProvider {
-  /// Rotates the entire canvas and all its layers 90 degrees clockwise.
-  Future<void> rotateCanvas90Clockwise() async {
+  /// Rotates the entire canvas and all its layers 90 degrees clockwise, as one
+  /// undo entry named [actionName].
+  Future<void> rotateCanvas90Clockwise(String actionName) async {
     final Size oldSize = Size(width, height);
     final Size newSize = Size(height, width); // Swapped dimensions
 
-    // Need to capture the state of all layers for undo.
-    // This is tricky because layer.rotate90Clockwise modifies actions in place.
-    // For a true undo, we'd need to implement rotate90CounterClockwise or store/restore actionStacks.
-    // For now, the backward action will rotate 3 more times to get back to original.
+    // layer.rotate90Clockwise rewrites actions in place, so undo rotates
+    // clockwise three more times to return to the original orientation.
 
     await _undoProvider.executeActionAsync(
-      name: 'Rotate Canvas 90° clock wise',
+      name: actionName,
       forward: () async {
         final List<ui.Image> replaced = <ui.Image>[];
         for (final LayerProvider layer in _list) {

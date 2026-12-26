@@ -46,7 +46,7 @@ extension LayersProviderImageResize on LayersProvider {
     );
 
     await _undoProvider.executeActionAsync(
-      name: 'Resize Image',
+      name: UndoRecordNames.resizeImage,
       retainedImages: replacement.retainedImages,
       forward: () {
         replacement.apply(this);

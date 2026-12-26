@@ -1,7 +1,6 @@
 // ignore: fcheck_one_class_per_file
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/widgets/app_overlay.dart';
 import 'package:fpaint/widgets/app_popup_menu.dart';
 
 /// A dropdown button replacement for Material [DropdownButton].
@@ -24,44 +23,13 @@ class AppDropdown<T> extends StatelessWidget {
 
     return GestureDetector(
       onTap: () async {
-        final Offset? offset = menuAnchorBelow(context);
-        if (offset == null) {
-          return;
-        }
-        final T? result = await showAppOverlay<T>(
+        // The shared popup menu keeps the list on screen (clamped to the
+        // overlay, scrollable when tall) instead of overflowing near an edge.
+        final T? result = await showAppMenuBelow<T?>(
           context: context,
-          barrierColor: AppColors.transparent,
-          builder: (BuildContext dialogContext) {
-            return Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(dialogContext),
-                    behavior: HitTestBehavior.opaque,
-                  ),
-                ),
-                Positioned(
-                  left: offset.dx,
-                  top: offset.dy,
-                  child: IntrinsicWidth(
-                    child: AppOverlaySurface(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: items.map((AppDropdownItem<T> item) {
-                          return AppOverlayMenuItem(
-                            onTap: () => Navigator.pop(dialogContext, item.value),
-                            child: item.child,
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+          items: <AppPopupMenuItem<T?>>[
+            for (final AppDropdownItem<T> item in items) AppPopupMenuItem<T?>(value: item.value, child: item.child),
+          ],
         );
         if (result != null) {
           onChanged(result);

@@ -100,12 +100,6 @@ class _TopColorsState extends State<TopColors> {
     final List<ColorUsage> sortedColors = widget.sortColors ? sortColorByHueAndPopularity() : widget.colorUsages;
 
     final List<Widget> colorPreviews = sortedColors.map((ColorUsage colorUsed) {
-      final List<String> components = getColorComponentsAsHex(colorUsed.color);
-      final String alpha = components[0];
-      final String red = components[1];
-      final String green = components[AppMath.pair];
-      final String blue = components[AppMath.triple];
-      final String colorAsHex = '$red$green$blue\n$alpha';
       String tooltipText = '';
       if (colorUsed.percentage < 1) {
         tooltipText = l10n.colorUsage(colorUsed.toStringPercentage(AppStroke.thin.toInt()));
@@ -114,7 +108,6 @@ class _TopColorsState extends State<TopColors> {
       return ColorPreview(
         color: colorUsed.color,
         minimal: widget.minimal,
-        text: colorAsHex,
         tooltipText: tooltipText,
         onPressed: () {
           widget.onColorPicked(colorUsed.color);

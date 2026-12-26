@@ -4,38 +4,60 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
-/// Asks the user whether they want to discard their current unsaved work.
+/// Asks the user to confirm an action that throws work away.
 ///
-/// Returns `true` when the user chose to discard, `false` otherwise.
+/// Shows [title] (and [message], when given) with a destructive [confirmLabel]
+/// button and a cancel button labelled [cancelLabel] (the localized "Cancel"
+/// when omitted). Returns `true` only when the user chose [confirmLabel];
+/// dismissing the dialog counts as cancelling.
 ///
-/// - Parameters:
-///   - context: The [BuildContext] used to display the dialog.
-Future<bool> confirmDiscardCurrentWork(BuildContext context) async {
-  final AppLocalizations l10n = context.l10n;
-  final bool? discardCurrentFile = await showAppDialog<bool>(
+/// Every discard, quit and replace-document prompt goes through here, so they
+/// share one layout and one dismissal rule.
+Future<bool> confirmDestructiveAction({
+  required BuildContext context,
+  required String title,
+  required String confirmLabel,
+  String? message,
+  String? cancelLabel,
+}) async {
+  final String resolvedCancelLabel = cancelLabel ?? context.l10n.cancel;
+  final bool? confirmed = await showAppDialog<bool>(
     context: context,
-    builder: (BuildContext context) {
+    builder: (BuildContext dialogContext) {
       return AppDialog(
-        title: l10n.discardCurrentDocumentQuestion,
+        title: title,
+        content: message == null ? null : AppText(message),
         actions: <Widget>[
-          AppRowDangerButton(
-            onPressed: () {
-              Navigator.of(context).pop(true);
-            },
-            text: l10n.discard,
-          ),
           AppRowSecondaryButton(
-            onPressed: () {
-              Navigator.of(context).pop(false);
-            },
-            text: l10n.no,
+            onPressed: () => Navigator.pop(dialogContext, false),
+            text: resolvedCancelLabel,
+          ),
+          AppRowDangerButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            text: confirmLabel,
           ),
         ],
       );
     },
   );
 
-  return discardCurrentFile == true;
+  return confirmed == true;
+}
+
+/// Asks the user whether they want to discard their current unsaved work.
+///
+/// Returns `true` when the user chose to discard, `false` otherwise.
+///
+/// - Parameters:
+///   - context: The [BuildContext] used to display the dialog.
+Future<bool> confirmDiscardCurrentWork(BuildContext context) {
+  final AppLocalizations l10n = context.l10n;
+  return confirmDestructiveAction(
+    context: context,
+    title: l10n.discardCurrentDocumentQuestion,
+    confirmLabel: l10n.discard,
+    cancelLabel: l10n.no,
+  );
 }
 
 /// Returns whether the caller may replace the current document.

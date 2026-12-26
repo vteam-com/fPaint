@@ -12,6 +12,7 @@ import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/models/canvas_resize.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
+import 'package:fpaint/models/undo_record_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/layer_provider.dart';
@@ -32,9 +33,6 @@ part 'layers_provider_layer_commands.dart';
 part 'layers_provider_raster_replacement.dart';
 
 final Logger _log = Logger(logNameLayersProvider);
-
-const String _defaultBackgroundName = 'Background';
-const String _defaultLayerPrefix = 'Layer';
 
 /// What one pick-from-canvas resolves at a pixel: the visible layer that owns
 /// it (null when none does) and the composited color the artist sees there
@@ -372,7 +370,7 @@ class LayersProvider extends ChangeNotifier {
     }
 
     _undoProvider.executeAction(
-      name: 'Resize Canvas',
+      name: UndoRecordNames.resizeCanvas,
       forward: () {
         // 1. Calculate the offset using old and new size
         final Offset forwardOffset = anchorTranslate(
@@ -412,7 +410,7 @@ class LayersProvider extends ChangeNotifier {
 
   /// Adds a white background layer to the canvas.
   LayerProvider addWhiteBackgroundLayer([String? name]) {
-    final LayerProvider firstLayer = newLayer(name ?? _defaultBackgroundName);
+    final LayerProvider firstLayer = newLayer(name ?? AppDefaults.backgroundLayerName);
     firstLayer.backgroundColor = AppColors.white;
     _list.add(firstLayer);
     _syncLayerIds();
@@ -424,6 +422,9 @@ class LayersProvider extends ChangeNotifier {
 
   /// Clears all layers from the canvas.
   void clear() {
+    for (final LayerProvider layer in _list) {
+      layer.suspendThumbnailRebuild();
+    }
     _list.clear();
     _notifyLayerListStructureChanged();
   }
@@ -582,7 +583,7 @@ class LayersProvider extends ChangeNotifier {
   /// Ensures that a layer exists at the given index.
   void ensureLayerAtIndex(int index) {
     while (_list.length <= index) {
-      _list.add(newLayer('$_defaultLayerPrefix ${_list.length + 1}'));
+      _list.add(newLayer(AppDefaults.numberedLayerName(_list.length + 1)));
       _syncLayerIds();
       _notifyLayerListStructureChanged();
     }
@@ -598,13 +599,14 @@ class LayersProvider extends ChangeNotifier {
     } else {
       _list.add(layerToInsert);
     }
+    layerToInsert.resumeThumbnailRebuild();
     _syncLayerIds();
     _notifyLayerListStructureChanged();
   }
 
   /// Inserts a new layer at the given index.
   LayerProvider insertAt(int index, [String? name]) {
-    name ??= '$_defaultLayerPrefix${this.length}';
+    name ??= AppDefaults.numberedLayerName(this.length + 1);
     final LayerProvider layer = newLayer(name);
     this.insert(index, layer);
     this.selectedLayerIndex = this.getLayerIndex(layer);
@@ -616,6 +618,7 @@ class LayersProvider extends ChangeNotifier {
   bool remove(LayerProvider layer) {
     final bool wasRemoved = _list.remove(layer);
     if (wasRemoved) {
+      layer.suspendThumbnailRebuild();
       _syncLayerIds();
       _notifyLayerListStructureChanged();
     }
@@ -626,7 +629,7 @@ class LayersProvider extends ChangeNotifier {
   /// Removes a layer from the canvas by its index.
   void removeByIndex(int index) {
     if (isIndexInRange(index)) {
-      _list.removeAt(index);
+      _list.removeAt(index).suspendThumbnailRebuild();
       _syncLayerIds();
       _notifyLayerListStructureChanged();
       if (isNotEmpty) {
@@ -709,7 +712,7 @@ class LayersProvider extends ChangeNotifier {
     final List<ui.Image> retainedImages = LayerStateSnapshot.imagesOf(actionsToAppend);
 
     _undoProvider.executeAction(
-      name: 'Merge Layer',
+      name: UndoRecordNames.mergeLayer,
       retainedImages: retainedImages,
       forward: () {
         // Step 1 - Merge 2 layers

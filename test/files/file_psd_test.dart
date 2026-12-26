@@ -69,7 +69,6 @@ void main() {
         img.PsdBlendMode.darkenColor,
         img.PsdBlendMode.lighterColor,
         img.PsdBlendMode.linearBurn,
-        img.PsdBlendMode.linearDodge,
       ]) {
         expect(blendModeFromPsdBlendMode(unsupported), ui.BlendMode.srcOver);
       }
@@ -402,7 +401,7 @@ void main() {
       await readPsdFileFromBytes(layers, psdBytes);
 
       expect(layers.length, 1);
-      expect(layers.get(0).name, PsdConstants.unnamedLayerName);
+      expect(layers.get(0).name, AppDefaults.layerName);
     });
 
     test('falls back to the merged composite for a flattened PSD', () async {
@@ -417,7 +416,7 @@ void main() {
 
       expect(layers.size, const ui.Size(5, 3));
       expect(layers.length, 1);
-      expect(layers.get(0).name, PsdConstants.mergedLayerName);
+      expect(layers.get(0).name, AppDefaults.backgroundLayerName);
       expect(layers.get(0).isVisible, isTrue);
       expect(layers.get(0).opacity, 1.0);
     });

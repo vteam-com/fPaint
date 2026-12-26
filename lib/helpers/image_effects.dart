@@ -199,52 +199,38 @@ Future<ui.Image> applyPixelate(
   );
 }
 
+/// Color matrix that scales every pixel's chroma around its luma by [factor]:
+/// c' = luma + (c - luma) * factor.
+///
+/// A factor of 0 is fully gray, 1 is unchanged and above 1 oversaturates. Each
+/// channel keeps its own luma weight on the diagonal, so every row sums to 1:
+/// neutral grays and alpha pass through untouched.
+List<double> _saturationMatrix(double factor) {
+  final double towardLuma = 1.0 - factor;
+  final double redTerm = AppEffects.lumaRed * towardLuma;
+  final double greenTerm = AppEffects.lumaGreen * towardLuma;
+  final double blueTerm = AppEffects.lumaBlue * towardLuma;
+  return <double>[
+    redTerm + factor, greenTerm, blueTerm, 0, 0, //
+    redTerm, greenTerm + factor, blueTerm, 0, 0, //
+    redTerm, greenTerm, blueTerm + factor, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ];
+}
+
 /// Converts the image to grayscale using a color matrix filter.
 ///
-/// [strength] blends the grayscale result over the original: 0.0 = unchanged,
-/// 1.0 = fully desaturated.
+/// [strength] moves each pixel's color toward its luma: 0.0 = unchanged,
+/// 1.0 = fully desaturated. It is the desaturating half of [applySaturation],
+/// so alpha is left untouched at every strength.
 Future<ui.Image> applyGrayscale(
   ui.Image image, {
   double strength = AppEffects.defaultIntensity,
 }) {
-  return _applyWithStrengthGuard(
+  return _applyColorMatrix(
     image,
     strength: strength,
-    apply: () {
-      final Paint grayPaint = Paint()
-        ..colorFilter = const ColorFilter.matrix(<double>[
-          AppEffects.lumaRed,
-          AppEffects.lumaGreen,
-          AppEffects.lumaBlue,
-          0,
-          0,
-          AppEffects.lumaRed,
-          AppEffects.lumaGreen,
-          AppEffects.lumaBlue,
-          0,
-          0,
-          AppEffects.lumaRed,
-          AppEffects.lumaGreen,
-          AppEffects.lumaBlue,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ]);
-      return renderCanvasImage(
-        width: image.width,
-        height: image.height,
-        draw: (Canvas canvas) {
-          canvas.drawImage(image, Offset.zero, Paint());
-          canvas.saveLayer(null, Paint()..color = _opacityColor(strength));
-          canvas.drawImage(image, Offset.zero, grayPaint);
-          canvas.restore();
-        },
-      );
-    },
+    matrix: _saturationMatrix(1.0 - strength),
   );
 }
 
@@ -530,20 +516,10 @@ Future<ui.Image> applySaturation(
   ui.Image image, {
   double strength = AppEffects.defaultIntensity,
 }) {
-  final double factor = 1.0 + strength;
-  final double redTerm = AppEffects.lumaRed * (1.0 - factor);
-  final double greenTerm = AppEffects.lumaGreen * (1.0 - factor);
-  final double blueTerm = AppEffects.lumaBlue * (1.0 - factor);
-
   return _applyColorMatrix(
     image,
     strength: strength,
-    matrix: <double>[
-      factor, greenTerm, blueTerm, 0, 0, //
-      redTerm, factor, blueTerm, 0, 0, //
-      redTerm, greenTerm, factor, 0, 0, //
-      0, 0, 0, 1, 0, //
-    ],
+    matrix: _saturationMatrix(1.0 + strength),
   );
 }
 

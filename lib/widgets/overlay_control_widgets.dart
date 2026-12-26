@@ -262,10 +262,14 @@ BoxDecoration _overlayPanelDecoration({required Color color, required double rad
   );
 }
 
+/// Inner padding [buildOverlayControlSurface] leaves around its content on
+/// every side.
+const double overlayControlSurfacePadding = AppSpacing.small;
+
 /// Wraps overlay actions in a shared surface so related controls scan as one unit.
 Widget buildOverlayControlSurface({
   required Widget child,
-  EdgeInsetsGeometry padding = const EdgeInsets.all(AppSpacing.small),
+  EdgeInsetsGeometry padding = const EdgeInsets.all(overlayControlSurfacePadding),
 }) {
   return DecoratedBox(
     decoration: _overlayPanelDecoration(
@@ -371,6 +375,85 @@ Positioned centeredPositioned({
   );
 }
 
+/// What one button of a [buildOverlayModeRow] does: whether it shows as
+/// selected, and its tap and drag handlers.
+class OverlayModeAction {
+  /// Creates a mode-button behaviour; every handler is optional.
+  const OverlayModeAction({
+    this.isSelected = false,
+    this.onTap,
+    this.onPanStart,
+    this.onPanUpdate,
+    this.onPanEnd,
+    this.onPanCancel,
+  });
+
+  /// Whether the button shows as the active mode.
+  final bool isSelected;
+
+  /// Called on a tap.
+  final VoidCallback? onTap;
+
+  /// Called when a drag starts on the button.
+  final GestureDragStartCallback? onPanStart;
+
+  /// Called for each drag movement.
+  final GestureDragUpdateCallback? onPanUpdate;
+
+  /// Called when a drag ends.
+  final GestureDragEndCallback? onPanEnd;
+
+  /// Called when a drag is cancelled.
+  final GestureDragCancelCallback? onPanCancel;
+}
+
+/// Buttons in a [buildOverlayModeRow]: translate, scale, rotate, transform.
+const int overlayModeButtonCount = AppMath.four;
+
+/// Builds the translate / scale / rotate / transform mode row the selection
+/// and transform overlays share, on its control surface. The button order
+/// matches [overlayTranslateButtonIndex], [overlayScaleButtonIndex] and
+/// [overlayRotateButtonIndex], so [overlayModeHandleCenter] finds them.
+Widget buildOverlayModeRow({
+  required AppLocalizations l10n,
+  required double buttonSize,
+  required double iconSize,
+  required double spacing,
+  required OverlayModeAction translate,
+  required OverlayModeAction scale,
+  required OverlayModeAction rotate,
+  required OverlayModeAction transform,
+}) {
+  Widget button(String tooltip, AppIcon icon, MouseCursor cursor, OverlayModeAction action) {
+    return buildOverlayModeButton(
+      tooltip: tooltip,
+      icon: icon,
+      cursor: cursor,
+      size: buttonSize,
+      iconSize: iconSize,
+      isSelected: action.isSelected,
+      onTap: action.onTap,
+      onPanStart: action.onPanStart,
+      onPanUpdate: action.onPanUpdate,
+      onPanEnd: action.onPanEnd,
+      onPanCancel: action.onPanCancel,
+    );
+  }
+
+  return buildOverlayControlSurface(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: spacing,
+      children: <Widget>[
+        button(l10n.translate, AppIcon.move, SystemMouseCursors.move, translate),
+        button(l10n.scale, AppIcon.openInFull, SystemMouseCursors.grab, scale),
+        button(l10n.resizeRotate, AppIcon.rotateRight, SystemMouseCursors.grab, rotate),
+        button(l10n.transform, AppIcon.transform, SystemMouseCursors.click, transform),
+      ],
+    ),
+  );
+}
+
 /// Index of the translate (move) button in an overlay mode-button row.
 const int overlayTranslateButtonIndex = AppMath.zero;
 
@@ -391,21 +474,40 @@ double overlayControlGroupContentWidth({
   return (buttonSize * buttonCount) + (spacing * gapCount);
 }
 
+/// Returns the full width of [buildOverlayControlSurface] groups laid out in
+/// one row by [buildPositionedOverlayControls]: group `i` holds
+/// `groupButtonCounts[i]` buttons, buttons and groups sit [spacing] apart, and
+/// every group carries its [overlayControlSurfacePadding] on both sides.
+double overlayControlRowWidth({
+  required double buttonSize,
+  required double spacing,
+  required List<int> groupButtonCounts,
+}) {
+  double width = spacing * max(AppMath.zero, groupButtonCounts.length - AppMath.one);
+  for (final int buttonCount in groupButtonCounts) {
+    width +=
+        overlayControlGroupContentWidth(buttonSize: buttonSize, spacing: spacing, buttonCount: buttonCount) +
+        overlayControlSurfacePadding * AppMath.pair;
+  }
+  return width;
+}
+
 /// Returns the screen-space centre of the mode button at [buttonIndex] in a
-/// row whose first button's top-left corner is at ([rowLeft], [rowTop]).
+/// mode row whose control surface's top-left corner is at ([surfaceLeft],
+/// [surfaceTop]); the surface padding is accounted for here.
 ///
 /// Drag-to-scale and drag-to-rotate mode buttons use this centre as the
 /// virtual handle their drag deltas are applied to.
 Offset overlayModeHandleCenter({
-  required double rowLeft,
-  required double rowTop,
+  required double surfaceLeft,
+  required double surfaceTop,
   required double buttonSize,
   required double spacing,
   required int buttonIndex,
 }) {
   return Offset(
-    rowLeft + (buttonSize + spacing) * buttonIndex + buttonSize / AppMath.pair,
-    rowTop + buttonSize / AppMath.pair,
+    surfaceLeft + overlayControlSurfacePadding + (buttonSize + spacing) * buttonIndex + buttonSize / AppMath.pair,
+    surfaceTop + overlayControlSurfacePadding + buttonSize / AppMath.pair,
   );
 }
 

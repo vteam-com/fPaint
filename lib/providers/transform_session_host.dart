@@ -49,7 +49,9 @@ abstract interface class TransformSessionHost {
   });
 
   /// Erases [erasePath] on the selected layer and places [replacement] at
-  /// [offset] as one undo entry named [name].
+  /// [offset] as one undo entry named [name]. Takes ownership of
+  /// [replacement], disposing it when the layer is locked and `false` is
+  /// returned.
   bool replaceRegion({
     required String name,
     required Path erasePath,

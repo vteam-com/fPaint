@@ -18,6 +18,8 @@ This document lists the features currently available in fPaint.
 - Import images in PNG, JPEG, TIFF, WEBP, HEIC, ORA, and PSD (Photoshop) formats
 - Recover unsaved work automatically when restarting the app
 - Use the app across iOS, Android, macOS, Windows, Linux, and Web
+- The layout adapts to the space available, from a phone in either orientation to a wide desktop window
+- Embed the same editor in your own Flutter app with the `fpaint` package from pub.dev
 
 ## Detailed Feature Inventory
 
@@ -25,7 +27,21 @@ This document lists the features currently available in fPaint.
 
 - Cross-platform app built with one Flutter codebase
 - Runs on iOS, Android, macOS, Windows, Linux, and Web
+- Ships as the `fpaint` package on pub.dev too: Flutter apps embed the editor
+  through `package:fpaint/fpaint.dart`, the same library the standalone app is
+  built on (see the README)
 - Touch, mouse, and stylus-friendly interaction model
+- Adaptive layout (see UX.md), chosen by the editor's own size rather than the
+  device: compact (canvas first, with a current tool and color strip and the
+  panel as an overlay), medium (the panel as a narrow rail) and expanded (the
+  full panel). The panel's state is remembered for each size, so rotating a
+  tablet and back restores it. Embedded in a host app, the editor sizes itself
+  by the pane it is given
+- Controls size themselves for the input in use (compact for a mouse or
+  trackpad, large for touch and pen), switching only when a tap or stroke
+  completes; Settings › Control size can fix either size
+- The first pen contact turns on pen-only drawing (fingers move the view),
+  with an Undo on the notice
 - Localized UI support (via Flutter localization)
 - Automatic recovery/restore flow for unsaved artwork on startup
 
@@ -51,6 +67,8 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 ## Drawing and Painting Tools
 
 - Freehand painting workflow with adjustable brush settings
+- On-canvas brush size slider on the left or right edge (a setting), shown
+  whenever the side panel's own size slider is out of view
 - Smudge tool (paint-driven)
 - Line tool
 - Rectangle tool
@@ -61,9 +79,8 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 
 ## Drawing Assists
 
-Procreate/Sketchbook-style assists that work the same with a mouse, trackpad,
-pen, or finger. Distances are measured on screen, so they feel the same at any
-zoom.
+Procreate-style assists that work the same with a mouse, trackpad, pen, or
+finger. Distances are measured on screen, so they feel the same at any zoom.
 
 - **Stabilizer (StreamLine)** — a slider (0–100 %) on the Pencil, Brush and
   Eraser options. The stroke tip trails the pointer on a "pulled string", so

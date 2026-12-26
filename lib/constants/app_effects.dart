@@ -58,9 +58,6 @@ class AppEffects {
   /// Maximum hue rotation in degrees.
   static const double hueRotationMax = 180.0;
 
-  /// Degrees in a full hue rotation.
-  static const double hueFullCircle = 360.0;
-
   /// Maximum shadow darkening strength.
   static const double shadowDarkening = 0.6;
 
