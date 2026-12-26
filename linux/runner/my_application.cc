@@ -30,11 +30,15 @@ static const char kDesktopEntryFileExtension[] = ".desktop";
 // definition.
 static const char kIconSizeDirectory[] = APPLICATION_ICON_SIZE_DIRECTORY;
 
-// The desktop entry key the runner rewrites before publishing the bundled entry:
-// that entry cannot name the executable itself, because a downloaded bundle is
-// unzipped wherever its user likes and the path is only known at runtime. The
-// path is quoted because a desktop entry splits arguments on white space.
+// The desktop entry keys the runner rewrites before publishing the bundled
+// entry: that entry cannot name the executable or the icon file itself, because
+// a downloaded bundle is unzipped wherever its user likes and the path is only
+// known at runtime. The executable path is quoted because a desktop entry splits
+// arguments on white space. The icon is named by its absolute path because
+// desktop environments cache the icon theme at startup and do not notice an icon
+// published into the user's hicolor directory afterwards.
 static const char kDesktopEntryExecKey[] = "Exec=";
+static const char kDesktopEntryIconKey[] = "Icon=";
 static const char kDesktopEntryFileArgument[] = " %f";
 
 // Defining this environment variable, to any value, stops the runner from
@@ -204,10 +208,13 @@ static gboolean my_application_write_file_if_changed(const gchar* path,
 }
 
 // Returns the bundled desktop entry with its `Exec` key pointing at the
-// executable that is running, so that the published copy starts the bundle it
-// belongs to instead of relying on an `fpaint` on the PATH.
-static gchar* my_application_patch_desktop_entry(
-    const gchar* entry, const gchar* executable_path) {
+// executable that is running and its `Icon` key pointing at the bundled icon
+// file, so that the published copy starts the bundle it belongs to instead of
+// relying on an `fpaint` on the PATH and shows that bundle's icon even when the
+// desktop environment loaded its icon theme before the icon existed.
+static gchar* my_application_patch_desktop_entry(const gchar* entry,
+                                                 const gchar* executable_path,
+                                                 const gchar* icon_path) {
   g_auto(GStrv) lines = g_strsplit(entry, "\n", -1);
   GString* patched_entry = g_string_new(nullptr);
   for (guint i = 0; lines[i] != nullptr; i++) {
@@ -217,6 +224,10 @@ static gchar* my_application_patch_desktop_entry(
     if (g_str_has_prefix(lines[i], kDesktopEntryExecKey)) {
       g_string_append_printf(patched_entry, "%s\"%s\"%s", kDesktopEntryExecKey,
                              executable_path, kDesktopEntryFileArgument);
+    } else if (icon_path != nullptr &&
+               g_str_has_prefix(lines[i], kDesktopEntryIconKey)) {
+      g_string_append_printf(patched_entry, "%s%s", kDesktopEntryIconKey,
+                             icon_path);
     } else {
       g_string_append(patched_entry, lines[i]);
     }
@@ -299,9 +310,14 @@ static void my_application_publish_desktop_entry() {
   }
 
   g_autofree gchar* executable_path = my_application_get_executable_path();
+  g_autofree gchar* icon_path = my_application_get_bundled_icon_path();
+  if (icon_path != nullptr && !g_file_test(icon_path, G_FILE_TEST_IS_REGULAR)) {
+    g_clear_pointer(&icon_path, g_free);
+  }
   g_autofree gchar* entry =
       executable_path != nullptr
-          ? my_application_patch_desktop_entry(bundled_entry, executable_path)
+          ? my_application_patch_desktop_entry(bundled_entry, executable_path,
+                                               icon_path)
           : g_strdup(bundled_entry);
 
   g_autofree gchar* user_entry_path =
@@ -357,6 +373,7 @@ static void my_application_set_window_icon(GtkWindow* window) {
   }
 
   // GtkWindow references the pixbufs and copies the list.
+  gtk_window_set_icon_list(window, icons);
   g_list_free_full(icons, g_object_unref);
 }
 
@@ -405,12 +422,6 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 1280, 720);
-  // The app icon, installed next to the executable by CMakeLists.txt.
-  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
-  g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
-  g_autofree gchar* icon_path =
-      g_build_filename(exe_dir, "data", "app_icon.png", nullptr);
-  gtk_window_set_icon_from_file(window, icon_path, nullptr);
 
   // Realize the window before applying the icon: GTK only forwards the icon list
   // to the windowing system once the window owns a GDK window. Applying it here,
