@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1+14] - 2026-12-26
+
+### Change
+
+- Welcome web visitors with a painting that makes itself
+- fix missing linux app icon on Ubuntu dock
+
 ## [2.4.1+13] - 2026-12-26
 
 ### Change
