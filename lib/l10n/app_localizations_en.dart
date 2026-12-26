@@ -227,6 +227,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contentAlignment => 'Content Alignment';
 
   @override
+  String get controlSizeAutomatic => 'Automatic';
+
+  @override
+  String get controlSizeCompact => 'Compact';
+
+  @override
+  String get controlSizeLarge => 'Large';
+
+  @override
+  String get controlSizeSubtitle =>
+      'Automatic follows your input: compact for a mouse or trackpad, larger for touch and pen.';
+
+  @override
+  String get controlSizeTitle => 'Control size';
+
+  @override
   String get copied => 'Copied';
 
   @override
@@ -616,6 +632,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pencilSize => 'Pencil Size';
 
   @override
+  String get penOnlyDrawingAutoEnabled => 'Pen detected: only the pen draws now, and touch moves the view.';
+
+  @override
   String get penOnlyDrawingSubtitle =>
       'When enabled, drawing tools accept pen input only; touch remains available for canvas navigation.';
 
@@ -882,6 +901,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translate => 'Translate';
+
+  @override
+  String get undo => 'Undo';
 
   @override
   String get unsavedChanges => 'Unsaved Changes';

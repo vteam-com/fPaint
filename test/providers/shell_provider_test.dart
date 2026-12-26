@@ -1,6 +1,13 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+
+const Size _phonePortrait = Size(393, 852);
+const Size _phoneLandscape = Size(852, 393);
+const Size _tabletPortrait = Size(820, 1180);
+const Size _tabletLandscape = Size(1180, 820);
 
 void main() {
   late ShellProvider provider;
@@ -228,6 +235,128 @@ void main() {
 
     test('has exactly 3 values', () {
       expect(ShellMode.values.length, 3);
+    });
+  });
+
+  group('window size class', () {
+    test('comes from the editor size: width, and height for a phone in landscape', () {
+      expect(WindowSizeClass.fromSize(_phonePortrait), WindowSizeClass.compact);
+      expect(WindowSizeClass.fromSize(_phoneLandscape), WindowSizeClass.compact);
+      expect(WindowSizeClass.fromSize(_tabletPortrait), WindowSizeClass.medium);
+      expect(WindowSizeClass.fromSize(_tabletLandscape), WindowSizeClass.expanded);
+      expect(
+        WindowSizeClass.fromSize(
+          const Size(AppLayout.compactWidthBreakpoint, AppLayout.compactHeightBreakpoint),
+        ),
+        WindowSizeClass.medium,
+      );
+      expect(
+        WindowSizeClass.fromSize(
+          const Size(AppLayout.expandedWidthBreakpoint, AppLayout.compactHeightBreakpoint),
+        ),
+        WindowSizeClass.expanded,
+      );
+    });
+
+    test('defaults to expanded with the panel expanded', () {
+      expect(ShellProvider().windowSizeClass, WindowSizeClass.expanded);
+      expect(ShellProvider().isSidePanelExpanded, isTrue);
+    });
+
+    test('remembers the panel state per size class; medium starts as the rail', () {
+      provider.windowSizeClass = WindowSizeClass.medium;
+      expect(provider.isSidePanelExpanded, isFalse);
+
+      provider.isSidePanelExpanded = true;
+      provider.windowSizeClass = WindowSizeClass.expanded;
+      provider.isSidePanelExpanded = false;
+
+      provider.windowSizeClass = WindowSizeClass.medium;
+      expect(provider.isSidePanelExpanded, isTrue);
+      provider.windowSizeClass = WindowSizeClass.expanded;
+      expect(provider.isSidePanelExpanded, isFalse);
+      provider.windowSizeClass = WindowSizeClass.compact;
+      expect(provider.isSidePanelExpanded, isTrue);
+    });
+
+    test('a size-class change rebuilds the layout and the panel', () {
+      int layoutNotifications = 0;
+      int panelNotifications = 0;
+      provider.mainScreenLayoutListenable.addListener(() => layoutNotifications++);
+      provider.sidePanelExpandedListenable.addListener(() => panelNotifications++);
+
+      provider.windowSizeClass = WindowSizeClass.medium;
+      provider.windowSizeClass = WindowSizeClass.medium;
+
+      expect(layoutNotifications, 1);
+      expect(panelNotifications, 1);
+    });
+
+    test('deviceSizeSmall maps onto the compact class for older hosts', () {
+      provider.windowSizeClass = WindowSizeClass.medium;
+      provider.deviceSizeSmall = false;
+      expect(provider.windowSizeClass, WindowSizeClass.medium);
+
+      provider.deviceSizeSmall = true;
+      expect(provider.windowSizeClass, WindowSizeClass.compact);
+      expect(provider.deviceSizeSmall, isTrue);
+
+      provider.syncDeviceSizeSmall(true);
+      expect(provider.windowSizeClass, WindowSizeClass.compact);
+      provider.syncDeviceSizeSmall(false);
+      expect(provider.windowSizeClass, WindowSizeClass.expanded);
+    });
+
+    testWidgets('syncWindowSizeClass is silent during layout and announces the change after the frame', (
+      WidgetTester tester,
+    ) async {
+      int notifications = 0;
+      provider.addListener(() => notifications++);
+
+      provider.syncWindowSizeClass(WindowSizeClass.compact);
+      provider.syncWindowSizeClass(WindowSizeClass.compact);
+      expect(provider.windowSizeClass, WindowSizeClass.compact);
+      expect(notifications, 0);
+
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(notifications, 1);
+    });
+  });
+
+  group('control size and input', () {
+    test('the setting fixes the profile or follows the input', () {
+      int notifications = 0;
+      provider.addListener(() => notifications++);
+      provider.interactionInputModality = InteractionInputModality.mouse;
+      expect(provider.interactionLayoutProfile, same(AppInteractionProfiles.mouse));
+
+      provider.controlSize = ControlSize.large;
+      provider.controlSize = ControlSize.large;
+      expect(provider.interactionLayoutProfile, same(AppInteractionProfiles.touch));
+      expect(notifications, 2);
+
+      provider.syncControlSize(ControlSize.compact);
+      expect(provider.controlSize, ControlSize.compact);
+      expect(notifications, 2);
+    });
+
+    test('a completed contact records its input; a pen sizes like touch', () {
+      provider.registerPointerContact(PointerDeviceKind.touch);
+      expect(provider.interactionInputModality, InteractionInputModality.touch);
+
+      provider.registerPointerContact(PointerDeviceKind.mouse);
+      expect(provider.interactionInputModality, InteractionInputModality.mouse);
+
+      provider.registerPointerContact(PointerDeviceKind.stylus);
+      expect(provider.interactionInputModality, InteractionInputModality.pen);
+      expect(provider.interactionLayoutProfile, same(AppInteractionProfiles.touch));
+    });
+
+    test('maps every pointer kind', () {
+      expect(interactionInputModalityForPointer(PointerDeviceKind.invertedStylus), InteractionInputModality.pen);
+      expect(interactionInputModalityForPointer(PointerDeviceKind.trackpad), InteractionInputModality.mouse);
+      expect(interactionInputModalityForPointer(PointerDeviceKind.unknown), InteractionInputModality.mouse);
     });
   });
 }

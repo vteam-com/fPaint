@@ -71,6 +71,27 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const AppDivider(),
+          AppListTile(
+            title: AppText(l10n.controlSizeTitle),
+            subtitle: AppText(l10n.controlSizeSubtitle, variant: AppTextVariant.subtitle),
+            trailing: AppDropdown<ControlSize>(
+              key: Keys.settingsControlSizeDropdown,
+              value: appPreferences.controlSize,
+              onChanged: (ControlSize? value) {
+                if (value != null) {
+                  appPreferences.setControlSize(value);
+                }
+              },
+              items: <AppDropdownItem<ControlSize>>[
+                for (final ControlSize size in ControlSize.values)
+                  AppDropdownItem<ControlSize>(
+                    value: size,
+                    child: AppText(_controlSizeLabel(l10n, size)),
+                  ),
+              ],
+            ),
+          ),
+          const AppDivider(),
           AppSwitchListTile(
             title: AppText(l10n.penOnlyDrawingTitle),
             subtitle: AppText(l10n.penOnlyDrawingSubtitle, variant: AppTextVariant.subtitle),
@@ -130,4 +151,13 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+}
+
+/// The settings label for [size].
+String _controlSizeLabel(AppLocalizations l10n, ControlSize size) {
+  return switch (size) {
+    ControlSize.automatic => l10n.controlSizeAutomatic,
+    ControlSize.compact => l10n.controlSizeCompact,
+    ControlSize.large => l10n.controlSizeLarge,
+  };
 }

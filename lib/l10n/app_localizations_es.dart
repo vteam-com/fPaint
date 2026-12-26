@@ -224,6 +224,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contentAlignment => 'Alineacion del contenido';
 
   @override
+  String get controlSizeAutomatic => 'Automático';
+
+  @override
+  String get controlSizeCompact => 'Compacto';
+
+  @override
+  String get controlSizeLarge => 'Grande';
+
+  @override
+  String get controlSizeSubtitle =>
+      'Automático sigue lo que usas: compacto con ratón o trackpad, más grande con el tacto y el lápiz.';
+
+  @override
+  String get controlSizeTitle => 'Tamaño de los controles';
+
+  @override
   String get copied => 'Copiado';
 
   @override
@@ -613,6 +629,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pencilSize => 'Tamaño del lápiz';
 
   @override
+  String get penOnlyDrawingAutoEnabled => 'Lápiz detectado: ahora solo el lápiz dibuja y el tacto mueve la vista.';
+
+  @override
   String get penOnlyDrawingSubtitle =>
       'Si esta activado, las herramientas de dibujo solo aceptan el lapiz digital; el tacto sigue disponible para navegar por el lienzo.';
 
@@ -880,6 +899,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get translate => 'Mover';
+
+  @override
+  String get undo => 'Deshacer';
 
   @override
   String get unsavedChanges => 'Cambios no guardados';

@@ -43,6 +43,12 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   static const String keyStreamLine = 'keyStreamLine';
   static const String keyQuickShape = 'keyQuickShape';
   static const String keyFingerTapGestures = 'keyFingerTapGestures';
+  static const String keyControlSize = 'keyControlSize';
+
+  /// Set at the first pen contact, when the editor turns pen-only drawing on
+  /// (or finds it on already), so it never turns it on again by itself after
+  /// the user turns it off.
+  static const String keyFirstPenContactHandled = 'keyFirstPenContactHandled';
   static const String keyLanguageCode = 'keyLanguageCode';
   static const String keyRecoveryDraftSourceFilePath = 'keyRecoveryDraftSourceFilePath';
   static const String keyRecentFiles = 'keyRecentFiles';
@@ -71,6 +77,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   double _streamLine = AppDrawingAssist.streamLineDefault;
   bool _quickShape = AppDrawingAssist.quickShapeDefault;
   bool _fingerTapGestures = AppDrawingAssist.fingerTapGesturesDefault;
+  ControlSize _controlSize = ControlSize.automatic;
+  bool _firstPenContactHandled = false;
   String? _languageCode;
   List<String> _recentFiles = <String>[];
 
@@ -119,6 +127,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   @override
   bool get fingerTapGestures => _fingerTapGestures;
+
+  /// Gets the control-size setting: follow the input in use, or keep one size.
+  ControlSize get controlSize => _controlSize;
+
+  /// Gets whether the first pen contact has been handled, which turns
+  /// pen-only drawing on once.
+  bool get firstPenContactHandled => _firstPenContactHandled;
 
   /// Gets the preferred app language code.
   ///
@@ -239,6 +254,19 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _fingerTapGestures = value;
     await (await getPref()).setBool(keyFingerTapGestures, value);
     notifyListeners();
+  }
+
+  /// Sets the control-size setting.
+  Future<void> setControlSize(ControlSize value) async {
+    _controlSize = value;
+    notifyListeners();
+    await (await getPref()).setString(keyControlSize, value.name);
+  }
+
+  /// Records whether the first pen contact has been handled.
+  Future<void> setFirstPenContactHandled(bool value) async {
+    _firstPenContactHandled = value;
+    await (await getPref()).setBool(keyFirstPenContactHandled, value);
   }
 
   /// Sets the preferred app language code.
@@ -436,6 +464,10 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _quickShape = _prefs!.getBool(keyQuickShape) ?? AppDrawingAssist.quickShapeDefault;
 
     _fingerTapGestures = _prefs!.getBool(keyFingerTapGestures) ?? AppDrawingAssist.fingerTapGesturesDefault;
+
+    _controlSize = ControlSize.fromName(_prefs!.getString(keyControlSize));
+
+    _firstPenContactHandled = _prefs!.getBool(keyFirstPenContactHandled) ?? false;
 
     _languageCode = _prefs!.getString(keyLanguageCode);
 

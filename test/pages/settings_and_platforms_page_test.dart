@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/pages/platforms_page.dart';
 import 'package:fpaint/pages/settings_page.dart';
@@ -64,6 +65,16 @@ void main() {
 
     expect(preferences.languageCode, 'fr');
 
+    expect(find.text('Control size'), findsOneWidget);
+    await tester.tap(find.byKey(Keys.settingsControlSizeDropdown));
+    await tester.pumpAndSettle();
+    expect(find.text('Automatic'), findsWidgets);
+    expect(find.text('Compact'), findsOneWidget);
+    await tester.tap(find.text('Large').last);
+    await tester.pumpAndSettle();
+
+    expect(preferences.controlSize, ControlSize.large);
+
     await tester.tap(find.text('Pen-only drawing'));
     await tester.pumpAndSettle();
 
@@ -74,6 +85,8 @@ void main() {
 
     expect(preferences.keepSaveBackups, isTrue);
 
+    await tester.ensureVisible(find.widgetWithText(AppButtonText, 'Keyboard Shortcuts'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AppButtonText, 'Keyboard Shortcuts'));
     await tester.pumpAndSettle();
 

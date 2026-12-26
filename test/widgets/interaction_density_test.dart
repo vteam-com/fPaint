@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/providers/app_preferences.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
-import 'package:fpaint/widgets/interaction_density.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _iconUnder(InteractionLayoutProfile? profile) {
   const Widget icon = Directionality(
@@ -29,10 +32,21 @@ void main() {
   });
 
   group('desktop density', () {
-    test('the mouse profile is denser than touch and pen', () {
+    test('the mouse profile is denser than touch, which a pen shares', () {
       expect(AppInteractionProfiles.mouse.iconSize, lessThan(AppInteractionProfiles.touch.iconSize));
-      expect(AppInteractionProfiles.mouse.iconSize, lessThan(AppInteractionProfiles.pen.iconSize));
       expect(AppInteractionProfiles.mouse.buttonSpacing, lessThan(AppInteractionProfiles.touch.buttonSpacing));
+      expect(AppInteractionProfiles.forModality(InteractionInputModality.pen), same(AppInteractionProfiles.touch));
+    });
+
+    test('the control-size setting fixes the profile or follows the input', () {
+      for (final InteractionInputModality modality in InteractionInputModality.values) {
+        expect(
+          AppInteractionProfiles.resolve(ControlSize.automatic, modality),
+          same(AppInteractionProfiles.forModality(modality)),
+        );
+        expect(AppInteractionProfiles.resolve(ControlSize.compact, modality), same(AppInteractionProfiles.mouse));
+        expect(AppInteractionProfiles.resolve(ControlSize.large, modality), same(AppInteractionProfiles.touch));
+      }
     });
   });
 
@@ -71,6 +85,62 @@ void main() {
       );
 
       expect(tester.getSize(find.byType(AppSvgIcon)), const Size.square(explicitSize));
+    });
+  });
+
+  group('EditorInteractionDensity', () {
+    late AppPreferences preferences;
+    late ShellProvider shellProvider;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      preferences = AppPreferences();
+      await preferences.getPref();
+      shellProvider = ShellProvider()..interactionInputModality = InteractionInputModality.mouse;
+    });
+
+    Widget scopedIcon(AppPreferences? prefs) => provideEditorControllerScopes(
+      shell: shellProvider,
+      preferences: prefs,
+      child: _iconUnder(null),
+    );
+
+    testWidgets('the editor scopes publish the shell profile, embedded or not', (WidgetTester tester) async {
+      await tester.pumpWidget(scopedIcon(null));
+      expect(tester.getSize(find.byType(AppSvgIcon)), const Size.square(AppLayout.iconSizeDense));
+
+      shellProvider.interactionInputModality = InteractionInputModality.touch;
+      await tester.pump();
+      expect(tester.getSize(find.byType(AppSvgIcon)), Size.square(AppInteractionProfiles.touch.iconSize));
+    });
+
+    testWidgets('adopts the stored control size and follows later changes', (WidgetTester tester) async {
+      await preferences.setControlSize(ControlSize.large);
+      await tester.pumpWidget(scopedIcon(preferences));
+      expect(shellProvider.controlSize, ControlSize.large);
+      expect(tester.getSize(find.byType(AppSvgIcon)), Size.square(AppInteractionProfiles.touch.iconSize));
+
+      await preferences.setControlSize(ControlSize.compact);
+      await tester.pump();
+      expect(shellProvider.controlSize, ControlSize.compact);
+      expect(tester.getSize(find.byType(AppSvgIcon)), const Size.square(AppLayout.iconSizeDense));
+    });
+
+    testWidgets('rebinds to replaced preferences and lets go of old ones', (WidgetTester tester) async {
+      await tester.pumpWidget(scopedIcon(preferences));
+      final AppPreferences replacement = AppPreferences();
+      await tester.runAsync(replacement.getPref);
+      await tester.pumpWidget(scopedIcon(replacement));
+
+      await preferences.setControlSize(ControlSize.large);
+      expect(shellProvider.controlSize, ControlSize.automatic);
+
+      await replacement.setControlSize(ControlSize.compact);
+      expect(shellProvider.controlSize, ControlSize.compact);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await replacement.setControlSize(ControlSize.large);
+      expect(shellProvider.controlSize, ControlSize.compact);
     });
   });
 }

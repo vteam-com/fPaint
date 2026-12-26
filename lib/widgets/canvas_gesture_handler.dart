@@ -203,7 +203,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
       },
       child: Listener(
         onPointerSignal: (PointerSignalEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (event is PointerScrollEvent) {
             if (appProvider.isBrushSizeDragModifierPressed) {
               // Ctrl+Alt (or Cmd+Opt on macOS) + mouse wheel resizes the brush
@@ -230,7 +229,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerHover: (PointerHoverEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (_activePointerId != -1 || !_supportsHoverPreview(event.kind)) {
             return;
           }
@@ -258,12 +256,10 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerPanZoomStart: (PointerPanZoomStartEvent _) {
-          shellProvider.interactionInputModality = InteractionInputModality.mouse;
           _lastTrackpadRotation = 0;
           _resetGestureTwist();
         },
         onPointerPanZoomUpdate: (PointerPanZoomUpdateEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           // Trackpad rotation arrives as an absolute angle for the gesture, so
           // it is differenced into a per-update delta.
           final double rotationDelta = event.rotation - _lastTrackpadRotation;
@@ -301,7 +297,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           _resetGestureTwist();
         },
         onPointerDown: (PointerDownEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (event.kind == PointerDeviceKind.touch) {
             // A centered brush-size preview may still be visible from a recent
             // size adjustment. Clear it as soon as touch navigation begins so
@@ -352,7 +347,6 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
           }
         },
         onPointerMove: (PointerMoveEvent event) {
-          _registerInputModality(shellProvider, event.kind);
           if (_trackQuickMenuPointer(appProvider, event)) {
             return;
           }

@@ -28,7 +28,7 @@ const Map<String, String> _expectedAboutByLanguageCode = <String, String>{
 /// in alphabetical order. When a new key is added to the ARB files, add it
 /// here too: a missing entry shows up as uncovered lines in the locale files.
 void _exerciseAllStrings(AppLocalizations l10n) {
-  // Getters (215) ---------------------------------------------------------
+  // Getters (224) ---------------------------------------------------------
   expect(l10n.about, isNotEmpty);
   expect(l10n.addAsNewLayer, isNotEmpty);
   expect(l10n.addText, isNotEmpty);
@@ -78,6 +78,11 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.colorPickerModeWheel, isNotEmpty);
   expect(l10n.colorTolerance, isNotEmpty);
   expect(l10n.contentAlignment, isNotEmpty);
+  expect(l10n.controlSizeAutomatic, isNotEmpty);
+  expect(l10n.controlSizeCompact, isNotEmpty);
+  expect(l10n.controlSizeLarge, isNotEmpty);
+  expect(l10n.controlSizeSubtitle, isNotEmpty);
+  expect(l10n.controlSizeTitle, isNotEmpty);
   expect(l10n.copied, isNotEmpty);
   expect(l10n.copyToClipboard, isNotEmpty);
   expect(l10n.create, isNotEmpty);
@@ -182,6 +187,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.newFromClipboard, isNotEmpty);
   expect(l10n.no, isNotEmpty);
   expect(l10n.paste, isNotEmpty);
+  expect(l10n.penOnlyDrawingAutoEnabled, isNotEmpty);
   expect(l10n.penOnlyDrawingSubtitle, isNotEmpty);
   expect(l10n.penOnlyDrawingTitle, isNotEmpty);
   expect(l10n.pencilSize, isNotEmpty);
@@ -240,6 +246,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.trackpadPressureTitle, isNotEmpty);
   expect(l10n.transform, isNotEmpty);
   expect(l10n.translate, isNotEmpty);
+  expect(l10n.undo, isNotEmpty);
   expect(l10n.unsavedChanges, isNotEmpty);
   expect(l10n.unsavedChangesDiscardAndOpenPrompt, isNotEmpty);
   expect(l10n.unsavedChangesIndicatorTooltip, isNotEmpty);

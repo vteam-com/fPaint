@@ -38,6 +38,10 @@ any host app, so both run the same editor.
   rectangles, circles and text.
 - **Touch, mouse and pen:** pinch, pan and rotate the view, tap two fingers to
   undo, and open a quick menu with a long press or a right-click.
+- **Fits any screen:** the layout follows the space it has, from a phone in
+  either orientation to a wide desktop window, and controls size themselves
+  for a mouse, touch or a pen. Once you draw with a pen, fingers move the
+  view.
 - **Files:** open and save layered ORA and TIFF, plus PNG, JPEG, WEBP and HEIC
   (HEIC saving on macOS). Import Photoshop PSD files.
 
@@ -98,6 +102,9 @@ disposes those controllers. From a clone of this repository, run it with
 
 - **Included in the package:** the editor's icons, images and Inter font.
   Your app declares no assets or fonts for them.
+- **Sized by its pane, not the screen:** the editor lays itself out for the
+  space your app gives it, so it fits a sidebar as well as a full window. See
+  [UX.md](UX.md).
 - **Your app provides:** the five controllers and the `AppLocalizations`
   delegates (English, French and Spanish).
 - **Optional:** `shortCutsForMainApp` adds the editor's keyboard shortcuts.

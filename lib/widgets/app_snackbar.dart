@@ -6,6 +6,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/notification_action.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_progress.dart';
 import 'package:logging/logging.dart';
@@ -88,6 +89,10 @@ class AppNotificationOverlay {
   ///
   /// When [copyable] is true (e.g. for errors), a copy button appears on the far
   /// right that copies the full message (and [subtitle]) to the clipboard.
+  ///
+  /// With an [action], a button labelled with its [NotificationAction.label]
+  /// appears on the far right; pressing it dismisses the notification and
+  /// runs it.
   static void show(
     BuildContext context,
     String message, {
@@ -95,6 +100,7 @@ class AppNotificationOverlay {
     Duration? duration,
     bool isProgress = false,
     bool copyable = false,
+    NotificationAction? action,
   }) {
     _dismiss();
 
@@ -161,6 +167,27 @@ class AppNotificationOverlay {
                             tooltip: context.l10n.copyToClipboard,
                             color: AppColors.white,
                             onPressed: () => _copyToClipboard(message, subtitle),
+                          ),
+                        ],
+                      )
+                    : action != null
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: _buildSnackBarTextContent(
+                              message,
+                              subtitle: subtitle,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.big),
+                          AppButtonText(
+                            key: Keys.notificationAction,
+                            text: action.label,
+                            onPressed: () {
+                              _dismiss();
+                              action.onPressed();
+                            },
                           ),
                         ],
                       )

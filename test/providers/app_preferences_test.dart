@@ -11,6 +11,9 @@ const String _testSecondRecentFilePath = '/tmp/b.png';
 const double _outOfRangeIntensity = 2.5;
 const double _midIntensity = 0.4;
 
+/// A stored control-size name no version of the app ever wrote.
+const String _unknownControlSizeName = 'huge';
+
 void main() {
   late AppPreferences preferences;
 
@@ -531,6 +534,45 @@ void main() {
       expect(reloaded.streamLine, _midIntensity);
       expect(reloaded.quickShape, isFalse);
       expect(reloaded.fingerTapGestures, isFalse);
+    });
+  });
+
+  group('adaptive UI settings', () {
+    test('default to automatic control size and no pen seen yet', () {
+      expect(preferences.controlSize, ControlSize.automatic);
+      expect(preferences.firstPenContactHandled, isFalse);
+    });
+
+    test('control size notifies, persists and reloads', () async {
+      int notifications = 0;
+      preferences.addListener(() => notifications++);
+
+      await preferences.setControlSize(ControlSize.compact);
+      expect(notifications, 1);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.controlSize, ControlSize.compact);
+    });
+
+    test('an unknown stored control size falls back to automatic', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{AppPreferences.keyControlSize: _unknownControlSizeName});
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.controlSize, ControlSize.automatic);
+      expect(ControlSize.fromName(null), ControlSize.automatic);
+      expect(ControlSize.fromName(ControlSize.large.name), ControlSize.large);
+    });
+
+    test('the first pen contact flag persists and reloads', () async {
+      await preferences.setFirstPenContactHandled(true);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.firstPenContactHandled, isTrue);
     });
   });
 }

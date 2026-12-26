@@ -497,6 +497,36 @@ abstract class AppLocalizations {
   /// **'Content Alignment'**
   String get contentAlignment;
 
+  /// No description provided for @controlSizeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get controlSizeAutomatic;
+
+  /// No description provided for @controlSizeCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get controlSizeCompact;
+
+  /// No description provided for @controlSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get controlSizeLarge;
+
+  /// No description provided for @controlSizeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic follows your input: compact for a mouse or trackpad, larger for touch and pen.'**
+  String get controlSizeSubtitle;
+
+  /// No description provided for @controlSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control size'**
+  String get controlSizeTitle;
+
   /// No description provided for @copied.
   ///
   /// In en, this message translates to:
@@ -1223,6 +1253,12 @@ abstract class AppLocalizations {
   /// **'Pencil Size'**
   String get pencilSize;
 
+  /// No description provided for @penOnlyDrawingAutoEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen detected: only the pen draws now, and touch moves the view.'**
+  String get penOnlyDrawingAutoEnabled;
+
   /// No description provided for @penOnlyDrawingSubtitle.
   ///
   /// In en, this message translates to:
@@ -1732,6 +1768,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translate'**
   String get translate;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 
   /// No description provided for @unsavedChanges.
   ///

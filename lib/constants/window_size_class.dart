@@ -1,0 +1,32 @@
+import 'dart:ui' show Size;
+
+import 'package:fpaint/constants/app_layout.dart';
+
+/// How much room the editor has, which decides where its panels go.
+///
+/// Derived from the editor's own laid-out size, never from the device,
+/// platform or screen, so it follows rotation, split view, window resizing,
+/// and a host app that embeds the editor in part of its window.
+enum WindowSizeClass {
+  /// Narrow or short (a phone, a phone in landscape, a small host pane): the
+  /// canvas fills the editor and the side panel opens as an overlay.
+  compact,
+
+  /// Mid-size (a tablet in portrait, split view, a narrow desktop window):
+  /// the side panel starts collapsed to its narrow rail.
+  medium,
+
+  /// Wide: the side panel starts expanded beside the canvas.
+  expanded;
+
+  /// The size class for an editor laid out at [size].
+  static WindowSizeClass fromSize(Size size) {
+    if (size.width < AppLayout.compactWidthBreakpoint || size.height < AppLayout.compactHeightBreakpoint) {
+      return WindowSizeClass.compact;
+    }
+    if (size.width < AppLayout.expandedWidthBreakpoint) {
+      return WindowSizeClass.medium;
+    }
+    return WindowSizeClass.expanded;
+  }
+}

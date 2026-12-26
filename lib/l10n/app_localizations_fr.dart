@@ -228,6 +228,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contentAlignment => 'Alignement du contenu';
 
   @override
+  String get controlSizeAutomatic => 'Automatique';
+
+  @override
+  String get controlSizeCompact => 'Compacte';
+
+  @override
+  String get controlSizeLarge => 'Grande';
+
+  @override
+  String get controlSizeSubtitle =>
+      'Automatique suit votre saisie : compacte à la souris ou au trackpad, plus grande au toucher et au stylet.';
+
+  @override
+  String get controlSizeTitle => 'Taille des commandes';
+
+  @override
   String get copied => 'Copie';
 
   @override
@@ -618,6 +634,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pencilSize => 'Taille du crayon';
 
   @override
+  String get penOnlyDrawingAutoEnabled =>
+      'Stylet détecté : désormais seul le stylet dessine, le toucher déplace la vue.';
+
+  @override
   String get penOnlyDrawingSubtitle =>
       'Lorsque cette option est activee, les outils de dessin acceptent uniquement le stylet; le toucher reste disponible pour naviguer sur la toile.';
 
@@ -886,6 +906,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get translate => 'Deplacer';
+
+  @override
+  String get undo => 'Annuler';
 
   @override
   String get unsavedChanges => 'Modifications non enregistrees';

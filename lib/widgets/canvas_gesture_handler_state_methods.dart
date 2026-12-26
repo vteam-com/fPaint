@@ -505,21 +505,6 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   /// Returns whether the current keyboard state requests sampling from all visible layers.
   bool _isSampleAllLayersModifierPressed() => CanvasModifierChords.current().sampleAllLayers;
 
-  /// Updates the shell interaction modality based on the current pointer kind.
-  void _registerInputModality(ShellProvider shellProvider, PointerDeviceKind kind) {
-    switch (kind) {
-      case PointerDeviceKind.touch:
-        shellProvider.interactionInputModality = InteractionInputModality.touch;
-      case PointerDeviceKind.stylus:
-      case PointerDeviceKind.invertedStylus:
-        shellProvider.interactionInputModality = InteractionInputModality.pen;
-      case PointerDeviceKind.mouse:
-      case PointerDeviceKind.trackpad:
-      case PointerDeviceKind.unknown:
-        shellProvider.interactionInputModality = InteractionInputModality.mouse;
-    }
-  }
-
   /// Restores [selectorModel.math] to the value captured before a
   /// modifier-key override, then clears the saved value.
   void _restoreSelectionMath(AppProvider appProvider) {

@@ -11,10 +11,27 @@ class AppLayout {
   static const double sidePanelTopDefault = 200.0;
   static const double modalSheetMaxHeightFactor = 0.9;
   static const double modalSheetMaxWidth = 800.0;
-  static const double mobileMenuWidthFactor = 0.85;
+
+  /// Share of the editor's width the compact-layout panel overlay may cover.
+  static const double compactPanelWidthFactor = 0.85;
+
+  /// The compact-layout panel overlay is never wider than the expanded panel,
+  /// so a phone in landscape keeps most of its canvas visible.
+  static const double compactPanelMaxWidth = sidePanelExpanded;
   static const double toolAttributeWidgetHeight = 100;
   static const int overlayAlpha = 128;
-  static const double desktopBreakpoint = 600.0;
+
+  /// Narrower than this, the editor uses the compact layout: the canvas fills
+  /// it and the side panel opens as an overlay.
+  static const double compactWidthBreakpoint = 600.0;
+
+  /// Shorter than this, the editor uses the compact layout too, which catches
+  /// a phone in landscape.
+  static const double compactHeightBreakpoint = 480.0;
+
+  /// From this width up, the side panel starts expanded: the 400 pt panel then
+  /// takes at most about a third of the width. Below it, it starts as a rail.
+  static const double expandedWidthBreakpoint = 1100.0;
   static const double appIconSize = 100.0;
   static const double dialogWidth = 400.0;
   static const double modalSheetContentMaxWidth = 600.0;

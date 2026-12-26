@@ -16,13 +16,21 @@ The side panel may change state only through the shell controls listed in this d
 
 ## State Definitions
 
-### Large layouts
+The size classes are defined in [UX.md](../UX.md): the editor's own size, not
+the device's, picks compact, medium or expanded.
+
+### Medium and expanded layouts
 
 | State         | Meaning                                                 |
 | ------------- | ------------------------------------------------------- |
 | **Expanded**  | Full side panel is visible at the normal desktop width. |
-| **Collapsed** | Minimal/narrow side panel remains visible.              |
+| **Collapsed** | Minimal/narrow side panel (the rail) remains visible.   |
 | **Hidden**    | The shell is hidden and no side panel is shown.         |
+
+Expanded or collapsed is remembered separately for each class. A medium
+layout starts collapsed and an expanded one starts expanded. Moving to
+another class (rotating a tablet, resizing a window or a host pane) shows the
+state remembered for that class; it is not a gesture side effect.
 
 ### Compact layouts
 
@@ -36,8 +44,15 @@ The side panel may change state only through the shell controls listed in this d
 ### 1. Top-left shell button
 
 - This is the primary shell control.
-- On large layouts it cycles through the 3 desktop states: **Expanded -> Collapsed -> Hidden -> Expanded**.
+- On medium and expanded layouts it cycles through the 3 desktop states: **Expanded -> Collapsed -> Hidden -> Expanded**.
 - On compact layouts it opens or closes the side panel overlay.
+
+### 1b. Compact tool strip and backdrop
+
+- On compact layouts, the tool strip's current-tool button opens the overlay.
+- Tapping the dimmed backdrop beside the open overlay closes it: the overlay
+  is modal, and the backdrop is its explicit dismiss control. Taps inside the
+  panel never close it.
 
 ### 2. Desktop splitter bar
 
@@ -63,7 +78,7 @@ The following must never change side panel visibility state:
 - Entering or leaving image placement mode.
 - Entering or leaving transform mode.
 - Entering or leaving effect preview mode.
-- Backdrop taps, scrim taps, or any other tap outside the side panel.
+- Scrim taps or any other tap outside the side panel, other than the compact overlay's own backdrop.
 - Overlay presentation or dismissal that is not initiated by the allowed shell controls above.
 
 ## Layout Rules
@@ -72,7 +87,7 @@ The following must never change side panel visibility state:
 2. Editing overlay visibility must not mount or unmount `SidePanel` as a side effect.
 3. If a mode needs specialized panel content, keep the panel visible and swap the content instead of hiding the panel.
 4. Layer Modify mode is allowed to replace normal panel content with a minimal apply/cancel panel while preserving the current shell visibility state.
-5. Compact-layout scrims may block background interaction, but tapping the scrim must not close the side panel.
+5. Compact-layout scrims block background interaction. Only the compact overlay's own backdrop closes it when tapped.
 
 ## Acceptance Criteria
 
@@ -80,7 +95,7 @@ The following must never change side panel visibility state:
 2. If the side panel is collapsed, starting image placement leaves it collapsed.
 3. Switching from image placement to perspective transform preserves the current side panel state.
 4. Completing or canceling image placement or transform preserves the current side panel state.
-5. Backdrop taps do not close the side panel on compact layouts.
+5. On compact layouts, a backdrop tap closes the overlay, and a tap inside the panel does not.
 6. The top-left shell button still cycles the allowed states.
 7. Splitter interactions still resize the panel and may toggle expanded/collapsed.
 8. Pressing `Tab` still toggles shell visibility.
@@ -88,4 +103,4 @@ The following must never change side panel visibility state:
 ## Test Guidance
 
 - Add widget coverage for image placement, transform, and modify flows while asserting that `shellMode`, `isSidePanelExpanded`, or `showMenu` stay unchanged unless the top-left shell button, splitter, or `Tab` shortcut is used.
-- Add compact-layout coverage that verifies a scrim tap does not close an open side panel overlay.
+- Compact-layout coverage verifies that a backdrop tap closes the overlay and a tap inside the panel does not (`test/main_screen_shell_test.dart`, `test/main_screen_adaptive_layout_test.dart`).

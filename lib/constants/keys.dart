@@ -26,6 +26,12 @@ class Keys {
   static const Key brushSizeEdgeSlider = Key('brush-size-edge-slider');
   static const Key brushSizeEdgeSliderReadout = Key('brush-size-edge-slider-readout');
   static const String gradientHandleKeyPrefixText = 'gradient_handle_';
+  static const Key compactToolStrip = Key('compact-tool-strip');
+  static const Key compactToolStripTool = Key('compact-tool-strip-tool');
+  static const Key compactToolStripColor = Key('compact-tool-strip-color');
+  static const Key compactPanelOverlay = Key('compact-panel-overlay');
+  static const Key notificationAction = Key('notification-action');
+  static const Key settingsControlSizeDropdown = Key('settings-control-size-dropdown');
   static const Key quickMenu = Key('quick-menu');
   static const Key quickMenuBarrier = Key('quick-menu-barrier');
   static const Key quickMenuPuck = Key('quick-menu-puck');

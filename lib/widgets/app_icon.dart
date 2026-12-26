@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
-import 'package:fpaint/widgets/interaction_density.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 
 /// Standardized SVG icon widget for the app.
 class AppSvgIcon extends StatelessWidget {
