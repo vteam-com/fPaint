@@ -269,6 +269,21 @@ class ShellProvider extends ChangeNotifier {
     update();
   }
 
+  /// Whether the full side panel, with the active tool's options, is on
+  /// screen: the open overlay in the compact layout, or the expanded panel
+  /// beside the canvas in the medium and expanded layouts. An on-canvas
+  /// control that repeats a panel option, such as the brush size edge
+  /// slider, steps aside while it is.
+  bool get isFullSidePanelVisible {
+    if (_shellMode == ShellMode.hidden) {
+      return false;
+    }
+    if (_windowSizeClass == WindowSizeClass.compact) {
+      return _showMenu;
+    }
+    return isSidePanelExpanded;
+  }
+
   /// Rebuilds the shell layout, and the panel, after a size-class change.
   void _notifyLayoutChanged() {
     _mainScreenLayoutNotifier.notifyListeners();

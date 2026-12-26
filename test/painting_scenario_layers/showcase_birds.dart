@@ -2,7 +2,8 @@ part of '../painting_scenario_test.dart';
 
 // Birds: a small flock crossing the sunset. The flock is drawn level, then
 // banked with the transform overlay's Rotate and Scale knobs, plus a few
-// distant stragglers.
+// distant stragglers sized with the on-canvas edge slider, which shows once
+// the side panel is collapsed to its rail.
 
 const String _birdsLayerName = 'Birds';
 
@@ -66,8 +67,15 @@ Future<void> paintShowcaseBirds(PaintingScenarioSession session) async {
   await clearSelectionViaUi(tester);
 
   await selectPencilTool(tester);
+  // Collapse the panel to the rail: its size slider goes, and the edge slider
+  // takes over. The shell button then cycles through the full surface canvas
+  // back to the expanded panel.
+  await tapByKey(tester, Keys.floatActionToggle);
   for (final (Offset center, double scale, double size) in _stragglers) {
-    await setBrushSizeViaSlider(tester, size);
+    await setBrushSizeViaEdgeSlider(tester, size);
     await paintCanvasStroke(tester, _birdPoints(center, scale));
   }
+  await tapByKey(tester, Keys.floatActionToggle);
+  await tapByKey(tester, Keys.floatActionToggle);
+  expect(ShellProvider.of(mainViewContext(tester)).isFullSidePanelVisible, isTrue);
 }

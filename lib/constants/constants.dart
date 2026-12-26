@@ -21,6 +21,7 @@ export 'app_strings.dart';
 export 'app_stroke.dart';
 export 'app_text_style.dart';
 export 'app_visual.dart';
+export 'canvas_edge.dart';
 export 'control_size.dart';
 export 'file_extensions.dart';
 export 'interaction_input_modality.dart';

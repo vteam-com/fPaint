@@ -28,7 +28,7 @@ const Map<String, String> _expectedAboutByLanguageCode = <String, String>{
 /// in alphabetical order. When a new key is added to the ARB files, add it
 /// here too: a missing entry shows up as uncovered lines in the locale files.
 void _exerciseAllStrings(AppLocalizations l10n) {
-  // Getters (224) ---------------------------------------------------------
+  // Getters (228) ---------------------------------------------------------
   expect(l10n.about, isNotEmpty);
   expect(l10n.addAsNewLayer, isNotEmpty);
   expect(l10n.addText, isNotEmpty);
@@ -57,6 +57,10 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.brushLibrary, isNotEmpty);
   expect(l10n.brushColor, isNotEmpty);
   expect(l10n.brushSize, isNotEmpty);
+  expect(l10n.brushSizeSliderEdgeLeft, isNotEmpty);
+  expect(l10n.brushSizeSliderEdgeRight, isNotEmpty);
+  expect(l10n.brushSizeSliderEdgeSubtitle, isNotEmpty);
+  expect(l10n.brushSizeSliderEdgeTitle, isNotEmpty);
   expect(l10n.brushStyle, isNotEmpty);
   expect(l10n.brushStyleCrossHatch, isNotEmpty);
   expect(l10n.brushStyleDash, isNotEmpty);

@@ -160,6 +160,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brushSize => 'Taille du pinceau';
 
   @override
+  String get brushSizeSliderEdgeLeft => 'Gauche';
+
+  @override
+  String get brushSizeSliderEdgeRight => 'Droite';
+
+  @override
+  String get brushSizeSliderEdgeSubtitle =>
+      'Affiché sur la toile quand le panneau latéral est réduit ou fermé. Placez-le sous votre main libre.';
+
+  @override
+  String get brushSizeSliderEdgeTitle => 'Curseur de taille du pinceau';
+
+  @override
   String get brushStyle => 'Style de pinceau';
 
   @override

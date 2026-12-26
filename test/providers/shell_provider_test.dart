@@ -322,6 +322,26 @@ void main() {
       await tester.pump();
       expect(notifications, 1);
     });
+
+    test('the full side panel shows when expanded beside the canvas or open over it', () {
+      expect(provider.isFullSidePanelVisible, isTrue);
+
+      provider.isSidePanelExpanded = false;
+      expect(provider.isFullSidePanelVisible, isFalse, reason: 'the collapsed rail');
+
+      provider.windowSizeClass = WindowSizeClass.medium;
+      expect(provider.isFullSidePanelVisible, isFalse, reason: 'medium starts as the rail');
+      provider.isSidePanelExpanded = true;
+      expect(provider.isFullSidePanelVisible, isTrue);
+
+      provider.windowSizeClass = WindowSizeClass.compact;
+      expect(provider.isFullSidePanelVisible, isFalse, reason: 'the overlay starts closed');
+      provider.showMenu = true;
+      expect(provider.isFullSidePanelVisible, isTrue, reason: 'the open overlay');
+
+      provider.shellMode = ShellMode.hidden;
+      expect(provider.isFullSidePanelVisible, isFalse, reason: 'the full surface canvas');
+    });
   });
 
   group('control size and input', () {

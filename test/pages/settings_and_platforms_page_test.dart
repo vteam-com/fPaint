@@ -75,11 +75,21 @@ void main() {
 
     expect(preferences.controlSize, ControlSize.large);
 
+    expect(find.text('Brush size slider'), findsOneWidget);
+    await tester.tap(find.byKey(Keys.settingsBrushSizeSliderEdgeDropdown));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Right').last);
+    await tester.pumpAndSettle();
+
+    expect(preferences.brushSizeSliderEdge, CanvasEdge.right);
+
     await tester.tap(find.text('Pen-only drawing'));
     await tester.pumpAndSettle();
 
     expect(preferences.penOnlyDrawing, isTrue);
 
+    await tester.ensureVisible(find.text('Keep Save Backups'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Keep Save Backups'));
     await tester.pumpAndSettle();
 

@@ -13,7 +13,7 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/brush_size_edge_slider.dart';
+import 'package:fpaint/widgets/brush_size_edge_slider_overlay.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/canvas_panel.dart';
 import 'package:fpaint/widgets/effect_preview_bottom_sheet.dart';
@@ -260,16 +260,12 @@ class _MainViewState extends State<MainView> {
 
                     // On-canvas brush size slider (Procreate-style edge
                     // control): the touch-first counterpart of `[` / `]` and
-                    // the Ctrl+Alt drag, usable by mouse and trackpad too.
+                    // the Ctrl+Alt drag, shown while the side panel's own
+                    // size slider is off screen.
                     if (!hasActiveTransformOverlay && appProvider.canAdjustBrushSize)
-                      Positioned(
-                        left: AppSpacing.medium,
-                        top: AppMath.zero.toDouble(),
-                        bottom: AppMath.zero.toDouble(),
-                        child: BrushSizeEdgeSlider(
-                          appProvider: appProvider,
-                          interactionProfile: shellProvider.interactionLayoutProfile,
-                        ),
+                      BrushSizeEdgeSliderOverlay(
+                        appProvider: appProvider,
+                        shellProvider: shellProvider,
                       ),
 
                     if (!hasActiveTransformOverlay && appProvider.selectedTextObject != null) const TextEditor(),

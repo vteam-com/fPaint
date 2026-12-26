@@ -159,6 +159,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brushSize => 'Brush Size';
 
   @override
+  String get brushSizeSliderEdgeLeft => 'Left';
+
+  @override
+  String get brushSizeSliderEdgeRight => 'Right';
+
+  @override
+  String get brushSizeSliderEdgeSubtitle =>
+      'Shown on the canvas while the side panel is collapsed or closed. Put it under your free hand.';
+
+  @override
+  String get brushSizeSliderEdgeTitle => 'Brush size slider';
+
+  @override
   String get brushStyle => 'Brush Style';
 
   @override

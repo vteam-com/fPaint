@@ -156,6 +156,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brushSize => 'Tamaño del pincel';
 
   @override
+  String get brushSizeSliderEdgeLeft => 'Izquierda';
+
+  @override
+  String get brushSizeSliderEdgeRight => 'Derecha';
+
+  @override
+  String get brushSizeSliderEdgeSubtitle =>
+      'Aparece en el lienzo cuando el panel lateral está contraído o cerrado. Colócalo bajo tu mano libre.';
+
+  @override
+  String get brushSizeSliderEdgeTitle => 'Deslizador del tamaño del pincel';
+
+  @override
   String get brushStyle => 'Estilo de pincel';
 
   @override

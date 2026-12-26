@@ -32,6 +32,7 @@ class Keys {
   static const Key compactPanelOverlay = Key('compact-panel-overlay');
   static const Key notificationAction = Key('notification-action');
   static const Key settingsControlSizeDropdown = Key('settings-control-size-dropdown');
+  static const Key settingsBrushSizeSliderEdgeDropdown = Key('settings-brush-size-slider-edge-dropdown');
   static const Key quickMenu = Key('quick-menu');
   static const Key quickMenuBarrier = Key('quick-menu-barrier');
   static const Key quickMenuPuck = Key('quick-menu-puck');

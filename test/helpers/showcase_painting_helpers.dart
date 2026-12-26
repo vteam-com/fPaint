@@ -15,6 +15,7 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
@@ -205,6 +206,28 @@ Future<void> setBrushSizeViaSlider(WidgetTester tester, double size) async {
   InteractionTracker.recordTap(sliderCenter);
   tester.widget<AppSlider>(innerSlider.first).onChanged?.call(size);
   await tester.pump();
+}
+
+/// Sets the brush size by dragging the on-canvas edge slider's thumb, the way
+/// a painter does while the side panel is collapsed.
+Future<void> setBrushSizeViaEdgeSlider(WidgetTester tester, double size) async {
+  final AppProvider appProvider = appProviderFromTester(tester);
+  final Finder slider = find.byKey(Keys.brushSizeEdgeSlider);
+  expect(slider, findsOneWidget, reason: 'The edge slider shows while the side panel is collapsed');
+  final Rect track = tester.getRect(slider);
+  final double thumbSize = ShellProvider.of(mainViewContext(tester)).interactionLayoutProfile.dragHandleSize;
+  final double travel = track.height - thumbSize;
+  final double from = appProvider.brushSizeSliderFraction;
+  final double to = brushSizeToSliderFraction(
+    size: size,
+    minSize: appProvider.activeBrushSizeMin,
+    maxSize: appProvider.activeBrushSizeMax,
+  );
+  final Offset thumb = Offset(track.center.dx, track.top + thumbSize / AppMath.pair + travel * (AppMath.one - from));
+
+  await captureShowcaseFrame(tester);
+  await dragLikeHuman(tester, thumb, thumb + Offset(AppMath.zero.toDouble(), (from - to) * travel));
+  await captureShowcaseFrame(tester);
 }
 
 /// Sets the smudge / blur-brush intensity through the tool panel's slider.

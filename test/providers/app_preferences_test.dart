@@ -13,6 +13,7 @@ const double _midIntensity = 0.4;
 
 /// A stored control-size name no version of the app ever wrote.
 const String _unknownControlSizeName = 'huge';
+const String _unknownCanvasEdgeName = 'top';
 
 void main() {
   late AppPreferences preferences;
@@ -573,6 +574,35 @@ void main() {
       await reloaded.getPref();
       await pumpEventQueue();
       expect(reloaded.firstPenContactHandled, isTrue);
+    });
+
+    test('the brush size slider starts on the left edge', () {
+      expect(preferences.brushSizeSliderEdge, CanvasEdge.left);
+    });
+
+    test('the brush size slider edge notifies, persists and reloads', () async {
+      int notifications = 0;
+      preferences.addListener(() => notifications++);
+
+      await preferences.setBrushSizeSliderEdge(CanvasEdge.right);
+      expect(notifications, 1);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.brushSizeSliderEdge, CanvasEdge.right);
+    });
+
+    test('an unknown stored edge falls back to the left', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AppPreferences.keyBrushSizeSliderEdge: _unknownCanvasEdgeName,
+      });
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      await pumpEventQueue();
+      expect(reloaded.brushSizeSliderEdge, CanvasEdge.left);
+      expect(CanvasEdge.fromName(null), CanvasEdge.left);
+      expect(CanvasEdge.fromName(CanvasEdge.right.name), CanvasEdge.right);
     });
   });
 }

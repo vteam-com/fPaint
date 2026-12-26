@@ -6,7 +6,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
-/// Procreate-style vertical brush-size slider pinned to the canvas edge.
+/// Procreate-style vertical brush-size slider pinned to a canvas [edge].
 ///
 /// Works the same for touch, pen, mouse and trackpad: drag up to grow the
 /// brush, down to shrink it. The scale is logarithmic so small brushes get as
@@ -21,14 +21,18 @@ class BrushSizeEdgeSlider extends StatefulWidget {
     super.key,
     required this.appProvider,
     required this.interactionProfile,
+    this.edge = CanvasEdge.left,
   });
 
   /// The provider whose armed tool's brush size the slider reads and writes.
   final AppProvider appProvider;
 
+  /// The canvas edge the slider sits on; the readout rides on the canvas side
+  /// of the thumb.
+  final CanvasEdge edge;
+
   /// Sizing for the dominant input modality (bigger for touch).
   final InteractionLayoutProfile interactionProfile;
-
   @override
   State<BrushSizeEdgeSlider> createState() => _BrushSizeEdgeSliderState();
 }
@@ -59,9 +63,11 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
         final double fraction = _dragFraction ?? widget.appProvider.brushSizeSliderFraction;
         final double thumbCenterY = thumbSize / AppMath.pair + travel * (AppMath.one - fraction);
         final String sizeLabel = widget.appProvider.brushSize.toStringAsFixed(AppMath.one);
+        final bool onLeft = widget.edge == CanvasEdge.left;
+        final double readoutInset = width + AppSpacing.medium;
 
         return Align(
-          alignment: Alignment.centerLeft,
+          alignment: onLeft ? Alignment.centerLeft : Alignment.centerRight,
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
@@ -94,7 +100,8 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
               ),
               if (_dragFraction != null)
                 Positioned(
-                  left: width + AppSpacing.medium,
+                  left: onLeft ? readoutInset : null,
+                  right: onLeft ? null : readoutInset,
                   top: thumbCenterY,
                   child: IgnorePointer(
                     child: FractionalTranslation(

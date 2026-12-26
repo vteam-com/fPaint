@@ -92,6 +92,27 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const AppDivider(),
+          AppListTile(
+            title: AppText(l10n.brushSizeSliderEdgeTitle),
+            subtitle: AppText(l10n.brushSizeSliderEdgeSubtitle, variant: AppTextVariant.subtitle),
+            trailing: AppDropdown<CanvasEdge>(
+              key: Keys.settingsBrushSizeSliderEdgeDropdown,
+              value: appPreferences.brushSizeSliderEdge,
+              onChanged: (CanvasEdge? value) {
+                if (value != null) {
+                  appPreferences.setBrushSizeSliderEdge(value);
+                }
+              },
+              items: <AppDropdownItem<CanvasEdge>>[
+                for (final CanvasEdge edge in CanvasEdge.values)
+                  AppDropdownItem<CanvasEdge>(
+                    value: edge,
+                    child: AppText(_canvasEdgeLabel(l10n, edge)),
+                  ),
+              ],
+            ),
+          ),
+          const AppDivider(),
           AppSwitchListTile(
             title: AppText(l10n.penOnlyDrawingTitle),
             subtitle: AppText(l10n.penOnlyDrawingSubtitle, variant: AppTextVariant.subtitle),
@@ -151,6 +172,14 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+}
+
+/// The settings label for the brush size slider on [edge].
+String _canvasEdgeLabel(AppLocalizations l10n, CanvasEdge edge) {
+  return switch (edge) {
+    CanvasEdge.left => l10n.brushSizeSliderEdgeLeft,
+    CanvasEdge.right => l10n.brushSizeSliderEdgeRight,
+  };
 }
 
 /// The settings label for [size].

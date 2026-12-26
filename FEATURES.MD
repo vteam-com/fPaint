@@ -67,6 +67,8 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 ## Drawing and Painting Tools
 
 - Freehand painting workflow with adjustable brush settings
+- On-canvas brush size slider on the left or right edge (a setting), shown
+  whenever the side panel's own size slider is out of view
 - Smudge tool (paint-driven)
 - Line tool
 - Rectangle tool

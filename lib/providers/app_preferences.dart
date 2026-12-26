@@ -44,6 +44,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   static const String keyQuickShape = 'keyQuickShape';
   static const String keyFingerTapGestures = 'keyFingerTapGestures';
   static const String keyControlSize = 'keyControlSize';
+  static const String keyBrushSizeSliderEdge = 'keyBrushSizeSliderEdge';
 
   /// Set at the first pen contact, when the editor turns pen-only drawing on
   /// (or finds it on already), so it never turns it on again by itself after
@@ -78,6 +79,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   bool _quickShape = AppDrawingAssist.quickShapeDefault;
   bool _fingerTapGestures = AppDrawingAssist.fingerTapGesturesDefault;
   ControlSize _controlSize = ControlSize.automatic;
+  CanvasEdge _brushSizeSliderEdge = CanvasEdge.left;
   bool _firstPenContactHandled = false;
   String? _languageCode;
   List<String> _recentFiles = <String>[];
@@ -130,6 +132,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Gets the control-size setting: follow the input in use, or keep one size.
   ControlSize get controlSize => _controlSize;
+
+  /// Gets the canvas edge the on-canvas brush size slider sits on.
+  CanvasEdge get brushSizeSliderEdge => _brushSizeSliderEdge;
 
   /// Gets whether the first pen contact has been handled, which turns
   /// pen-only drawing on once.
@@ -261,6 +266,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _controlSize = value;
     notifyListeners();
     await (await getPref()).setString(keyControlSize, value.name);
+  }
+
+  /// Sets the canvas edge the on-canvas brush size slider sits on.
+  Future<void> setBrushSizeSliderEdge(CanvasEdge value) async {
+    _brushSizeSliderEdge = value;
+    notifyListeners();
+    await (await getPref()).setString(keyBrushSizeSliderEdge, value.name);
   }
 
   /// Records whether the first pen contact has been handled.
@@ -466,6 +478,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _fingerTapGestures = _prefs!.getBool(keyFingerTapGestures) ?? AppDrawingAssist.fingerTapGesturesDefault;
 
     _controlSize = ControlSize.fromName(_prefs!.getString(keyControlSize));
+
+    _brushSizeSliderEdge = CanvasEdge.fromName(_prefs!.getString(keyBrushSizeSliderEdge));
 
     _firstPenContactHandled = _prefs!.getBool(keyFirstPenContactHandled) ?? false;
 

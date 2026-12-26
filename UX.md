@@ -54,6 +54,27 @@ Canvas gestures, editing overlays and placement/transform gestures must
 preserve the current side panel state. See
 [SCENARIO_SIDE_PANEL_VISIBILITY](scenarios/SCENARIO_SIDE_PANEL_VISIBILITY.md).
 
+### Brush Size Edge Slider
+
+A vertical slider on the canvas edge sizes the brush. It shows only while the
+side panel's own Brush Size slider is off screen
+(`ShellProvider.isFullSidePanelVisible` is false), so one size control is in
+view at a time:
+
+| Panel state | Edge slider |
+| --- | --- |
+| Expanded beside the canvas (medium or expanded) | Hidden: the panel has the size slider |
+| Collapsed to the rail (medium or expanded) | Shown |
+| Compact overlay closed | Shown |
+| Compact overlay open | Hidden: the panel has the size slider |
+| Full Surface Canvas | Shown |
+
+It sits on the left edge, under a right-handed painter's free hand. The
+**Brush size slider** setting (`AppPreferences.brushSizeSliderEdge`) moves it
+to the right edge. Handedness can't be detected, so this is a setting, like
+the control size override. With a keyboard, `[` and `]` and the Ctrl+Alt
+(Cmd+Opt on macOS) drag resize the brush in every layout.
+
 ### Top Toolbar Grouping Rules
 
 Top shell toolbar controls are organized into stable domains rather than a flat list of independent buttons.
@@ -96,8 +117,9 @@ drawing off, it stays off.
 All three axes live in package code. A host that provides the editor scopes
 and shows `MainScreen` gets them without wiring anything: the layout follows
 the pane the host gives the editor, and control size and pen behavior follow
-the input. The Settings page is app-only, so a host that wants a fixed control
-size calls `AppPreferences.setControlSize` (persisted) or sets
+the input. A host that wants to fix these settings without asking the user
+calls `AppPreferences.setControlSize` or
+`AppPreferences.setBrushSizeSliderEdge` (persisted), or sets
 `ShellProvider.controlSize` (this session only).
 
 ## Rules for new UI
@@ -108,5 +130,8 @@ size calls `AppPreferences.setControlSize` (persisted) or sets
   (`ShellProvider.interactionLayoutProfile` or `InteractionDensity.of`).
 - Don't add a mode toggle, and don't make a capability reachable in only one
   size class.
+- An on-canvas control that repeats a panel option shows only while
+  `ShellProvider.isFullSidePanelVisible` is false, as the brush size edge
+  slider does, so each option has one control in view.
 - Cover a layout change in all three classes and inside a narrow host pane,
   as `test/main_screen_adaptive_layout_test.dart` does.

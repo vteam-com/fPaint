@@ -365,6 +365,30 @@ abstract class AppLocalizations {
   /// **'Brush Size'**
   String get brushSize;
 
+  /// No description provided for @brushSizeSliderEdgeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get brushSizeSliderEdgeLeft;
+
+  /// No description provided for @brushSizeSliderEdgeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get brushSizeSliderEdgeRight;
+
+  /// No description provided for @brushSizeSliderEdgeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the canvas while the side panel is collapsed or closed. Put it under your free hand.'**
+  String get brushSizeSliderEdgeSubtitle;
+
+  /// No description provided for @brushSizeSliderEdgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size slider'**
+  String get brushSizeSliderEdgeTitle;
+
   /// No description provided for @brushStyle.
   ///
   /// In en, this message translates to:
