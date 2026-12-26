@@ -11,23 +11,22 @@ import 'package:fpaint/welcome/welcome_phase.dart';
 /// Decides when the welcome shows over the canvas, and what it shows.
 ///
 /// Only the standalone app creates one, so an embedded editor never shows it.
-/// On a first visit a painting makes itself and then fades behind an
-/// invitation to draw; later visits get the invitation alone. It stays until
-/// the user draws or opens something, so an empty canvas always says what to
-/// do.
+/// The first time, a painting makes itself and then fades behind an invitation
+/// to draw, which stays until the user draws or opens something. After that the
+/// web app shows the invitation alone, and an installed app shows nothing.
 class WelcomeController extends ChangeNotifier {
-  /// Creates a [WelcomeController] watching [layers] and [shell]; [start] does
-  /// nothing unless [enabled].
+  /// Creates a [WelcomeController] watching [layers] and [shell].
   WelcomeController({
     required this.layers,
     required this.shell,
     required this.preferences,
-    this.enabled = kIsWeb,
+    this.invitesEveryVisit = kIsWeb,
   });
 
-  /// Whether this build greets the user: the web app, where a visitor lands on
-  /// an empty canvas without having looked for a painting app.
-  final bool enabled;
+  /// Whether the invitation returns once the painting has played: on the web,
+  /// where a visitor may come back rarely. Someone who opens an installed app
+  /// every day does not need telling to draw.
+  final bool invitesEveryVisit;
 
   /// The document the welcome shows over.
   final LayersProvider layers;
@@ -59,6 +58,11 @@ class WelcomeController extends ChangeNotifier {
   /// When the welcome started: the time of day it paints and signs.
   DateTime get startedAt => _startedAt;
 
+  /// Whether the user already knows this installed app: the painting has played,
+  /// or they opened files with a version that had no welcome.
+  bool get _isReturningAppUser =>
+      !invitesEveryVisit && (preferences.welcomePaintingSeen || preferences.recentFiles.isNotEmpty);
+
   bool get _isDocumentUntouched => !layers.hasChanged && shell.loadedFileName.isEmpty;
 
   @override
@@ -69,9 +73,9 @@ class WelcomeController extends ChangeNotifier {
   }
 
   /// Shows the welcome, unless the document already holds work such as a
-  /// restored draft.
+  /// restored draft or the user already knows the installed app.
   void start() {
-    if (!enabled || _phase != WelcomePhase.off || !_isDocumentUntouched) {
+    if (_phase != WelcomePhase.off || !_isDocumentUntouched || _isReturningAppUser) {
       return;
     }
     _startedAt = DateTime.now();

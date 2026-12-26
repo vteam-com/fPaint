@@ -51,7 +51,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   /// the user turns it off.
   static const String keyFirstPenContactHandled = 'keyFirstPenContactHandled';
 
-  /// Set once the web welcome painting has played, so later visits skip it.
+  /// Set once the welcome painting has played, so it plays only once.
   static const String keyWelcomePaintingSeen = 'keyWelcomePaintingSeen';
   static const String keyLanguageCode = 'keyLanguageCode';
   static const String keyRecoveryDraftSourceFilePath = 'keyRecoveryDraftSourceFilePath';
@@ -116,7 +116,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   /// Gets the fill color.
   Color get fillColor => _fillColor;
 
-  /// Gets whether the web welcome painting has played before.
+  /// Gets whether the welcome painting has played before.
   bool get welcomePaintingSeen => _welcomePaintingSeen;
 
   /// Gets whether drawing tools should accept pen input only.
@@ -288,7 +288,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     await (await getPref()).setBool(keyFirstPenContactHandled, value);
   }
 
-  /// Records whether the web welcome painting has played.
+  /// Records whether the welcome painting has played.
   Future<void> setWelcomePaintingSeen(bool value) async {
     _welcomePaintingSeen = value;
     await (await getPref()).setBool(keyWelcomePaintingSeen, value);

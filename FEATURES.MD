@@ -44,12 +44,14 @@ This document lists the features currently available in fPaint.
   with an Undo on the notice
 - Localized UI support (via Flutter localization)
 - Automatic recovery/restore flow for unsaved artwork on startup
-- Web app welcome: on a first visit a mountain lake paints itself on the empty
-  canvas, lit for the visitor's time of day and signed with the current time,
-  while the side panel points out each tool at work. It then fades behind "Draw
-  anywhere to begin"; later visits show only that line. It is an overlay, never
-  part of the artwork: the canvas takes strokes throughout, and the first one
-  clears it. It does not play over a restored draft
+- Welcome on every platform: the first time, a mountain lake paints itself on
+  the empty canvas, lit for the user's time of day and signed with the current
+  time, while the side panel points out each tool at work. It then fades behind
+  "Draw anywhere to begin". Later web visits show only that line; the installed
+  apps show the welcome once, and never to someone who already has recent files.
+  It is an overlay, never part of the artwork: the canvas takes strokes
+  throughout, and the first one clears it. It does not play over a restored
+  draft or an opened file
 
 ## Tools: Brushes & Effects
 

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/main.dart' as app;
+import 'package:fpaint/welcome/welcome_phase.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,7 @@ const MethodChannel _fileChannel = MethodChannel(_fileChannelName);
 const MethodChannel _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
 const String _supportDirectoryMethod = 'getApplicationSupportDirectory';
 const String _getPendingFileMethod = 'getPendingFile';
+const String _getOpenedFileBookmarkMethod = 'getOpenedFileBookmark';
 const String _clearPendingFileMethod = 'clearPendingFile';
 const String _fileOpenedMethod = 'fileOpened';
 const String _quitRequestedMethod = 'quitRequested';
@@ -30,6 +32,7 @@ const String _secondImageName = 'second.png';
 const int _testImageSize = 4;
 const int _queuedFileCount = 2;
 const Duration _modifiedTimeResolution = Duration(milliseconds: 1100);
+const int _draftCheckSteps = 10;
 const int _maxRealAsyncPolls = 100;
 const Duration _realAsyncStep = Duration(milliseconds: 20);
 const Duration _timerDrainWait = Duration(seconds: 5);
@@ -135,6 +138,8 @@ void main() {
       () => fileChannelCalls.where((String method) => method == _clearPendingFileMethod).length == _queuedFileCount,
     );
     expect(fileChannelCalls.where((String method) => method == _getPendingFileMethod).length, 1);
+    expect(app.mainApp.welcomeController.phase, WelcomePhase.off);
+    expect(app.mainApp.appPreferences.welcomePaintingSeen, isFalse);
     expect(app.mainApp.appPreferences.recentFiles, containsAll(<String>[firstImagePath, secondImagePath]));
 
     // Unsaved work: Cancel keeps the current document.
@@ -214,12 +219,46 @@ void main() {
   ) async {
     await app.main();
     await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(_realAsyncStep));
-    await tester.pump();
+    await pumpUntil(tester, () => app.mainApp.welcomeController.phase == WelcomePhase.showing);
 
     unawaited(sendFileChannelMessage(tester, _fileOpenedMethod, firstImagePath));
     await pumpUntil(tester, () => app.mainApp.shellProvider.loadedFileName == firstImagePath);
+    await pumpUntil(tester, () => app.mainApp.welcomeController.phase == WelcomePhase.off);
 
     await drainTimers(tester);
   });
+
+  testWidgets('a file that arrives during the draft check keeps the welcome away', (WidgetTester tester) async {
+    final Completer<String?> supportDirectory = Completer<String?>();
+    final Completer<String?> bookmark = Completer<String?>();
+    bool isDraftCheckWaiting = false;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProviderChannel, (MethodCall _) {
+      isDraftCheckWaiting = true;
+      return supportDirectory.future;
+    });
+    // Holding the bookmark keeps the file opening until the draft check ends.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_fileChannel, (MethodCall call) async {
+      fileChannelCalls.add(call.method);
+      return call.method == _getOpenedFileBookmarkMethod ? bookmark.future : null;
+    });
+
+    await app.main();
+    await tester.pump();
+    await pumpUntil(tester, () => isDraftCheckWaiting);
+    unawaited(sendFileChannelMessage(tester, _fileOpenedMethod, firstImagePath));
+    await pumpUntil(tester, () => fileChannelCalls.contains(_getOpenedFileBookmarkMethod));
+
+    supportDirectory.complete(tempDir.path);
+    for (int step = 0; step < _draftCheckSteps; step++) {
+      await tester.runAsync(() => Future<void>.delayed(_realAsyncStep));
+      await tester.pump();
+    }
+    expect(app.mainApp.shellProvider.loadedFileName, isEmpty);
+    expect(app.mainApp.welcomeController.phase, WelcomePhase.off);
+
+    bookmark.complete(null);
+    await pumpUntil(tester, () => app.mainApp.shellProvider.loadedFileName == firstImagePath);
+    expect(app.mainApp.appPreferences.welcomePaintingSeen, isFalse);
+    await drainTimers(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

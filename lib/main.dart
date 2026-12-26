@@ -37,6 +37,7 @@ const MethodChannel _fileChannel = MethodChannel(_fileChannelName);
 late MyApp mainApp;
 
 final List<String> _queuedPlatformFilePaths = <String>[];
+bool _isOpeningPlatformFile = false;
 bool _isProcessingQueuedPlatformFile = false;
 bool _platformFileHandlingReady = false;
 
@@ -121,7 +122,11 @@ Future<void> main() async {
       await mainApp.draftRecoveryController.restoreDraftIfAvailable(
         appProvider: mainApp.appProvider,
       );
-      mainApp.welcomeController.start();
+      // A file can arrive while the draft is checked: it takes the canvas, and
+      // the welcome waits for a launch that starts empty.
+      if (!_isOpeningPlatformFile && _queuedPlatformFilePaths.isEmpty) {
+        mainApp.welcomeController.start();
+      }
     }
 
     _scheduleQueuedPlatformFileHandling();
@@ -179,9 +184,11 @@ void _scheduleQueuedPlatformFileHandling() {
 /// This keeps the Flutter and native sides in sync so repeated launches do not
 /// reuse a path that has already been handled.
 Future<void> _consumePlatformFile(String filePath) async {
+  _isOpeningPlatformFile = true;
   try {
     await _handleFileOpened(filePath);
   } finally {
+    _isOpeningPlatformFile = false;
     await _clearPendingPlatformFile();
   }
 }
@@ -318,7 +325,7 @@ class MyApp extends StatelessWidget {
   /// Provides functionalities for undo and redo operations.
   final UndoProvider undoProvider = UndoProvider();
 
-  /// Greets web visitors with a painting that makes itself on the empty canvas.
+  /// Greets new users with a painting that makes itself on the empty canvas.
   late final WelcomeController welcomeController = WelcomeController(
     layers: layersProvider,
     shell: shellProvider,

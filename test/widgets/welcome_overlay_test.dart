@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/widget_test_harness.dart';
 
 const Duration _frame = Duration(milliseconds: 16);
+const Size _phoneSize = Size(390, 844);
+const String _recentFile = '/art/lake.ora';
 const Duration _thumbnailWait = Duration(seconds: 5);
 
 void main() {
@@ -31,7 +33,7 @@ void main() {
     shell = ShellProvider();
     layers = LayersProvider();
     appProvider = AppProvider(preferences: preferences, layersProvider: layers);
-    controller = WelcomeController(layers: layers, shell: shell, preferences: preferences, enabled: true);
+    controller = WelcomeController(layers: layers, shell: shell, preferences: preferences, invitesEveryVisit: true);
   });
 
   tearDown(() => controller.dispose());
@@ -96,7 +98,7 @@ void main() {
     expect(controller.progress, moreOrLessEquals(0.5, epsilon: 0.01));
   });
 
-  testWidgets('a later visit gets the invitation alone', (WidgetTester tester) async {
+  testWidgets('a later web visit gets the invitation alone', (WidgetTester tester) async {
     await preferences.setWelcomePaintingSeen(true);
     await pumpEditor(tester);
     controller.start();
@@ -154,14 +156,48 @@ void main() {
     expect(controller.phase, WelcomePhase.off);
   });
 
-  test('does nothing where it is not enabled', () {
-    final WelcomeController native = WelcomeController(
-      layers: layers,
-      shell: shell,
-      preferences: preferences,
-      enabled: false,
-    )..start();
-    expect(native.phase, WelcomePhase.off);
-    native.dispose();
+  group('in an installed app', () {
+    late WelcomeController installed;
+
+    setUp(() {
+      installed = WelcomeController(layers: layers, shell: shell, preferences: preferences, invitesEveryVisit: false);
+    });
+
+    tearDown(() => installed.dispose());
+
+    test('a new user gets the painting once', () {
+      installed.start();
+      expect(installed.phase, WelcomePhase.showing);
+      expect(installed.showsPainting, isTrue);
+      installed
+        ..leave()
+        ..finish()
+        ..start();
+      expect(installed.phase, WelcomePhase.off);
+    });
+
+    test('someone with recent files gets nothing', () async {
+      await preferences.addRecentFile(_recentFile);
+      installed.start();
+      expect(installed.phase, WelcomePhase.off);
+    });
+  });
+
+  testWidgets('on a phone the badge shows the tool at work', (WidgetTester tester) async {
+    tester.view
+      ..physicalSize = _phoneSize
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpEditor(tester);
+    controller.start();
+    await tester.pump();
+    await tester.pump(WelcomeStyle.duration * (WelcomeStyle.skyEnd / 2));
+    final Rect badge = tester.getRect(find.byKey(Keys.welcomeTool));
+    expect((Offset.zero & _phoneSize).contains(badge.center), isTrue);
+    await tester.pump(WelcomeStyle.duration);
+    final Rect invitation = tester.getRect(find.byKey(Keys.welcomeInvitation));
+    expect(invitation.left, greaterThanOrEqualTo(0));
+    expect(invitation.right, lessThanOrEqualTo(_phoneSize.width));
+    await tester.pump(_thumbnailWait);
   });
 }
