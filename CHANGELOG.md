@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1+13] - 2026-12-26
+
+### Change
+
+- Publish the package to pub.dev with test builds too
+- Release every platform with one command
+- Show the brush size edge slider only when the panel's slider is out of view
+- Adapt the layout to the editor's size, not the device
+- Rewrite the README around the screenshot and a features image
+
 ## [2.4.1+10] - 2026-12-25
 
 ### Change
