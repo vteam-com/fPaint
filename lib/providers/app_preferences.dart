@@ -50,6 +50,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   /// (or finds it on already), so it never turns it on again by itself after
   /// the user turns it off.
   static const String keyFirstPenContactHandled = 'keyFirstPenContactHandled';
+
+  /// Set once the web welcome painting has played, so later visits skip it.
+  static const String keyWelcomePaintingSeen = 'keyWelcomePaintingSeen';
   static const String keyLanguageCode = 'keyLanguageCode';
   static const String keyRecoveryDraftSourceFilePath = 'keyRecoveryDraftSourceFilePath';
   static const String keyRecentFiles = 'keyRecentFiles';
@@ -81,6 +84,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   ControlSize _controlSize = ControlSize.automatic;
   CanvasEdge _brushSizeSliderEdge = CanvasEdge.left;
   bool _firstPenContactHandled = false;
+  bool _welcomePaintingSeen = false;
   String? _languageCode;
   List<String> _recentFiles = <String>[];
 
@@ -111,6 +115,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Gets the fill color.
   Color get fillColor => _fillColor;
+
+  /// Gets whether the web welcome painting has played before.
+  bool get welcomePaintingSeen => _welcomePaintingSeen;
 
   /// Gets whether drawing tools should accept pen input only.
   bool get penOnlyDrawing => _penOnlyDrawing;
@@ -279,6 +286,12 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   Future<void> setFirstPenContactHandled(bool value) async {
     _firstPenContactHandled = value;
     await (await getPref()).setBool(keyFirstPenContactHandled, value);
+  }
+
+  /// Records whether the web welcome painting has played.
+  Future<void> setWelcomePaintingSeen(bool value) async {
+    _welcomePaintingSeen = value;
+    await (await getPref()).setBool(keyWelcomePaintingSeen, value);
   }
 
   /// Sets the preferred app language code.
@@ -482,6 +495,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _brushSizeSliderEdge = CanvasEdge.fromName(_prefs!.getString(keyBrushSizeSliderEdge));
 
     _firstPenContactHandled = _prefs!.getBool(keyFirstPenContactHandled) ?? false;
+
+    _welcomePaintingSeen = _prefs!.getBool(keyWelcomePaintingSeen) ?? false;
 
     _languageCode = _prefs!.getString(keyLanguageCode);
 

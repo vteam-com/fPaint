@@ -162,4 +162,9 @@ class Keys {
   static const Key hatchMarksLengthSlider = Key('hatch-marks-length-slider');
   static const Key hatchMarksTaperSlider = Key('hatch-marks-taper-slider');
   static const Key hatchMarksCurveSlider = Key('hatch-marks-curve-slider');
+
+  static const Key welcomeDrawing = Key('welcome-drawing');
+  static const Key welcomeInvitation = Key('welcome-invitation');
+  static const Key welcomeTool = Key('welcome-tool');
+  static const Key welcomeToolSpotlight = Key('welcome-tool-spotlight');
 }

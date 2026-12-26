@@ -398,5 +398,6 @@
   },
   "updateFailedUnpack": "No se pudo descomprimir la actualización descargada.",
   "webBrowser": "Navegador web",
+  "welcomeInvitation": "Dibuja donde quieras para empezar",
   "width": "Ancho"
 }

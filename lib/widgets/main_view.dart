@@ -32,6 +32,7 @@ import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/symmetry_guide_overlay.dart';
 import 'package:fpaint/widgets/text_editor.dart';
 import 'package:fpaint/widgets/transform_widget.dart';
+import 'package:fpaint/widgets/welcome_overlay.dart';
 
 /// The main view of the application, which is a stateful widget.
 /// This widget is responsible for managing the state of the main view,
@@ -78,6 +79,13 @@ class _MainViewState extends State<MainView> {
                   children: <Widget>[
                     CanvasGestureHandler(
                       child: _displayCanvas(appProvider),
+                    ),
+
+                    Positioned.fill(
+                      child: WelcomeOverlay(
+                        canvasSize: appProvider.layers.size,
+                        viewport: appProvider.viewportTransform,
+                      ),
                     ),
 
                     // Pointer-frequency gesture HUDs (smudge marquee, brush-size

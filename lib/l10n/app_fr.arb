@@ -400,5 +400,6 @@
   },
   "updateFailedUnpack": "La mise à jour téléchargée n'a pas pu être décompressée.",
   "webBrowser": "Navigateur Web",
+  "welcomeInvitation": "Dessinez où vous voulez pour commencer",
   "width": "Largeur"
 }

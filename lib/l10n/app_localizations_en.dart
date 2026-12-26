@@ -957,5 +957,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webBrowser => 'Web Browser';
 
   @override
+  String get welcomeInvitation => 'Draw anywhere to begin';
+
+  @override
   String get width => 'Width';
 }

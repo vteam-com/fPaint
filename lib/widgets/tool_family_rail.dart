@@ -13,6 +13,7 @@ import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_divider.dart';
 import 'package:fpaint/widgets/app_slider.dart';
 import 'package:fpaint/widgets/side_panel_header.dart';
+import 'package:fpaint/widgets/welcome_tool_spotlight.dart';
 
 /// Brush-size range of a painted effect brush.
 final BrushSizeRange _effectBrushSizeRange = ToolKind.brush.brushSizeRange(effectArmed: true);
@@ -130,7 +131,7 @@ class ToolFamilyRail extends StatelessWidget {
       );
     }
 
-    return AppButtonIcon.toolOption(
+    final Widget button = AppButtonIcon.toolOption(
       key: _railKeys[descriptor.tool],
       icon: descriptor.icon,
       compact: minimal,
@@ -139,6 +140,7 @@ class ToolFamilyRail extends StatelessWidget {
       tooltip: tooltipWithShortcut(descriptor.label(l10n), descriptor.shortcut),
       onPressed: () => rail.activateTool(descriptor),
     );
+    return WelcomeToolSpotlight(tool: descriptor.tool, child: button);
   }
 
   /// A wrapped grid of tool buttons for one section.

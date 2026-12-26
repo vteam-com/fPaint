@@ -1865,6 +1865,12 @@ abstract class AppLocalizations {
   /// **'Web Browser'**
   String get webBrowser;
 
+  /// No description provided for @welcomeInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw anywhere to begin'**
+  String get welcomeInvitation;
+
   /// No description provided for @width.
   ///
   /// In en, this message translates to:

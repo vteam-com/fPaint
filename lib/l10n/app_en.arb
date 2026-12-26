@@ -416,5 +416,6 @@
   },
   "updateFailedUnpack": "The downloaded update could not be unpacked.",
   "webBrowser": "Web Browser",
+  "welcomeInvitation": "Draw anywhere to begin",
   "width": "Width"
 }
