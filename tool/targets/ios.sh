@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by tool/store_release.sh: App Store Connect TestFlight. Uses the App
+# Sourced by tool/release.sh: App Store Connect TestFlight. Uses the App
 # Store Connect key settings of tool/store_config.sh, for everything: no
 # Apple account need be signed in to Xcode.
 

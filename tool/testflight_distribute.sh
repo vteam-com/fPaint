@@ -15,11 +15,11 @@
 #      at once for a version it has already approved.
 # Every step can run twice, so a failed run can simply be repeated.
 #
-# Used by tool/store_release.sh after the upload.
+# Used by tool/release.sh after the upload.
 # Authenticates like tool/testflight_upload.sh.
 #
 # Usage: tool/testflight_distribute.sh
-# Env:   ASC_API_KEY_ID, ASC_API_ISSUER_ID (default: as tool/store_release.sh finds
+# Env:   ASC_API_KEY_ID, ASC_API_ISSUER_ID (default: as tool/release.sh finds
 #        them), WHAT_TO_TEST (optional)
 # =============================================================================
 

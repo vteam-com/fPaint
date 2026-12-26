@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by the store scripts (store_release.sh, testflight_distribute.sh):
+# Sourced by the store scripts (release.sh, testflight_distribute.sh):
 # the settings they share, read from tool/publish.conf and, for the account
 # names kept out of the public repo, tool/publish.local.conf.
 
@@ -21,9 +21,10 @@ SIGNING_XCCONFIG="$(dirname "${BASH_SOURCE[0]}")/../ios/Flutter/Signing.xcconfig
 
 # shellcheck disable=SC2034 # used by the scripts that source this file.
 {
-# The Apple Developer team that signs the iOS app, as Xcode reads it.
+# The Apple Developer team that signs the iOS app, as Xcode reads it; empty
+# without the file, which only the iOS target needs.
 APPLE_TEAM_ID="$(sed -n 's/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*\([A-Z0-9]*\).*/\1/p' \
-	"$SIGNING_XCCONFIG" 2>/dev/null | head -1)"
+	"$SIGNING_XCCONFIG" 2>/dev/null | head -1 || true)"
 PLAY_TRACK="${PLAY_TRACK:-$PLAY_TRACK_DEFAULT}"
 PLAY_SERVICE_ACCOUNT="${PLAY_SERVICE_ACCOUNT:-${PLAY_SERVICE_ACCOUNT_DEFAULT:-}}"
 # The Google login allowed to act as PLAY_SERVICE_ACCOUNT; gcloud's active

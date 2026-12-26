@@ -90,7 +90,7 @@ the public library stops being enough to embed the editor.
 | CI            | `.github/workflows/ci.yml`                            | Push/PR to `main` or `develop`           |
 | Deploy (web)  | `.github/workflows/firebase-hosting-merge.yml`        | After CI succeeds on `main`              |
 | PR Preview    | `.github/workflows/firebase-hosting-pull-request.yml` | Pull requests                            |
-| Release       | `.github/workflows/release.yml`                       | A `vX.Y.Z` tag, or manual (test build)   |
+| Release       | `.github/workflows/release.yml`                       | `tool/release.sh`, or manual on a branch |
 
 Every push to `main` runs CI and, when it passes, redeploys the web app to
 [paint.vteam.com](https://paint.vteam.com). Desktop builds are only made by a release.
@@ -104,35 +104,47 @@ page on the site can embed a cross-origin resource only if that resource sends C
 
 ## Releasing
 
-```sh
-tool/release.sh patch   # or minor, major, or an exact X.Y.Z
-```
-
-One release ships both products: the `fpaint` package to pub.dev and the standalone app's desktop
-builds to GitHub Releases. The script, run on a clean, up-to-date `main`:
-
-1. Checks that pub.dev doesn't have the new version yet and that `flutter pub publish --dry-run`
-   passes with no warnings. A pub.dev version can never be replaced or deleted.
-2. Bumps `version:` in `pubspec.yaml` (the build number goes up by one).
-3. Writes a `CHANGELOG.md` entry with one line per commit since the last release, shows it, and lets you
-   edit it (`e`) before you confirm (`y`).
-4. Runs `tool/check.sh`, then commits `Release vX.Y.Z`, tags it, and pushes both.
-5. Publishes the package to [pub.dev](https://pub.dev/packages/fpaint). This needs a `dart pub login`
-   as an uploader of `fpaint`.
-
-The tag starts **Release**, which runs CI, builds macOS, Windows and Linux, and publishes them as the
-latest GitHub Release, with the changelog entry as release notes. Older releases are deleted, but their tags are kept.
-Every push to `main` already redeploys the web app.
-
-The iOS and Android builds go to testers separately, from the maintainer's Mac:
+One command releases every platform, from the maintainer's Mac, on a clean, up-to-date `main`:
 
 ```sh
-tool/store_release.sh   # TestFlight and Google Play Closed testing; --only ios|android for one
+tool/release.sh build   # a test build: try a fix or a new UI on every platform, fast
+tool/release.sh patch   # a new version; or minor, major, or an exact X.Y.Z
 ```
 
-It keeps the version name, raises the build number, runs `tool/check.sh`, builds both apps, commits and tags
-`vX.Y.Z+N` (a tag that doesn't start **Release**), pushes, and uploads. Setup and details:
-[store/PUBLISH.md](store/PUBLISH.md).
+|                | `build`: 2.4.1+10 → 2.4.1+11                           | `patch`: 2.4.1+10 → 2.4.2+11                       |
+| -------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| iOS            | TestFlight                                             | TestFlight                                         |
+| Android        | Google Play Closed testing                             | Google Play Closed testing                         |
+| Desktop        | A GitHub pre-release, never offered to installed apps  | The latest GitHub Release, offered to running apps |
+| Web            | [paint.vteam.com](https://paint.vteam.com), after CI   | The same                                           |
+| pub.dev        | No                                                     | The `fpaint` package                               |
+| `CHANGELOG.md` | No                                                     | One line per commit since the last version         |
+| Checks         | `flutter analyze`; CI runs the tests after the push    | `tool/check.sh`                                    |
+
+The web app has no test channel: any push to `main` that passes CI goes live.
+
+Use `build` while iterating. Apple fully reviews only the first build of a version name for TestFlight's
+external testers, so later builds of the same name usually reach them sooner. Internal testers never wait
+for a review. `--only ios`, `android` or `desktop` (comma-separated) ships fewer apps; a new version always
+includes desktop.
+
+The script:
+
+1. Checks the repository, and the credentials of every destination. For a new version it also checks that
+   pub.dev doesn't have it yet and that `flutter pub publish --dry-run` passes with no warnings. A pub.dev
+   version can never be replaced or deleted.
+2. Shows the version and where it goes, and asks once. For a new version it also shows the changelog entry,
+   which you can edit (`e`).
+3. Raises the version and build number, runs the checks, and builds the Android and iOS apps. Until here,
+   a failure puts every file back.
+4. Commits, tags (`vX.Y.Z+N` for a test build, `vX.Y.Z` for a version) and pushes.
+5. Starts the desktop builds, publishes the package, and uploads to the stores. Every destination is tried
+   even if another fails, and the summary says how to retry.
+
+The desktop builds are made by the **Release** workflow, once CI passes on the release commit. A version
+replaces all older GitHub Releases, and a test build only older pre-releases; tags are kept.
+The stores' one-time setup is in [store/PUBLISH.md](store/PUBLISH.md). pub.dev needs a `dart pub login` as an
+uploader of `fpaint`, and desktop test builds a logged-in `gh`.
 
 | Asset                 | Contents                                    |
 | --------------------- | ------------------------------------------- |

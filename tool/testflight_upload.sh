@@ -4,7 +4,7 @@
 # fPaint - TestFlight upload
 # =============================================================================
 # Uploads an .ipa to App Store Connect, where it reaches TestFlight once Apple
-# finishes processing it. Used by tool/store_release.sh.
+# finishes processing it. Used by tool/release.sh.
 #
 # Authenticates with an App Store Connect API key whose private key is at
 # ~/.appstoreconnect/private_keys/AuthKey_<ASC_API_KEY_ID>.p8.

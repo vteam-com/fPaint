@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by tool/store_release.sh: a Google Play API token
+# Sourced by tool/release.sh: a Google Play API token
 # for the publisher service account, signed by your gcloud login. Uses
 # PLAY_GCLOUD_ACCOUNT and PLAY_SERVICE_ACCOUNT (see store_config.sh).
 

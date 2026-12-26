@@ -7,7 +7,7 @@
 # Developer API, in one edit: create the edit, upload the bundle, point the
 # track at the new version code, commit.
 #
-# Authenticates with a short-lived OAuth access token that tool/store_release.sh
+# Authenticates with a short-lived OAuth access token that tool/release.sh
 # mints for the publisher service account, so no Play key is stored anywhere.
 #
 # Usage: tool/play_upload.sh <path/to/app-release.aab>

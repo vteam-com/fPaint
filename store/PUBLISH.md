@@ -1,60 +1,44 @@
 # Releasing to testers
 
 The fPaint app goes to testers on **TestFlight** and a **Google Play**
-testing track (Closed testing) with one command, run on the maintainer's Mac:
+testing track (Closed testing) with the command that releases every platform,
+run on the maintainer's Mac:
 
 ```bash
-tool/store_release.sh                    # both stores, one new build number
-tool/store_release.sh --only ios         # one store, still a new build number
-WHAT_TO_TEST="Try the new ruler" tool/store_release.sh
+tool/release.sh build                    # a test build, on every platform
+tool/release.sh build --only android,ios # the stores alone
+WHAT_TO_TEST="Try the new ruler" tool/release.sh build
+tool/release.sh patch                    # a new version, on every platform
 ```
 
-fPaint has two release commands, one per audience:
+[DEVELOPMENT.md](../DEVELOPMENT.md#releasing) compares the two kinds of release
+and lists the steps. This page covers the stores.
 
-| Command | Ships | Version |
-| --- | --- | --- |
-| `tool/release.sh patch` | The package to pub.dev, the desktop builds to GitHub Releases | A new version name, a changelog entry |
-| `tool/store_release.sh` | iOS to TestFlight, Android to a Google Play testing track | The same name |
+Every release raises the build number. A test build keeps the version name
+(`2.4.0+9` → `2.4.0+10`): Apple fully reviews only the first build of a
+version name for TestFlight's external testers, and later builds of that name
+usually pass at once. So the first build after a new version waits longest.
+Once the one-time setup below is done, nothing asks for a person: no Xcode
+login, no store web page.
 
-Both raise the build number, so it grows across both. A store release keeps
-the version name (`2.4.0+9` → `2.4.0+10`), so both stores carry the same
-version. Apple fully reviews only the first build of a version name for
-TestFlight's external testers; later builds of that name usually pass at
-once. A new version name comes from `tool/release.sh`; the next store
-release ships it.
+## The store steps
 
-A store release's tag (`v2.4.0+10`) carries the build number, so it doesn't
-start the desktop **Release** workflow, and its commit (`Release v2.4.0+10`)
-stays out of the next changelog. Once the one-time setup below is done,
-nothing asks for a person: no Xcode login, no store web page.
-
-## What `store_release.sh` does
-
-1. Checks that you are on `main`, that the working tree is clean, and that
-   `main` matches `origin/main`.
-2. Checks the credentials of each store, before changing anything.
-3. Shows the next version and asks you to confirm.
-4. Bumps the build number in `pubspec.yaml`, then verifies once: the locked
-   packages and `tool/check.sh`, which also writes the new version into
-   `lib/models/version.dart`. Verifying may change only the files it
-   regenerates.
-5. Builds the `.aab` and the `.ipa`. The `.ipa` is signed with an Apple
-   Distribution certificate and an App Store profile that the script makes
-   itself through the App Store Connect API (see [Signing](#signing)).
-6. Commits `Release v2.4.0+10` (the bump and the regenerated files), tags it
-   `v2.4.0+10`, and pushes both together.
-7. Uploads the bundle to Play with [`tool/play_upload.sh`](../tool/play_upload.sh),
-   and the `.ipa` to App Store Connect with
-   [`tool/testflight_upload.sh`](../tool/testflight_upload.sh), then
+1. Before changing anything, the credentials of each store are checked.
+2. The `.aab` and the `.ipa` are built before the release is committed. The
+   `.ipa` is signed with an Apple Distribution certificate and an App Store
+   profile that the script makes itself through the App Store Connect API (see
+   [Signing](#signing)).
+3. After the push, [`tool/play_upload.sh`](../tool/play_upload.sh) uploads the
+   bundle to Play, and
+   [`tool/testflight_upload.sh`](../tool/testflight_upload.sh) the `.ipa` to App
+   Store Connect. Then
    [`tool/testflight_distribute.sh`](../tool/testflight_distribute.sh) waits
    for Apple's processing, fills in **What to Test**, adds the build to every
    beta group and submits it to Beta App Review for external groups.
 
-Up to step 5, any failure puts the files back and nothing is committed, so
-no build number is spent. After the push, each store is tried even if the
-other fails, and the script prints the command to retry: a new release
-(`tool/store_release.sh --only ios`), because the stores refuse a build
-number twice. If only the TestFlight hand-off fails, finish it with
+If a store fails after the push, retry with a new test build
+(`tool/release.sh build --only ios`), because the stores refuse a build number
+twice. If only the TestFlight hand-off fails, finish it with
 `tool/testflight_distribute.sh`, which can safely run again.
 
 ## One-time setup
@@ -147,7 +131,7 @@ to reset the upload key.
 
 4. **First upload only.** Google accepts only draft releases until the app
    has a reviewed one. Release with
-   `PLAY_RELEASE_STATUS=draft tool/store_release.sh --only android`, then
+   `PLAY_RELEASE_STATUS=draft tool/release.sh build --only android`, then
    roll the draft out in Play Console. Later releases need neither.
 
 A personal developer account created after November 2023 must also run a
@@ -223,4 +207,4 @@ alone; no Apple account need be signed in to Xcode.
 | `Could not make an Apple Distribution certificate`: `maximum number of certificates` | Revoke an unused one under Certificates, Identifiers & Profiles, then release again. |
 | `errSecInternalComponent` when signing | The signing keychain is locked or its key not open to `codesign`: delete `~/Library/Keychains/store-signing.keychain-db` and the `store-signing-keychain` Keychain item, revoke the certificate, release again. |
 | `Push rejected` | Someone pushed to `main` meanwhile. Pull, then release again; nothing was uploaded. |
-| Play: `Version code N has already been used`, or altool: `The bundle version must be higher` | That build number is spent: `tool/store_release.sh --only <store>`. |
+| Play: `Version code N has already been used`, or altool: `The bundle version must be higher` | That build number is spent: `tool/release.sh build --only <store>`. |

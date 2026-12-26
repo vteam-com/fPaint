@@ -57,13 +57,13 @@ place from the Files app" bullet.
       to it too (App Review guideline 5.1.1).
 - [ ] Releasing to testers and the stores' one-time setup (upload key, API
       access, TestFlight groups) are in [PUBLISH.md](PUBLISH.md);
-      `tool/store_release.sh` raises the build number on every upload.
+      `tool/release.sh` raises the build number on every upload.
 
 ### Apple App Store
 
 - [x] **Signing team**: copy `ios/Flutter/Signing.xcconfig.example` to
       `ios/Flutter/Signing.xcconfig` (git-ignored) and set your Team ID. Xcode
-      signs with it and `tool/store_release.sh` exports with it, so the
+      signs with it and `tool/release.sh` exports with it, so the
       public repo carries no personal Team ID. The App Store Connect record
       for `com.vteam.fpaint` must belong to that team.
 - [ ] App Store Connect → the app → **App Information**: name, subtitle,
@@ -81,7 +81,7 @@ place from the Files app" bullet.
       them down for smaller devices), and paste `review_information/notes.txt`
       into App Review notes. No sign-in is needed, so leave the demo account
       empty.
-- [ ] Ship a build with `tool/store_release.sh --only ios` (see
+- [ ] Ship a build with `tool/release.sh build --only ios` (see
       [PUBLISH.md](PUBLISH.md)). Select it on the version page and submit.
 - [x] App record created: Apple ID `6823639668`, listing URL
       <https://apps.apple.com/app/id6823639668> (live once approved). The
@@ -118,14 +118,15 @@ place from the Files app" bullet.
       `images/icon.png`, `images/featureGraphic.png`, phone and 10" tablet
       screenshots. Category Art & Design; contact e-mail is required (it is
       shown publicly).
-- [ ] Ship a build with `tool/store_release.sh --only android` (the first
+- [ ] Ship a build with `tool/release.sh build --only android` (the first
       one as a draft: [PUBLISH.md](PUBLISH.md), Google Play step 4), and paste
       `changelogs/<versionCode>.txt` as its release notes in Play Console.
 
 ## Releasing to testers
 
-`tool/store_release.sh` builds both apps on the maintainer's Mac and uploads
-them to TestFlight and Google Play Closed testing, with no stored store key:
+`tool/release.sh` builds both apps on the maintainer's Mac and uploads
+them to TestFlight and Google Play Closed testing, along with the desktop
+and web builds, with no stored store key:
 setup and usage in [PUBLISH.md](PUBLISH.md).
 
 ## Uploading listing text with fastlane (optional)

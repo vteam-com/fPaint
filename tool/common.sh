@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by the bash tools (the release scripts, testflight_distribute.sh):
+# Sourced by the bash tools (release.sh, testflight_distribute.sh):
 # output colors, and failing with a message.
 
 # shellcheck disable=SC2034 # used by the scripts that source this file.

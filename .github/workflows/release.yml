@@ -2,19 +2,24 @@ name: Release
 
 # Builds fPaint for macOS, Windows and Linux only when the code is declared
 # ready, never on a plain push to main:
-#   - tool/release.sh sets pubspec's version, writes the CHANGELOG entry and
-#     pushes its tag (v2.2.0), which waits for CI on that commit, then builds
-#     and publishes the three builds as the latest GitHub Release. The in-app updater and the
-#     download links (releases/latest/download/fPaint-<os>.*) read it.
+#   - tool/release.sh patch (minor, major, X.Y.Z) sets pubspec's version,
+#     writes the CHANGELOG entry and pushes its tag (v2.2.0), which waits for
+#     CI on that commit, then builds and publishes the three builds as the
+#     latest GitHub Release. The in-app updater and the download links
+#     (releases/latest/download/fPaint-<os>.*) read it.
+#   - tool/release.sh build tags a test build with its build number
+#     (v2.2.0+12) and runs this workflow on that tag. The builds become a
+#     pre-release, which releases/latest, and so the in-app updater, ignores.
 #   - "Run workflow" on the Actions tab checks and builds any branch, the
 #     builds kept as workflow artifacts only, to try a release out.
-# The tags of tool/store_release.sh carry a build number (v2.2.0+12): they
-# mark the builds sent to TestFlight and Google Play, and start nothing here.
+# Pushing a test build's tag starts nothing by itself: one made for the stores
+# alone (--only ios) has no desktop build.
 # The macOS build is signed with the Developer ID certificate, outside the
 # App Sandbox (macos/Runner/DeveloperID.entitlements) so it can update
 # itself, and notarized by Apple. Secrets: see DEVELOPMENT.md "Release secrets".
 # Only the latest build is kept, to save storage: a release deletes the older
-# releases (their tags stay), and each run prunes earlier build artifacts.
+# releases, a pre-release the older pre-releases (their tags stay), and each
+# run prunes earlier build artifacts.
 on:
   push:
     # A "+" in a filter repeats the character before it, hence the "\+".
@@ -36,7 +41,9 @@ jobs:
       - name: Check the tag matches pubspec.yaml
         if: github.ref_type == 'tag'
         run: |
-          version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          # Only a test build's tag names the build number
+          [[ "$GITHUB_REF_NAME" == *+* ]] || version="${version%%+*}"
           if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml's version $version; release with tool/release.sh"
             exit 1
@@ -69,9 +76,9 @@ jobs:
           echo "Waiting for CI run $run_id"
           gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status --interval 30 >/dev/null
 
-  # A manual run builds a branch CI may never have checked
+  # A manual run on a branch builds code CI may never have checked
   checks:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref_type != 'tag'
     uses: ./.github/workflows/ci.yml
     secrets: inherit
 
@@ -228,6 +235,8 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      # A tag with a build number (v2.2.0+12) is a test build
+      TEST_BUILD: ${{ contains(github.ref_name, '+') }}
     steps:
       - uses: actions/checkout@v6
 
@@ -255,13 +264,15 @@ jobs:
           --repo "$GITHUB_REPOSITORY"
           --title "fPaint ${GITHUB_REF_NAME#v}"
           --notes-file "$RUNNER_TEMP/notes.md"
-          --latest
+          ${{ env.TEST_BUILD == 'true' && '--prerelease' || '--latest' }}
           --verify-tag
 
+      # A test build never deletes the latest release, which users download
       - name: Delete the older releases
         run: |
-          gh release list --repo "$GITHUB_REPOSITORY" --json tagName \
-            --jq '.[] | select(.tagName != env.GITHUB_REF_NAME) | .tagName' |
+          gh release list --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease \
+            --jq '.[] | select(.tagName != env.GITHUB_REF_NAME)
+              | select(env.TEST_BUILD != "true" or .isPrerelease) | .tagName' |
           while read -r tag; do
             gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
           done

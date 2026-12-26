@@ -1,13 +1,12 @@
 #!/bin/bash
-# Sourced by the two release scripts, so they stay in step: tool/release.sh
-# (pub.dev and the desktop builds) and tool/store_release.sh (TestFlight and
-# Google Play). Where releases come from, the files a release commits, and
-# the helpers that restore, check and stage them.
+# Sourced by tool/release.sh: where releases come from, the files a release
+# commits, and the helpers that restore, check and stage them.
 
 # Defines the colors, fail and require_tools.
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-# Defines read_version, version_name, build_number and write_version.
+# Defines read_version, version_name, build_number, write_version and
+# write_version_model.
 # shellcheck source=version_lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/version_lib.sh"
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by tool/store_release.sh: a Google Play testing track. Uses the
+# Sourced by tool/release.sh: a Google Play testing track. Uses the
 # settings of tool/store_config.sh and the token of tool/play_auth.sh.
 
 AAB_FILE="build/app/outputs/bundle/release/app-release.aab"
