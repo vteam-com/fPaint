@@ -117,23 +117,25 @@ tool/release.sh patch   # a new version; or minor, major, or an exact X.Y.Z
 | Android        | Google Play Closed testing                             | Google Play Closed testing                         |
 | Desktop        | A GitHub pre-release, never offered to installed apps  | The latest GitHub Release, offered to running apps |
 | Web            | [paint.vteam.com](https://paint.vteam.com), after CI   | The same                                           |
-| pub.dev        | No                                                     | The `fpaint` package                               |
-| `CHANGELOG.md` | No                                                     | One line per commit since the last version         |
-| Checks         | `flutter analyze`; CI runs the tests after the push    | `tool/check.sh`                                    |
+| pub.dev        | The `fpaint` package                                   | The same                                           |
+| `CHANGELOG.md` | One line per commit since the last entry               | The same                                           |
+| Checks         | `tool/check.sh`                                        | The same                                           |
 
-The web app has no test channel: any push to `main` that passes CI goes live.
+The web app and the package have no test channel: any push to `main` that passes CI goes live, and a test
+build on pub.dev (`2.4.1+11`) becomes the latest version that apps using `fpaint` resolve to.
 
 Use `build` while iterating. Apple fully reviews only the first build of a version name for TestFlight's
 external testers, so later builds of the same name usually reach them sooner. Internal testers never wait
-for a review. `--only ios`, `android` or `desktop` (comma-separated) ships fewer apps; a new version always
-includes desktop.
+for a review. `--only` ships a comma-separated subset of `android`, `ios`, `desktop` and `package`; a new
+version always includes desktop and the package. A test build without the package runs only `flutter analyze`
+(CI runs the tests after the push) and adds no changelog entry: the next entry lists its commits.
 
 The script:
 
-1. Checks the repository, and the credentials of every destination. For a new version it also checks that
-   pub.dev doesn't have it yet and that `flutter pub publish --dry-run` passes with no warnings. A pub.dev
+1. Checks the repository, and the credentials of every destination. It also checks that
+   pub.dev doesn't have the version yet and that `flutter pub publish --dry-run` passes with no warnings. A pub.dev
    version can never be replaced or deleted.
-2. Shows the version and where it goes, and asks once. For a new version it also shows the changelog entry,
+2. Shows the version and where it goes, and asks once. It also shows the changelog entry,
    which you can edit (`e`).
 3. Raises the version and build number, runs the checks, and builds the Android and iOS apps. Until here,
    a failure puts every file back.

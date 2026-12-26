@@ -1,11 +1,12 @@
 #!/bin/bash
 # Releases fPaint on every platform, with one command from this Mac.
 #
-# Usage: tool/release.sh <build|patch|minor|major|X.Y.Z> [--only android,ios,desktop]
+# Usage: tool/release.sh <build|patch|minor|major|X.Y.Z> [--only android,ios,desktop,package]
 #   build  2.1.3+7 -> 2.1.3+8  a test build, to try a fix or new UI fast
 #   patch  2.1.3+7 -> 2.1.4+8  minor  -> 2.2.0+8  major  -> 3.0.0+8
 #   X.Y.Z  that exact version
-#   --only the apps to ship, all by default; a new version always ships desktop
+#   --only what to ship, all by default; a new version always ships desktop
+#          and the package
 #
 #              build (test build)            patch, minor, major, X.Y.Z
 #   iOS        TestFlight                    TestFlight
@@ -13,9 +14,13 @@
 #   Desktop    a GitHub pre-release, which   the latest GitHub Release, which
 #              no installed app is offered   running apps offer as an update
 #   Web        paint.vteam.com, once CI passes on the pushed commit (both)
-#   pub.dev    no                            the fpaint package
-#   CHANGELOG  no                            one line per commit
-#   Checks     flutter analyze; CI tests it  tool/check.sh
+#   pub.dev    the fpaint package            the fpaint package
+#   CHANGELOG  one line per commit           one line per commit
+#   Checks     tool/check.sh                 tool/check.sh
+#
+# Without the package (--only ios), a test build runs only flutter analyze,
+# as CI tests the pushed commit, and leaves the changelog alone: the next
+# published entry lists those commits.
 #
 # A test build keeps the version name because Apple fully reviews only the
 # first build of a version name for TestFlight's external testers; later
@@ -27,8 +32,8 @@
 # (v2.1.3+8 for a test build, v2.1.4 for a version) are then pushed together,
 # and every platform is tried even if another fails.
 #
-# At a new version's prompt, answer e to edit the changelog entry in $EDITOR
-# (vi by default), e.g. to sort lines under ### Add / Change / Fix.
+# When the package goes out, answer e at the prompt to edit the changelog
+# entry in $EDITOR (vi by default), e.g. to sort lines under ### Add / Change / Fix.
 #
 # Env: WHAT_TO_TEST    TestFlight's "What to Test" for this build.
 #      PLAY_TRACK, PLAY_RELEASE_STATUS, PLAY_SERVICE_ACCOUNT,
@@ -63,6 +68,7 @@ RELEASE_WORKFLOW="release.yml"
 WORKFLOW_URL="https://github.com/vteam-com/fPaint/actions/workflows/$RELEASE_WORKFLOW"
 TEST_BUILD="build"
 DESKTOP="desktop"
+PUB="package"
 # The apps built on this Mac, in the order they are built and shipped: iOS
 # last, as it waits for Apple's processing. Each has the target_* functions
 # of tool/targets/<store>.sh.
@@ -87,7 +93,7 @@ markdown_text() {
 [ $# -ge 1 ] || usage
 release="$1"
 shift
-only="android,ios,$DESKTOP"
+only="android,ios,$DESKTOP,$PUB"
 while [ $# -gt 0 ]; do
 	[ "$1" = "--only" ] && [ $# -ge 2 ] || usage
 	only="$2"
@@ -95,7 +101,7 @@ while [ $# -gt 0 ]; do
 done
 for app in ${only//,/ }; do
 	case "$app" in
-		android | ios | "$DESKTOP") ;;
+		android | ios | "$DESKTOP" | "$PUB") ;;
 		*) usage ;;
 	esac
 done
@@ -109,7 +115,9 @@ done
 # The tag of a new version always starts the desktop builds
 with_desktop=false
 if wanted "$DESKTOP" || ! is_test_build; then with_desktop=true; fi
-[ "${#stores[@]}" -gt 0 ] || "$with_desktop" || usage
+with_package=false
+if wanted "$PUB" || ! is_test_build; then with_package=true; fi
+[ "${#stores[@]}" -gt 0 ] || "$with_desktop" || "$with_package" || usage
 
 # --- The new version ----------------------------------------------------
 current="$(read_version <"$PUBSPEC")"
@@ -132,7 +140,6 @@ esac
 full_version="$version+$((${current_build:-0} + 1))"
 # The Release workflow starts by itself only for a tag without a build number
 if is_test_build; then tag="v$full_version"; else tag="v$version"; fi
-previous_tag="v$current_name"
 
 # --- The repository is ready ----------------------------------------------
 [ "$(git branch --show-current)" = "$RELEASE_BRANCH" ] ||
@@ -163,7 +170,7 @@ fi
 
 # Fails unless pub.dev would take this version of the package
 check_package() {
-	local pub_response pub_status
+	local pub_response pub_status report
 	# A 404 means the package was never published; any other failure stops
 	pub_response="$(curl -s -w '\n%{http_code}' "$PUB_PACKAGE_API" || true)"
 	pub_status="${pub_response##*$'\n'}"
@@ -178,20 +185,31 @@ check_package() {
 	# Validated while the tree is clean: pub warns about modified files, and any
 	# warning fails the dry run
 	echo "--- Validating the package for pub.dev"
-	flutter pub publish --dry-run >/dev/null 2>&1 ||
-		fail "pub.dev would reject or warn about $PACKAGE: run flutter pub publish --dry-run"
+	if ! report="$(flutter pub publish --dry-run 2>&1)"; then
+		# The current version has no changelog entry when it shipped without the
+		# package; this release writes its own, so that warning alone is fine
+		{ grep -q '^Package has 1 warning' <<<"$report" &&
+			grep -qF "$CHANGELOG doesn't mention current version ($current)" <<<"$report"; } ||
+			fail "pub.dev would reject or warn about $PACKAGE: run flutter pub publish --dry-run"
+	fi
 }
-is_test_build || check_package
+if "$with_package"; then check_package; fi
 
 # --- The changelog ----------------------------------------------------------
-# Sets section to the new version's changelog entry
+# Sets section to this release's changelog entry
 write_section() {
-	local since changes
-	# Since the previous release's tag; before the first tagged release, since the
-	# commit that last set pubspec's version
-	if git rev-parse --quiet --verify "refs/tags/$previous_tag" >/dev/null; then
-		since="$previous_tag"
-	else
+	local listed previous_tag since="" changes
+	# Since the last version the changelog lists, tagged with its build number
+	# (a test build) or without (a version): builds shipped without the package
+	# are not listed. With no such tag, since the commit that last set pubspec's
+	# version
+	listed="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' "$CHANGELOG" | sed -n 1p)"
+	for previous_tag in "v$(version_name "$listed")" "v$listed"; do
+		if git rev-parse --quiet --verify "refs/tags/$previous_tag" >/dev/null; then
+			since="$previous_tag"
+		fi
+	done
+	if [ -z "$since" ]; then
 		since="$(git log -1 --format=%H -G'^version:' -- "$PUBSPEC")"
 		[ -n "$since" ] || fail "no tag $previous_tag and no commit setting $PUBSPEC's version"
 		echo "No tag $previous_tag: listing the commits since $(git log -1 --format='%h %s' "$since")"
@@ -200,7 +218,7 @@ write_section() {
 		fail "$since is not in $RELEASE_BRANCH's history"
 	changes="$(git log --no-merges --format='%s' "$since..HEAD" |
 		{ grep -v "$RELEASE_COMMIT_PATTERN" || true; } | markdown_text | sed 's/^/- /')"
-	[ -n "$changes" ] || fail "nothing to release: no commits since $since"
+	[ -n "$changes" ] || fail "nothing new to publish since $since; to ship the apps again: tool/release.sh $TEST_BUILD --only android,ios,$DESKTOP"
 	# The heading names the full version, build included, as pub.dev checks the
 	# changelog mentions the version it publishes.
 	section="## [$full_version] - $(date +%Y-%m-%d)
@@ -210,7 +228,7 @@ write_section() {
 $changes"
 }
 section=""
-is_test_build || write_section
+if "$with_package"; then write_section; fi
 
 # --- Confirm ------------------------------------------------------------------
 # Prints where this release goes, one destination a line
@@ -221,13 +239,13 @@ print_destinations() {
 		if "$with_desktop"; then echo "  - Desktop: a GitHub pre-release"; fi
 	else
 		echo "  - Desktop: the latest GitHub Release, offered to running apps"
-		echo "  - pub.dev: the $PACKAGE package, for good"
 	fi
+	if "$with_package"; then echo "  - pub.dev: the $PACKAGE package, for good"; fi
 	echo "  - Web: paint.vteam.com, once CI passes"
 }
 
-choices="y/N/e=edit"
-if is_test_build; then choices="y/N"; fi
+choices="y/N"
+if "$with_package"; then choices="y/N/e=edit"; fi
 while true; do
 	[ -z "$section" ] || printf '\n%s\n' "$section"
 	printf '\nRelease %s -> %s, tagged %s, to:\n' "$current" "$full_version" "$tag"
@@ -259,7 +277,7 @@ write_version "$PUBSPEC" "$full_version"
 write_version_model "$full_version" "$VERSION_FILE"
 flutter pub get --enforce-lockfile >/dev/null
 
-if is_test_build; then
+if ! "$with_package"; then
 	echo "--- Analyze (CI runs the tests on the pushed commit)"
 	flutter analyze --no-pub
 else
@@ -312,7 +330,7 @@ elif "$with_desktop"; then
 	fi
 fi
 
-if ! is_test_build; then
+if "$with_package"; then
 	echo "--- Publishing $PACKAGE $full_version to pub.dev"
 	# --force answers pub's own confirmation, given above
 	if flutter pub publish --force; then
