@@ -12,7 +12,7 @@ name: Release
 # mark the builds sent to TestFlight and Google Play, and start nothing here.
 # The macOS build is signed with the Developer ID certificate, outside the
 # App Sandbox (macos/Runner/DeveloperID.entitlements) so it can update
-# itself, and notarized by Apple. Secrets: see README "Releasing".
+# itself, and notarized by Apple. Secrets: see DEVELOPMENT.md "Release secrets".
 # Only the latest build is kept, to save storage: a release deletes the older
 # releases (their tags stay), and each run prunes earlier build artifacts.
 on:
@@ -122,7 +122,7 @@ jobs:
           CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
         run: |
           if [[ -z "$CERTIFICATE" || -z "$CERTIFICATE_PASSWORD" ]]; then
-            echo "::error::Set the MACOS_CERTIFICATE and MACOS_CERTIFICATE_PASSWORD secrets: see README \"Releasing\""
+            echo "::error::Set the MACOS_CERTIFICATE and MACOS_CERTIFICATE_PASSWORD secrets: see DEVELOPMENT.md \"Release secrets\""
             exit 1
           fi
 
@@ -166,7 +166,7 @@ jobs:
           API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           if [[ -z "$API_KEY" || -z "$API_KEY_ID" ]]; then
-            echo "::error::Set the APPLE_API_KEY and APPLE_API_KEY_ID secrets: see README \"Releasing\""
+            echo "::error::Set the APPLE_API_KEY and APPLE_API_KEY_ID secrets: see DEVELOPMENT.md \"Release secrets\""
             exit 1
           fi
 

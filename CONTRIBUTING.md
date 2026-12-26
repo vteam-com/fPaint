@@ -100,7 +100,20 @@ Feature requests are welcome! Please create an issue with:
    flutter run -d <device> -t example/main.dart
    ```
 
+[DEVELOPMENT.md](DEVELOPMENT.md) covers prerequisites, each platform's build
+host, the tests, CI and releases.
+
 ### Code Style
+
+We follow the **DRY** (Don't Repeat Yourself) principle: avoid code
+duplication by extracting reusable logic into functions, classes, or
+constants. We also adhere to the **SOLID** principles:
+
+- Single Responsibility: Each class/module should have one responsibility.
+- Open/Closed: Code should be open for extension, closed for modification.
+- Liskov Substitution: Subtypes must be substitutable for their base types.
+- Interface Segregation: Prefer many small, specific interfaces over large, general ones.
+- Dependency Inversion: Depend on abstractions, not concretions.
 
 This project uses:
 
@@ -145,6 +158,29 @@ Use clear, descriptive commit messages following this format:
 - UI/UX improvements
 - Platform-specific enhancements
 - Test coverage improvements
+
+## Roadmap
+
+We're building toward feature parity with commercial graphics editors. Current priorities include:
+
+### Phase 1: Core Enhancement (Current)
+
+- [x] Multi-layer system with blending modes
+- [x] Advanced selection tools (Magic Wand, Lasso)
+- [x] Professional color management
+- [x] Multiple file format support
+- [ ] **Advanced brush engines** (contributions needed!)
+- [ ] **Text tool improvements** (contributions needed!)
+- [ ] **Performance optimizations** (contributions needed!)
+
+### Phase 2: Professional Features
+
+- [ ] Non-destructive filters and effects
+- [ ] Advanced typography and text-on-path
+- [ ] CMYK color management
+- [ ] Scripting/automation
+
+**Your expertise in any of these areas would accelerate our progress tremendously!**
 
 ## Getting Help
 

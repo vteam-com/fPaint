@@ -91,6 +91,9 @@ test/output/screenshots/video_frames/
 /firebase.json
 /devtools_options.yaml
 /test.tif
+/DEVELOPMENT.md
+# README images: pub.dev loads them from the GitHub repository.
+/docs/
 /AGENTS.md
 /RULES.md
 /UX.md
