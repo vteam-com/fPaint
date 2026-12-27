@@ -4,7 +4,7 @@
 
 const Map<String, String> dependencyVersions = <String, String>{
   'android_file_picker': '2.4.1',
-  'archive': '4.8.0',
+  'archive': '4.8.3',
   'args': '2.7.0',
   'async': '2.13.1',
   'boolean_selector': '2.1.2',
@@ -37,7 +37,7 @@ const Map<String, String> dependencyVersions = <String, String>{
   'hooks': '2.2.0',
   'http_parser': '4.1.3',
   'http': '1.7.0',
-  'image': '4.14.0',
+  'image': '4.15.1',
   'imclipboard': '0.3.3',
   'imcodec': '0.5.10',
   'intl': '0.20.3',
