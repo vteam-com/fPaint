@@ -6,7 +6,7 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 
-import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +14,7 @@ void main() {
   late AppProvider appProvider;
 
   setUp(() async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
   });
 

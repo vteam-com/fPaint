@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/providers/undo_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -196,22 +196,16 @@ Future<FileFlowHost> pumpFileFlowHost(
   });
 
   await tester.pumpWidget(
-    InheritedControllerScope<AppPreferences>(
-      controller: preferences,
-      child: InheritedControllerScope<AppProvider>(
-        controller: app,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: layers,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shell,
-            child: buildLocalizedScaffoldTestApp(
-              bodyBuilder: (BuildContext context) {
-                host.context = context;
-                return bodyBuilder?.call(context) ?? const SizedBox.shrink();
-              },
-            ),
-          ),
-        ),
+    provideEditorControllerScopes(
+      shell: shell,
+      preferences: preferences,
+      app: app,
+      layers: layers,
+      child: buildLocalizedScaffoldTestApp(
+        bodyBuilder: (BuildContext context) {
+          host.context = context;
+          return bodyBuilder?.call(context) ?? const SizedBox.shrink();
+        },
       ),
     ),
   );

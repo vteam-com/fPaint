@@ -5,13 +5,13 @@ import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/shell_top_bar.dart';
 import 'package:fpaint/widgets/app_bottom_sheet.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/widget_test_harness.dart';
 
@@ -24,9 +24,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
     l10n = await AppLocalizations.delegate.load(const Locale('en'));
@@ -38,23 +36,17 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<ShellProvider>(
-          controller: shellProvider,
-          child: InheritedControllerScope<AppProvider>(
-            controller: appProvider,
-            child: InheritedControllerScope<LayersProvider>(
-              controller: appProvider.layers,
-              child: buildLocalizedScaffoldTestApp(
-                bodyBuilder: (BuildContext _) => Align(
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    height: AppLayout.shellTopBarHeight,
-                    child: ShellTopBar(appProvider: appProvider, shellProvider: shellProvider),
-                  ),
-                ),
-              ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: buildLocalizedScaffoldTestApp(
+          bodyBuilder: (BuildContext _) => Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: AppLayout.shellTopBarHeight,
+              child: ShellTopBar(appProvider: appProvider, shellProvider: shellProvider),
             ),
           ),
         ),

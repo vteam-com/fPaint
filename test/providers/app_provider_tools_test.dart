@@ -15,6 +15,8 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/widget_test_harness.dart';
+
 const ui.Rect _selectionRect = ui.Rect.fromLTWH(1, 1, 3, 3);
 
 void main() {
@@ -189,9 +191,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
     });
 
@@ -233,9 +233,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
     });
 
@@ -288,9 +286,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
     });
 
@@ -614,9 +610,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.undoProvider.clear();
     });
@@ -690,9 +684,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.undoProvider.clear();
       appProvider.selectedTool = ToolKind.selector;
@@ -778,9 +770,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.undoProvider.clear();
     });
@@ -934,9 +924,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.undoProvider.clear();
       appProvider.selectedTool = ToolKind.fill; // solid is the default mode
@@ -976,9 +964,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.undoProvider.clear();
     });

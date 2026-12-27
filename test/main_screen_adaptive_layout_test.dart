@@ -10,7 +10,8 @@ import 'package:fpaint/widgets/app_snackbar.dart';
 import 'package:fpaint/widgets/compact_tool_strip.dart';
 import 'package:fpaint/widgets/side_panel.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/widget_test_harness.dart';
 
 /// A phone in landscape: wide enough for the old width-only breakpoint, too
 /// short for anything but the compact layout.
@@ -29,9 +30,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
   });

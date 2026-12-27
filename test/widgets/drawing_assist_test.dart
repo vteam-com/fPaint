@@ -7,12 +7,11 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
 
@@ -25,28 +24,20 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
   });
 
   Future<Offset> pumpCanvas(WidgetTester tester) async {
     await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<LayersProvider>(
-            controller: appProvider.layers,
-            child: InheritedControllerScope<ShellProvider>(
-              controller: shellProvider,
-              child: buildLocalizedTestApp(
-                home: const Scaffold(body: SizedBox.expand(child: MainView())),
-              ),
-            ),
-          ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: buildLocalizedTestApp(
+          home: const Scaffold(body: SizedBox.expand(child: MainView())),
         ),
       ),
     );

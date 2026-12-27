@@ -8,7 +8,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/ruler_end.dart';
 import 'package:fpaint/models/ruler_model.dart';
-import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/guide_handle.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/ruler_painter.dart';
 
@@ -126,38 +126,16 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
 
   /// The grip at [end]: drag to swing the ruler around its other end.
   Widget _grip(AppLocalizations l10n, RulerEnd end) {
-    const double thickness = AppDrawingAssist.rulerThicknessScreen;
-    const double disc = AppDrawingAssist.rulerGripSize;
-    return Semantics(
-      label: l10n.rulerTurnHint,
-      child: GestureDetector(
-        key: end == RulerEnd.start ? Keys.rulerStartGrip : Keys.rulerEndGrip,
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onPanStart: (DragStartDetails details) => _startTurn(end, details.globalPosition),
-        onPanUpdate: (DragUpdateDetails details) => _turnTo(end, details.globalPosition),
-        onPanEnd: (DragEndDetails _) => _pivot = null,
-        onPanCancel: () => _pivot = null,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.grab,
-          child: SizedBox.square(
-            dimension: thickness,
-            child: Center(
-              child: Container(
-                width: disc,
-                height: disc,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.overlayDark,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.accent, width: AppStroke.regular),
-                ),
-                child: const AppSvgIcon(icon: AppIcon.rotateRight, color: AppColors.white, size: disc / AppMath.pair),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return GuideHandle(
+      gestureKey: end == RulerEnd.start ? Keys.rulerStartGrip : Keys.rulerEndGrip,
+      semanticsLabel: l10n.rulerTurnHint,
+      cursor: SystemMouseCursors.grab,
+      icon: AppIcon.rotateRight,
+      discSize: AppDrawingAssist.rulerGripSize,
+      touchSize: AppDrawingAssist.rulerThicknessScreen,
+      onPanStart: (DragStartDetails details) => _startTurn(end, details.globalPosition),
+      onPanUpdate: (DragUpdateDetails details) => _turnTo(end, details.globalPosition),
+      onPanEnd: () => _pivot = null,
     );
   }
 
@@ -206,10 +184,7 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
   }
 
   /// Converts a global pointer position into this overlay's (screen) space.
-  Offset _toLocal(Offset globalPosition) {
-    final RenderBox box = context.findRenderObject()! as RenderBox;
-    return box.globalToLocal(globalPosition);
-  }
+  Offset _toLocal(Offset globalPosition) => globalToLocalOf(context, globalPosition);
 
   /// Swings the ruler around its pinned far end so the [grabbed] grip follows
   /// the pointer.

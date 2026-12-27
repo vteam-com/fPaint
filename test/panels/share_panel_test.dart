@@ -10,14 +10,14 @@ import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/share_panel.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/file_flow_harness.dart';
+import '../helpers/widget_test_harness.dart';
 
 const int _exportPanelTransitionPumpCount = 4;
 const Duration _exportPanelTransitionPumpDuration = Duration(milliseconds: 50);
@@ -36,29 +36,23 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
   });
 
   Widget buildHarness() {
-    return InheritedControllerScope<AppPreferences>(
-      controller: preferences,
-      child: InheritedControllerScope<LayersProvider>(
-        controller: appProvider.layers,
-        child: InheritedControllerScope<ShellProvider>(
-          controller: shellProvider,
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: Align(
-                alignment: Alignment.topLeft,
-                child: MainMenu(),
-              ),
-            ),
+    return provideEditorControllerScopes(
+      shell: shellProvider,
+      preferences: preferences,
+      layers: appProvider.layers,
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: MainMenu(),
           ),
         ),
       ),

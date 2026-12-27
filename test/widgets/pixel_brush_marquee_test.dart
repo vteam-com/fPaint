@@ -4,11 +4,12 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const Size _viewSize = Size(1200, 800);
 
@@ -25,9 +26,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.undoProvider.clear();
     shellProvider = ShellProvider();
@@ -40,21 +39,15 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = _viewSize;
     await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<LayersProvider>(
-            controller: appProvider.layers,
-            child: InheritedControllerScope<ShellProvider>(
-              controller: shellProvider,
-              child: const MaterialApp(
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: MainView(),
-              ),
-            ),
-          ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MainView(),
         ),
       ),
     );

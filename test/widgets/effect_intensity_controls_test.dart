@@ -8,7 +8,8 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/effect_intensity_controls.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const int _previewImageSize = 4;
 
@@ -53,9 +54,7 @@ void main() {
   late AppProvider appProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
   });
 

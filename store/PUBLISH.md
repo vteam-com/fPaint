@@ -54,7 +54,7 @@ each lives on the releasing Mac, in a git-ignored file or the Keychain.
 | App Store Connect API key | `~/.appstoreconnect/private_keys/AuthKey_<id>.p8` | Signing and uploading the `.ipa` |
 | App Store Connect issuer id | `~/.appstoreconnect/issuer_id` | The same |
 | Signing team | `ios/Flutter/Signing.xcconfig` | The Team ID, for Xcode and the export |
-| Apple Distribution certificate | `~/Library/Keychains/store-signing.keychain-db`, its password in the login Keychain (`store-signing-keychain`) | Signing the `.ipa`; made by the script |
+| Apple Distribution certificate | `~/Library/Keychains/vteam-signing.keychain-db`, its password in the login Keychain (`vteam-signing-keychain`) | Signing the `.ipa`; made by the script |
 
 The settings that can be public live in
 [`tool/publish.conf`](../tool/publish.conf): the package name
@@ -174,13 +174,12 @@ alone; no Apple account need be signed in to Xcode.
 - **The certificate.** The first release on a Mac (and after a year, when it
   expires) makes an Apple Distribution certificate through the API. The
   private key is made on the Mac and kept, with the certificate, in a
-  keychain of its own, `store-signing.keychain-db`. Its password is random
+  keychain of its own, `vteam-signing.keychain-db`. Its password is random
   and kept in the login Keychain, so the script can unlock it and `codesign`
   may use the key with no one at the Mac. In the login Keychain itself,
   `codesign` would need the Mac's password (`errSecInternalComponent`). The
-  keychain is named for no one app: Apple allows a team only a few
-  distribution certificates, so any app released from the Mac can sign with
-  the one kept there. To release from another Mac, revoke the old
+  VTeam apps share this keychain (Fala's release made it): Apple allows a
+  team only a few distribution certificates. To release from another Mac, revoke the old
   certificate under Certificates, Identifiers & Profiles first if the limit
   is reached.
 - **The profile.** Each release finds the App Store profile "fPaint App
@@ -206,6 +205,6 @@ alone; no Apple account need be signed in to Xcode.
 | `<group> has no testers` | Add people to that group (Apple step 3). No new build is needed. |
 | `Apple did not take … for Beta App Review` | Fix the reason printed above it (missing information: Apple step 4), then `tool/testflight_distribute.sh`. |
 | `Could not make an Apple Distribution certificate`: `maximum number of certificates` | Revoke an unused one under Certificates, Identifiers & Profiles, then release again. |
-| `errSecInternalComponent` when signing | The signing keychain is locked or its key not open to `codesign`: delete `~/Library/Keychains/store-signing.keychain-db` and the `store-signing-keychain` Keychain item, revoke the certificate, release again. |
+| `errSecInternalComponent` when signing | `codesign` could not use the certificate's key. If macOS named another keychain than `vteam-signing`, the wrong certificate was picked. If it is `vteam-signing` that fails, remake it, knowing Fala, fPaint, Mural and Story all sign with it: delete `~/Library/Keychains/vteam-signing.keychain-db` and the `vteam-signing-keychain` Keychain item, revoke the certificate, release again. |
 | `Push rejected` | Someone pushed to `main` meanwhile. Pull, then release again; nothing was uploaded. |
 | Play: `Version code N has already been used`, or altool: `The bundle version must be higher` | That build number is spent: `tool/release.sh build --only <store>`. |

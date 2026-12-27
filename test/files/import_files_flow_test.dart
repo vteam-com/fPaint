@@ -354,6 +354,28 @@ void main() {
       expect(host.layers.length, 1);
       await drainFileFlowTimers(tester);
     });
+
+    testWidgets('keeps the current document when the dropped file cannot be read', (WidgetTester tester) async {
+      final String originalPath = await writePng(tester);
+      final String corruptPath = await writeFixture(tester, _corruptPngName, () async => _garbageBytes);
+      final FileFlowHost host = await pumpFileFlowHost(tester);
+      await runReal(tester, () => onFileDropped(context: host.context, path: originalPath));
+      await addContent(tester, host);
+      host.layers.markAllChanged();
+      final int actionCount = host.layers.selectedLayer.actionStack.length;
+
+      final Future<void> done = await startReal(tester, () => onFileDropped(context: host.context, path: corruptPath));
+      await tester.tap(find.text(l10nOf(host).dropFileOpen));
+      await awaitReal(tester, done);
+
+      // Renaming or marking it clean would let the next Save overwrite the
+      // dropped file with the old document.
+      expect(host.shell.loadedFileName, originalPath);
+      expect(host.layers.hasChanged, isTrue);
+      expect(host.layers.selectedLayer.actionStack.length, actionCount);
+      expect(host.preferences.recentFiles, <String>[originalPath]);
+      await drainFileFlowTimers(tester);
+    });
   });
 
   group('byte and layer readers', () {

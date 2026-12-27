@@ -5,6 +5,15 @@ import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Loaded preferences over empty mocked shared-preferences storage.
+Future<AppPreferences> createTestPreferences() async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final AppPreferences preferences = AppPreferences();
+  await preferences.getPref();
+  return preferences;
+}
 
 Widget buildLocalizedTestApp({
   required Widget home,

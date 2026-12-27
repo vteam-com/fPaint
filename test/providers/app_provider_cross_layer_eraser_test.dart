@@ -3,7 +3,8 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   late AppProvider appProvider;
@@ -18,9 +19,7 @@ void main() {
   }
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.undoProvider.clear();
     appProvider.selectedTool = ToolKind.eraser;

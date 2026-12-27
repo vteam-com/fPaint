@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/main_view.dart';
@@ -26,30 +26,24 @@ void main() {
   });
 
   Widget buildTestWidget({Size size = const Size(1200, 900)}) {
-    return InheritedControllerScope<AppPreferences>(
-      controller: appProvider.preferences,
-      child: InheritedControllerScope<AppProvider>(
-        controller: appProvider,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: buildLocalizedTestApp(
-              home: Builder(
-                builder: (BuildContext context) {
-                  return shortCutsForMainApp(
-                    context,
-                    shellProvider,
-                    appProvider,
-                    const MainView(),
-                    onSave: () async {},
-                    onOpen: () async {},
-                    onNewFromClipboard: () async {},
-                  );
-                },
-              ),
-            ),
-          ),
+    return provideEditorControllerScopes(
+      shell: shellProvider,
+      preferences: appProvider.preferences,
+      app: appProvider,
+      layers: appProvider.layers,
+      child: buildLocalizedTestApp(
+        home: Builder(
+          builder: (BuildContext context) {
+            return shortCutsForMainApp(
+              context,
+              shellProvider,
+              appProvider,
+              const MainView(),
+              onSave: () async {},
+              onOpen: () async {},
+              onNewFromClipboard: () async {},
+            );
+          },
         ),
       ),
     );

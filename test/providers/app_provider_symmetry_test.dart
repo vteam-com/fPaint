@@ -12,6 +12,7 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 
 import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 /// A stroke on the left half of the 100×100 test canvas; its vertical mirror
 /// lands on the right half.
@@ -28,7 +29,7 @@ void main() {
   late AppProvider appProvider;
 
   setUp(() async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     resetAppProviderLayersForRecovery(appProvider);
     appProvider.layers.selectedLayer.appendDrawingAction(

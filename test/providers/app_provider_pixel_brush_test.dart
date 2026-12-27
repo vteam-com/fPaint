@@ -10,6 +10,7 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 
 import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 const Offset _strokeStart = Offset(20, 20);
 const Offset _strokeEnd = Offset(60, 40);
@@ -39,7 +40,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('smudge history compaction keeps the source cache warm for the next stroke', () async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final AppProvider appProvider = AppProvider(preferences: preferences);
     resetAppProviderLayersForRecovery(appProvider);
     final LayerProvider layer = appProvider.layers.selectedLayer;
@@ -77,7 +78,7 @@ void main() {
     }
   });
   test('the stroke-history cap never trims a painted effect named like a stroke', () async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final AppProvider appProvider = AppProvider(preferences: preferences);
     resetAppProviderLayersForRecovery(appProvider);
     final LayerProvider layer = appProvider.layers.selectedLayer;
@@ -116,7 +117,7 @@ void main() {
   });
 
   test('a painted Blur effect repaints the canvas as soon as it commits', () async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final AppProvider appProvider = AppProvider(preferences: preferences);
     resetAppProviderLayersForRecovery(appProvider);
     final LayerProvider layer = appProvider.layers.selectedLayer;

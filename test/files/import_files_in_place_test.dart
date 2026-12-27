@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/providers/app_preferences.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,19 +78,15 @@ void main() {
     await tester.runAsync(preferences.getPref);
     late BuildContext hostContext;
     await tester.pumpWidget(
-      InheritedControllerScope<ShellProvider>(
-        controller: shell,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: layers,
-          child: InheritedControllerScope<AppPreferences>(
-            controller: preferences,
-            child: buildLocalizedScaffoldTestApp(
-              bodyBuilder: (BuildContext context) {
-                hostContext = context;
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
+      provideEditorControllerScopes(
+        shell: shell,
+        preferences: preferences,
+        layers: layers,
+        child: buildLocalizedScaffoldTestApp(
+          bodyBuilder: (BuildContext context) {
+            hostContext = context;
+            return const SizedBox.shrink();
+          },
         ),
       ),
     );

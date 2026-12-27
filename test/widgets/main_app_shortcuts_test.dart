@@ -6,7 +6,7 @@ import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/shortcuts.dart';
@@ -34,30 +34,24 @@ void main() {
   });
 
   Widget buildTestWidget({Widget child = const MainView()}) {
-    return InheritedControllerScope<AppPreferences>(
-      controller: appProvider.preferences,
-      child: InheritedControllerScope<AppProvider>(
-        controller: appProvider,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: buildLocalizedTestApp(
-              home: Builder(
-                builder: (BuildContext context) {
-                  return shortCutsForMainApp(
-                    context,
-                    shellProvider,
-                    appProvider,
-                    child,
-                    onSave: () async {},
-                    onOpen: () async => openCount++,
-                    onNewFromClipboard: () async => newFromClipboardCount++,
-                  );
-                },
-              ),
-            ),
-          ),
+    return provideEditorControllerScopes(
+      shell: shellProvider,
+      preferences: appProvider.preferences,
+      app: appProvider,
+      layers: appProvider.layers,
+      child: buildLocalizedTestApp(
+        home: Builder(
+          builder: (BuildContext context) {
+            return shortCutsForMainApp(
+              context,
+              shellProvider,
+              appProvider,
+              child,
+              onSave: () async {},
+              onOpen: () async => openCount++,
+              onNewFromClipboard: () async => newFromClipboardCount++,
+            );
+          },
         ),
       ),
     );

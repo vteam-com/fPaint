@@ -7,7 +7,8 @@ import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 Widget _iconUnder(InteractionLayoutProfile? profile) {
   const Widget icon = Directionality(
@@ -93,9 +94,7 @@ void main() {
     late ShellProvider shellProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      preferences = AppPreferences();
-      await preferences.getPref();
+      preferences = await createTestPreferences();
       shellProvider = ShellProvider()..interactionInputModality = InteractionInputModality.mouse;
     });
 

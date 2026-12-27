@@ -10,7 +10,8 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const Offset _anchor = Offset(200, 150);
 const Color _paletteColor = Color(0xFF3366CC);
@@ -35,9 +36,7 @@ void main() {
   late AppProvider appProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.undoProvider.clear();
   });

@@ -16,7 +16,8 @@ import 'package:fpaint/widgets/app_dialog.dart';
 import 'package:fpaint/widgets/app_text.dart';
 import 'package:fpaint/widgets/shortcuts.dart';
 import 'package:fpaint/widgets/shortcuts_help.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   final bool isApplePlatform =
@@ -390,9 +391,7 @@ void main() {
 
   group('shortCutsForMainApp', () {
     testWidgets('opens keyboard shortcuts dialog with F1', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -411,9 +410,7 @@ void main() {
     });
 
     testWidgets('Cmd/Ctrl+D starts a same-layer duplicate transform', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
       appProvider.selectAll();
@@ -438,9 +435,7 @@ void main() {
     });
 
     testWidgets('Shift+Cmd/Ctrl+D starts a new-layer duplicate transform', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
       appProvider.selectAll();
@@ -467,9 +462,7 @@ void main() {
     });
 
     testWidgets('Cmd/Ctrl+S invokes onSave', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
       int saveCount = 0;
@@ -495,9 +488,7 @@ void main() {
     });
 
     testWidgets('Cmd/Ctrl+A selects the whole canvas', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -521,9 +512,7 @@ void main() {
     });
 
     testWidgets('single-key tool shortcuts switch the selected tool', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -557,9 +546,7 @@ void main() {
     });
 
     testWidgets('Cmd/Ctrl + and - zoom the canvas', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -593,9 +580,7 @@ void main() {
     });
 
     testWidgets('4 and 6 rotate the view, on the top row and the keypad', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -628,9 +613,7 @@ void main() {
     });
 
     testWidgets('bracket keys resize the brush without rotating the view', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
       appProvider.selectedTool = ToolKind.brush;
@@ -659,9 +642,7 @@ void main() {
     });
 
     testWidgets('Cmd/Ctrl+0 requests a canvas fit like the zoom-value button', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
       final ShellProvider shellProvider = ShellProvider();
 
@@ -689,9 +670,7 @@ void main() {
     });
 
     testWidgets('the canvas fit clears rotation and scales to the viewport', (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       final AppProvider appProvider = AppProvider(preferences: preferences);
 
       appProvider.applyRotationToCanvas(rotationDelta: degreesToRadians(52));

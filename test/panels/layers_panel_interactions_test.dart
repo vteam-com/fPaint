@@ -5,12 +5,14 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/providers/undo_provider.dart';
 import 'package:fpaint/widgets/top_menu_and_layers_panel.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const Size _panelSize = Size(400, 600);
 const String _topLayerName = 'Top';
@@ -28,9 +30,7 @@ void main() {
   late GlobalKey panelKey;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
     scopedLayers = appProvider.layers;
@@ -40,32 +40,28 @@ void main() {
 
   Future<void> pumpPanel(WidgetTester tester) async {
     await tester.pumpWidget(
-      InheritedControllerScope<ShellProvider>(
-        controller: shellProvider,
-        child: InheritedControllerScope<AppPreferences>(
-          controller: preferences,
-          child: InheritedControllerScope<AppProvider>(
-            controller: appProvider,
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Align(
-                alignment: Alignment.topLeft,
-                child: StatefulBuilder(
-                  builder: (BuildContext _, StateSetter setState) {
-                    hostSetState = setState;
-                    return InheritedControllerScope<LayersProvider>(
-                      controller: scopedLayers,
-                      child: SizedBox.fromSize(
-                        size: _panelSize,
-                        // A stable non-const key: each host rebuild hands the
-                        // panel a fresh widget so it re-reads the scope.
-                        child: TopMenuAndLayersPanel(key: panelKey),
-                      ),
-                    );
-                  },
-                ),
-              ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: StatefulBuilder(
+              builder: (BuildContext _, StateSetter setState) {
+                hostSetState = setState;
+                return InheritedControllerScope<LayersProvider>(
+                  controller: scopedLayers,
+                  child: SizedBox.fromSize(
+                    size: _panelSize,
+                    // A stable non-const key: each host rebuild hands the
+                    // panel a fresh widget so it re-reads the scope.
+                    child: TopMenuAndLayersPanel(key: panelKey),
+                  ),
+                );
+              },
             ),
           ),
         ),

@@ -6,12 +6,11 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/shell_selection_sub_toolbar.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
 
@@ -24,9 +23,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
     appProvider.selectorModel.isVisible = true;
@@ -38,23 +35,19 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      InheritedControllerScope<ShellProvider>(
-        controller: shellProvider,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<LayersProvider>(
-            controller: appProvider.layers,
-            child: buildLocalizedTestApp(
-              home: Builder(
-                builder: (BuildContext context) => Align(
-                  alignment: Alignment.topCenter,
-                  child: buildSelectionSubToolbar(
-                    context: context,
-                    shellProvider: shellProvider,
-                    appProvider: appProvider,
-                    interactionProfile: shellProvider.interactionLayoutProfile,
-                  ),
-                ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: buildLocalizedTestApp(
+          home: Builder(
+            builder: (BuildContext context) => Align(
+              alignment: Alignment.topCenter,
+              child: buildSelectionSubToolbar(
+                context: context,
+                shellProvider: shellProvider,
+                appProvider: appProvider,
+                interactionProfile: shellProvider.interactionLayoutProfile,
               ),
             ),
           ),

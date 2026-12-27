@@ -3,13 +3,13 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/top_menu_and_layers_panel.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/painting_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 /// Enough layers that the list overflows [_panelSize] several times over.
 const int _layerCount = 30;
@@ -23,34 +23,26 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     shellProvider = ShellProvider();
   });
 
   Future<void> pumpPanel(WidgetTester tester) async {
     await tester.pumpWidget(
-      InheritedControllerScope<ShellProvider>(
-        controller: shellProvider,
-        child: InheritedControllerScope<AppPreferences>(
-          controller: preferences,
-          child: InheritedControllerScope<AppProvider>(
-            controller: appProvider,
-            child: InheritedControllerScope<LayersProvider>(
-              controller: appProvider.layers,
-              child: MaterialApp(
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox.fromSize(
-                    size: _panelSize,
-                    child: const TopMenuAndLayersPanel(),
-                  ),
-                ),
-              ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        preferences: preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox.fromSize(
+              size: _panelSize,
+              child: const TopMenuAndLayersPanel(),
             ),
           ),
         ),

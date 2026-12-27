@@ -333,26 +333,16 @@ Future<void> _openRecentFile(
     return;
   }
 
-  final bool success = await SecurityScopedFileService.withResolvedBookmark(
-    bookmarkBase64: bookmark,
-    fallbackPath: path,
-    action: (String resolvedPath) => openFileFromPath(
-      context: context,
-      layers: layers,
-      path: resolvedPath,
-      preferences: preferences,
-    ),
+  final bool success = await openDocument(
+    context: context,
+    shellProvider: shellProvider,
+    layers: layers,
+    preferences: preferences,
+    path: path,
+    bookmark: bookmark,
   );
 
-  if (success) {
-    await finishDocumentOpen(
-      shellProvider: shellProvider,
-      layers: layers,
-      preferences: preferences,
-      path: path,
-      bookmark: bookmark,
-    );
-  } else if (context.mounted) {
+  if (!success && context.mounted) {
     context.showSnackBarMessage(
       context.l10n.errorReadingFile(path),
       copyable: true,

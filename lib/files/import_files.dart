@@ -167,9 +167,6 @@ Future<void> onFileOpen(BuildContext context) async {
       return;
     }
 
-    // Every branch finishes the open only when the document actually loaded:
-    // finishing a failed open pointed the untouched old document at the new
-    // path and marked it clean, so the next Save overwrote that file with it.
     if (kIsWeb) {
       final Uint8List bytes = await result.readAsBytes();
       final String fileName = result.name; // Get filename for naming the layer
@@ -187,7 +184,8 @@ Future<void> onFileOpen(BuildContext context) async {
         l10n: l10n,
       );
       if (loaded) {
-        // Web has no file paths, so there is no recent-files entry to add.
+        // Web has no file paths, so there is no recent-files entry to add and
+        // [openDocument] does not apply.
         layers.clearHasChanged();
         shellProvider.requestCanvasFit();
       }
@@ -196,20 +194,13 @@ Future<void> onFileOpen(BuildContext context) async {
       if (!context.mounted) {
         return;
       }
-      final bool loaded = await openFileFromPath(
+      await openDocument(
         context: context,
+        shellProvider: shellProvider,
         layers: layers,
-        path: path,
         preferences: preferences,
+        path: path,
       );
-      if (loaded) {
-        await finishDocumentOpen(
-          shellProvider: shellProvider,
-          layers: layers,
-          preferences: preferences,
-          path: path,
-        );
-      }
     }
   } catch (e) {
     // Handle any errors that occur during file picking/loading
@@ -234,20 +225,8 @@ Future<void> _openInPlaceDocument({
     if (document == null || !context.mounted) {
       return;
     }
-    final bool loaded = await SecurityScopedFileService.withResolvedBookmark<bool>(
-      bookmarkBase64: document.bookmark,
-      fallbackPath: document.path,
-      action: (String resolvedPath) => openFileFromPath(
-        context: context,
-        layers: layers,
-        path: resolvedPath,
-        preferences: preferences,
-      ),
-    );
-    if (!loaded) {
-      return;
-    }
-    await finishDocumentOpen(
+    await openDocument(
+      context: context,
       shellProvider: shellProvider,
       layers: layers,
       preferences: preferences,
@@ -259,11 +238,52 @@ Future<void> _openInPlaceDocument({
   }
 }
 
+/// Opens the document at [path], replacing the current one, and finishes the
+/// open only when it actually loaded. Completes with whether it did.
+///
+/// The one path-based open every flow shares (picker, in-place, drop, recent
+/// files, the operating system). Finishing a failed open would point the
+/// untouched old document at [path] and mark it clean, so the next Save would
+/// overwrite that file with it.
+///
+/// A security-scoped [bookmark] grants access to the file while it is read and
+/// is kept with the recent-files entry, so Save can write back. Performs no
+/// discard confirmation: callers ask first.
+Future<bool> openDocument({
+  required BuildContext context,
+  required ShellProvider shellProvider,
+  required LayersProvider layers,
+  required AppPreferences preferences,
+  required String path,
+  String? bookmark,
+}) async {
+  final bool loaded = await SecurityScopedFileService.withResolvedBookmark<bool>(
+    bookmarkBase64: bookmark,
+    fallbackPath: path,
+    action: (String resolvedPath) => openFileFromPath(
+      context: context,
+      layers: layers,
+      path: resolvedPath,
+      preferences: preferences,
+    ),
+  );
+  if (loaded) {
+    await finishDocumentOpen(
+      shellProvider: shellProvider,
+      layers: layers,
+      preferences: preferences,
+      path: path,
+      bookmark: bookmark,
+    );
+  }
+  return loaded;
+}
+
 /// Completes opening the document at [path]: records it as the loaded file,
 /// marks the canvas clean, fits it to the view and adds it to the recent files
 /// (keeping [bookmark] when the document was opened through one).
 ///
-/// The shared tail of every open flow (picker, in-place, drop, recent files).
+/// Call it only after the document loaded; [openDocument] does both.
 Future<void> finishDocumentOpen({
   required ShellProvider shellProvider,
   required LayersProvider layers,
@@ -479,8 +499,8 @@ Future<void> onFileDropped({
 
   // Open the file, replacing the current content.
   if (context.mounted) {
-    await openFileFromPath(context: context, layers: layers, path: path, preferences: preferences);
-    await finishDocumentOpen(
+    await openDocument(
+      context: context,
       shellProvider: shellProvider,
       layers: layers,
       preferences: preferences,

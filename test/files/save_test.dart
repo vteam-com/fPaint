@@ -12,6 +12,8 @@ import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/widget_test_harness.dart';
+
 const MethodChannel _fileChannel = MethodChannel('com.vteam.fpaint/file');
 const String _bookmarkPath = '/tmp/bookmarked.ora';
 const String _bookmarkValue = 'bookmark-a';
@@ -511,10 +513,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
 
       tempDirectory = await Directory.systemTemp.createTemp('fpaint_save_selection_test');
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-
-      preferences = AppPreferences();
-      await preferences.getPref();
+      preferences = await createTestPreferences();
       shellProvider = ShellProvider();
       layers = LayersProvider()..size = const ui.Size(8, 8);
       // A fresh provider has one background layer; add a second so index 1 is valid.
@@ -561,9 +560,7 @@ void main() {
       previousPlatform = debugDefaultTargetPlatformOverride;
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       tempDirectory = await Directory.systemTemp.createTemp(_edgeCaseTempDirPrefix);
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      preferences = AppPreferences();
-      await preferences.getPref();
+      preferences = await createTestPreferences();
       shellProvider = ShellProvider();
       layers = LayersProvider()..size = _edgeCaseCanvasSize;
     });

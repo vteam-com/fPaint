@@ -1,21 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/recovery/draft_recovery_storage.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Canonical recovery test canvas size to keep scenarios deterministic.
 const Size recoveryTestCanvasSize = Size(100, 100);
-
-/// Creates test preferences backed by mocked shared preferences storage.
-Future<AppPreferences> createRecoveryTestPreferences() async {
-  SharedPreferences.setMockInitialValues(<String, Object>{});
-  final AppPreferences preferences = AppPreferences();
-  await preferences.getPref();
-  return preferences;
-}
 
 /// Resets an existing app provider layer stack to a clean white canvas.
 void resetAppProviderLayersForRecovery(

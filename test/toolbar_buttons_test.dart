@@ -9,13 +9,14 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/shell_top_bar.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/widget_test_harness.dart';
 
 const int _testImageDimension = 12;
 const double _narrowToolbarWidth = 170.0;
@@ -43,9 +44,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.undoProvider.clear();
     shellProvider = ShellProvider();
@@ -89,16 +88,14 @@ void main() {
   }
 
   Widget shellTopBarUnderTest({required double width}) {
-    return InheritedControllerScope<ShellProvider>(
-      controller: shellProvider,
-      child: InheritedControllerScope<AppProvider>(
-        controller: appProvider,
-        child: SizedBox(
-          width: width,
-          child: ShellTopBar(
-            appProvider: appProvider,
-            shellProvider: shellProvider,
-          ),
+    return provideEditorControllerScopes(
+      shell: shellProvider,
+      app: appProvider,
+      child: SizedBox(
+        width: width,
+        child: ShellTopBar(
+          appProvider: appProvider,
+          shellProvider: shellProvider,
         ),
       ),
     );

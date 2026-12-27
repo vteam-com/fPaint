@@ -10,7 +10,6 @@ import 'package:fpaint/welcome/welcome_constants.dart';
 import 'package:fpaint/welcome/welcome_controller.dart';
 import 'package:fpaint/welcome/welcome_phase.dart';
 import 'package:fpaint/widgets/welcome_tool_spotlight.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
 
@@ -27,9 +26,7 @@ void main() {
   late WelcomeController controller;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     shell = ShellProvider();
     layers = LayersProvider();
     appProvider = AppProvider(preferences: preferences, layersProvider: layers);

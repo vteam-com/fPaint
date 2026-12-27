@@ -13,6 +13,7 @@ import 'package:fpaint/widgets/file_drop_target.dart';
 import 'package:fpaint/widgets/input_contact_listener.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/shell_split_view_theme.dart';
 import 'package:fpaint/widgets/side_panel.dart';
 import 'package:multi_split_view/multi_split_view.dart';
 
@@ -178,18 +179,7 @@ class MainScreen extends StatelessWidget {
                         shellProvider,
                         appPreferences,
                       )
-                    : MultiSplitViewTheme(
-                        data: MultiSplitViewThemeData(
-                          dividerPainter: DividerPainters.grooved1(
-                            animationEnabled: true,
-                            backgroundColor: AppColors.shellChromeBackground,
-                            highlightedBackgroundColor: AppColors.shellChromeDividerHighlight,
-                            color: AppColors.shellChromeDivider,
-                            thickness: AppStroke.divider,
-                            highlightedThickness: AppStroke.dividerHighlighted,
-                            strokeCap: StrokeCap.round,
-                          ),
-                        ),
+                    : ShellSplitViewTheme(
                         child: _buildMainContent(
                           shellProvider,
                           appPreferences,

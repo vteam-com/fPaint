@@ -5,12 +5,11 @@ import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/widget_test_harness.dart';
 
@@ -27,9 +26,7 @@ void main() {
   late AppProvider appProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     preferences.setBrushSize(_brushSize);
   });
@@ -39,19 +36,13 @@ void main() {
   ) async {
     appProvider.activateSelectorMode(SelectorMode.brush);
     await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: appProvider.preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<LayersProvider>(
-            controller: appProvider.layers,
-            child: InheritedControllerScope<ShellProvider>(
-              controller: ShellProvider(),
-              child: buildLocalizedTestApp(
-                home: const Scaffold(body: SizedBox.expand(child: MainView())),
-              ),
-            ),
-          ),
+      provideEditorControllerScopes(
+        shell: ShellProvider(),
+        preferences: appProvider.preferences,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: buildLocalizedTestApp(
+          home: const Scaffold(body: SizedBox.expand(child: MainView())),
         ),
       ),
     );

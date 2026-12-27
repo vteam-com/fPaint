@@ -8,11 +8,11 @@ import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   testWidgets('SettingsPage toggles trackpad pressure on macOS', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
 
     await tester.pumpWidget(
       InheritedControllerScope<AppPreferences>(
@@ -39,7 +39,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('SettingsPage updates preferences', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
 
     await tester.pumpWidget(
       InheritedControllerScope<AppPreferences>(
@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets('SettingsPage toggles snap shapes and finger tap gestures', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
 
     await tester.pumpWidget(
       InheritedControllerScope<AppPreferences>(

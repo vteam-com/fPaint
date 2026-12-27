@@ -6,14 +6,13 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
-import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/pixel_brush_commit.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/recovery/draft_recovery_controller.dart';
@@ -23,6 +22,7 @@ import 'package:fpaint/widgets/text_editor_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 /// Commits an opaque blur patch covering [patchBounds] onto a fully opaque
 /// 64×64 layer, rebuilds the display cache at [scale] (which replays the patch
@@ -88,48 +88,53 @@ Future<int> _committedPatchMinDisplayAlpha(Rect patchBounds, double scale) async
   return minAlpha;
 }
 
-void main() {
-  testWidgets('pointer up leaves the recovery draft to the debounce', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
-    final AppProvider appProvider = AppProvider(preferences: preferences);
-    final ShellProvider shellProvider = ShellProvider();
-    final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
-    final DraftRecoveryController controller = DraftRecoveryController(
+/// Pumps a full-screen canvas gesture handler over a small white document,
+/// with a draft recovery controller that saves three bytes after ten seconds.
+Future<({AppProvider appProvider, MemoryDraftRecoveryStorage storage, DraftRecoveryController controller})>
+_pumpRecoveryCanvas(WidgetTester tester) async {
+  final AppPreferences preferences = await createTestPreferences();
+  final AppProvider appProvider = AppProvider(preferences: preferences);
+  final ShellProvider shellProvider = ShellProvider();
+  final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
+  final DraftRecoveryController controller = DraftRecoveryController(
+    preferences: preferences,
+    layers: appProvider.layers,
+    shellProvider: shellProvider,
+    storage: storage,
+    encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
+    saveDebounce: const Duration(seconds: 10),
+  );
+
+  resetAppProviderLayersForRecovery(appProvider);
+  await controller.initialize();
+
+  await tester.pumpWidget(
+    provideEditorControllerScopes(
+      shell: shellProvider,
       preferences: preferences,
-      layers: appProvider.layers,
-      shellProvider: shellProvider,
-      storage: storage,
-      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
-      saveDebounce: const Duration(seconds: 10),
-    );
-
-    resetAppProviderLayersForRecovery(appProvider);
-    await controller.initialize();
-
-    await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: InheritedScope<DraftRecoveryController>(
-              controller: controller,
-              child: const MaterialApp(
-                home: Scaffold(
-                  body: SizedBox.expand(
-                    child: CanvasGestureHandler(
-                      child: ColoredBox(color: Colors.white),
-                    ),
-                  ),
-                ),
+      app: appProvider,
+      child: InheritedScope<DraftRecoveryController>(
+        controller: controller,
+        child: buildLocalizedTestApp(
+          home: const Scaffold(
+            body: SizedBox.expand(
+              child: CanvasGestureHandler(
+                child: ColoredBox(color: Colors.white),
               ),
             ),
           ),
         ),
       ),
-    );
-    await tester.pumpAndSettle();
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (appProvider: appProvider, storage: storage, controller: controller);
+}
+
+void main() {
+  testWidgets('pointer up leaves the recovery draft to the debounce', (WidgetTester tester) async {
+    final (appProvider: _, :MemoryDraftRecoveryStorage storage, :DraftRecoveryController controller) =
+        await _pumpRecoveryCanvas(tester);
 
     final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(CanvasGestureHandler)));
     await tester.pump();
@@ -155,45 +160,9 @@ void main() {
   });
 
   testWidgets('text dialog does not lock subsequent tools', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
-    final AppProvider appProvider = AppProvider(preferences: preferences);
-    final ShellProvider shellProvider = ShellProvider();
-    final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
-    final DraftRecoveryController controller = DraftRecoveryController(
-      preferences: preferences,
-      layers: appProvider.layers,
-      shellProvider: shellProvider,
-      storage: storage,
-      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
-      saveDebounce: const Duration(seconds: 10),
+    final (:AppProvider appProvider, storage: _, :DraftRecoveryController controller) = await _pumpRecoveryCanvas(
+      tester,
     );
-
-    resetAppProviderLayersForRecovery(appProvider);
-    await controller.initialize();
-
-    await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: SizedBox.expand(
-                  child: CanvasGestureHandler(
-                    child: ColoredBox(color: Colors.white),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
 
     appProvider.selectedTool = ToolKind.text;
     await tester.pump();
@@ -227,46 +196,9 @@ void main() {
   testWidgets('straight-line selector closes only after returning to the first point', (
     WidgetTester tester,
   ) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
-    final AppProvider appProvider = AppProvider(preferences: preferences);
-    final ShellProvider shellProvider = ShellProvider();
-    final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
-    final DraftRecoveryController controller = DraftRecoveryController(
-      preferences: preferences,
-      layers: appProvider.layers,
-      shellProvider: shellProvider,
-      storage: storage,
-      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
-      saveDebounce: const Duration(seconds: 10),
+    final (:AppProvider appProvider, storage: _, :DraftRecoveryController controller) = await _pumpRecoveryCanvas(
+      tester,
     );
-
-    resetAppProviderLayersForRecovery(appProvider);
-    await controller.initialize();
-
-    await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: InheritedScope<DraftRecoveryController>(
-              controller: controller,
-              child: const MaterialApp(
-                home: Scaffold(
-                  body: SizedBox.expand(
-                    child: CanvasGestureHandler(
-                      child: ColoredBox(color: Colors.white),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
 
     appProvider.selectedTool = ToolKind.selector;
     appProvider.selectorModel.mode = SelectorMode.line;
@@ -309,46 +241,9 @@ void main() {
   testWidgets('straight-line selector closes on double tap without returning to the first point', (
     WidgetTester tester,
   ) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
-    final AppProvider appProvider = AppProvider(preferences: preferences);
-    final ShellProvider shellProvider = ShellProvider();
-    final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
-    final DraftRecoveryController controller = DraftRecoveryController(
-      preferences: preferences,
-      layers: appProvider.layers,
-      shellProvider: shellProvider,
-      storage: storage,
-      encoder: (LayersProvider _) async => Uint8List.fromList(<int>[1, 2, 3]),
-      saveDebounce: const Duration(seconds: 10),
+    final (:AppProvider appProvider, storage: _, :DraftRecoveryController controller) = await _pumpRecoveryCanvas(
+      tester,
     );
-
-    resetAppProviderLayersForRecovery(appProvider);
-    await controller.initialize();
-
-    await tester.pumpWidget(
-      InheritedControllerScope<AppPreferences>(
-        controller: preferences,
-        child: InheritedControllerScope<AppProvider>(
-          controller: appProvider,
-          child: InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: InheritedScope<DraftRecoveryController>(
-              controller: controller,
-              child: const MaterialApp(
-                home: Scaffold(
-                  body: SizedBox.expand(
-                    child: CanvasGestureHandler(
-                      child: ColoredBox(color: Colors.white),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
 
     appProvider.selectedTool = ToolKind.selector;
     appProvider.selectorModel.mode = SelectorMode.line;

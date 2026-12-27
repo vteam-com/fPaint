@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
@@ -31,19 +31,17 @@ Widget _buildTestWidget({
 }) {
   final ShellProvider shellProvider = ShellProvider()..deviceSizeSmall = small;
   final LayersProvider layersProvider = LayersProvider();
-  return InheritedControllerScope<ShellProvider>(
-    controller: shellProvider,
-    child: InheritedControllerScope<LayersProvider>(
-      controller: layersProvider,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ColorPickerDialog(
-            title: 'Pick Color',
-            color: initialColor,
-            onColorChanged: onColorChanged,
-          ),
+  return provideEditorControllerScopes(
+    shell: shellProvider,
+    layers: layersProvider,
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: ColorPickerDialog(
+          title: 'Pick Color',
+          color: initialColor,
+          onColorChanged: onColorChanged,
         ),
       ),
     ),

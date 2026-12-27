@@ -18,14 +18,7 @@ jobs:
         with:
           node-version: 24
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version-file: .flutter-version
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
+      - uses: ./.github/actions/setup-flutter
 
       # WebAssembly build: browsers with WasmGC run the skwasm renderer, others
       # fall back to the JavaScript build. firebase.json sends the

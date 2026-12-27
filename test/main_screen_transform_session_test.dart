@@ -9,7 +9,7 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/main_screen.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
@@ -19,7 +19,8 @@ import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/side_panel.dart';
 import 'package:fpaint/widgets/transform_widget.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/widget_test_harness.dart';
 
 const int _testImageDimension = 12;
 const double _geometryEpsilon = 0.001;
@@ -64,21 +65,15 @@ Widget _buildHarness({
   required ShellProvider shellProvider,
   Widget? home,
 }) {
-  return InheritedControllerScope<ShellProvider>(
-    controller: shellProvider,
-    child: InheritedControllerScope<AppPreferences>(
-      controller: preferences,
-      child: InheritedControllerScope<AppProvider>(
-        controller: appProvider,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: home ?? const MainScreen(),
-          ),
-        ),
-      ),
+  return provideEditorControllerScopes(
+    shell: shellProvider,
+    preferences: preferences,
+    app: appProvider,
+    layers: appProvider.layers,
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home ?? const MainScreen(),
     ),
   );
 }
@@ -113,9 +108,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.undoProvider.clear();
     shellProvider = ShellProvider();

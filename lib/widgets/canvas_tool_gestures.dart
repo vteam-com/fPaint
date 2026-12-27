@@ -192,6 +192,16 @@ mixin _FreehandAssist on _ToolGesture {
   }
 }
 
+/// Extends the cross-layer eraser stroke in progress to [canvasPosition];
+/// false when there is none, so the caller extends its own stroke.
+bool _extendCrossLayerEraser(AppProvider app, Offset canvasPosition) {
+  if (!app.crossLayerEraser.isActive) {
+    return false;
+  }
+  app.extendCrossLayerEraserStroke(canvasPosition);
+  return true;
+}
+
 /// Pencil and eraser: a polyline extended point by point.
 class _PolylineGesture extends _StrokeGesture with _FreehandAssist {
   const _PolylineGesture();
@@ -203,11 +213,9 @@ class _PolylineGesture extends _StrokeGesture with _FreehandAssist {
     Offset canvasPosition,
     double? pressure,
   ) {
-    if (app.crossLayerEraser.isActive) {
-      app.extendCrossLayerEraserStroke(canvasPosition);
-      return;
+    if (!_extendCrossLayerEraser(app, canvasPosition)) {
+      app.appendLineFromLastUserAction(canvasPosition);
     }
-    app.appendLineFromLastUserAction(canvasPosition);
   }
 }
 
@@ -456,11 +464,9 @@ class _PenEraserGesture extends _PenEraserStart with _FreehandAssist {
     Offset canvasPosition,
     double? pressure,
   ) {
-    if (app.crossLayerEraser.isActive) {
-      app.extendCrossLayerEraserStroke(canvasPosition);
-      return;
+    if (!_extendCrossLayerEraser(app, canvasPosition)) {
+      handler._appendPenEraserStrokeLine(app, canvasPosition);
     }
-    handler._appendPenEraserStrokeLine(app, canvasPosition);
   }
 }
 

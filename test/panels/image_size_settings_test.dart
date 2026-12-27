@@ -4,19 +4,18 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/panels/side_panel/image_size_settings.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   late AppProvider appProvider;
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final AppPreferences preferences = AppPreferences();
-    await preferences.getPref();
+    final AppPreferences preferences = await createTestPreferences();
     appProvider = AppProvider(preferences: preferences);
     appProvider.layers.size = const Size(800, 600);
     shellProvider = ShellProvider();
@@ -24,27 +23,23 @@ void main() {
 
   Future<void> pumpImageSizeSettings(WidgetTester tester) async {
     await tester.pumpWidget(
-      InheritedControllerScope<ShellProvider>(
-        controller: shellProvider,
-        child: InheritedControllerScope<LayersProvider>(
-          controller: appProvider.layers,
-          child: InheritedControllerScope<AppProvider>(
-            controller: appProvider,
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: Builder(
-                  builder: (BuildContext context) {
-                    return GestureDetector(
-                      key: const Key('openImageSizeSettings'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => showImageSizeSettings(context),
-                      child: const SizedBox(width: 40, height: 40),
-                    );
-                  },
-                ),
-              ),
+      provideEditorControllerScopes(
+        shell: shellProvider,
+        app: appProvider,
+        layers: appProvider.layers,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) {
+                return GestureDetector(
+                  key: const Key('openImageSizeSettings'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showImageSizeSettings(context),
+                  child: const SizedBox(width: 40, height: 40),
+                );
+              },
             ),
           ),
         ),

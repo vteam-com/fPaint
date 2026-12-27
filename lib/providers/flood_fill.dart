@@ -188,6 +188,73 @@ class _RunBuffer {
   }
 }
 
+/// The pixels one flood fill reads and the ones it has already taken.
+///
+/// Pixels are addressed by key (`y * width + x`). The one place that decides
+/// whether a pixel belongs to the fill, so every scan direction agrees.
+class _FloodFillScan {
+  _FloodFillScan({
+    required this.pixels,
+    required this.width,
+    required int seedKey,
+    required this.tolerance,
+    required this.visited,
+  }) : targetRed = pixels[seedKey * AppMath.bytesPerPixel + AppMath.rgbChannelRed],
+       targetGreen = pixels[seedKey * AppMath.bytesPerPixel + AppMath.rgbChannelGreen],
+       targetBlue = pixels[seedKey * AppMath.bytesPerPixel + AppMath.rgbChannelBlue],
+       targetAlpha = pixels[seedKey * AppMath.bytesPerPixel + AppMath.rgbChannelAlpha];
+
+  final Uint8List pixels;
+
+  /// Pixels waiting to be scanned, one per span found.
+  final _SpanStack spanStack = _SpanStack();
+  final int targetAlpha;
+  final int targetBlue;
+  final int targetGreen;
+  final int targetRed;
+
+  /// Largest difference from the seed colour allowed in each channel (0–255).
+  final int tolerance;
+  final Uint8List visited;
+  final int width;
+
+  /// Whether the pixel at [key] is not taken yet and close enough to the seed
+  /// colour. Inlined: it runs several times for every pixel of the fill.
+  @pragma('vm:prefer-inline')
+  bool isFillable(int key) {
+    if (visited[key] == AppFloodFill.visitedMarker) {
+      return false;
+    }
+    final int index = key * AppMath.bytesPerPixel;
+    return (pixels[index + AppMath.rgbChannelRed] - targetRed).abs() <= tolerance &&
+        (pixels[index + AppMath.rgbChannelGreen] - targetGreen).abs() <= tolerance &&
+        (pixels[index + AppMath.rgbChannelBlue] - targetBlue).abs() <= tolerance &&
+        (pixels[index + AppMath.rgbChannelAlpha] - targetAlpha).abs() <= tolerance;
+  }
+
+  /// Takes every pixel from [firstKey] through [lastKey], both on one row.
+  void markVisited(int firstKey, int lastKey) {
+    visited.fillRange(firstKey, lastKey + AppMath.one, AppFloodFill.visitedMarker);
+  }
+
+  /// Pushes the first pixel of each fillable span of [row] between the [left]
+  /// and [right] columns.
+  void pushSpans(int row, int left, int right) {
+    final int lastKey = row * width + right;
+    int key = row * width + left;
+    while (key <= lastKey) {
+      if (isFillable(key)) {
+        spanStack.push(key - row * width, row);
+        do {
+          key += AppFloodFill.columnPixelWidth;
+        } while (key <= lastKey && isFillable(key));
+      }
+      // The pixel that ended the span is already known not to be fillable.
+      key += AppFloodFill.columnPixelWidth;
+    }
+  }
+}
+
 /// Executes scan line flood-fill and returns compact horizontal run output.
 _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
   final Uint8List pixels = input.pixelData.materialize();
@@ -205,101 +272,40 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     );
   }
 
-  final int targetIndex = AppMath.rgbaOffset(x, y, width);
-  final int targetR = pixels[targetIndex + AppMath.rgbChannelRed];
-  final int targetG = pixels[targetIndex + AppMath.rgbChannelGreen];
-  final int targetB = pixels[targetIndex + AppMath.rgbChannelBlue];
-  final int targetA = pixels[targetIndex + AppMath.rgbChannelAlpha];
-  final int tolerance255 = (AppLimits.rgbChannelMax * input.tolerance) ~/ AppFloodFill.toleranceDenominatorPercent;
-
-  final Uint8List visited = Uint8List(width * height);
-  final _SpanStack spanStack = _SpanStack();
+  final _FloodFillScan scan = _FloodFillScan(
+    pixels: pixels,
+    width: width,
+    seedKey: y * width + x,
+    tolerance: (AppLimits.rgbChannelMax * input.tolerance) ~/ AppFloodFill.toleranceDenominatorPercent,
+    visited: Uint8List(width * height),
+  );
   final _RunBuffer runBuffer = _RunBuffer();
 
   int minX = width;
   int minY = height;
   bool hasRegion = false;
 
-  spanStack.push(x, y);
+  scan.spanStack.push(x, y);
 
-  while (!spanStack.isEmpty) {
-    final Point point = spanStack.pop();
+  // Only in-bounds pixels are ever pushed, so the popped ones need no check.
+  while (!scan.spanStack.isEmpty) {
+    final Point point = scan.spanStack.pop();
     final int py = point.y;
-    final int px = point.x;
-
-    if (py < AppMath.zero || py >= height || px < AppMath.zero || px >= width) {
-      continue;
-    }
-
     final int rowBase = py * width;
-    final int rowKey = rowBase + px;
-    if (visited[rowKey] == AppFloodFill.visitedMarker) {
+    if (!scan.isFillable(rowBase + point.x)) {
       continue;
     }
 
-    // Inline tolerance check for the starting pixel
-    final int testIndex = rowKey * AppMath.bytesPerPixel;
-    final int r = pixels[testIndex + AppMath.rgbChannelRed];
-    final int g = pixels[testIndex + AppMath.rgbChannelGreen];
-    final int b = pixels[testIndex + AppMath.rgbChannelBlue];
-    final int a = pixels[testIndex + AppMath.rgbChannelAlpha];
-
-    if ((r - targetR).abs() > tolerance255 ||
-        (g - targetG).abs() > tolerance255 ||
-        (b - targetB).abs() > tolerance255 ||
-        (a - targetA).abs() > tolerance255) {
-      visited[rowKey] = AppFloodFill.visitedMarker;
-      continue;
+    int left = point.x;
+    while (left > AppMath.zero && scan.isFillable(rowBase + left - AppFloodFill.columnPixelWidth)) {
+      left -= AppFloodFill.columnPixelWidth;
     }
-
-    // Expand left
-    int left = px;
-    while (left > AppMath.zero) {
-      final int candidate = left - AppFloodFill.columnPixelWidth;
-      final int candidateKey = rowBase + candidate;
-      if (visited[candidateKey] == AppFloodFill.visitedMarker) {
-        break;
-      }
-      final int candidateIndex = candidateKey * AppMath.bytesPerPixel;
-      final int cr = pixels[candidateIndex + AppMath.rgbChannelRed];
-      final int cg = pixels[candidateIndex + AppMath.rgbChannelGreen];
-      final int cb = pixels[candidateIndex + AppMath.rgbChannelBlue];
-      final int ca = pixels[candidateIndex + AppMath.rgbChannelAlpha];
-      if ((cr - targetR).abs() > tolerance255 ||
-          (cg - targetG).abs() > tolerance255 ||
-          (cb - targetB).abs() > tolerance255 ||
-          (ca - targetA).abs() > tolerance255) {
-        break;
-      }
-      left = candidate;
+    int right = point.x;
+    while (right < width - AppFloodFill.columnPixelWidth &&
+        scan.isFillable(rowBase + right + AppFloodFill.columnPixelWidth)) {
+      right += AppFloodFill.columnPixelWidth;
     }
-
-    // Expand right
-    int right = px;
-    while (right < width - AppFloodFill.columnPixelWidth) {
-      final int candidate = right + AppFloodFill.columnPixelWidth;
-      final int candidateKey = rowBase + candidate;
-      if (visited[candidateKey] == AppFloodFill.visitedMarker) {
-        break;
-      }
-      final int candidateIndex = candidateKey * AppMath.bytesPerPixel;
-      final int cr = pixels[candidateIndex + AppMath.rgbChannelRed];
-      final int cg = pixels[candidateIndex + AppMath.rgbChannelGreen];
-      final int cb = pixels[candidateIndex + AppMath.rgbChannelBlue];
-      final int ca = pixels[candidateIndex + AppMath.rgbChannelAlpha];
-      if ((cr - targetR).abs() > tolerance255 ||
-          (cg - targetG).abs() > tolerance255 ||
-          (cb - targetB).abs() > tolerance255 ||
-          (ca - targetA).abs() > tolerance255) {
-        break;
-      }
-      right = candidate;
-    }
-
-    // Mark entire run as visited
-    for (int xIndex = left; xIndex <= right; xIndex += AppFloodFill.columnPixelWidth) {
-      visited[rowBase + xIndex] = AppFloodFill.visitedMarker;
-    }
+    scan.markVisited(rowBase + left, rowBase + right);
 
     if (py < minY) {
       minY = py;
@@ -310,88 +316,13 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     hasRegion = true;
     runBuffer.add(py, left, right);
 
-    // Push spans from row above
     final int rowAbove = py - AppFloodFill.rowPixelHeight;
     if (rowAbove >= AppMath.zero) {
-      int scanX = left;
-      while (scanX <= right) {
-        final int key = rowAbove * width + scanX;
-        if (visited[key] != AppFloodFill.visitedMarker) {
-          final int pixelIndex = key * AppMath.bytesPerPixel;
-          final int cr = pixels[pixelIndex + AppMath.rgbChannelRed];
-          final int cg = pixels[pixelIndex + AppMath.rgbChannelGreen];
-          final int cb = pixels[pixelIndex + AppMath.rgbChannelBlue];
-          final int ca = pixels[pixelIndex + AppMath.rgbChannelAlpha];
-          if ((cr - targetR).abs() <= tolerance255 &&
-              (cg - targetG).abs() <= tolerance255 &&
-              (cb - targetB).abs() <= tolerance255 &&
-              (ca - targetA).abs() <= tolerance255) {
-            spanStack.push(scanX, rowAbove);
-            scanX += AppFloodFill.columnPixelWidth;
-            while (scanX <= right) {
-              final int contiguousKey = rowAbove * width + scanX;
-              if (visited[contiguousKey] == AppFloodFill.visitedMarker) {
-                break;
-              }
-              final int contiguousPixelIndex = contiguousKey * AppMath.bytesPerPixel;
-              final int ccr = pixels[contiguousPixelIndex + AppMath.rgbChannelRed];
-              final int ccg = pixels[contiguousPixelIndex + AppMath.rgbChannelGreen];
-              final int ccb = pixels[contiguousPixelIndex + AppMath.rgbChannelBlue];
-              final int cca = pixels[contiguousPixelIndex + AppMath.rgbChannelAlpha];
-              if ((ccr - targetR).abs() > tolerance255 ||
-                  (ccg - targetG).abs() > tolerance255 ||
-                  (ccb - targetB).abs() > tolerance255 ||
-                  (cca - targetA).abs() > tolerance255) {
-                break;
-              }
-              scanX += AppFloodFill.columnPixelWidth;
-            }
-          }
-        }
-        scanX += AppFloodFill.columnPixelWidth;
-      }
+      scan.pushSpans(rowAbove, left, right);
     }
-
-    // Push spans from row below
     final int rowBelow = py + AppFloodFill.rowPixelHeight;
     if (rowBelow < height) {
-      int scanX = left;
-      while (scanX <= right) {
-        final int key = rowBelow * width + scanX;
-        if (visited[key] != AppFloodFill.visitedMarker) {
-          final int pixelIndex = key * AppMath.bytesPerPixel;
-          final int cr = pixels[pixelIndex + AppMath.rgbChannelRed];
-          final int cg = pixels[pixelIndex + AppMath.rgbChannelGreen];
-          final int cb = pixels[pixelIndex + AppMath.rgbChannelBlue];
-          final int ca = pixels[pixelIndex + AppMath.rgbChannelAlpha];
-          if ((cr - targetR).abs() <= tolerance255 &&
-              (cg - targetG).abs() <= tolerance255 &&
-              (cb - targetB).abs() <= tolerance255 &&
-              (ca - targetA).abs() <= tolerance255) {
-            spanStack.push(scanX, rowBelow);
-            scanX += AppFloodFill.columnPixelWidth;
-            while (scanX <= right) {
-              final int contiguousKey = rowBelow * width + scanX;
-              if (visited[contiguousKey] == AppFloodFill.visitedMarker) {
-                break;
-              }
-              final int contiguousPixelIndex = contiguousKey * AppMath.bytesPerPixel;
-              final int ccr = pixels[contiguousPixelIndex];
-              final int ccg = pixels[contiguousPixelIndex + AppMath.rgbChannelGreen];
-              final int ccb = pixels[contiguousPixelIndex + AppMath.rgbChannelBlue];
-              final int cca = pixels[contiguousPixelIndex + AppMath.rgbChannelAlpha];
-              if ((ccr - targetR).abs() > tolerance255 ||
-                  (ccg - targetG).abs() > tolerance255 ||
-                  (ccb - targetB).abs() > tolerance255 ||
-                  (cca - targetA).abs() > tolerance255) {
-                break;
-              }
-              scanX += AppFloodFill.columnPixelWidth;
-            }
-          }
-        }
-        scanX += AppFloodFill.columnPixelWidth;
-      }
+      scan.pushSpans(rowBelow, left, right);
     }
   }
 

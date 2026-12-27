@@ -1497,117 +1497,12 @@ Future<void> drawCircleWithHumanGestures(
 // Flood fill
 // ---------------------------------------------------------------------------
 
-/// Performs a solid flood fill at [position] with [color].
-///
-/// Selects the fill tool and solid mode via UI taps, then executes the fill
-/// inside [WidgetTester.runAsync] because the pixel-level flood fill requires
-/// real async I/O (`image.toByteData`) that cannot complete in the fake async
-/// zone of widget tests.
-Future<void> performFloodFillSolid(
-  WidgetTester tester, {
-  required Offset position,
-  required Color color,
-  int? tolerance,
-}) async {
-  // Select fill tool and solid mode via UI
-  await tapByKey(tester, Keys.toolFill);
-  await tapByKey(tester, Keys.toolFillModeSolid);
-
-  final BuildContext context = mainViewContext(tester);
-  final AppProvider appProvider = AppProvider.of(context, listen: false);
-  appProvider.fillColor = color;
-  if (tolerance != null) {
-    appProvider.tolerance = tolerance;
-  }
-
-  // Record tap at fill position for video overlay
-  InteractionTracker.recordTap(position);
-
-  final Offset canvasPosition = appProvider.toCanvas(position);
-  await tester.runAsync(() async {
-    final ui.Image sourceImage = appProvider.layers.selectedLayer.toImageForStorage(appProvider.layers.size);
-    final FillService fillService = FillService();
-    final UserActionDrawing action = await fillService.createFloodFillSolidAction(
-      sourceImage: sourceImage,
-      position: canvasPosition,
-      fillColor: color,
-      tolerance: tolerance ?? appProvider.tolerance,
-      clipPath: null,
-    );
-    sourceImage.dispose();
-
-    final ui.Rect bounds = action.path?.getBounds() ?? ui.Rect.zero;
-    debugPrint(
-      '🎨 Solid fill at canvas(${canvasPosition.dx.toInt()}, ${canvasPosition.dy.toInt()}) '
-      '→ region ${bounds.width.toInt()}x${bounds.height.toInt()}',
-    );
-
-    appProvider.recordExecuteDrawingActionToSelectedLayer(action: action);
-  });
-
-  await UnitTestVideoRecorder.captureAfterInteraction(tester);
-}
-
-/// Performs a solid flood fill at the given [canvasPosition] (in canvas pixel
-/// coordinates, not screen coordinates).
-///
-/// Selects the fill tool and solid mode via UI taps, then executes the fill
-/// inside [WidgetTester.runAsync].
-///
-/// Use this instead of [performFloodFillSolid] when screen-to-canvas conversion
-/// via [AppProvider.toCanvas] is unreliable (e.g. after zoom-out).
-Future<void> performFloodFillSolidAtCanvasPosition(
-  WidgetTester tester, {
-  required Offset canvasPosition,
-  required Color color,
-  int? tolerance,
-}) async {
-  // Select fill tool and solid mode via UI
-  await tapByKey(tester, Keys.toolFill);
-  await tapByKey(tester, Keys.toolFillModeSolid);
-
-  final BuildContext context = mainViewContext(tester);
-  final AppProvider appProvider = AppProvider.of(context, listen: false);
-  appProvider.fillColor = color;
-  if (tolerance != null) {
-    appProvider.tolerance = tolerance;
-  }
-
-  // Record tap at approximate screen position for video overlay
-  final Offset screenPos = appProvider.fromCanvas(canvasPosition);
-  InteractionTracker.recordTap(screenPos);
-
-  await tester.runAsync(() async {
-    final ui.Image sourceImage = appProvider.layers.selectedLayer.toImageForStorage(appProvider.layers.size);
-    final FillService fillService = FillService();
-    final UserActionDrawing action = await fillService.createFloodFillSolidAction(
-      sourceImage: sourceImage,
-      position: canvasPosition,
-      fillColor: color,
-      tolerance: tolerance ?? appProvider.tolerance,
-      clipPath: null,
-    );
-    sourceImage.dispose();
-
-    final ui.Rect bounds = action.path?.getBounds() ?? ui.Rect.zero;
-    debugPrint(
-      '🎨 Solid fill at canvas(${canvasPosition.dx.toInt()}, ${canvasPosition.dy.toInt()}) '
-      '→ region ${bounds.width.toInt()}x${bounds.height.toInt()}',
-    );
-
-    appProvider.recordExecuteDrawingActionToSelectedLayer(action: action);
-  });
-
-  await UnitTestVideoRecorder.captureAfterInteraction(tester);
-}
-
 /// Performs a gradient flood fill with the specified [gradientMode] and [gradientPoints].
 ///
 /// Selects the fill tool and gradient mode via UI taps, then configures the
 /// color stops through the side-panel editor:
-///   * Endpoint colors are seeded directly on [AppProvider.fillModel] (same
-///     convention as [performFloodFillSolid] uses for [AppProvider.fillColor],
-///     because color-picker dialog interaction is fragile in automated tests).
+///   * Endpoint colors are seeded directly on [AppProvider.fillModel] (because
+///     color-picker dialog interaction is fragile in automated tests).
 ///   * Extra inner stops are added by tapping [Keys.gradientStopAddButton].
 ///   * Inner stop positions are entered via the panel's percentage text fields.
 ///

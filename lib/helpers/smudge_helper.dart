@@ -428,14 +428,16 @@ _PixelBrushComputationResult _runPixelBrushComputation({
   final int padding = resolvePixelBrushPadding(radius);
   // Callers guarantee at least one point, so the bounds are never null.
   final Rect segmentBounds = boundsOfPoints(segmentPoints) ?? Rect.zero;
-  final int workingLeft = math.max(AppMath.zero, segmentBounds.left.floor() - padding);
-  final int workingTop = math.max(AppMath.zero, segmentBounds.top.floor() - padding);
-  final int workingRight = math.min(imageWidth - AppMath.one, segmentBounds.right.ceil() + padding);
-  final int workingBottom = math.min(imageHeight - AppMath.one, segmentBounds.bottom.ceil() + padding);
-  final int workingWidth = workingRight - workingLeft + AppMath.one;
-  final int workingHeight = workingBottom - workingTop + AppMath.one;
-
-  if (workingWidth <= AppMath.zero || workingHeight <= AppMath.zero) {
+  final _DabBounds? workingBounds = _clampedDabBounds(
+    minX: segmentBounds.left,
+    minY: segmentBounds.top,
+    maxX: segmentBounds.right,
+    maxY: segmentBounds.bottom,
+    padding: padding,
+    imageWidth: imageWidth,
+    imageHeight: imageHeight,
+  );
+  if (workingBounds == null) {
     return _PixelBrushComputationResult(
       pixels: pixels,
       imageWidth: imageWidth,
@@ -443,6 +445,11 @@ _PixelBrushComputationResult _runPixelBrushComputation({
       hasChanges: false,
     );
   }
+
+  final int workingLeft = workingBounds.left;
+  final int workingTop = workingBounds.top;
+  final int workingWidth = workingBounds.right - workingLeft + AppMath.one;
+  final int workingHeight = workingBounds.bottom - workingTop + AppMath.one;
 
   // Extract a working sub-buffer so inner loops index cheaply.
   final Uint8List workingPixels = copyRgbaRect(

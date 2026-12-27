@@ -6,7 +6,8 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/input_contact_listener.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const Offset _contactPoint = Offset(200, 200);
 const Offset _hoverPoint = Offset(260, 240);
@@ -16,9 +17,7 @@ void main() {
   late ShellProvider shellProvider;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = AppPreferences();
-    await preferences.getPref();
+    preferences = await createTestPreferences();
     shellProvider = ShellProvider();
   });
 

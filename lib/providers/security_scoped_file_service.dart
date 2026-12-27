@@ -20,7 +20,9 @@ const String _argReplacementPath = 'replacementPath';
 const String _argSourcePath = 'sourcePath';
 const String _argTargetPath = 'targetPath';
 
-const MethodChannel _channel = MethodChannel(_channelName);
+/// The native file channel: this service's calls, and the standalone app's
+/// file-open messages.
+const MethodChannel nativeFileChannel = MethodChannel(_channelName);
 
 /// A document the user picked in place on iOS, with the bookmark that grants
 /// the app access to it outside its sandbox.
@@ -59,7 +61,7 @@ class SecurityScopedFileService {
       return null;
     }
     try {
-      final Object? result = await _channel.invokeMethod<String>(_createBookmark, path);
+      final Object? result = await nativeFileChannel.invokeMethod<String>(_createBookmark, path);
       return result as String?;
     } catch (e, stackTrace) {
       _log.warning('Failed to create security-scoped bookmark', e, stackTrace);
@@ -75,7 +77,9 @@ class SecurityScopedFileService {
     if (!supportsInPlaceDocuments) {
       return null;
     }
-    final Map<Object?, Object?>? result = await _channel.invokeMethod<Map<Object?, Object?>>(_pickDocumentInPlace);
+    final Map<Object?, Object?>? result = await nativeFileChannel.invokeMethod<Map<Object?, Object?>>(
+      _pickDocumentInPlace,
+    );
     final Object? path = result?[_argPath];
     final Object? bookmark = result?[_argBookmark];
     if (path is! String || bookmark is! String) {
@@ -92,7 +96,7 @@ class SecurityScopedFileService {
       return null;
     }
     try {
-      return await _channel.invokeMethod<String>(_getOpenedFileBookmark, path);
+      return await nativeFileChannel.invokeMethod<String>(_getOpenedFileBookmark, path);
     } catch (e, stackTrace) {
       _log.warning('Failed to read the opened document bookmark', e, stackTrace);
       return null;
@@ -107,7 +111,7 @@ class SecurityScopedFileService {
     required String targetPath,
     required String sourcePath,
   }) async {
-    await _channel.invokeMethod<void>(_writeFileCoordinated, <String, String>{
+    await nativeFileChannel.invokeMethod<void>(_writeFileCoordinated, <String, String>{
       _argSourcePath: sourcePath,
       _argTargetPath: targetPath,
     });
@@ -124,7 +128,7 @@ class SecurityScopedFileService {
       return false;
     }
     try {
-      await _channel.invokeMethod<void>(_replaceFileWithBackup, <String, String>{
+      await nativeFileChannel.invokeMethod<void>(_replaceFileWithBackup, <String, String>{
         _argBackupFileName: backupFileName,
         _argReplacementPath: replacementPath,
         _argTargetPath: targetPath,
@@ -151,7 +155,7 @@ class SecurityScopedFileService {
     }
     String? resolvedPath;
     try {
-      resolvedPath = await _channel.invokeMethod<String>(_resolveBookmark, bookmarkBase64);
+      resolvedPath = await nativeFileChannel.invokeMethod<String>(_resolveBookmark, bookmarkBase64);
     } catch (e, stackTrace) {
       // Fall back to direct path access if bookmark resolution fails.
       _log.warning('Failed to resolve security-scoped bookmark; using direct path', e, stackTrace);
@@ -162,7 +166,7 @@ class SecurityScopedFileService {
     } finally {
       if (resolvedPath != null) {
         try {
-          await _channel.invokeMethod<void>(_releaseBookmark, resolvedPath);
+          await nativeFileChannel.invokeMethod<void>(_releaseBookmark, resolvedPath);
         } catch (e, stackTrace) {
           // Best-effort release.
           _log.warning('Failed to release security-scoped bookmark', e, stackTrace);

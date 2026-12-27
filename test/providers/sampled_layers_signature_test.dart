@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/sampled_layers_signature.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/layers_provider_test_helper.dart';
+import '../helpers/widget_test_harness.dart';
 
 const String _extraLayerName = 'Extra';
 const double _halfOpacity = 0.5;
@@ -39,9 +39,7 @@ void main() {
     late AppProvider appProvider;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final AppPreferences preferences = AppPreferences();
-      await preferences.getPref();
+      final AppPreferences preferences = await createTestPreferences();
       appProvider = AppProvider(preferences: preferences);
       appProvider.layers.addTop(name: _extraLayerName);
       appProvider.layers.selectedLayerIndex = 0;

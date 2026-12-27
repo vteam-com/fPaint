@@ -2,7 +2,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
@@ -11,7 +10,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/symmetry_model.dart';
-import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/guide_handle.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
 /// The on-canvas symmetry guide: the mirror axes (or radial spokes) drawn
@@ -146,34 +145,16 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
     return centeredPositioned(
       center: center,
       size: const Size.square(size),
-      child: Semantics(
-        label: semanticsLabel,
-        child: GestureDetector(
-          key: key,
-          behavior: HitTestBehavior.opaque,
-          // Report the drag start where the pointer went down, not where it
-          // crossed the slop, so the point grabbed stays under the pointer.
-          dragStartBehavior: DragStartBehavior.down,
-          onPanStart: onPanStart,
-          onPanUpdate: onPanUpdate,
-          onPanEnd: (DragEndDetails _) => onPanEnd?.call(),
-          onPanCancel: onPanEnd,
-          onDoubleTap: onDoubleTap,
-          child: MouseRegion(
-            cursor: cursor,
-            child: Container(
-              width: size,
-              height: size,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.overlayDark,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.accent, width: AppStroke.regular),
-              ),
-              child: AppSvgIcon(icon: icon, color: AppColors.white, size: size / AppMath.pair),
-            ),
-          ),
-        ),
+      child: GuideHandle(
+        gestureKey: key,
+        semanticsLabel: semanticsLabel,
+        cursor: cursor,
+        icon: icon,
+        discSize: size,
+        onPanStart: onPanStart,
+        onPanUpdate: onPanUpdate,
+        onPanEnd: onPanEnd,
+        onDoubleTap: onDoubleTap,
       ),
     );
   }
@@ -208,10 +189,7 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
   }
 
   /// Converts a global pointer position into this overlay's (screen) space.
-  Offset _toLocal(Offset globalPosition) {
-    final RenderBox box = context.findRenderObject()! as RenderBox;
-    return box.globalToLocal(globalPosition);
-  }
+  Offset _toLocal(Offset globalPosition) => globalToLocalOf(context, globalPosition);
 }
 
 /// The on-screen unit direction of the canvas-space [direction] at [origin].
@@ -223,7 +201,7 @@ Offset _screenDirection(ViewportTransform viewport, Offset origin, Offset direct
 
 /// [radians] as whole degrees in `0 ..< 360`.
 int _angleDegrees(double radians) {
-  return (radians * AppMath.degreesPerHalfTurn / math.pi).round() % AppMath.degreesPerFullTurn.round();
+  return radiansToDegrees(radians).round() % AppMath.degreesPerFullTurn.round();
 }
 
 /// Paints the symmetry axes (or radial spokes) across the canvas: a dark halo

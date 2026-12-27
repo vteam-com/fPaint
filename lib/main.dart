@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/draft_recovery_encoder.dart';
+import 'package:fpaint/files/import_files.dart' show openDocument;
 import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/fpaint.dart';
 import 'package:fpaint/helpers/app_font_loader.dart';
@@ -24,13 +25,11 @@ const String _clearPendingFileMethod = 'clearPendingFile';
 const String _editChannelName = 'com.vteam.fpaint/edit';
 const String _editRedoMethod = 'redo';
 const String _editUndoMethod = 'undo';
-const String _fileChannelName = 'com.vteam.fpaint/file';
 const String _fileOpenedMethod = 'fileOpened';
 const String _fileUrlPrefix = 'file://';
 const String _getPendingFileMethod = 'getPendingFile';
 const String _menuChannelName = 'com.vteam.fpaint/menu';
 const MethodChannel _editChannel = MethodChannel(_editChannelName);
-const MethodChannel _fileChannel = MethodChannel(_fileChannelName);
 const MethodChannel _menuChannel = MethodChannel(_menuChannelName);
 
 /// The global instance of the [MyApp] widget.
@@ -78,7 +77,7 @@ Future<void> main() async {
   await mainApp.draftRecoveryController.initialize();
 
   // Platform channel for file opening.
-  _fileChannel.setMethodCallHandler((MethodCall call) async {
+  nativeFileChannel.setMethodCallHandler((MethodCall call) async {
     if (call.method == _fileOpenedMethod) {
       final String filePath = _normalizePlatformFilePath(call.arguments as String);
       await _queueOrHandlePlatformFile(filePath);
@@ -106,7 +105,7 @@ Future<void> main() async {
     String? pendingFile;
 
     try {
-      pendingFile = await _fileChannel.invokeMethod<String>(_getPendingFileMethod);
+      pendingFile = await nativeFileChannel.invokeMethod<String>(_getPendingFileMethod);
     } on MissingPluginException {
       pendingFile = null;
     } on PlatformException {
@@ -198,7 +197,7 @@ Future<void> _consumePlatformFile(String filePath) async {
 
 Future<void> _clearPendingPlatformFile() async {
   try {
-    await _fileChannel.invokeMethod<void>(_clearPendingFileMethod);
+    await nativeFileChannel.invokeMethod<void>(_clearPendingFileMethod);
   } on MissingPluginException {
     return;
   } on PlatformException {
@@ -275,33 +274,15 @@ Future<void> _handleFileOpened(String filePath) async {
   // An iOS document opened in place from the Files app comes with a bookmark;
   // opening through it grants access, and keeping it lets Save write back.
   final String? bookmark = await SecurityScopedFileService.openedFileBookmark(filePath);
-  final BuildContext context = mainApp.navigatorKey.currentContext!;
-  final AppPreferences preferences = mainApp.appPreferences;
-  final LayersProvider layers = mainApp.appProvider.layers;
-  // The reader replaces the document itself, so a failed open leaves the
-  // current one in place, as the other open paths do.
-  final bool success = await SecurityScopedFileService.withResolvedBookmark<bool>(
-    bookmarkBase64: bookmark,
-    fallbackPath: filePath,
-    action: (String resolvedPath) => openFileFromPath(
-      context: context,
-      layers: layers,
-      path: resolvedPath,
-      preferences: preferences,
-    ),
+  // A failed open leaves the current document in place, as every open does.
+  await openDocument(
+    context: mainApp.navigatorKey.currentContext!,
+    shellProvider: mainApp.shellProvider,
+    layers: mainApp.appProvider.layers,
+    preferences: mainApp.appPreferences,
+    path: filePath,
+    bookmark: bookmark,
   );
-
-  // Same finish as every other open: file name, clean state, canvas fit and
-  // the recent-files entry.
-  if (success) {
-    await finishDocumentOpen(
-      shellProvider: mainApp.shellProvider,
-      layers: layers,
-      preferences: preferences,
-      path: filePath,
-      bookmark: bookmark,
-    );
-  }
 }
 
 /// The main entry point for the Flutter Paint App.

@@ -618,6 +618,21 @@ class _BrushSizePreviewOverlayPainter extends CustomPainter {
 /// Minimum on-screen width of the swept smudge/blur band (px).
 const double _kPixelBrushBandMinWidth = 1.5;
 
+/// On-screen width of the band a brush of [brushSize] sweeps through [viewport].
+double _pixelBrushBandWidth(double brushSize, ViewportTransform viewport) {
+  return math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
+}
+
+/// A round-ended stroke [width] pixels wide; the caller sets its colour or
+/// shader.
+Paint _pixelBrushBandPaint(double width) {
+  return Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+}
+
 /// Builds the on-screen centre-line path for a smudge/blur gesture: gesture
 /// [points] (canvas space) mapped through [viewport] — the same transform the
 /// canvas panel uses — with one sub-path per [symmetry] copy. A single point
@@ -684,26 +699,18 @@ class _PixelBrushGestureMarqueePainter extends CustomPainter {
     }
 
     final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
-    final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
+    final double bandWidth = _pixelBrushBandWidth(brushSize, viewport);
 
     // A soft translucent band showing the affected brush-width area, with a
     // faint edge for definition on any content. A single swept stroke per paint
     // (no per-frame outline math), so cost matches the plain band.
-    final Paint edgePaint = Paint()
-      ..color = AppColors.black.withAlpha(_edgeAlpha)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = bandWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(path, edgePaint);
+    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..color = AppColors.black.withAlpha(_edgeAlpha));
 
-    final Paint fillPaint = Paint()
-      ..color = AppColors.white.withAlpha(_fillAlpha)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(AppMath.zero.toDouble(), bandWidth - (AppMath.pair * _kPixelBrushBandMinWidth))
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(path, fillPaint);
+    final double fillWidth = math.max(
+      AppMath.zero.toDouble(),
+      bandWidth - (AppMath.pair * _kPixelBrushBandMinWidth),
+    );
+    canvas.drawPath(path, _pixelBrushBandPaint(fillWidth)..color = AppColors.white.withAlpha(_fillAlpha));
 
     // A thin dark/light dashed marquee tracing the stroke centre — the "marching
     // ants" cue. Kept thin (not swept at brush width) so dashes never fan out on
@@ -809,18 +816,10 @@ class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
     }
 
     final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
-    final double bandWidth = math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
+    final double bandWidth = _pixelBrushBandWidth(brushSize, viewport);
 
     // Faint base band so the affected region reads as "busy" between sweeps.
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = AppColors.white.withAlpha(_baseAlpha)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = bandWidth
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..color = AppColors.white.withAlpha(_baseAlpha));
 
     // Bright stripe swept across the band's bounds, masked to the band by using
     // the gradient as the stroke's shader.
@@ -841,15 +840,7 @@ class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
         AppColors.white.withAlpha(AppMath.zero),
       ],
     ).createShader(stripeRect);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = shimmer
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = bandWidth
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..shader = shimmer);
   }
 
   @override

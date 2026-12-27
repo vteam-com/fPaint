@@ -5,7 +5,7 @@ import 'package:fpaint/constants/keys.dart';
 import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
-import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
@@ -251,37 +251,35 @@ void main() {
         });
 
         await tester.pumpWidget(
-          InheritedControllerScope<ShellProvider>(
-            controller: shellProvider,
-            child: InheritedControllerScope<LayersProvider>(
-              controller: layersProvider,
-              child: MaterialApp(
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                // Added ThemeData
-                theme: ThemeData(),
-                home: Scaffold(
-                  body: Builder(
-                    builder: (BuildContext context) {
-                      return AppButtonPrimary(
-                        onPressed: () {
-                          showColorPicker(
-                            context: context,
-                            title: 'Test Picker',
-                            titleIcon: const AppSvgIcon(
-                              key: titleIconKey,
-                              icon: AppIcon.colorLens,
-                            ),
-                            color: Colors.red, // Initial color for the dialog's ColorSelector
-                            onSelectedColor: (Color color) {
-                              selectedColorOut = color;
-                            },
-                          );
-                        },
-                        text: 'Show Picker',
-                      );
-                    },
-                  ),
+          provideEditorControllerScopes(
+            shell: shellProvider,
+            layers: layersProvider,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              // Added ThemeData
+              theme: ThemeData(),
+              home: Scaffold(
+                body: Builder(
+                  builder: (BuildContext context) {
+                    return AppButtonPrimary(
+                      onPressed: () {
+                        showColorPicker(
+                          context: context,
+                          title: 'Test Picker',
+                          titleIcon: const AppSvgIcon(
+                            key: titleIconKey,
+                            icon: AppIcon.colorLens,
+                          ),
+                          color: Colors.red, // Initial color for the dialog's ColorSelector
+                          onSelectedColor: (Color color) {
+                            selectedColorOut = color;
+                          },
+                        );
+                      },
+                      text: 'Show Picker',
+                    );
+                  },
                 ),
               ),
             ),

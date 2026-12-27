@@ -31,10 +31,7 @@ bool _applySmudgeStep({
   if (bounds == null) {
     return false;
   }
-  final int left = bounds.left;
-  final int top = bounds.top;
-  final int right = bounds.right;
-  final int bottom = bounds.bottom;
+  final (:int left, :int top, :int right, :int bottom) = bounds;
 
   // Source position for destination (x, y): sourceX = fromCenter.dx + (x − toCenter.dx).
   // For destinations in [left, right] the sources span [left + d, right + d] where
@@ -237,6 +234,47 @@ _DabBounds? _clampedDabBounds({
   return (left: left, top: top, right: right, bottom: bottom);
 }
 
+/// The pixels under one round dab: its [bounds], their [width], and a copy of
+/// them taken before the dab changes any.
+typedef _DabRegion = ({_DabBounds bounds, int width, Uint8List snapshot});
+
+/// Copies the pixels within [padding] of [center], so every destination pixel
+/// of the dab samples the same unmodified state; `null` when the dab misses
+/// the image.
+_DabRegion? _snapshotDabRegion({
+  required Uint8List pixels,
+  required int imageWidth,
+  required int imageHeight,
+  required Offset center,
+  required int padding,
+}) {
+  final _DabBounds? bounds = _clampedDabBounds(
+    minX: center.dx,
+    minY: center.dy,
+    maxX: center.dx,
+    maxY: center.dy,
+    padding: padding,
+    imageWidth: imageWidth,
+    imageHeight: imageHeight,
+  );
+  if (bounds == null) {
+    return null;
+  }
+  final int width = bounds.right - bounds.left + AppMath.one;
+  return (
+    bounds: bounds,
+    width: width,
+    snapshot: copyRgbaRect(
+      pixels: pixels,
+      imageWidth: imageWidth,
+      left: bounds.left,
+      top: bounds.top,
+      width: width,
+      height: bounds.bottom - bounds.top + AppMath.one,
+    ),
+  );
+}
+
 /// Linear disc feather: 1 at the centre, 0 at [radius] and beyond.
 double _discFeather(double distance, double radius) {
   return (AppVisual.full - distance / radius).clamp(AppMath.zero.toDouble(), AppVisual.full);
@@ -278,35 +316,19 @@ bool _applyPressStep({
   required Uint8List? clipMask,
 }) {
   final double radiusSquared = radius * radius;
-  final _DabBounds? bounds = _clampedDabBounds(
-    minX: center.dx,
-    minY: center.dy,
-    maxX: center.dx,
-    maxY: center.dy,
-    padding: resolvePixelBrushPadding(radius),
-    imageWidth: imageWidth,
-    imageHeight: imageHeight,
-  );
-  if (bounds == null) {
-    return false;
-  }
-  final int left = bounds.left;
-  final int top = bounds.top;
-  final int right = bounds.right;
-  final int bottom = bounds.bottom;
-
-  final int rectWidth = right - left + AppMath.one;
-  final int rectHeight = bottom - top + AppMath.one;
-  // Snapshot the disc before modification so every destination samples a
-  // consistent pre-press state (the bloat source is always inside this disc).
-  final Uint8List snapshot = copyRgbaRect(
+  final _DabRegion? region = _snapshotDabRegion(
     pixels: pixels,
     imageWidth: imageWidth,
-    left: left,
-    top: top,
-    width: rectWidth,
-    height: rectHeight,
+    imageHeight: imageHeight,
+    center: center,
+    padding: resolvePixelBrushPadding(radius),
   );
+  if (region == null) {
+    return false;
+  }
+  final (:int left, :int top, :int right, :int bottom) = region.bounds;
+  final int rectWidth = region.width;
+  final Uint8List snapshot = region.snapshot;
 
   // Outward push as a fraction of the radius, clamped so the sampled radius
   // stays a monotonic (fold-free) function of distance.
@@ -391,34 +413,20 @@ bool _applyBlurStep({
   required Uint8List? clipMask,
 }) {
   final double radiusSquared = radius * radius;
-  final _DabBounds? bounds = _clampedDabBounds(
-    minX: center.dx,
-    minY: center.dy,
-    maxX: center.dx,
-    maxY: center.dy,
-    padding: radius.ceil(),
-    imageWidth: imageWidth,
-    imageHeight: imageHeight,
-  );
-  if (bounds == null) {
-    return false;
-  }
-  final int left = bounds.left;
-  final int top = bounds.top;
-  final int right = bounds.right;
-  final int bottom = bounds.bottom;
-
-  final int rectWidth = right - left + AppMath.one;
-  final int rectHeight = bottom - top + AppMath.one;
-  // Snapshot so every destination pixel reads unmodified source values.
-  final Uint8List snapshot = copyRgbaRect(
+  final _DabRegion? region = _snapshotDabRegion(
     pixels: pixels,
     imageWidth: imageWidth,
-    left: left,
-    top: top,
-    width: rectWidth,
-    height: rectHeight,
+    imageHeight: imageHeight,
+    center: center,
+    padding: radius.ceil(),
   );
+  if (region == null) {
+    return false;
+  }
+  final (:int left, :int top, :int right, :int bottom) = region.bounds;
+  final int rectWidth = region.width;
+  final int rectHeight = bottom - top + AppMath.one;
+  final Uint8List snapshot = region.snapshot;
 
   final int kernelHalf =
       AppInteraction.blurBrushKernelHalf + (intensity * AppInteraction.blurBrushKernelHalfRange).round();

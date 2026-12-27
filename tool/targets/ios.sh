@@ -12,11 +12,11 @@ EXPORT_OPTIONS="build/ios/ExportOptions.plist"
 # A keychain of its own for the distribution certificate, unlocked by the
 # script with a random password kept in the login Keychain (SIGNING_SERVICE):
 # codesign may use its key with no one at the Mac. In the login Keychain it
-# would need the Mac's password (errSecInternalComponent). Named for no one
-# app: Apple allows a team only a few distribution certificates, so any app
-# released from this Mac can sign with the one kept here.
-SIGNING_KEYCHAIN="$HOME/Library/Keychains/store-signing.keychain-db"
-SIGNING_SERVICE="store-signing-keychain"
+# would need the Mac's password (errSecInternalComponent). The VTeam apps
+# share it (Fala's release made it): Apple allows a team only a few
+# distribution certificates.
+SIGNING_KEYCHAIN="$HOME/Library/Keychains/vteam-signing.keychain-db"
+SIGNING_SERVICE="vteam-signing-keychain"
 # The common name of the certificate's request; Apple names the certificate
 # after the account anyway.
 SIGNING_CSR_SUBJECT="/CN=Store release"
@@ -45,11 +45,12 @@ open_signing_keychain() {
 	fi
 }
 
-# Whether SIGNING_KEYCHAIN holds an Apple Distribution certificate of the
-# team, with its private key.
-has_distribution_identity() {
+# Prints the SHA-1 fingerprint of the team's Apple Distribution certificate
+# in SIGNING_KEYCHAIN that has its private key, or nothing when there is none.
+distribution_identity() {
 	security find-identity -v -p codesigning "$SIGNING_KEYCHAIN" \
-		| grep -q "\"Apple Distribution: .*($APPLE_TEAM_ID)\""
+		| awk -v team="($APPLE_TEAM_ID)\"" \
+			'/"Apple Distribution: / && index($0, team) && !found { print $2; found = 1 }'
 }
 
 # Makes an Apple Distribution certificate through the App Store Connect API
@@ -121,9 +122,9 @@ target_check_ios() {
 	[ -n "$(asc_app)" ] \
 		|| fail "No App Store Connect app has bundle id $PACKAGE_NAME; see store/PUBLISH.md (Apple, step 1)."
 	open_signing_keychain
-	if ! has_distribution_identity; then
+	if [ -z "$(distribution_identity)" ]; then
 		echo -e "${YELLOW}🔑 No Apple Distribution certificate here: making one...${NC}"
-		{ make_distribution_identity && has_distribution_identity; } \
+		{ make_distribution_identity && [ -n "$(distribution_identity)" ]; } \
 			|| fail "Could not make an Apple Distribution certificate; see 'Signing' in store/PUBLISH.md."
 	fi
 	echo -e "${GREEN}✅ App Store Connect: key $ASC_API_KEY_ID, Apple Distribution certificate of team $APPLE_TEAM_ID${NC}"
@@ -133,12 +134,16 @@ target_check_ios() {
 # signs it with the Apple Distribution certificate and the App Store profile
 # (both made through the App Store Connect API) and exports it. Xcode's own
 # automatic signing would want cloud-managed certificates, which the key may
-# not use.
+# not use. The certificate is named by fingerprint: the team may have more
+# "Apple Distribution" ones, in keychains this script does not unlock, and
+# Xcode picking one of those stops to ask for that keychain's password.
 target_build_ios() {
-	local profile
+	local profile identity
 	echo -e "${YELLOW}🍎 Building the iOS app...${NC}"
 	rm -rf "$IPA_DIR" "$ARCHIVE_PATH"
 	profile=$(app_store_profile) || fail "Could not get the App Store profile of $PACKAGE_NAME; see the error above."
+	identity=$(distribution_identity)
+	[ -n "$identity" ] || fail "No Apple Distribution certificate in $SIGNING_KEYCHAIN; see 'Signing' in store/PUBLISH.md."
 	flutter build ipa --release --no-codesign
 	cat > "$EXPORT_OPTIONS" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -148,7 +153,7 @@ target_build_ios() {
 	<key>method</key><string>app-store-connect</string>
 	<key>destination</key><string>export</string>
 	<key>signingStyle</key><string>manual</string>
-	<key>signingCertificate</key><string>Apple Distribution</string>
+	<key>signingCertificate</key><string>$identity</string>
 	<key>provisioningProfiles</key>
 	<dict><key>$PACKAGE_NAME</key><string>$profile</string></dict>
 	<key>teamID</key><string>$APPLE_TEAM_ID</string>

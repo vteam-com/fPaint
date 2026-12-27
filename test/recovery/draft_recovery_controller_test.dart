@@ -8,10 +8,11 @@ import 'package:fpaint/recovery/draft_recovery_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/recovery_test_helpers.dart';
+import '../helpers/widget_test_harness.dart';
 
 void main() {
   testWidgets('autosave writes and clears the recovery draft', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider()..loadedFileName = '/tmp/example.ora';
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
@@ -42,7 +43,7 @@ void main() {
   });
 
   testWidgets('restore loads the stored recovery draft', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -77,7 +78,7 @@ void main() {
   });
 
   testWidgets('automatic restore loads the stored recovery draft without a prompt', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -113,7 +114,7 @@ void main() {
   });
 
   testWidgets('restore discards empty stored recovery drafts', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -140,7 +141,7 @@ void main() {
   });
 
   testWidgets('restoreDraftIfAvailable clears pref when no draft exists', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
@@ -163,7 +164,7 @@ void main() {
   });
 
   testWidgets('discardDraft clears storage and preferences', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -188,7 +189,7 @@ void main() {
   });
 
   testWidgets('didChangeAppLifecycleState flushes on paused', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider()..loadedFileName = '/tmp/lifecycle.ora';
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
@@ -214,7 +215,7 @@ void main() {
   });
 
   testWidgets('reconcileDraft skips delete during startup when no writes occurred', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -239,7 +240,7 @@ void main() {
   });
 
   testWidgets('reconcileDraft deletes draft when not changed after startup check', (WidgetTester tester) async {
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final ShellProvider shellProvider = ShellProvider();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage(
@@ -277,7 +278,7 @@ void main() {
     const Duration maxWait = Duration(seconds: 5);
     const Duration editInterval = Duration(seconds: 1);
     const int editsBeforeMaxWait = 4;
-    final AppPreferences preferences = await createRecoveryTestPreferences();
+    final AppPreferences preferences = await createTestPreferences();
     final LayersProvider layers = createRecoveryTestLayers();
     final MemoryDraftRecoveryStorage storage = MemoryDraftRecoveryStorage();
     final DraftRecoveryController controller = DraftRecoveryController(
