@@ -4,6 +4,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1+15] - 2026-12-27
+
+### Change
+
+- update archive to 4.8.3 and image to 4.15.1 in pubspec.yaml
+- DRY Review: Merge duplicated code in the fill, smudge, guides, tests and CI
+- Ubuntu CLI install and Homebrew
+- Consolidate the menus and add Check for Updates to About
+- Welcome new users on every platform, not only the web
+- Fail tool/check.sh when flutter analyze reports issues
+
 ## [2.4.1+14] - 2026-12-26
 
 ### Change
