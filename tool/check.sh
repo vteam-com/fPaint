@@ -6,7 +6,7 @@ FCHECK_VERSION="1.7.0"
 TEST_OUTPUT_DIR="$ROOT_DIR/test/output"
 COVERAGE_LCOV_FILE="$ROOT_DIR/coverage/lcov.info"
 COVERAGE_SUMMARY_FILE="$TEST_OUTPUT_DIR/cc.txt"
-MINIMUM_COVERAGE_PERCENTAGE="95.0"
+MINIMUM_COVERAGE_PERCENTAGE="96.5"
 VERSION_FILE="$ROOT_DIR/lib/models/version.dart"
 DEPENDENCY_VERSIONS_FILE="$ROOT_DIR/lib/models/dependency_versions.dart"
 PUBSPEC_LOCK_FILE="$ROOT_DIR/pubspec.lock"
@@ -147,7 +147,7 @@ flutter analyze --no-pub || { echo "Analyze failed"; exit "$CHECK_FAILURE_EXIT_C
 
 echo --- Test
 test_started_at="$(date +%s)"
-test_output="$(flutter test --reporter=compact --coverage --no-pub 2>&1)"
+test_output="$(tool/test.sh --reporter=compact --coverage --no-pub 2>&1)"
 test_exit_code="$?"
 test_finished_at="$(date +%s)"
 test_elapsed_seconds="$((test_finished_at - test_started_at))"

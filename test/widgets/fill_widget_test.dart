@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/providers/app_preferences.dart';
+import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
+import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/fill_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +48,8 @@ FillModel _createRadialFillModel() {
   model.isVisible = true;
   return model;
 }
+
+const Duration _dialogTransition = Duration(milliseconds: 500);
 
 void main() {
   group('FillWidget', () {
@@ -254,6 +260,29 @@ void main() {
 
       expect(find.byKey(const Key('${Keys.gradientHandleKeyPrefixText}0')), findsOneWidget);
       expect(find.byKey(const Key('${Keys.gradientHandleKeyPrefixText}1')), findsOneWidget);
+    });
+
+    testWidgets('long-pressing a handle recolors its stop', (WidgetTester tester) async {
+      final FillModel model = _createLinearFillModel();
+      final AppProvider appProvider = AppProvider(preferences: AppPreferences());
+      final List<GradientPoint> updatedPoints = <GradientPoint>[];
+      await tester.pumpWidget(
+        provideEditorControllerScopes(
+          app: appProvider,
+          layers: appProvider.layers,
+          child: _buildTestApp(fillModel: model, onUpdate: updatedPoints.add),
+        ),
+      );
+
+      await tester.longPressAt(model.gradientPoints.first.offset);
+      // The marching ants never settle, so pump the dialog in by time.
+      await tester.pump();
+      await tester.pump(_dialogTransition);
+      tester.widget<ColorPickerDialog>(find.byType(ColorPickerDialog)).onColorChanged(Colors.green);
+
+      expect(model.gradientStopColors.first, Colors.green);
+      expect(model.gradientPoints.first.color, Colors.green);
+      expect(updatedPoints, isNotEmpty);
     });
   });
 }

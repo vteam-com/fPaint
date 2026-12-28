@@ -17,7 +17,9 @@ const Color _fillColor = Color(0xFF2A1C18);
 const int _tapPointer = 1;
 
 void main() {
-  SharedPreferences.setMockInitialValues(<String, Object>{AppPreferences.keyLanguageCode: _languageCode});
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{AppPreferences.keyLanguageCode: _languageCode});
+  });
 
   testWidgets('a quick paint-bucket tap fills once and leaves no preview or pointer lock behind', (
     WidgetTester tester,

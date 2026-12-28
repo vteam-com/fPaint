@@ -31,7 +31,7 @@ const String _firstImageName = 'launch image.png';
 const String _secondImageName = 'second.png';
 const int _testImageSize = 4;
 const int _queuedFileCount = 2;
-const Duration _modifiedTimeResolution = Duration(milliseconds: 1100);
+const Duration _backdatedFileAge = Duration(seconds: 10);
 const int _draftCheckSteps = 10;
 const int _maxRealAsyncPolls = 100;
 const Duration _realAsyncStep = Duration(milliseconds: 20);
@@ -158,10 +158,15 @@ void main() {
     await pumpUntil(tester, () => app.mainApp.shellProvider.loadedFileName == firstImagePath);
 
     // Cmd+S saves the loaded file in place through the app-level shortcut.
-    final DateTime modifiedBeforeSave = File(firstImagePath).lastModifiedSync();
-    await tester.runAsync(() => Future<void>.delayed(_modifiedTimeResolution));
+    // Backdate the file, so the save shows up whatever the file system's
+    // timestamp resolution.
+    final DateTime modifiedBeforeSave = DateTime.now().subtract(_backdatedFileAge);
+    File(firstImagePath).setLastModifiedSync(modifiedBeforeSave);
     await sendCommandChord(tester, LogicalKeyboardKey.keyS);
-    await pumpUntil(tester, () => File(firstImagePath).lastModifiedSync().isAfter(modifiedBeforeSave));
+    await pumpUntil(
+      tester,
+      () => File(firstImagePath).lastModifiedSync().isAfter(modifiedBeforeSave.add(_backdatedFileAge ~/ AppMath.pair)),
+    );
 
     // Cmd+N offers New from clipboard, which does nothing with no clipboard image.
     await sendCommandChord(tester, LogicalKeyboardKey.keyN);

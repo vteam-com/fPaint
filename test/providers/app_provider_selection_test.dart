@@ -48,6 +48,14 @@ void main() {
     appProvider.undoProvider.clear();
   });
 
+  // The layers hold images the tests dispose, so a debounced thumbnail render
+  // must not run once the test is over.
+  tearDown(() {
+    for (final LayerProvider layer in appProvider.layers.list) {
+      layer.cancelPendingThumbnailRebuild();
+    }
+  });
+
   group('selectAll', () {
     test('makes selectorModel visible', () {
       appProvider.selectAll();

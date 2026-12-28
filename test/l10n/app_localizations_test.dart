@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -28,44 +30,54 @@ const Map<String, String> _expectedAboutByLanguageCode = <String, String>{
 ///
 /// The member list is generated from `lib/l10n/app_localizations.dart` and kept
 /// in alphabetical order. When a new key is added to the ARB files, add it
-/// here too: a missing entry shows up as uncovered lines in the locale files.
+/// here too: the "every string is exercised" test names any that is missing.
 void _exerciseAllStrings(AppLocalizations l10n) {
-  // Getters (229) ---------------------------------------------------------
+  // Getters ---------------------------------------------------------------
   expect(l10n.about, isNotEmpty);
-  expect(l10n.updateUpToDate, isNotEmpty);
-  expect(l10n.updateInstalling, isNotEmpty);
-  expect(l10n.updateChecking, isNotEmpty);
-  expect(l10n.updateCheckFailed, isNotEmpty);
-  expect(l10n.updateAndRestart, isNotEmpty);
-  expect(l10n.settingsTitle, isNotEmpty);
-  expect(l10n.openTitle, isNotEmpty);
-  expect(l10n.checkForUpdates, isNotEmpty);
   expect(l10n.addAsNewLayer, isNotEmpty);
   expect(l10n.addText, isNotEmpty);
   expect(l10n.apply, isNotEmpty);
   expect(l10n.availablePlatforms, isNotEmpty);
   expect(l10n.blendModeColorBurnDescription, isNotEmpty);
+  expect(l10n.blendModeColorBurnLabel, isNotEmpty);
   expect(l10n.blendModeColorDescription, isNotEmpty);
   expect(l10n.blendModeColorDodgeDescription, isNotEmpty);
+  expect(l10n.blendModeColorDodgeLabel, isNotEmpty);
+  expect(l10n.blendModeColorLabel, isNotEmpty);
   expect(l10n.blendModeDarkenDescription, isNotEmpty);
+  expect(l10n.blendModeDarkenLabel, isNotEmpty);
+  expect(l10n.blendModeDifferenceDescription, isNotEmpty);
+  expect(l10n.blendModeDifferenceLabel, isNotEmpty);
+  expect(l10n.blendModeExclusionDescription, isNotEmpty);
+  expect(l10n.blendModeExclusionLabel, isNotEmpty);
   expect(l10n.blendModeHardLightDescription, isNotEmpty);
+  expect(l10n.blendModeHardLightLabel, isNotEmpty);
   expect(l10n.blendModeHueDescription, isNotEmpty);
+  expect(l10n.blendModeHueLabel, isNotEmpty);
   expect(l10n.blendModeLightenDescription, isNotEmpty);
+  expect(l10n.blendModeLightenLabel, isNotEmpty);
   expect(l10n.blendModeLinearDodgeDescription, isNotEmpty);
+  expect(l10n.blendModeLinearDodgeLabel, isNotEmpty);
   expect(l10n.blendModeLuminosityDescription, isNotEmpty);
+  expect(l10n.blendModeLuminosityLabel, isNotEmpty);
   expect(l10n.blendModeMultiplyDescription, isNotEmpty);
+  expect(l10n.blendModeMultiplyLabel, isNotEmpty);
   expect(l10n.blendModeNormalDescription, isNotEmpty);
   expect(l10n.blendModeNormalLabel, isNotEmpty);
   expect(l10n.blendModeOverlayDescription, isNotEmpty);
+  expect(l10n.blendModeOverlayLabel, isNotEmpty);
   expect(l10n.blendModeSaturationDescription, isNotEmpty);
+  expect(l10n.blendModeSaturationLabel, isNotEmpty);
   expect(l10n.blendModeScreenDescription, isNotEmpty);
+  expect(l10n.blendModeScreenLabel, isNotEmpty);
   expect(l10n.blendModeSoftLightDescription, isNotEmpty);
+  expect(l10n.blendModeSoftLightLabel, isNotEmpty);
   expect(l10n.browseFiles, isNotEmpty);
   expect(l10n.brushCategoryInking, isNotEmpty);
   expect(l10n.brushCategoryLines, isNotEmpty);
   expect(l10n.brushCategorySketching, isNotEmpty);
-  expect(l10n.brushLibrary, isNotEmpty);
   expect(l10n.brushColor, isNotEmpty);
+  expect(l10n.brushLibrary, isNotEmpty);
   expect(l10n.brushSize, isNotEmpty);
   expect(l10n.brushSizeSliderEdgeLeft, isNotEmpty);
   expect(l10n.brushSizeSliderEdgeRight, isNotEmpty);
@@ -86,6 +98,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.canvas, isNotEmpty);
   expect(l10n.canvasDimensionsMustBePositive, isNotEmpty);
   expect(l10n.canvasSizeTitle, isNotEmpty);
+  expect(l10n.checkForUpdates, isNotEmpty);
   expect(l10n.close, isNotEmpty);
   expect(l10n.colorLabel, isNotEmpty);
   expect(l10n.colorPickerModeSliders, isNotEmpty);
@@ -133,6 +146,8 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.exportingLabel, isNotEmpty);
   expect(l10n.fileNotFound, isNotEmpty);
   expect(l10n.fillColor, isNotEmpty);
+  expect(l10n.fingerTapGesturesSubtitle, isNotEmpty);
+  expect(l10n.fingerTapGesturesTitle, isNotEmpty);
   expect(l10n.flipHorizontalTooltip, isNotEmpty);
   expect(l10n.flipVerticalTooltip, isNotEmpty);
   expect(l10n.flutterAttribution, isNotEmpty);
@@ -140,6 +155,8 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.fontSizeLabel, isNotEmpty);
   expect(l10n.fpaintLoadImage, isNotEmpty);
   expect(l10n.fromClipboard, isNotEmpty);
+  expect(l10n.gestureRedo, isNotEmpty);
+  expect(l10n.gestureUndo, isNotEmpty);
   expect(l10n.githubRepo, isNotEmpty);
   expect(l10n.gradientColorAdd, isNotEmpty);
   expect(l10n.gradientColorRemove, isNotEmpty);
@@ -200,6 +217,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.newCanvasSize, isNotEmpty);
   expect(l10n.newFromClipboard, isNotEmpty);
   expect(l10n.no, isNotEmpty);
+  expect(l10n.openTitle, isNotEmpty);
   expect(l10n.paste, isNotEmpty);
   expect(l10n.penOnlyDrawingAutoEnabled, isNotEmpty);
   expect(l10n.penOnlyDrawingSubtitle, isNotEmpty);
@@ -207,11 +225,19 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.pencilSize, isNotEmpty);
   expect(l10n.platforms, isNotEmpty);
   expect(l10n.previewUnavailable, isNotEmpty);
+  expect(l10n.privacyPolicy, isNotEmpty);
+  expect(l10n.quickShapeSubtitle, isNotEmpty);
+  expect(l10n.quickShapeTitle, isNotEmpty);
   expect(l10n.quitWithoutSaving, isNotEmpty);
   expect(l10n.recentFilesLabel, isNotEmpty);
   expect(l10n.resetViewRotation, isNotEmpty);
   expect(l10n.resizeRotate, isNotEmpty);
   expect(l10n.rotateCanvasTooltip, isNotEmpty);
+  expect(l10n.ruler, isNotEmpty);
+  expect(l10n.rulerAngle, isNotEmpty);
+  expect(l10n.rulerCenter, isNotEmpty);
+  expect(l10n.rulerMoveHint, isNotEmpty);
+  expect(l10n.rulerTurnHint, isNotEmpty);
   expect(l10n.runOnMostBrowsers, isNotEmpty);
   expect(l10n.saveLabel, isNotEmpty);
   expect(l10n.savedLabel, isNotEmpty);
@@ -220,9 +246,60 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.selectionAllLayers, isNotEmpty);
   expect(l10n.selectionIsHidden, isNotEmpty);
   expect(l10n.settings, isNotEmpty);
+  expect(l10n.settingsTitle, isNotEmpty);
+  expect(l10n.shapeArc, isNotEmpty);
+  expect(l10n.shapeEllipse, isNotEmpty);
+  expect(l10n.shapePolygon, isNotEmpty);
+  expect(l10n.shapePolyline, isNotEmpty);
+  expect(l10n.shortcutAddToSelection, isNotEmpty);
+  expect(l10n.shortcutAlternateSeparator, isNotEmpty);
+  expect(l10n.shortcutCategoryEditing, isNotEmpty);
+  expect(l10n.shortcutCategoryFile, isNotEmpty);
+  expect(l10n.shortcutCategorySelection, isNotEmpty);
+  expect(l10n.shortcutCategoryView, isNotEmpty);
+  expect(l10n.shortcutClickCanvas, isNotEmpty);
+  expect(l10n.shortcutCopy, isNotEmpty);
+  expect(l10n.shortcutDecreaseBrushSize, isNotEmpty);
+  expect(l10n.shortcutDragOrScroll, isNotEmpty);
+  expect(l10n.shortcutDragSelection, isNotEmpty);
+  expect(l10n.shortcutDuplicateNewLayer, isNotEmpty);
+  expect(l10n.shortcutDuplicateSameLayer, isNotEmpty);
+  expect(l10n.shortcutEraseSelection, isNotEmpty);
+  expect(l10n.shortcutFitCanvasToView, isNotEmpty);
+  expect(l10n.shortcutFloodFillSampleAllLayers, isNotEmpty);
+  expect(l10n.shortcutIncreaseBrushSize, isNotEmpty);
+  expect(l10n.shortcutIntersectWithSelection, isNotEmpty);
+  expect(l10n.shortcutNewLayer, isNotEmpty);
+  expect(l10n.shortcutQuickMenu, isNotEmpty);
+  expect(l10n.shortcutResizeBrushDrag, isNotEmpty);
+  expect(l10n.shortcutRightClickOrHold, isNotEmpty);
+  expect(l10n.shortcutRightDragSelection, isNotEmpty);
+  expect(l10n.shortcutRotateViewClockwise, isNotEmpty);
+  expect(l10n.shortcutRotateViewCounterClockwise, isNotEmpty);
+  expect(l10n.shortcutRotateViewDrag, isNotEmpty);
+  expect(l10n.shortcutRotateViewTwist, isNotEmpty);
+  expect(l10n.shortcutSelectAll, isNotEmpty);
+  expect(l10n.shortcutSelectLayerAtPixel, isNotEmpty);
+  expect(l10n.shortcutSubtractFromSelection, isNotEmpty);
+  expect(l10n.shortcutTwoFingerTwist, isNotEmpty);
+  expect(l10n.shortcutWandSampleAllLayers, isNotEmpty);
+  expect(l10n.shortcutZoomIn, isNotEmpty);
+  expect(l10n.shortcutZoomOut, isNotEmpty);
   expect(l10n.sidePanelLayersSection, isNotEmpty);
+  expect(l10n.sidePanelToolsSection, isNotEmpty);
   expect(l10n.startOver, isNotEmpty);
   expect(l10n.startOverTooltip, isNotEmpty);
+  expect(l10n.strokeStabilizer, isNotEmpty);
+  expect(l10n.symmetry, isNotEmpty);
+  expect(l10n.symmetryBoth, isNotEmpty);
+  expect(l10n.symmetryHorizontal, isNotEmpty);
+  expect(l10n.symmetryMirrorSegments, isNotEmpty);
+  expect(l10n.symmetryMoveCenter, isNotEmpty);
+  expect(l10n.symmetryRadial, isNotEmpty);
+  expect(l10n.symmetryResetAxis, isNotEmpty);
+  expect(l10n.symmetryRotateAxis, isNotEmpty);
+  expect(l10n.symmetrySegments, isNotEmpty);
+  expect(l10n.symmetryVertical, isNotEmpty);
   expect(l10n.textAlignCenter, isNotEmpty);
   expect(l10n.textAlignLeft, isNotEmpty);
   expect(l10n.textAlignRight, isNotEmpty);
@@ -265,11 +342,20 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.unsavedChangesDiscardAndOpenPrompt, isNotEmpty);
   expect(l10n.unsavedChangesIndicatorTooltip, isNotEmpty);
   expect(l10n.unsavedChangesQuitPrompt, isNotEmpty);
+  expect(l10n.updateAndRestart, isNotEmpty);
+  expect(l10n.updateCheckFailed, isNotEmpty);
+  expect(l10n.updateChecking, isNotEmpty);
+  expect(l10n.updateFailed, isNotEmpty);
+  expect(l10n.updateFailedInvalidBuild, isNotEmpty);
+  expect(l10n.updateFailedNetwork, isNotEmpty);
+  expect(l10n.updateFailedUnpack, isNotEmpty);
+  expect(l10n.updateInstalling, isNotEmpty);
+  expect(l10n.updateUpToDate, isNotEmpty);
   expect(l10n.webBrowser, isNotEmpty);
   expect(l10n.welcomeInvitation, isNotEmpty);
   expect(l10n.width, isNotEmpty);
 
-  // Parameterised methods (18) -------------------------------------------
+  // Parameterised methods -------------------------------------------------
   expect(l10n.aboutVersion('1.0.0', '1'), isNotEmpty);
   expect(l10n.updateAvailable('1.0.0'), isNotEmpty);
   expect(l10n.colorUsage(_sampleText), contains(_sampleText));
@@ -289,10 +375,26 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.pixelsValue(_sampleText), contains(_sampleText));
   expect(l10n.saveAsFile(_sampleText), contains(_sampleText));
   expect(l10n.selectValue(_sampleText), contains(_sampleText));
+  expect(l10n.shortcutToolName(_sampleText), contains(_sampleText));
   expect(l10n.topColors(_sampleText), contains(_sampleText));
+  expect(l10n.updateAvailableTooltip(_sampleText), contains(_sampleText));
+  expect(l10n.updateFailedNotWritable(_sampleText), contains(_sampleText));
 }
 
+/// Members declared by the catalogue: `String get name;` and `String name(...);`.
+final RegExp _catalogueMember = RegExp(r'^  String (?:get )?(\w+)(?:\(.*\))?;', multiLine: true);
+
 void main() {
+  test('every string is exercised', () {
+    final String catalogue = File('lib/l10n/app_localizations.dart').readAsStringSync();
+    final String thisTest = File('test/l10n/app_localizations_test.dart').readAsStringSync();
+    final List<String> missing = <String>[
+      for (final RegExpMatch member in _catalogueMember.allMatches(catalogue))
+        if (!RegExp('l10n\\.${member.group(1)}\\b').hasMatch(thisTest)) member.group(1)!,
+    ];
+    expect(missing, isEmpty, reason: 'Add these to _exerciseAllStrings');
+  });
+
   for (final MapEntry<String, String> entry in _expectedAboutByLanguageCode.entries) {
     final String languageCode = entry.key;
 

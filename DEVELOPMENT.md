@@ -71,10 +71,17 @@ The cask tracks `releases/latest/download/fPaint-macos.zip` with `version :lates
 ## Testing
 
 ```bash
-flutter test      # unit and widget tests, including the end-to-end scenario
+tool/test.sh      # every test, including the end-to-end scenario
+flutter test      # the same tests, each file in its own process: slower, as CI does
 tool/check.sh     # the full quality gate: fCheck at 100%, format, analyze,
                   # tests and a coverage floor
 ```
+
+`tool/test.sh` runs most test files a few dozen to a process, which saves
+compiling and starting each one separately. So a test must clean up the global
+state it changes, and prepare its own in `setUp`, not at the top of `main`.
+State the app itself keeps for the life of the process is reset between files by
+[test/helpers/shared_test_state.dart](test/helpers/shared_test_state.dart).
 
 `tool/check.sh` must pass with a clean report before a change is done.
 

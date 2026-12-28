@@ -1,8 +1,11 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -241,6 +244,10 @@ const String _mkfifoExecutableName = 'mkfifo';
 /// Temporary directory prefix and file name of that named pipe.
 const String _videoPipeDirectoryPrefix = 'fpaint_unit_test_video_';
 const String _videoPipeName = 'frames.rgba';
+
+/// How many captured frames may wait for the encoder at once. Each holds a
+/// full-window RGBA image, so this bounds the memory they take.
+const int _maxPendingVideoFrames = 8;
 
 /// ffmpeg flag/value used to copy streams without re-encoding.
 const String _ffmpegStreamCopyFlag = '-c';
@@ -2512,6 +2519,72 @@ class UnitTestVideoFrameSignature {
   }
 }
 
+/// Hashes raw video frames and feeds them to ffmpeg's named pipe from its own
+/// isolate, so a busy encoder never holds up the test.
+class _VideoFrameWriter {
+  _VideoFrameWriter._(this._requests);
+
+  final SendPort _requests;
+
+  /// Opens [pipePath] for writing; completes once ffmpeg reads the other end.
+  static Future<_VideoFrameWriter> start(String pipePath) async {
+    final ReceivePort ready = ReceivePort();
+    await Isolate.spawn(
+      _run,
+      (pipePath: pipePath, ready: ready.sendPort),
+      onError: ready.sendPort,
+      errorsAreFatal: true,
+    );
+    final Object? reply = await ready.first;
+    if (reply is! SendPort) {
+      throw StateError('Video frame writer failed to start: $reply');
+    }
+    return _VideoFrameWriter._(reply);
+  }
+
+  /// Completes once [frame]'s pixels are in the pipe.
+  Future<void> addFrame(ByteData frame) => _request(TransferableTypedData.fromList(<TypedData>[frame]));
+
+  /// Closes the pipe, ends the isolate and returns the signature of the frames.
+  Future<String> close() async => (await _request(null))! as String;
+
+  /// Sends [frame], or null to close, and waits for the isolate's answer.
+  Future<Object?> _request(TransferableTypedData? frame) async {
+    final ReceivePort answer = ReceivePort();
+    _requests.send((frame: frame, answer: answer.sendPort));
+    final Object? result = await answer.first;
+    if (result is FileSystemException) {
+      throw result;
+    }
+    return result;
+  }
+
+  static void _run(({String pipePath, SendPort ready}) setup) {
+    final RandomAccessFile pipe = File(setup.pipePath).openSync(mode: FileMode.writeOnly);
+    final UnitTestVideoFrameSignature signature = UnitTestVideoFrameSignature();
+    final ReceivePort requests = ReceivePort();
+    requests.listen((Object? message) {
+      final (:TransferableTypedData? frame, :SendPort answer) =
+          message! as ({TransferableTypedData? frame, SendPort answer});
+      try {
+        if (frame == null) {
+          pipe.closeSync();
+          requests.close();
+          answer.send(signature.hex);
+          return;
+        }
+        final Uint8List pixels = frame.materialize().asUint8List();
+        signature.addFrame(pixels);
+        pipe.writeFromSync(pixels);
+        answer.send(null);
+      } on FileSystemException catch (error) {
+        answer.send(error);
+      }
+    });
+    setup.ready.send(requests.sendPort);
+  }
+}
+
 /// Reads the embedded frame signature from an existing MP4 artifact, if present.
 Future<String?> readUnitTestVideoFrameSignature(File videoFile) async {
   if (!await videoFile.exists()) {
@@ -2589,11 +2662,13 @@ class UnitTestVideoRecorder {
   int _frameErrors = 0;
   bool _hasEncoder = false;
   Directory? _pipeDirectory;
-  RandomAccessFile? _encoderInput;
+  _VideoFrameWriter? _frameWriter;
   Future<int>? _encoderExit;
   final StringBuffer _encoderLog = StringBuffer();
   Size? _frameSize;
-  final UnitTestVideoFrameSignature _signature = UnitTestVideoFrameSignature();
+
+  /// Frames handed to [_frameWriter] but not yet in the pipe, oldest first.
+  final Queue<Future<void>> _pendingFrames = Queue<Future<void>>();
   final File _outputFile = File('$_unitTestOutputDirectoryPath/$_videoOutputFilename');
   final File _posterFile = File('$_unitTestOutputDirectoryPath/$_videoPosterFilename');
 
@@ -2706,6 +2781,8 @@ class UnitTestVideoRecorder {
             await _posterFile.writeAsBytes(posterBytes.buffer.asUint8List(), flush: true);
           }
         }
+        // Wait for the raster and its readback: the app's own async work (fill
+        // previews, thumbnails) lands meanwhile, which keeps frames reproducible.
         final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
         image.dispose();
         if (byteData == null || (_frameSize != null && _frameSize != size)) {
@@ -2713,13 +2790,17 @@ class UnitTestVideoRecorder {
           return;
         }
 
-        final RandomAccessFile encoder = await _ensureEncoder(size);
-        final Uint8List pixels = byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes);
-        _signature.addFrame(pixels);
-        // A blocking write into the named pipe ffmpeg reads from: a straight
-        // kernel copy, with no event-loop round trips per chunk.
-        encoder.writeFromSync(pixels);
+        final _VideoFrameWriter writer = await _ensureEncoder(size);
+        _pendingFrames.add(
+          writer.addFrame(byteData).onError<FileSystemException>((FileSystemException error, _) {
+            _frameErrors++;
+            debugPrint('🎬 Frame write failed: $error');
+          }),
+        );
         _frameIndex++;
+        while (_pendingFrames.length > _maxPendingVideoFrames) {
+          await _pendingFrames.removeFirst();
+        }
       } catch (e) {
         _frameErrors++;
         debugPrint('🎬 Frame capture failed: $e');
@@ -2729,8 +2810,8 @@ class UnitTestVideoRecorder {
 
   /// Starts the streaming encoder for frames of [size] on first use: ffmpeg
   /// reads raw frames from a named pipe that this recorder writes into.
-  Future<RandomAccessFile> _ensureEncoder(Size size) async {
-    final RandomAccessFile? running = _encoderInput;
+  Future<_VideoFrameWriter> _ensureEncoder(Size size) async {
+    final _VideoFrameWriter? running = _frameWriter;
     if (running != null) {
       return running;
     }
@@ -2754,10 +2835,9 @@ class UnitTestVideoRecorder {
     encoder.stdout.drain<void>();
     encoder.stderr.transform(utf8.decoder).listen(_encoderLog.write);
     _encoderExit = encoder.exitCode;
-    // Opening a FIFO for writing waits for its reader, which ffmpeg opens on start.
-    final RandomAccessFile input = await File(pipePath).open(mode: FileMode.writeOnly);
-    _encoderInput = input;
-    return input;
+    final _VideoFrameWriter writer = await _VideoFrameWriter.start(pipePath);
+    _frameWriter = writer;
+    return writer;
   }
 
   /// Stops recording, finishes the encode, and stamps the frame signature into
@@ -2777,14 +2857,15 @@ class UnitTestVideoRecorder {
       '🎬 Video recorder stopped: $_frameIndex frames, $_frameErrors errors',
     );
 
-    final RandomAccessFile? encoderInput = _encoderInput;
-    if (encoderInput == null) {
+    final _VideoFrameWriter? frameWriter = _frameWriter;
+    if (frameWriter == null) {
       debugPrint('🎬 No frames to assemble');
       return;
     }
 
     await _tester.runAsync(() async {
-      await encoderInput.close();
+      await Future.wait(_pendingFrames);
+      final String frameSignature = await frameWriter.close();
       final int exitCode = await _encoderExit!;
       await _pipeDirectory?.delete(recursive: true);
       final File unsigned = File(_unsignedOutputPath);
@@ -2794,7 +2875,6 @@ class UnitTestVideoRecorder {
         return;
       }
 
-      final String frameSignature = _signature.hex;
       if (await readUnitTestVideoFrameSignature(_outputFile) == frameSignature) {
         debugPrint('$_videoFrameSignatureKeepExistingMessagePrefix${_outputFile.path}');
         await _deleteIfExists(unsigned);

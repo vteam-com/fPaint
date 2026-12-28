@@ -167,4 +167,42 @@ void main() {
     expect(host.placementCommits, 0);
     expect(host.updates, 1);
   });
+
+  testWidgets('confirming a placement bakes and commits its image', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      session.imagePlacementModel.start(
+        imageToPlace: await _solidImage(_smallSide, _smallSide),
+        initialPosition: _selectionRect.topLeft,
+      );
+      await controller.confirmLayerModifySession();
+    });
+
+    expect(host.placementCommits, 1);
+    expect(session.imagePlacementModel.isVisible, isFalse);
+    expect(session.imagePlacementModel.image, isNull);
+  });
+
+  testWidgets('cancelling a replace-layer placement restores the layer', (WidgetTester tester) async {
+    final LayerProvider layer = host.layers.selectedLayer;
+    final int actionsBefore = layer.actionStack.length;
+    await tester.runAsync(() async {
+      session.imagePlacementModel.start(
+        imageToPlace: await _solidImage(_smallSide, _smallSide),
+        initialPosition: Offset.zero,
+        commitMode: ImagePlacementCommitMode.replaceLayer,
+        layerRestoreState: ImagePlacementLayerRestoreState(
+          layerIndex: host.layers.selectedLayerIndex,
+          layerState: layer.captureSnapshot(),
+        ),
+      );
+      layer.addImage(imageToAdd: await _solidImage(_smallSide, _smallSide));
+    });
+    expect(layer.actionStack.length, actionsBefore + 1);
+
+    controller.cancelLayerModifySession();
+
+    expect(layer.actionStack.length, actionsBefore);
+    expect(session.imagePlacementModel.isVisible, isFalse);
+    layer.cancelPendingThumbnailRebuild();
+  });
 }

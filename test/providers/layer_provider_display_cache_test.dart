@@ -23,6 +23,20 @@ LayerProvider _layer({
 
 void _noop() {}
 
+/// Longest real-time wait for a thumbnail render, in [_thumbnailPollStep]s.
+const int _thumbnailPollCount = 25;
+const Duration _thumbnailPollStep = Duration(milliseconds: 4);
+
+/// Runs the thumbnail debounce out on the fake clock, then gives a rebuild it
+/// may have started real time to render, returning early once [until] holds.
+Future<void> _passThumbnailDebounce(WidgetTester tester, {required bool Function() until}) async {
+  await tester.pump(AppDefaults.thumbnailDebounceDuration);
+  for (int poll = 0; poll < _thumbnailPollCount && !until(); poll++) {
+    await tester.runAsync(() => Future<void>.delayed(_thumbnailPollStep));
+    await tester.pump();
+  }
+}
+
 Future<ui.Image> _solid(
   Color color, {
   int width = _canvasWidth,
@@ -430,35 +444,41 @@ void main() {
       expect(rebuilds, 0);
     });
 
-    test('refreshThumbnailFromDisplayCache rebuilds the panel thumbnail from the cache', () async {
+    testWidgets('refreshThumbnailFromDisplayCache rebuilds the panel thumbnail from the cache', (
+      WidgetTester tester,
+    ) async {
       bool thumbnailChanged = false;
       final LayerProvider layer = _layer(onThumbnailChanged: () => thumbnailChanged = true);
-      layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
-      await layer.buildDisplayCache(_displayScale);
+      await tester.runAsync(() async {
+        layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
+        await layer.buildDisplayCache(_displayScale);
+      });
 
       layer.refreshThumbnailFromDisplayCache();
-      // Debounced by AppDefaults.thumbnailDebounceDuration; wait past it and let the
-      // async thumbnail render settle.
-      await Future<void>.delayed(AppDefaults.thumbnailDebounceDuration + const Duration(milliseconds: 500));
+      await _passThumbnailDebounce(tester, until: () => thumbnailChanged);
 
       expect(thumbnailChanged, isTrue);
     });
 
-    test('refreshThumbnailFromDisplayCache is a no-op without a display cache', () async {
+    testWidgets('refreshThumbnailFromDisplayCache is a no-op without a display cache', (WidgetTester tester) async {
       bool thumbnailChanged = false;
       final LayerProvider layer = _layer(onThumbnailChanged: () => thumbnailChanged = true);
 
       layer.refreshThumbnailFromDisplayCache();
-      await Future<void>.delayed(AppDefaults.thumbnailDebounceDuration + const Duration(milliseconds: 500));
+      await _passThumbnailDebounce(tester, until: () => thumbnailChanged);
 
       expect(thumbnailChanged, isFalse);
     });
 
-    test('toggling isVisible keeps the display cache and schedules no thumbnail rebuild', () async {
+    testWidgets('toggling isVisible keeps the display cache and schedules no thumbnail rebuild', (
+      WidgetTester tester,
+    ) async {
       bool thumbnailChanged = false;
       final LayerProvider layer = _layer(onThumbnailChanged: () => thumbnailChanged = true);
-      layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
-      await layer.buildDisplayCache(_displayScale);
+      await tester.runAsync(() async {
+        layer.actionStack.add(_imageAction(await _solid(const Color(0xFF00FF00))));
+        await layer.buildDisplayCache(_displayScale);
+      });
       expect(layer.hasDisplayCache, isTrue);
 
       // Visibility is a compositing flag, not content. Dropping the projection
@@ -469,7 +489,7 @@ void main() {
       layer.isVisible = true;
       expect(layer.hasDisplayCache, isTrue);
 
-      await Future<void>.delayed(AppDefaults.thumbnailDebounceDuration + const Duration(milliseconds: 500));
+      await _passThumbnailDebounce(tester, until: () => thumbnailChanged);
       expect(thumbnailChanged, isFalse);
     });
   });

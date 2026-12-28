@@ -23,6 +23,10 @@ const ImClipboard _clipboard = ImClipboard();
 /// another app always wins over a stale in-process copy.
 Uint8List? _sessionClipboardImageBytes;
 
+/// Forgets this session's own last copy, so tests start with nothing to paste.
+@visibleForTesting
+void clearSessionClipboardImage() => _sessionClipboardImageBytes = null;
+
 /// Extracts pixel bytes from [image] using the requested [format].
 Future<Uint8List?> extractImagePixels(
   ui.Image image, {

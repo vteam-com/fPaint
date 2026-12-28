@@ -39,7 +39,7 @@ library;
 
 export 'package:fpaint/files/export_prepare.dart';
 export 'package:fpaint/files/file_ora.dart' show readOraFileFromBytes;
-export 'package:fpaint/helpers/image_helper.dart';
+export 'package:fpaint/helpers/image_helper.dart' hide clearSessionClipboardImage;
 export 'package:fpaint/l10n/app_localizations.dart';
 export 'package:fpaint/providers/app_preferences.dart';
 export 'package:fpaint/providers/app_provider.dart';

@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/providers/app_preferences.dart';
+import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
+import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/gradient_color_list_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -270,6 +274,26 @@ void main() {
       expect(model.gradientStopPositions[2], closeTo(0.75, 0.001));
       expect(model.gradientStopPositions.first, 0.0);
       expect(model.gradientStopPositions.last, 1.0);
+    });
+
+    testWidgets('a stop swatch opens the color picker and recolors its stop', (WidgetTester tester) async {
+      final FillModel model = _createModel();
+      final AppProvider appProvider = AppProvider(preferences: AppPreferences());
+      int notifyCount = 0;
+      await tester.pumpWidget(
+        provideEditorControllerScopes(
+          app: appProvider,
+          layers: appProvider.layers,
+          child: _buildTestApp(fillModel: model, onChanged: () => notifyCount++),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('${Keys.gradientStopColorKeyPrefixText}0')));
+      await tester.pumpAndSettle();
+      tester.widget<ColorPickerDialog>(find.byType(ColorPickerDialog)).onColorChanged(Colors.green);
+
+      expect(model.gradientStopColors, <Color>[Colors.green, Colors.blue]);
+      expect(notifyCount, greaterThan(0));
     });
   });
 }
