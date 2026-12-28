@@ -2,8 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/draft_recovery_encoder.dart';
-import 'package:fpaint/files/import_files.dart' show openDocument;
-import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/fpaint.dart';
 import 'package:fpaint/helpers/app_font_loader.dart';
 import 'package:fpaint/helpers/log_helper.dart';
@@ -20,6 +18,8 @@ import 'package:fpaint/welcome/welcome_controller.dart';
 import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/inherited_scope.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/workflows/import_files.dart' show openDocument;
+import 'package:fpaint/workflows/quit_confirmation.dart';
 
 const String _clearPendingFileMethod = 'clearPendingFile';
 const String _editChannelName = 'com.vteam.fpaint/edit';

@@ -237,6 +237,8 @@ void main() {
         viewportHeight: tallViewportHeight,
         idealTop: -AppInteraction.imagePlacementButtonSize,
         bottomTop: viewportHeight,
+        buttonSize: AppInteraction.imagePlacementButtonSize,
+        spacing: AppInteraction.imagePlacementButtonSpacing,
         isFeedbackVisible: true,
       );
 
@@ -252,11 +254,28 @@ void main() {
       );
     });
 
+    test('a taller row stops fitting below sooner', () {
+      const double roomBelow = 50;
+      OverlayPlacement place(double buttonSize) => computeOverlayPlacement(
+        viewportHeight: viewportHeight,
+        idealTop: -buttonSize,
+        bottomTop: viewportHeight - roomBelow,
+        buttonSize: buttonSize,
+        spacing: AppInteraction.imagePlacementButtonSpacing,
+        isFeedbackVisible: false,
+      );
+
+      expect(place(AppInteractionProfiles.mouse.buttonSize).isFlippedToBottom, isTrue);
+      expect(place(AppInteractionProfiles.touch.buttonSize).isCentered, isTrue);
+    });
+
     test('centred placement offsets the buttons below the feedback bubble', () {
       final OverlayPlacement placement = computeOverlayPlacement(
         viewportHeight: viewportHeight,
         idealTop: -AppInteraction.imagePlacementButtonSize,
         bottomTop: viewportHeight,
+        buttonSize: AppInteraction.imagePlacementButtonSize,
+        spacing: AppInteraction.imagePlacementButtonSpacing,
         isFeedbackVisible: true,
       );
 

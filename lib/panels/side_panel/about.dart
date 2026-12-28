@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/version.dart';
@@ -14,6 +13,7 @@ import 'package:fpaint/widgets/about_update_section.dart';
 import 'package:fpaint/widgets/app_logo_image.dart';
 import 'package:fpaint/widgets/editor_page_route.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/workflows/quit_confirmation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Shows the About box: fPaint's version and build number, its updates, and

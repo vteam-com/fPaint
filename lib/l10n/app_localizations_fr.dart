@@ -775,6 +775,113 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shapePolyline => 'Ligne brisée';
 
   @override
+  String get shortcutAddToSelection => 'Ajouter à la sélection';
+
+  @override
+  String get shortcutAlternateSeparator => 'ou';
+
+  @override
+  String get shortcutCategoryEditing => 'Édition';
+
+  @override
+  String get shortcutCategoryFile => 'Opérations sur les fichiers';
+
+  @override
+  String get shortcutCategorySelection => 'Sélection';
+
+  @override
+  String get shortcutCategoryView => 'Affichage';
+
+  @override
+  String get shortcutClickCanvas => 'Clic';
+
+  @override
+  String get shortcutCopy => 'Copier';
+
+  @override
+  String get shortcutDecreaseBrushSize => 'Réduire la taille du pinceau';
+
+  @override
+  String get shortcutDragOrScroll => 'Glisser ou défiler';
+
+  @override
+  String get shortcutDragSelection => 'Faire glisser la sélection';
+
+  @override
+  String get shortcutDuplicateNewLayer => 'Dupliquer sur un nouveau calque';
+
+  @override
+  String get shortcutDuplicateSameLayer => 'Dupliquer sur le même calque';
+
+  @override
+  String get shortcutEraseSelection => 'Effacer la sélection';
+
+  @override
+  String get shortcutFitCanvasToView => 'Ajuster la toile à la vue';
+
+  @override
+  String get shortcutFloodFillSampleAllLayers => 'Remplissage : échantillonner tous les calques';
+
+  @override
+  String get shortcutIncreaseBrushSize => 'Augmenter la taille du pinceau';
+
+  @override
+  String get shortcutIntersectWithSelection => 'Intersecter avec la sélection';
+
+  @override
+  String get shortcutNewLayer => 'Nouveau calque';
+
+  @override
+  String get shortcutQuickMenu => 'Menu rapide (outils, couleurs, taille)';
+
+  @override
+  String get shortcutResizeBrushDrag => 'Redimensionner le pinceau';
+
+  @override
+  String get shortcutRightClickOrHold => 'Clic droit ou appui prolongé';
+
+  @override
+  String get shortcutRightDragSelection => 'Glisser avec le bouton droit';
+
+  @override
+  String get shortcutRotateViewClockwise => 'Pivoter la vue dans le sens horaire';
+
+  @override
+  String get shortcutRotateViewCounterClockwise => 'Pivoter la vue dans le sens antihoraire';
+
+  @override
+  String get shortcutRotateViewDrag => 'Pivoter la vue (souris)';
+
+  @override
+  String get shortcutRotateViewTwist => 'Pivoter la vue (trackpad ou tactile)';
+
+  @override
+  String get shortcutSelectAll => 'Tout sélectionner';
+
+  @override
+  String get shortcutSelectLayerAtPixel => 'Sélectionner le calque du pixel touché';
+
+  @override
+  String get shortcutSubtractFromSelection => 'Soustraire de la sélection';
+
+  @override
+  String shortcutToolName(String tool) {
+    return 'Outil $tool';
+  }
+
+  @override
+  String get shortcutTwoFingerTwist => 'Rotation à deux doigts';
+
+  @override
+  String get shortcutWandSampleAllLayers => 'Détection des contours : échantillonner tous les calques';
+
+  @override
+  String get shortcutZoomIn => 'Zoom avant';
+
+  @override
+  String get shortcutZoomOut => 'Zoom arrière';
+
+  @override
   String get sidePanelLayersSection => 'Calques';
 
   @override

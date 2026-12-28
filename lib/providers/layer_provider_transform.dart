@@ -108,10 +108,11 @@ extension LayerTransform on LayerProvider {
     for (final UserActionDrawing oldAction in actionStack) {
       final List<Offset> newPositions = oldAction.positions.map(op.mapPoint).toList();
 
-      // For image actions the draw origin must be the top-left of the
-      // transformed bounding box, not the raw point-transform of the old origin.
+      // For image actions (pasted images and smudge/blur patches alike) the
+      // draw origin must be the top-left of the transformed bounding box, not
+      // the raw point-transform of the old origin.
       final ui.Image? oldImage = oldAction.image;
-      if (oldAction.action == ActionType.image && oldImage != null) {
+      if (oldAction is ImageAction && oldImage != null) {
         final Rect imageBox = op.mapBox(
           oldAction.positions.first,
           Size(oldImage.width.toDouble(), oldImage.height.toDouble()),

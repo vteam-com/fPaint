@@ -39,7 +39,6 @@ library;
 
 export 'package:fpaint/files/export_prepare.dart';
 export 'package:fpaint/files/file_ora.dart' show readOraFileFromBytes;
-export 'package:fpaint/files/import_files.dart' hide openDocument;
 export 'package:fpaint/helpers/image_helper.dart';
 export 'package:fpaint/l10n/app_localizations.dart';
 export 'package:fpaint/providers/app_preferences.dart';
@@ -51,3 +50,4 @@ export 'package:fpaint/providers/shell_provider.dart';
 export 'package:fpaint/providers/undo_provider.dart';
 export 'package:fpaint/views/main_screen.dart';
 export 'package:fpaint/widgets/shortcuts.dart';
+export 'package:fpaint/workflows/import_files.dart' hide openDocument;

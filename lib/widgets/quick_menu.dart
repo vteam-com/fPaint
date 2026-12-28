@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/quick_menu_geometry.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_command.dart';
@@ -157,7 +156,7 @@ class _QuickMenuState extends State<QuickMenu> {
   Widget _buildPuck(Offset center) {
     final bool canResize = _appProvider.canAdjustBrushSize;
     return AppTooltip(
-      message: ShortcutActions.resizeBrushDrag,
+      message: context.l10n.shortcutResizeBrushDrag,
       child: GestureDetector(
         key: Keys.quickMenuPuck,
         behavior: HitTestBehavior.opaque,

@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/workflows/import_files.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

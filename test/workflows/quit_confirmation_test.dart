@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/workflows/quit_confirmation.dart';
 
 import '../helpers/layers_provider_test_helper.dart';
 

@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/image_helper.dart';
-import 'package:fpaint/models/hatch_marks_renderer.dart';
 import 'package:fpaint/models/render_helper.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/layer_provider.dart';
@@ -88,7 +87,7 @@ extension LayerProviderStorageExport on LayerProvider {
         }
         return _estimateBoundsFromPositions(
           positions: userAction.positions,
-          outset: _estimateStrokeOutset(brush),
+          outset: brushStrokeOutset(brush),
         );
 
       case ActionType.circle:
@@ -101,7 +100,7 @@ extension LayerProviderStorageExport on LayerProvider {
         final ui.Offset end = userAction.positions.length > AppMath.one
             ? userAction.positions.last
             : userAction.positions.first;
-        return ui.Rect.fromPoints(start, end).inflate(_estimateStrokeOutset(brush));
+        return ui.Rect.fromPoints(start, end).inflate(brushStrokeOutset(brush));
 
       case ActionType.region:
       case ActionType.cut:
@@ -136,30 +135,6 @@ extension LayerProviderStorageExport on LayerProvider {
     required double outset,
   }) {
     return boundsOfPoints(positions)?.inflate(outset);
-  }
-
-  /// Estimates the maximum painted distance from a stroke path for [brush].
-  double _estimateStrokeOutset(MyBrush brush) {
-    switch (brush.style) {
-      case BrushStyle.slash:
-        return brush.size * AppStroke.dashWidthFactor * AppVisual.half;
-      case BrushStyle.soft:
-        // The Gaussian feather paints beyond the nominal half-width.
-        return softStrokeOutset(brush.size);
-      case BrushStyle.hatchMarks:
-        // Marks fan out from the path by their full length.
-        return hatchMarksOutset(brush.size, brush.marks);
-      case BrushStyle.solid:
-      case BrushStyle.dash:
-      case BrushStyle.dotted:
-      case BrushStyle.dashDot:
-      case BrushStyle.grain:
-      case BrushStyle.hatch:
-      case BrushStyle.crossHatch:
-        // Grain and hatch mask a solid stroke, so they stay within the nominal
-        // half-width.
-        return brush.size * AppVisual.half;
-    }
   }
 
   /// Returns a minimal transparent export rect for empty layers.

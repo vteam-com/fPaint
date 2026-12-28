@@ -57,16 +57,15 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
   required _SelectionGroupLayout selectionLayout,
 }) {
   final AppLocalizations l10n = context.l10n;
-  final bool hasActiveSelection = appProvider.selectedTool == ToolKind.selector || appProvider.selectorModel.isVisible;
+  final bool isSelecting = appProvider.isSelecting;
   final bool canUndo = appProvider.undoProvider.canUndo;
   final bool canRedo = appProvider.undoProvider.canRedo;
-  final bool showSelectionSubToolbar =
-      selectionLayout != _SelectionGroupLayout.toggleOnly && shouldShowSelectionSubToolbar(appProvider);
+  final bool showSelectionSubToolbar = selectionLayout != _SelectionGroupLayout.toggleOnly && isSelecting;
   final bool selectionScrollable = selectionLayout == _SelectionGroupLayout.scrollable;
   final Widget selectorToggleButton = _buildSelectorToggleButton(
     appProvider: appProvider,
     l10n: l10n,
-    hasActiveSelection: hasActiveSelection,
+    hasActiveSelection: isSelecting,
     interactionProfile: interactionProfile,
   );
 
@@ -146,14 +145,14 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
             view: appProvider.viewCommands,
             interactionProfile: interactionProfile,
             command: AppCommand.zoomOut,
-            label: ShortcutActions.zoomOut,
+            label: l10n.shortcutZoomOut,
             scaleDelta: AppVisual.shrink,
           ),
           interactionProfile,
           _ToolbarActionImportance.medium,
         ),
         _ToolbarActionEntry(
-          child: _buildCenterAndDimensionButton(shellProvider, appProvider),
+          child: _buildCenterAndDimensionButton(l10n, shellProvider, appProvider),
           estimatedWidth: _toolbarCenterActionEstimatedWidth,
           importance: _ToolbarActionImportance.critical,
         ),
@@ -181,7 +180,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
             view: appProvider.viewCommands,
             interactionProfile: interactionProfile,
             command: AppCommand.zoomIn,
-            label: ShortcutActions.zoomIn,
+            label: l10n.shortcutZoomIn,
             scaleDelta: AppVisual.enlarge,
           ),
           interactionProfile,

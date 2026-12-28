@@ -605,4 +605,56 @@ void main() {
       expect(CanvasEdge.fromName(CanvasEdge.right.name), CanvasEdge.right);
     });
   });
+
+  group('changes made before the stored values load', () {
+    test('win over the stored values, in memory and on disk', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AppPreferences.keyBrushSize: 5.0,
+        AppPreferences.keySmudgeIntensity: 0.2,
+        AppPreferences.keyPenOnlyDrawing: false,
+        AppPreferences.keyLanguageCode: 'fr',
+        AppPreferences.keyRecentFiles: <String>[_testRecentFilePath],
+      });
+      final AppPreferences early = AppPreferences();
+      expect(early.isLoaded, isFalse);
+
+      final Future<void> saved = Future.wait(<Future<void>>[
+        early.setBrushSize(40),
+        early.setBrushSize(42),
+        early.setSmudgeIntensity(_midIntensity),
+        early.setPenOnlyDrawing(true),
+        early.setLanguageCode(null),
+        early.addRecentFile(_testSecondRecentFilePath, bookmark: _testRecentFileBookmark),
+        early.recordLastSelectedLayer(_testRecentFilePath, 2),
+      ]);
+      expect(early.brushSize, 42, reason: 'a change shows at once, loaded or not');
+      await saved;
+
+      void expectChanges(AppPreferences preferences) {
+        expect(preferences.brushSize, 42);
+        expect(preferences.smudgeIntensity, _midIntensity);
+        expect(preferences.penOnlyDrawing, isTrue);
+        expect(preferences.languageCode, isNull);
+        expect(preferences.recentFiles, <String>[_testSecondRecentFilePath, _testRecentFilePath]);
+        expect(preferences.lastSelectedLayerFor(_testRecentFilePath), 2);
+      }
+
+      expectChanges(early);
+      final AppPreferences reopened = AppPreferences();
+      await reopened.getPref();
+      expectChanges(reopened);
+    });
+
+    test('are never reported to listeners with the stored value', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{AppPreferences.keyPenOnlyDrawing: false});
+      final AppPreferences early = AppPreferences();
+      final List<bool> seen = <bool>[];
+      early.addListener(() => seen.add(early.penOnlyDrawing));
+
+      await early.setPenOnlyDrawing(true);
+
+      expect(seen, isNotEmpty);
+      expect(seen, everyElement(isTrue));
+    });
+  });
 }

@@ -1505,6 +1505,216 @@ abstract class AppLocalizations {
   /// **'Polyline'**
   String get shapePolyline;
 
+  /// No description provided for @shortcutAddToSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Selection'**
+  String get shortcutAddToSelection;
+
+  /// No description provided for @shortcutAlternateSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get shortcutAlternateSeparator;
+
+  /// No description provided for @shortcutCategoryEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing'**
+  String get shortcutCategoryEditing;
+
+  /// No description provided for @shortcutCategoryFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File Operations'**
+  String get shortcutCategoryFile;
+
+  /// No description provided for @shortcutCategorySelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get shortcutCategorySelection;
+
+  /// No description provided for @shortcutCategoryView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get shortcutCategoryView;
+
+  /// No description provided for @shortcutClickCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Click'**
+  String get shortcutClickCanvas;
+
+  /// No description provided for @shortcutCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get shortcutCopy;
+
+  /// No description provided for @shortcutDecreaseBrushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease Brush Size'**
+  String get shortcutDecreaseBrushSize;
+
+  /// No description provided for @shortcutDragOrScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag or scroll'**
+  String get shortcutDragOrScroll;
+
+  /// No description provided for @shortcutDragSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag Selection'**
+  String get shortcutDragSelection;
+
+  /// No description provided for @shortcutDuplicateNewLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate on New Layer'**
+  String get shortcutDuplicateNewLayer;
+
+  /// No description provided for @shortcutDuplicateSameLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate in Same Layer'**
+  String get shortcutDuplicateSameLayer;
+
+  /// No description provided for @shortcutEraseSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase Selection'**
+  String get shortcutEraseSelection;
+
+  /// No description provided for @shortcutFitCanvasToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit Canvas to View'**
+  String get shortcutFitCanvasToView;
+
+  /// No description provided for @shortcutFloodFillSampleAllLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Flood Fill: Sample All Layers'**
+  String get shortcutFloodFillSampleAllLayers;
+
+  /// No description provided for @shortcutIncreaseBrushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase Brush Size'**
+  String get shortcutIncreaseBrushSize;
+
+  /// No description provided for @shortcutIntersectWithSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Intersect with Selection'**
+  String get shortcutIntersectWithSelection;
+
+  /// No description provided for @shortcutNewLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'New Layer'**
+  String get shortcutNewLayer;
+
+  /// No description provided for @shortcutQuickMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Menu (tools, colors, size)'**
+  String get shortcutQuickMenu;
+
+  /// No description provided for @shortcutResizeBrushDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize Brush'**
+  String get shortcutResizeBrushDrag;
+
+  /// No description provided for @shortcutRightClickOrHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click or touch-and-hold'**
+  String get shortcutRightClickOrHold;
+
+  /// No description provided for @shortcutRightDragSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-drag'**
+  String get shortcutRightDragSelection;
+
+  /// No description provided for @shortcutRotateViewClockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate View Clockwise'**
+  String get shortcutRotateViewClockwise;
+
+  /// No description provided for @shortcutRotateViewCounterClockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate View Counter-Clockwise'**
+  String get shortcutRotateViewCounterClockwise;
+
+  /// No description provided for @shortcutRotateViewDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate View (mouse)'**
+  String get shortcutRotateViewDrag;
+
+  /// No description provided for @shortcutRotateViewTwist.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate View (trackpad or touch)'**
+  String get shortcutRotateViewTwist;
+
+  /// No description provided for @shortcutSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get shortcutSelectAll;
+
+  /// No description provided for @shortcutSelectLayerAtPixel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Layer at Tapped Pixel'**
+  String get shortcutSelectLayerAtPixel;
+
+  /// No description provided for @shortcutSubtractFromSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract from Selection'**
+  String get shortcutSubtractFromSelection;
+
+  /// No description provided for @shortcutToolName.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} Tool'**
+  String shortcutToolName(String tool);
+
+  /// No description provided for @shortcutTwoFingerTwist.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-finger twist'**
+  String get shortcutTwoFingerTwist;
+
+  /// No description provided for @shortcutWandSampleAllLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge Detection: Sample All Layers'**
+  String get shortcutWandSampleAllLayers;
+
+  /// No description provided for @shortcutZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom In'**
+  String get shortcutZoomIn;
+
+  /// No description provided for @shortcutZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom Out'**
+  String get shortcutZoomOut;
+
   /// No description provided for @sidePanelLayersSection.
   ///
   /// In en, this message translates to:

@@ -68,8 +68,9 @@ class _SidePanelState extends State<SidePanel> {
 
   @override
   void dispose() {
-    super.dispose();
     _splitController.removeListener(_rebuild);
+    _splitController.dispose();
+    super.dispose();
   }
 
   @override

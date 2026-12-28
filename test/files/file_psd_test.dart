@@ -7,9 +7,9 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/file_psd.dart';
 import 'package:fpaint/files/import_file_format.dart';
-import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/files/psd_constants.dart';
 import 'package:fpaint/providers/layers_provider.dart';
+import 'package:fpaint/workflows/import_files.dart';
 import 'package:image/image.dart' as img;
 
 import '../helpers/layers_provider_test_helper.dart';

@@ -6,7 +6,7 @@ import 'package:fpaint/constants/app_interaction.dart';
 import 'package:fpaint/constants/app_limits.dart';
 import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
+import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -433,7 +433,7 @@ void main() {
       final String shortcut = shortcutCombination(<String>[
         shiftModifierShortcutLabel(),
         secondaryModifierShortcutLabel(),
-        ShortcutActions.clickCanvas,
+        lookupAppLocalizations(const ui.Locale('en')).shortcutClickCanvas,
       ]);
 
       // Both modifiers named in the tooltip, and the click that commits it:

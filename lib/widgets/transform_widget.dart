@@ -354,6 +354,8 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
       viewportHeight: viewportHeight,
       idealTop: idealControlsTop,
       bottomTop: bottomControlsTop,
+      buttonSize: buttonSize,
+      spacing: spacing,
       isFeedbackVisible: model.isFeedbackVisible,
     );
     final double controlsLeft = controlFit.left;

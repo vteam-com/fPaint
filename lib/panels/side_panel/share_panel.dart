@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/export_file_name.dart';
 import 'package:fpaint/files/file_heic.dart' if (dart.library.js_interop) 'package:fpaint/files/file_heic_web.dart';
-import 'package:fpaint/files/save.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
@@ -15,6 +14,7 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/file_type_icon.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/workflows/save.dart';
 
 /// Export formats offered in the share panel, in display order.
 ///

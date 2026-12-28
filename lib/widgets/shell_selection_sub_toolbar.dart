@@ -35,11 +35,6 @@ const int _selectionCanvasActionButtonCount = AppMath.one;
 const int _selectionEffectsButtonCount = AppMath.one;
 const int _selectionToggleButtonCount = AppMath.one;
 
-/// Returns whether the shell should show a dedicated selection sub-toolbar.
-bool shouldShowSelectionSubToolbar(AppProvider appProvider) {
-  return appProvider.selectedTool == ToolKind.selector || appProvider.selectorModel.isVisible;
-}
-
 /// Estimates the width needed by the selection sub-toolbar.
 ///
 /// The per-group counts must match what [buildSelectionSubToolbar] renders;

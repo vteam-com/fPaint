@@ -1,8 +1,6 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/files/import_files.dart';
-import 'package:fpaint/files/quit_confirmation.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -10,7 +8,6 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/selection_command.dart';
-import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
 import 'package:fpaint/panels/side_panel/share_panel.dart';
@@ -22,6 +19,8 @@ import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/shell_selection_sub_toolbar.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
 import 'package:fpaint/widgets/update_button.dart';
+import 'package:fpaint/workflows/import_files.dart';
+import 'package:fpaint/workflows/quit_confirmation.dart';
 
 part 'shell_top_bar_responsive_groups.dart';
 
@@ -604,6 +603,7 @@ Widget _buildZoomButton({
 
 /// Builds the center/fit control that recenter the canvas and displays zoom and size.
 Widget _buildCenterAndDimensionButton(
+  AppLocalizations l10n,
   ShellProvider shellProvider,
   AppProvider appProvider,
 ) {
@@ -618,7 +618,7 @@ Widget _buildCenterAndDimensionButton(
   return AppButton(
     key: Keys.floatActionCenter,
     tooltip:
-        '${tooltipWithShortcut(ShortcutActions.fitCanvasToView, primaryModifiedShortcut(ShortcutKeys.zero))!}\n$zoomAndSizeDetails',
+        '${tooltipWithShortcut(l10n.shortcutFitCanvasToView, primaryModifiedShortcut(ShortcutKeys.zero))!}\n$zoomAndSizeDetails',
     onPressed: () {
       Future<void>.microtask(() {
         shellProvider.requestCanvasFitAndRepaint(appProvider.viewCommands.repaintViewport);

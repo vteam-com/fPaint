@@ -22,14 +22,10 @@ class ToolShortcut {
     required this.tool,
     required this.key,
     required this.label,
-    required this.helpAction,
   });
 
   /// The tool the key selects.
   final ToolKind tool;
-
-  /// Display text of [tool] in the shortcuts help dialog.
-  final String helpAction;
 
   /// The physical binding registered with the shortcut manager.
   final LogicalKeyboardKey key;
@@ -46,30 +42,25 @@ const List<ToolShortcut> kToolShortcuts = <ToolShortcut>[
     tool: ToolKind.brush,
     key: LogicalKeyboardKey.keyB,
     label: ShortcutKeys.b,
-    helpAction: ShortcutActions.brushTool,
   ),
   ToolShortcut(
     tool: ToolKind.eraser,
     key: LogicalKeyboardKey.keyE,
     label: ShortcutKeys.e,
-    helpAction: ShortcutActions.eraserTool,
   ),
   ToolShortcut(
     tool: ToolKind.selector,
     key: LogicalKeyboardKey.keyS,
     label: ShortcutKeys.s,
-    helpAction: ShortcutActions.selectionTool,
   ),
   ToolShortcut(
     tool: ToolKind.fill,
     key: LogicalKeyboardKey.keyF,
     label: ShortcutKeys.f,
-    helpAction: ShortcutActions.fillTool,
   ),
   ToolShortcut(
     tool: ToolKind.text,
     key: LogicalKeyboardKey.keyT,
     label: ShortcutKeys.t,
-    helpAction: ShortcutActions.textTool,
   ),
 ];

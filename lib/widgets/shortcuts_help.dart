@@ -5,6 +5,7 @@ import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/command_shortcut.dart';
+import 'package:fpaint/models/shortcut_category.dart';
 import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
@@ -31,44 +32,44 @@ class ShortcutsHelpDialog extends StatelessWidget {
     final String duplicateDragModifier = duplicateDragModifierShortcutLabel();
     final String subtractModifier = secondaryModifierShortcutLabel();
     final AppLocalizations l10n = context.l10n;
-    List<_ShortcutEntry> commandEntries(String category) =>
+    List<_ShortcutEntry> commandEntries(ShortcutCategory category) =>
         _commandEntries(category, l10n: l10n, primaryModifier: mod, shiftModifier: shift);
     final List<_ShortcutGroup> shortcutGroups = <_ShortcutGroup>[
       (
-        title: ShortcutCategories.fileOperations,
-        shortcuts: commandEntries(ShortcutCategories.fileOperations),
+        title: ShortcutCategory.fileOperations.label(l10n),
+        shortcuts: commandEntries(ShortcutCategory.fileOperations),
       ),
       (
-        title: ShortcutCategories.editing,
+        title: ShortcutCategory.editing.label(l10n),
         shortcuts: <_ShortcutEntry>[
-          ...commandEntries(ShortcutCategories.editing),
+          ...commandEntries(ShortcutCategory.editing),
           _shortcutEntry(
             <String>[duplicateDragModifier],
-            ShortcutActions.duplicateSameLayer,
-            gesture: ShortcutActions.dragSelection,
+            l10n.shortcutDuplicateSameLayer,
+            gesture: l10n.shortcutDragSelection,
           ),
           _shortcutEntry(
             <String>[shift, duplicateDragModifier],
-            ShortcutActions.duplicateNewLayer,
-            gesture: ShortcutActions.dragSelection,
+            l10n.shortcutDuplicateNewLayer,
+            gesture: l10n.shortcutDragSelection,
           ),
         ],
       ),
       (
-        title: ShortcutCategories.view,
+        title: ShortcutCategory.view.label(l10n),
         shortcuts: <_ShortcutEntry>[
-          ...commandEntries(ShortcutCategories.view),
-          _shortcutEntry(<String>[ShortcutKeys.four], ShortcutActions.rotateViewCounterClockwise),
-          _shortcutEntry(<String>[ShortcutKeys.six], ShortcutActions.rotateViewClockwise),
+          ...commandEntries(ShortcutCategory.view),
+          _shortcutEntry(<String>[ShortcutKeys.four], l10n.shortcutRotateViewCounterClockwise),
+          _shortcutEntry(<String>[ShortcutKeys.six], l10n.shortcutRotateViewClockwise),
           _shortcutEntry(
             <String>[],
-            ShortcutActions.rotateViewTwist,
-            gesture: ShortcutActions.twoFingerTwist,
+            l10n.shortcutRotateViewTwist,
+            gesture: l10n.shortcutTwoFingerTwist,
           ),
           _shortcutEntry(
             <String>[shift],
-            ShortcutActions.rotateViewDrag,
-            gesture: ShortcutActions.rightDragSelection,
+            l10n.shortcutRotateViewDrag,
+            gesture: l10n.shortcutRightDragSelection,
           ),
           _shortcutEntry(<String>[ShortcutKeys.tab], l10n.toggleShell),
           _shortcutEntry(
@@ -79,47 +80,48 @@ class ShortcutsHelpDialog extends StatelessWidget {
         ],
       ),
       (
-        title: ShortcutCategories.tools,
+        title: ShortcutCategory.tools.label(l10n),
         shortcuts: <_ShortcutEntry>[
-          for (final ToolShortcut tool in kToolShortcuts) _shortcutEntry(<String>[tool.label], tool.helpAction),
-          _shortcutEntry(<String>[ShortcutKeys.bracketLeft], ShortcutActions.decreaseBrushSize),
-          _shortcutEntry(<String>[ShortcutKeys.bracketRight], ShortcutActions.increaseBrushSize),
+          for (final ToolShortcut tool in kToolShortcuts)
+            _shortcutEntry(<String>[tool.label], l10n.shortcutToolName(tool.tool.label(l10n))),
+          _shortcutEntry(<String>[ShortcutKeys.bracketLeft], l10n.shortcutDecreaseBrushSize),
+          _shortcutEntry(<String>[ShortcutKeys.bracketRight], l10n.shortcutIncreaseBrushSize),
           _shortcutEntry(
             <String>[mod, secondaryModifierShortcutLabel()],
-            ShortcutActions.resizeBrushDrag,
-            gesture: ShortcutActions.dragOrScroll,
+            l10n.shortcutResizeBrushDrag,
+            gesture: l10n.shortcutDragOrScroll,
           ),
           _shortcutEntry(
             <String>[],
-            ShortcutActions.quickMenu,
-            gesture: ShortcutActions.rightClickOrHold,
+            l10n.shortcutQuickMenu,
+            gesture: l10n.shortcutRightClickOrHold,
           ),
         ],
       ),
       (
-        title: ShortcutCategories.selection,
+        title: ShortcutCategory.selection.label(l10n),
         shortcuts: <_ShortcutEntry>[
-          ...commandEntries(ShortcutCategories.selection),
-          _shortcutEntry(<String>[shift], ShortcutActions.addToSelection),
-          _shortcutEntry(<String>[subtractModifier], ShortcutActions.subtractFromSelection),
+          ...commandEntries(ShortcutCategory.selection),
+          _shortcutEntry(<String>[shift], l10n.shortcutAddToSelection),
+          _shortcutEntry(<String>[subtractModifier], l10n.shortcutSubtractFromSelection),
           _shortcutEntry(
             <String>[shift, subtractModifier],
-            ShortcutActions.intersectWithSelection,
+            l10n.shortcutIntersectWithSelection,
           ),
           _shortcutEntry(
-            <String>[ShortcutLabels.delete],
-            ShortcutActions.eraseSelection,
+            <String>[ShortcutKeys.delete],
+            l10n.shortcutEraseSelection,
             alternateKeys: <String>[ShortcutKeys.backspace],
           ),
-          _shortcutEntry(<String>[mod], ShortcutActions.wandSampleAllLayers),
-          _shortcutEntry(<String>[mod], ShortcutActions.floodFillSampleAllLayers),
+          _shortcutEntry(<String>[mod], l10n.shortcutWandSampleAllLayers),
+          _shortcutEntry(<String>[mod], l10n.shortcutFloodFillSampleAllLayers),
         ],
       ),
       (
-        title: ShortcutCategories.layers,
+        title: ShortcutCategory.layers.label(l10n),
         shortcuts: <_ShortcutEntry>[
-          ...commandEntries(ShortcutCategories.layers),
-          _shortcutEntry(<String>[shift, subtractModifier], ShortcutActions.selectLayerAtPixel),
+          ...commandEntries(ShortcutCategory.layers),
+          _shortcutEntry(<String>[shift, subtractModifier], l10n.shortcutSelectLayerAtPixel),
         ],
       ),
     ];
@@ -141,6 +143,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
                     child: _buildShortcutGroup(
                       group.title,
                       group.shortcuts,
+                      l10n: l10n,
                       groupWidth: groupWidth,
                     ),
                   ),
@@ -152,15 +155,15 @@ class ShortcutsHelpDialog extends StatelessWidget {
       actions: <Widget>[
         AppRowSecondaryButton(
           onPressed: () => Navigator.of(context).pop(),
-          text: ShortcutLabels.close,
+          text: l10n.close,
         ),
       ],
     );
   }
 
   /// Builds the separator shown between two alternative bindings for one action.
-  Widget _buildAlternateSeparator() {
-    return const AppText(ShortcutLabels.alternateSeparator);
+  Widget _buildAlternateSeparator(AppLocalizations l10n) {
+    return AppText(l10n.shortcutAlternateSeparator);
   }
 
   /// Builds the label for a mouse or trackpad gesture, which has no key cap.
@@ -189,13 +192,14 @@ class ShortcutsHelpDialog extends StatelessWidget {
   /// Builds a single shortcut row: description on the left, key caps flush right.
   Widget _buildShortcut(
     _ShortcutEntry shortcut, {
+    required AppLocalizations l10n,
     required double groupWidth,
   }) {
     // Narrow groups stack the caps under the description: side by side there is
     // not enough room left for the description to stay readable.
     final bool stackKeys = groupWidth < AppLayout.shortcutHelpKeyColumnMinGroupWidth;
     final Widget description = AppText(shortcut.description);
-    final Widget keys = _buildShortcutKeys(shortcut);
+    final Widget keys = _buildShortcutKeys(shortcut, l10n);
 
     return Padding(
       padding: const EdgeInsets.only(left: AppSpacing.large, bottom: AppSpacing.small),
@@ -233,24 +237,25 @@ class ShortcutsHelpDialog extends StatelessWidget {
   Widget _buildShortcutGroup(
     String title,
     List<_ShortcutEntry> shortcuts, {
+    required AppLocalizations l10n,
     required double groupWidth,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildShortcutCategory(title),
-        ...shortcuts.map((_ShortcutEntry shortcut) => _buildShortcut(shortcut, groupWidth: groupWidth)),
+        ...shortcuts.map((_ShortcutEntry shortcut) => _buildShortcut(shortcut, l10n: l10n, groupWidth: groupWidth)),
       ],
     );
   }
 
   /// Builds the trailing key caps: one bordered cap per key, no joining glyph.
-  Widget _buildShortcutKeys(_ShortcutEntry shortcut) {
+  Widget _buildShortcutKeys(_ShortcutEntry shortcut, AppLocalizations l10n) {
     final List<Widget> caps = <Widget>[
       for (final String key in shortcut.keys) _buildKeyCap(key),
       if (shortcut.gesture != null) _buildGestureLabel(shortcut.gesture!),
       if (shortcut.alternateKeys != null) ...<Widget>[
-        _buildAlternateSeparator(),
+        _buildAlternateSeparator(l10n),
         for (final String key in shortcut.alternateKeys!) _buildKeyCap(key),
       ],
     ];
@@ -268,7 +273,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
   /// [kCommandShortcuts] in table order; a command's second listed binding
   /// becomes its row's alternate.
   List<_ShortcutEntry> _commandEntries(
-    String category, {
+    ShortcutCategory category, {
     required AppLocalizations l10n,
     required String primaryModifier,
     required String shiftModifier,

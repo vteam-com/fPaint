@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/files/file_heic.dart';
-import 'package:fpaint/files/import_files.dart';
+import 'package:fpaint/workflows/import_files.dart';
 
 /// Path to the HEIC test asset relative to the project root.
 const String _testHeicPath = 'test/assets/test.heic';

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/command_shortcut.dart';
+import 'package:fpaint/models/shortcut_category.dart';
 
 /// Placeholder text passed to every parameterised message; each message must
 /// interpolate its first argument, so the output is expected to contain it.
@@ -354,5 +356,18 @@ void main() {
     test('localizationsDelegates contains delegate', () {
       expect(AppLocalizations.localizationsDelegates, contains(AppLocalizations.delegate));
     });
+  });
+
+  test('the shortcuts help is translated', () {
+    final AppLocalizations english = lookupAppLocalizations(const Locale('en'));
+    for (final String language in <String>['es', 'fr']) {
+      final AppLocalizations l10n = lookupAppLocalizations(Locale(language));
+      for (final ShortcutCategory category in ShortcutCategory.values) {
+        expect(category.label(l10n), isNot(category.label(english)), reason: '$language ${category.name}');
+      }
+      for (final ShortcutCommand command in ShortcutCommand.values) {
+        expect(command.description(l10n), isNot(command.description(english)), reason: '$language ${command.name}');
+      }
+    }
   });
 }

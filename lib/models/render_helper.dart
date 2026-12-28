@@ -492,6 +492,28 @@ double softStrokeBlurSigma(double brushSize) => brushSize * AppStroke.softBlurSi
 double softStrokeOutset(double brushSize) =>
     brushSize * AppVisual.half + softStrokeBlurSigma(brushSize) * AppStroke.softBlurExtentSigmas;
 
+/// How far a stroke of [brush] can paint from its path. Kept beside
+/// [drawPathWithBrushStyle], whose drawing it bounds: export and storage crop
+/// to it, so a style that paints further must say so here.
+double brushStrokeOutset(MyBrush brush) {
+  return switch (brush.style) {
+    BrushStyle.slash => brush.size * AppStroke.dashWidthFactor * AppVisual.half,
+    // The Gaussian feather paints beyond the nominal half-width.
+    BrushStyle.soft => softStrokeOutset(brush.size),
+    // Marks fan out from the path by their full length.
+    BrushStyle.hatchMarks => hatchMarksOutset(brush.size, brush.marks),
+    // Grain and hatch mask a solid stroke, so they stay within the nominal
+    // half-width.
+    BrushStyle.solid ||
+    BrushStyle.dash ||
+    BrushStyle.dotted ||
+    BrushStyle.dashDot ||
+    BrushStyle.grain ||
+    BrushStyle.hatch ||
+    BrushStyle.crossHatch => brush.size * AppVisual.half,
+  };
+}
+
 /// Returns [base] with its crossing set by [brushStyle]: crossed only for
 /// [BrushStyle.crossHatch]. The single source of truth for which hatch tile a
 /// hatch style samples.

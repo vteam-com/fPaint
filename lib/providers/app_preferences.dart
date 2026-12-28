@@ -20,6 +20,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   SharedPreferences? _prefs;
   Future<void>? _loadFuture;
 
+  /// Changes made while [isLoaded] was false, re-applied over the loaded values.
+  final List<VoidCallback> _changesBeforeLoad = <VoidCallback>[];
+
   /// Retrieves the [AppPreferences] instance from the widget tree.
   static AppPreferences of(
     BuildContext context, {
@@ -174,19 +177,39 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     return _prefs!;
   }
 
-  /// Sets the side panel distance.
-  Future<void> setSidePanelDistance(
-    double value,
-  ) async {
-    _sidePanelDistance = value;
-    await (await getPref()).setDouble(keySidePanelDistance, value);
+  /// Changes one setting: [apply] sets its field at once, then [save] stores it.
+  ///
+  /// The single path for every setter. A change made before the stored values
+  /// have loaded is applied again on top of them, so the load cannot undo it.
+  /// [notifies] is false for settings whose owner refreshes the UI itself.
+  Future<void> _change(
+    VoidCallback apply,
+    Future<void> Function(SharedPreferences prefs) save, {
+    required bool notifies,
+  }) async {
+    if (!isLoaded) {
+      _changesBeforeLoad.add(apply);
+    }
+    apply();
+    if (notifies) {
+      notifyListeners();
+    }
+    await save(await getPref());
   }
 
+  /// Sets the side panel distance.
+  Future<void> setSidePanelDistance(double value) => _change(
+    () => _sidePanelDistance = value,
+    (SharedPreferences prefs) => prefs.setDouble(keySidePanelDistance, value),
+    notifies: false,
+  );
+
   /// Sets the brush size.
-  Future<void> setBrushSize(double size) async {
-    _brushSize = size;
-    await (await getPref()).setDouble(keyBrushSize, size);
-  }
+  Future<void> setBrushSize(double size) => _change(
+    () => _brushSize = size,
+    (SharedPreferences prefs) => prefs.setDouble(keyBrushSize, size),
+    notifies: false,
+  );
 
   /// Clamps a smudge/blur intensity into its valid range. Applied to stored
   /// values on load too, so a value saved before a range change is repaired.
@@ -197,117 +220,112 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
       value.clamp(AppDrawingAssist.streamLineMin, AppDrawingAssist.streamLineMax);
 
   /// Sets the smudge intensity.
-  Future<void> setSmudgeIntensity(double value) async {
-    _smudgeIntensity = _validIntensity(value);
-    await (await getPref()).setDouble(keySmudgeIntensity, _smudgeIntensity);
-  }
+  Future<void> setSmudgeIntensity(double value) => _change(
+    () => _smudgeIntensity = _validIntensity(value),
+    (SharedPreferences prefs) => prefs.setDouble(keySmudgeIntensity, _validIntensity(value)),
+    notifies: false,
+  );
 
   /// Sets the blur-brush intensity.
-  Future<void> setBlurBrushIntensity(double value) async {
-    _blurBrushIntensity = _validIntensity(value);
-    await (await getPref()).setDouble(keyBlurBrushIntensity, _blurBrushIntensity);
-  }
+  Future<void> setBlurBrushIntensity(double value) => _change(
+    () => _blurBrushIntensity = _validIntensity(value),
+    (SharedPreferences prefs) => prefs.setDouble(keyBlurBrushIntensity, _validIntensity(value)),
+    notifies: false,
+  );
 
   /// Sets the brush color.
-  Future<void> setBrushColor(Color color) async {
-    _brushColor = color;
-    await (await getPref()).setInt(keyLastBrushColor, color.toARGB32());
-  }
+  Future<void> setBrushColor(Color color) => _change(
+    () => _brushColor = color,
+    (SharedPreferences prefs) => prefs.setInt(keyLastBrushColor, color.toARGB32()),
+    notifies: false,
+  );
 
   /// Sets the fill color.
-  Future<void> setFillColor(Color color) async {
-    _fillColor = color;
-    await (await getPref()).setInt(keyLastFillColor, color.toARGB32());
-  }
+  Future<void> setFillColor(Color color) => _change(
+    () => _fillColor = color,
+    (SharedPreferences prefs) => prefs.setInt(keyLastFillColor, color.toARGB32()),
+    notifies: false,
+  );
 
   /// Sets whether drawing tools should accept pen input only.
-  Future<void> setPenOnlyDrawing(
-    bool value,
-  ) async {
-    _penOnlyDrawing = value;
-    await (await getPref()).setBool(keyPenOnlyDrawing, value);
-    notifyListeners();
-  }
+  Future<void> setPenOnlyDrawing(bool value) => _change(
+    () => _penOnlyDrawing = value,
+    (SharedPreferences prefs) => prefs.setBool(keyPenOnlyDrawing, value),
+    notifies: true,
+  );
 
   /// Sets whether overwriting saves should keep timestamped backups.
-  Future<void> setKeepSaveBackups(
-    bool value,
-  ) async {
-    _keepSaveBackups = value;
-    await (await getPref()).setBool(keyKeepSaveBackups, value);
-    notifyListeners();
-  }
+  Future<void> setKeepSaveBackups(bool value) => _change(
+    () => _keepSaveBackups = value,
+    (SharedPreferences prefs) => prefs.setBool(keyKeepSaveBackups, value),
+    notifies: true,
+  );
 
   /// Sets whether Brush strokes follow Force Touch trackpad pressure.
-  Future<void> setTrackpadPressure(
-    bool value,
-  ) async {
-    _trackpadPressure = value;
-    await (await getPref()).setBool(keyTrackpadPressure, value);
-    notifyListeners();
-  }
+  Future<void> setTrackpadPressure(bool value) => _change(
+    () => _trackpadPressure = value,
+    (SharedPreferences prefs) => prefs.setBool(keyTrackpadPressure, value),
+    notifies: true,
+  );
 
   /// Sets the StreamLine stroke-stabilization amount.
-  Future<void> setStreamLine(double value) async {
-    _streamLine = _validStreamLine(value);
-    notifyListeners();
-    await (await getPref()).setDouble(keyStreamLine, _streamLine);
-  }
+  Future<void> setStreamLine(double value) => _change(
+    () => _streamLine = _validStreamLine(value),
+    (SharedPreferences prefs) => prefs.setDouble(keyStreamLine, _validStreamLine(value)),
+    notifies: true,
+  );
 
   /// Sets whether holding at the end of a stroke snaps it to a clean shape.
-  Future<void> setQuickShape(bool value) async {
-    _quickShape = value;
-    await (await getPref()).setBool(keyQuickShape, value);
-    notifyListeners();
-  }
+  Future<void> setQuickShape(bool value) => _change(
+    () => _quickShape = value,
+    (SharedPreferences prefs) => prefs.setBool(keyQuickShape, value),
+    notifies: true,
+  );
 
   /// Sets whether multi-finger taps undo and redo.
-  Future<void> setFingerTapGestures(bool value) async {
-    _fingerTapGestures = value;
-    await (await getPref()).setBool(keyFingerTapGestures, value);
-    notifyListeners();
-  }
+  Future<void> setFingerTapGestures(bool value) => _change(
+    () => _fingerTapGestures = value,
+    (SharedPreferences prefs) => prefs.setBool(keyFingerTapGestures, value),
+    notifies: true,
+  );
 
   /// Sets the control-size setting.
-  Future<void> setControlSize(ControlSize value) async {
-    _controlSize = value;
-    notifyListeners();
-    await (await getPref()).setString(keyControlSize, value.name);
-  }
+  Future<void> setControlSize(ControlSize value) => _change(
+    () => _controlSize = value,
+    (SharedPreferences prefs) => prefs.setString(keyControlSize, value.name),
+    notifies: true,
+  );
 
   /// Sets the canvas edge the on-canvas brush size slider sits on.
-  Future<void> setBrushSizeSliderEdge(CanvasEdge value) async {
-    _brushSizeSliderEdge = value;
-    notifyListeners();
-    await (await getPref()).setString(keyBrushSizeSliderEdge, value.name);
-  }
+  Future<void> setBrushSizeSliderEdge(CanvasEdge value) => _change(
+    () => _brushSizeSliderEdge = value,
+    (SharedPreferences prefs) => prefs.setString(keyBrushSizeSliderEdge, value.name),
+    notifies: true,
+  );
 
   /// Records whether the first pen contact has been handled.
-  Future<void> setFirstPenContactHandled(bool value) async {
-    _firstPenContactHandled = value;
-    await (await getPref()).setBool(keyFirstPenContactHandled, value);
-  }
+  Future<void> setFirstPenContactHandled(bool value) => _change(
+    () => _firstPenContactHandled = value,
+    (SharedPreferences prefs) => prefs.setBool(keyFirstPenContactHandled, value),
+    notifies: false,
+  );
 
   /// Records whether the welcome painting has played.
-  Future<void> setWelcomePaintingSeen(bool value) async {
-    _welcomePaintingSeen = value;
-    await (await getPref()).setBool(keyWelcomePaintingSeen, value);
-  }
+  Future<void> setWelcomePaintingSeen(bool value) => _change(
+    () => _welcomePaintingSeen = value,
+    (SharedPreferences prefs) => prefs.setBool(keyWelcomePaintingSeen, value),
+    notifies: false,
+  );
 
   /// Sets the preferred app language code.
   ///
   /// Pass null to use the system locale.
-  Future<void> setLanguageCode(String? value) async {
-    _languageCode = value;
-    final SharedPreferences prefs = await getPref();
-    if (value == null) {
-      await prefs.remove(keyLanguageCode);
-      notifyListeners();
-      return;
-    }
-    await prefs.setString(keyLanguageCode, value);
-    notifyListeners();
-  }
+  Future<void> setLanguageCode(String? value) => _change(
+    () => _languageCode = value,
+    (SharedPreferences prefs) =>
+        value == null ? prefs.remove(keyLanguageCode) : prefs.setString(keyLanguageCode, value),
+    notifies: true,
+  );
 
   /// Persists the source file path associated with the recovery draft.
   Future<void> setRecoveryDraftSourceFilePath(String? value) async {
@@ -337,13 +355,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   /// file can be re-opened and saved across sessions; when none is given, one
   /// is created on macOS.
   Future<void> addRecentFile(String path, {String? bookmark}) async {
+    final SharedPreferences prefs = await getPref();
     _recentFiles.remove(path);
     _recentFiles.insert(0, path);
     if (_recentFiles.length > AppLimits.maxRecentFiles) {
       _recentFiles = _recentFiles.sublist(0, AppLimits.maxRecentFiles);
     }
     _pruneRecentFileBookmarks();
-    final SharedPreferences prefs = await getPref();
     await prefs.setStringList(keyRecentFiles, _recentFiles);
     // Store a security-scoped bookmark for sandboxed file access.
     final String? resolvedBookmark = bookmark ?? await SecurityScopedFileService.createBookmark(path);
@@ -356,9 +374,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Removes a file path from the recent files list.
   Future<void> removeRecentFile(String path) async {
+    final SharedPreferences prefs = await getPref();
     _recentFiles.remove(path);
     _recentFileBookmarks.remove(path);
-    final SharedPreferences prefs = await getPref();
     await prefs.setStringList(keyRecentFiles, _recentFiles);
     await _persistRecentFileBookmarks(prefs);
     notifyListeners();
@@ -374,6 +392,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     String path,
     int index,
   ) async {
+    final SharedPreferences prefs = await getPref();
     final Map<String, int> reordered = <String, int>{path: index};
     for (final MapEntry<String, int> entry in _lastLayerIndexByPath.entries) {
       if (entry.key == path || reordered.length >= AppLimits.maxRecentFiles) {
@@ -384,8 +403,6 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _lastLayerIndexByPath
       ..clear()
       ..addAll(reordered);
-
-    final SharedPreferences prefs = await getPref();
     await prefs.setStringList(keyLastLayerFiles, _lastLayerIndexByPath.keys.toList());
     await prefs.setStringList(
       keyLastLayerIndices,
@@ -499,6 +516,11 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _welcomePaintingSeen = _prefs!.getBool(keyWelcomePaintingSeen) ?? false;
 
     _languageCode = _prefs!.getString(keyLanguageCode);
+
+    for (final VoidCallback change in _changesBeforeLoad) {
+      change();
+    }
+    _changesBeforeLoad.clear();
 
     _recentFiles = _prefs!.getStringList(keyRecentFiles) ?? <String>[];
     final List<String> storedBookmarkEntries = _prefs!.getStringList(keyRecentFileBookmarks) ?? <String>[];

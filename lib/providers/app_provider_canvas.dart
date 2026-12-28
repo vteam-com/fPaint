@@ -200,15 +200,6 @@ extension AppProviderCanvas on AppProvider {
     canvasPan(offsetDelta: offsetDelta, notifyListener: false);
   }
 
-  /// Whether the live viewport-rotation angle readout should be shown.
-  bool get isViewportRotationFeedbackVisible => _viewportRotationHud.isVisible;
-
-  /// Shows the live viewport-angle readout for the current rotation.
-  void showViewportRotationFeedback() => _viewportRotationHud.show(canvasRotation);
-
-  /// Hides the live viewport-angle readout.
-  void hideViewportRotationFeedback() => _viewportRotationHud.hide();
-
   /// Resets the view.
   void resetView() {
     canvasOffset = Offset.zero;

@@ -93,7 +93,7 @@ extension AppProviderQuickMenu on AppProvider {
       QuickMenuCommand.selectAdd ||
       QuickMenuCommand.selectRemove ||
       QuickMenuCommand.invertSelection => selectorModel.isVisible,
-      QuickMenuCommand.cancelSelection => selectorModel.isVisible || selectedTool == ToolKind.selector,
+      QuickMenuCommand.cancelSelection => isSelecting,
       QuickMenuCommand.selection || null => true,
     };
   }

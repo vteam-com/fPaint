@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/files/import_files.dart';
-import 'package:fpaint/files/save.dart';
 import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
@@ -23,6 +21,8 @@ import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/editor_page_route.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/shortcuts.dart';
+import 'package:fpaint/workflows/import_files.dart';
+import 'package:fpaint/workflows/save.dart';
 
 /// The main menu: the document's commands, then its size, then the app's own.
 ///

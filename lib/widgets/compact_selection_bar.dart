@@ -28,7 +28,7 @@ class CompactSelectionBar extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[appProvider.toolbarActionsListenable, shellProvider]),
       builder: (BuildContext context, Widget? _) {
-        if (!shouldShowSelectionSubToolbar(appProvider)) {
+        if (!appProvider.isSelecting) {
           return const SizedBox.shrink();
         }
         return Padding(

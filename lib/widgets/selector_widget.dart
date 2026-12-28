@@ -322,6 +322,8 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
       viewportHeight: viewportHeight,
       idealTop: snappedControlsTop,
       bottomTop: snappedControlsTop,
+      buttonSize: buttonSize,
+      spacing: spacing,
       isFeedbackVisible: _isFeedbackVisible,
     );
     final double controlsLeft = controlFit.left;

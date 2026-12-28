@@ -4,14 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/files/file_ora.dart';
 import 'package:fpaint/files/file_tiff.dart';
-import 'package:fpaint/files/import_files.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/workflows/import_files.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../files/psd_test_fixture.dart';
 import '../helpers/file_flow_harness.dart';
-import 'psd_test_fixture.dart';
 
 const int _pngWidth = 6;
 const int _pngHeight = 4;

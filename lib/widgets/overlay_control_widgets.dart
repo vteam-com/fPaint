@@ -739,16 +739,19 @@ class OverlayPlacement {
 /// Pass [idealTop] (the preferred top-above-content position) and [bottomTop]
 /// (the fallback position below content). When both positions would clip,
 /// the controls are centred within [viewportHeight].
+///
+/// [buttonSize] and [spacing] are the ones the row is built with; a finger or
+/// a phone gets other sizes than a mouse does.
 OverlayPlacement computeOverlayPlacement({
   required double viewportHeight,
   required double idealTop,
   required double bottomTop,
+  required double buttonSize,
+  required double spacing,
   required bool isFeedbackVisible,
 }) {
-  const double buttonSize = AppInteraction.imagePlacementButtonSize;
-  final double controlsHeight = isFeedbackVisible
-      ? buttonSize + AppInteraction.imagePlacementButtonSpacing + buttonSize
-      : buttonSize;
+  final double rowHeight = buttonSize + overlayControlSurfacePadding * AppMath.pair;
+  final double controlsHeight = isFeedbackVisible ? buttonSize + spacing + rowHeight : rowHeight;
 
   final double topPositionedTop = isFeedbackVisible ? idealTop - buttonSize : idealTop;
   final bool topClips = topPositionedTop < 0;
@@ -758,7 +761,7 @@ OverlayPlacement computeOverlayPlacement({
   final bool isCentered = topClips && bottomClips;
   final double centeredTop = max(AppMath.zero.toDouble(), (viewportHeight - controlsHeight) / AppMath.pair);
   final double controlsTop = isCentered
-      ? centeredTop + (isFeedbackVisible ? buttonSize + AppInteraction.imagePlacementButtonSpacing : 0)
+      ? centeredTop + (isFeedbackVisible ? buttonSize + spacing : 0)
       : (isBottom ? bottomTop : idealTop);
   final double positionedTop = isCentered
       ? centeredTop

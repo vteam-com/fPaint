@@ -1,49 +1,50 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/shortcut_category.dart';
 
 /// A command reached through a Cmd/Ctrl keyboard chord (see
 /// [kCommandShortcuts]).
 enum ShortcutCommand {
-  save(ShortcutCategories.fileOperations),
-  open(ShortcutCategories.fileOperations),
-  newFromClipboard(ShortcutCategories.fileOperations),
-  undo(ShortcutCategories.editing),
-  redo(ShortcutCategories.editing),
-  cut(ShortcutCategories.editing),
-  copy(ShortcutCategories.editing),
-  paste(ShortcutCategories.editing),
-  duplicate(ShortcutCategories.editing),
-  duplicateNewLayer(ShortcutCategories.editing),
-  zoomIn(ShortcutCategories.view),
-  zoomOut(ShortcutCategories.view),
-  fitCanvasToView(ShortcutCategories.view),
-  selectAll(ShortcutCategories.selection),
-  newLayer(ShortcutCategories.layers),
+  save(ShortcutCategory.fileOperations),
+  open(ShortcutCategory.fileOperations),
+  newFromClipboard(ShortcutCategory.fileOperations),
+  undo(ShortcutCategory.editing),
+  redo(ShortcutCategory.editing),
+  cut(ShortcutCategory.editing),
+  copy(ShortcutCategory.editing),
+  paste(ShortcutCategory.editing),
+  duplicate(ShortcutCategory.editing),
+  duplicateNewLayer(ShortcutCategory.editing),
+  zoomIn(ShortcutCategory.view),
+  zoomOut(ShortcutCategory.view),
+  fitCanvasToView(ShortcutCategory.view),
+  selectAll(ShortcutCategory.selection),
+  newLayer(ShortcutCategory.layers),
   ;
 
   const ShortcutCommand(this.category);
 
   /// The shortcuts-help group this command is listed under.
-  final String category;
+  final ShortcutCategory category;
 
   /// The row text of this command in the shortcuts help dialog.
   String description(AppLocalizations l10n) => switch (this) {
-    ShortcutCommand.save => ShortcutActions.save,
-    ShortcutCommand.open => ShortcutActions.open,
+    ShortcutCommand.save => l10n.saveLabel,
+    ShortcutCommand.open => l10n.openTitle,
     ShortcutCommand.newFromClipboard => l10n.newFromClipboard,
-    ShortcutCommand.undo => ShortcutActions.undo,
-    ShortcutCommand.redo => ShortcutActions.redo,
-    ShortcutCommand.cut => ShortcutActions.cut,
-    ShortcutCommand.copy => ShortcutActions.copy,
-    ShortcutCommand.paste => ShortcutActions.paste,
-    ShortcutCommand.duplicate => ShortcutActions.duplicateSameLayer,
-    ShortcutCommand.duplicateNewLayer => ShortcutActions.duplicateNewLayer,
-    ShortcutCommand.zoomIn => ShortcutActions.zoomIn,
-    ShortcutCommand.zoomOut => ShortcutActions.zoomOut,
-    ShortcutCommand.fitCanvasToView => ShortcutActions.fitCanvasToView,
-    ShortcutCommand.selectAll => ShortcutActions.selectAll,
-    ShortcutCommand.newLayer => ShortcutActions.newLayer,
+    ShortcutCommand.undo => l10n.undo,
+    ShortcutCommand.redo => l10n.gestureRedo,
+    ShortcutCommand.cut => l10n.cut,
+    ShortcutCommand.copy => l10n.shortcutCopy,
+    ShortcutCommand.paste => l10n.paste,
+    ShortcutCommand.duplicate => l10n.shortcutDuplicateSameLayer,
+    ShortcutCommand.duplicateNewLayer => l10n.shortcutDuplicateNewLayer,
+    ShortcutCommand.zoomIn => l10n.shortcutZoomIn,
+    ShortcutCommand.zoomOut => l10n.shortcutZoomOut,
+    ShortcutCommand.fitCanvasToView => l10n.shortcutFitCanvasToView,
+    ShortcutCommand.selectAll => l10n.shortcutSelectAll,
+    ShortcutCommand.newLayer => l10n.shortcutNewLayer,
   };
 }
 

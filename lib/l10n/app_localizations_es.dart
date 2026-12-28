@@ -768,6 +768,113 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shapePolyline => 'Polilínea';
 
   @override
+  String get shortcutAddToSelection => 'Añadir a la selección';
+
+  @override
+  String get shortcutAlternateSeparator => 'o';
+
+  @override
+  String get shortcutCategoryEditing => 'Edición';
+
+  @override
+  String get shortcutCategoryFile => 'Operaciones de archivo';
+
+  @override
+  String get shortcutCategorySelection => 'Selección';
+
+  @override
+  String get shortcutCategoryView => 'Vista';
+
+  @override
+  String get shortcutClickCanvas => 'Clic';
+
+  @override
+  String get shortcutCopy => 'Copiar';
+
+  @override
+  String get shortcutDecreaseBrushSize => 'Reducir el tamaño del pincel';
+
+  @override
+  String get shortcutDragOrScroll => 'Arrastrar o desplazar';
+
+  @override
+  String get shortcutDragSelection => 'Arrastrar la selección';
+
+  @override
+  String get shortcutDuplicateNewLayer => 'Duplicar en una capa nueva';
+
+  @override
+  String get shortcutDuplicateSameLayer => 'Duplicar en la misma capa';
+
+  @override
+  String get shortcutEraseSelection => 'Borrar la selección';
+
+  @override
+  String get shortcutFitCanvasToView => 'Ajustar el lienzo a la vista';
+
+  @override
+  String get shortcutFloodFillSampleAllLayers => 'Relleno: muestrear todas las capas';
+
+  @override
+  String get shortcutIncreaseBrushSize => 'Aumentar el tamaño del pincel';
+
+  @override
+  String get shortcutIntersectWithSelection => 'Intersecar con la selección';
+
+  @override
+  String get shortcutNewLayer => 'Nueva capa';
+
+  @override
+  String get shortcutQuickMenu => 'Menú rápido (herramientas, colores, tamaño)';
+
+  @override
+  String get shortcutResizeBrushDrag => 'Cambiar el tamaño del pincel';
+
+  @override
+  String get shortcutRightClickOrHold => 'Clic derecho o mantener pulsado';
+
+  @override
+  String get shortcutRightDragSelection => 'Arrastrar con el botón derecho';
+
+  @override
+  String get shortcutRotateViewClockwise => 'Girar la vista en sentido horario';
+
+  @override
+  String get shortcutRotateViewCounterClockwise => 'Girar la vista en sentido antihorario';
+
+  @override
+  String get shortcutRotateViewDrag => 'Girar la vista (ratón)';
+
+  @override
+  String get shortcutRotateViewTwist => 'Girar la vista (trackpad o táctil)';
+
+  @override
+  String get shortcutSelectAll => 'Seleccionar todo';
+
+  @override
+  String get shortcutSelectLayerAtPixel => 'Seleccionar la capa del píxel tocado';
+
+  @override
+  String get shortcutSubtractFromSelection => 'Restar de la selección';
+
+  @override
+  String shortcutToolName(String tool) {
+    return 'Herramienta $tool';
+  }
+
+  @override
+  String get shortcutTwoFingerTwist => 'Giro con dos dedos';
+
+  @override
+  String get shortcutWandSampleAllLayers => 'Detección de bordes: muestrear todas las capas';
+
+  @override
+  String get shortcutZoomIn => 'Acercar';
+
+  @override
+  String get shortcutZoomOut => 'Alejar';
+
+  @override
   String get sidePanelLayersSection => 'Capas';
 
   @override

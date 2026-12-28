@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/command_shortcut.dart';
@@ -20,6 +19,7 @@ import 'package:fpaint/widgets/shortcuts_help.dart';
 import '../helpers/widget_test_harness.dart';
 
 void main() {
+  final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
   final bool isApplePlatform =
       defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
   // Apple platforms show the key glyphs printed on Apple keyboards; other platforms spell them out.
@@ -163,12 +163,12 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
 
-      expect(find.text(ShortcutActions.rotateViewCounterClockwise), findsOneWidget);
-      expect(find.text(ShortcutActions.rotateViewClockwise), findsOneWidget);
-      expect(find.text(ShortcutActions.rotateViewTwist), findsOneWidget);
+      expect(find.text(l10n.shortcutRotateViewCounterClockwise), findsOneWidget);
+      expect(find.text(l10n.shortcutRotateViewClockwise), findsOneWidget);
+      expect(find.text(l10n.shortcutRotateViewTwist), findsOneWidget);
 
       // Rotation reset is folded into the canvas fit, with no binding of its own.
-      expect(find.text(ShortcutActions.fitCanvasToView), findsOneWidget);
+      expect(find.text(l10n.shortcutFitCanvasToView), findsOneWidget);
       expect(find.textContaining('Reset View Rotation'), findsNothing);
     });
 
@@ -176,9 +176,9 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
 
-      expect(find.text(ShortcutActions.decreaseBrushSize), findsOneWidget);
-      expect(find.text(ShortcutActions.increaseBrushSize), findsOneWidget);
-      expect(find.text(ShortcutActions.resizeBrushDrag), findsOneWidget);
+      expect(find.text(l10n.shortcutDecreaseBrushSize), findsOneWidget);
+      expect(find.text(l10n.shortcutIncreaseBrushSize), findsOneWidget);
+      expect(find.text(l10n.shortcutResizeBrushDrag), findsOneWidget);
     });
 
     testWidgets('shows Tools category', (WidgetTester tester) async {
@@ -223,9 +223,9 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
 
-      expect(capsForRow(tester, ShortcutActions.selectAll), <String>[primaryModifier, 'A']);
+      expect(capsForRow(tester, l10n.shortcutSelectAll), <String>[primaryModifier, 'A']);
       expect(
-        capsForRow(tester, ShortcutActions.redo),
+        capsForRow(tester, l10n.gestureRedo),
         <String>[primaryModifier, 'Y', 'or', primaryModifier, shiftModifier, 'Z'],
       );
     });
@@ -339,7 +339,7 @@ void main() {
       await tester.pump();
 
       // The caps must sit after the description ends, on the same line.
-      final Rect descriptionRect = tester.getRect(find.text(ShortcutActions.save));
+      final Rect descriptionRect = tester.getRect(find.text(l10n.saveLabel));
       final Rect capRect = tester.getRect(find.text('S').first);
       expect(capRect.left, greaterThan(descriptionRect.right));
       expect(capRect.top, lessThan(descriptionRect.bottom));
@@ -350,7 +350,7 @@ void main() {
       await tester.pump();
 
       // Rows in one group share a left edge regardless of how many caps they carry.
-      final double shortRowLeft = tester.getTopLeft(find.text(ShortcutActions.undo)).dx;
+      final double shortRowLeft = tester.getTopLeft(find.text(l10n.undo)).dx;
       final double longRowLeft = tester.getTopLeft(find.text(duplicateNewLayerDescription).first).dx;
       expect(longRowLeft, shortRowLeft);
     });

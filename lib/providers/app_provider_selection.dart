@@ -2,13 +2,16 @@ part of 'app_provider.dart';
 
 /// Selection, region, transform, effect, and crop operations.
 extension AppProviderSelection on AppProvider {
-  bool get _isSelectionToggleInCancelState {
+  /// Whether selecting is under way: the selection tool is active, or a
+  /// selection is on the canvas. The selection options show while it is, and
+  /// the selection button cancels.
+  bool get isSelecting {
     return selectedTool == ToolKind.selector || selectorModel.isVisible;
   }
 
   /// Toggles selection overlay behavior from the FAB without coupling to tool state.
   void toggleSelectionOverlayFromFab() {
-    if (_isSelectionToggleInCancelState) {
+    if (isSelecting) {
       clearSelectionAndRestorePreviousTool();
       return;
     }

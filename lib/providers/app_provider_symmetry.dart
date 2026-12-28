@@ -24,8 +24,4 @@ extension AppProviderSymmetry on AppProvider {
   /// The copies a stroke starting now must be drawn with, or null when it is
   /// drawn once.
   StrokeSymmetry? get activeStrokeSymmetry => isSymmetryActive ? symmetryModel.strokeSymmetryFor(layers.size) : null;
-
-  /// The symmetry copies the in-progress smudge/blur/effect gesture marquee is
-  /// drawn with, or null when it is drawn once.
-  StrokeSymmetry? get pixelBrushGestureSymmetry => _pixelBrushGesture.value?.symmetry;
 }

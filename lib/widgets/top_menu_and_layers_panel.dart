@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
@@ -11,6 +10,17 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/layer_selector.dart';
 import 'package:fpaint/widgets/side_panel_header.dart';
+
+/// What [Draggable] and [LongPressDraggable] have in common to build a row.
+typedef _LayerDraggableBuilder = Draggable<int> Function({
+  Key? key,
+  required Widget child,
+  required Widget feedback,
+  int? data,
+  Widget? childWhenDragging,
+  VoidCallback? onDragStarted,
+  DragEndCallback? onDragEnd,
+});
 
 /// A widget that displays the layers panel in the top split of the side panel.
 class TopMenuAndLayersPanel extends StatelessWidget {
@@ -144,19 +154,11 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
           ),
         );
 
-        if (isDesktopPlatform) {
-          return Draggable<int>(
-            key: Key('$index'),
-            data: index,
-            feedback: Opacity(opacity: AppVisual.medium, child: child),
-            childWhenDragging: Opacity(opacity: AppVisual.low, child: child),
-            onDragStarted: () => setState(() => _draggedIndex = index),
-            onDragEnd: (_) => setState(() => _draggedIndex = null),
-            child: dropTarget,
-          );
-        }
-
-        return LongPressDraggable<int>(
+        // A mouse drags a row at once; a finger holds first, so it can scroll.
+        final _LayerDraggableBuilder buildDraggable = isDesktopPlatform
+            ? Draggable<int>.new
+            : LongPressDraggable<int>.new;
+        return buildDraggable(
           key: Key('$index'),
           data: index,
           feedback: Opacity(opacity: AppVisual.medium, child: child),
@@ -301,7 +303,7 @@ class _LayerPickerToggle extends StatelessWidget {
             shortcutCombination(<String>[
               shiftModifierShortcutLabel(),
               secondaryModifierShortcutLabel(),
-              ShortcutActions.clickCanvas,
+              l10n.shortcutClickCanvas,
             ]),
           ),
           icon: AppIcon.eyedropper,

@@ -771,6 +771,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shapePolyline => 'Polyline';
 
   @override
+  String get shortcutAddToSelection => 'Add to Selection';
+
+  @override
+  String get shortcutAlternateSeparator => 'or';
+
+  @override
+  String get shortcutCategoryEditing => 'Editing';
+
+  @override
+  String get shortcutCategoryFile => 'File Operations';
+
+  @override
+  String get shortcutCategorySelection => 'Selection';
+
+  @override
+  String get shortcutCategoryView => 'View';
+
+  @override
+  String get shortcutClickCanvas => 'Click';
+
+  @override
+  String get shortcutCopy => 'Copy';
+
+  @override
+  String get shortcutDecreaseBrushSize => 'Decrease Brush Size';
+
+  @override
+  String get shortcutDragOrScroll => 'Drag or scroll';
+
+  @override
+  String get shortcutDragSelection => 'Drag Selection';
+
+  @override
+  String get shortcutDuplicateNewLayer => 'Duplicate on New Layer';
+
+  @override
+  String get shortcutDuplicateSameLayer => 'Duplicate in Same Layer';
+
+  @override
+  String get shortcutEraseSelection => 'Erase Selection';
+
+  @override
+  String get shortcutFitCanvasToView => 'Fit Canvas to View';
+
+  @override
+  String get shortcutFloodFillSampleAllLayers => 'Flood Fill: Sample All Layers';
+
+  @override
+  String get shortcutIncreaseBrushSize => 'Increase Brush Size';
+
+  @override
+  String get shortcutIntersectWithSelection => 'Intersect with Selection';
+
+  @override
+  String get shortcutNewLayer => 'New Layer';
+
+  @override
+  String get shortcutQuickMenu => 'Quick Menu (tools, colors, size)';
+
+  @override
+  String get shortcutResizeBrushDrag => 'Resize Brush';
+
+  @override
+  String get shortcutRightClickOrHold => 'Right-click or touch-and-hold';
+
+  @override
+  String get shortcutRightDragSelection => 'Right-drag';
+
+  @override
+  String get shortcutRotateViewClockwise => 'Rotate View Clockwise';
+
+  @override
+  String get shortcutRotateViewCounterClockwise => 'Rotate View Counter-Clockwise';
+
+  @override
+  String get shortcutRotateViewDrag => 'Rotate View (mouse)';
+
+  @override
+  String get shortcutRotateViewTwist => 'Rotate View (trackpad or touch)';
+
+  @override
+  String get shortcutSelectAll => 'Select All';
+
+  @override
+  String get shortcutSelectLayerAtPixel => 'Select Layer at Tapped Pixel';
+
+  @override
+  String get shortcutSubtractFromSelection => 'Subtract from Selection';
+
+  @override
+  String shortcutToolName(String tool) {
+    return '$tool Tool';
+  }
+
+  @override
+  String get shortcutTwoFingerTwist => 'Two-finger twist';
+
+  @override
+  String get shortcutWandSampleAllLayers => 'Edge Detection: Sample All Layers';
+
+  @override
+  String get shortcutZoomIn => 'Zoom In';
+
+  @override
+  String get shortcutZoomOut => 'Zoom Out';
+
+  @override
   String get sidePanelLayersSection => 'Layers';
 
   @override

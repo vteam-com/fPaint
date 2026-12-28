@@ -902,4 +902,45 @@ void main() {
       expect(_createLayer().contentSignature, isNot(_createLayer().contentSignature));
     });
   });
+
+  group('canvas transforms move smudge and blur patches like any image', () {
+    const Size canvas = Size(100, 80);
+    const Offset origin = Offset(5, 10);
+    final Map<String, (Future<void> Function(LayerProvider layer), Rect)> transforms =
+        <String, (Future<void> Function(LayerProvider layer), Rect)>{
+          'horizontal flip': (
+            (LayerProvider layer) => layer.flipHorizontal(canvas),
+            const Rect.fromLTWH(75, 10, 20, 12),
+          ),
+          'vertical flip': (
+            (LayerProvider layer) => layer.flipVertical(canvas),
+            const Rect.fromLTWH(5, 58, 20, 12),
+          ),
+          'quarter turn': (
+            (LayerProvider layer) => layer.rotate90Clockwise(canvas),
+            const Rect.fromLTWH(58, 5, 12, 20),
+          ),
+        };
+
+    for (final ActionType type in <ActionType>[ActionType.image, ActionType.smudge, ActionType.blurBrush]) {
+      for (final MapEntry<String, (Future<void> Function(LayerProvider layer), Rect)> transform in transforms.entries) {
+        testWidgets('${type.name}: ${transform.key}', (WidgetTester tester) async {
+          await tester.runAsync(() async {
+            final LayerProvider layer = LayerProvider(name: 'Layer', size: canvas, onThumbnailChanged: () {});
+            layer.actionStack.add(
+              ImageAction.placedAt(image: _createMarkedImage(20, 12), offset: origin, action: type),
+            );
+
+            final (Future<void> Function(LayerProvider layer) apply, Rect expected) = transform.value;
+            await apply(layer);
+
+            final ImageAction moved = layer.actionStack.single as ImageAction;
+            expect(moved.action, type);
+            expect(Rect.fromPoints(moved.positions.first, moved.positions.last), expected);
+            expect(Size(moved.image.width.toDouble(), moved.image.height.toDouble()), expected.size);
+          });
+        });
+      }
+    }
+  });
 }
