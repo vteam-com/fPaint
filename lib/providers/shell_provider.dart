@@ -9,11 +9,13 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/canvas_resize.dart';
+import 'package:fpaint/models/compact_panel_section.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 
 // Exports
 export 'package:fpaint/models/canvas_resize.dart';
+export 'package:fpaint/models/compact_panel_section.dart';
 
 /// Defines the different modes for the application shell.
 enum ShellMode {
@@ -266,6 +268,19 @@ class ShellProvider extends ChangeNotifier {
     _showMenu = value;
     _mainScreenLayoutNotifier.notifyListeners();
     update();
+  }
+
+  CompactPanelSection _compactPanelSection = CompactPanelSection.tools;
+
+  /// The section the compact layout's panel shows, kept while it is closed so
+  /// the menu button reopens it where it was.
+  CompactPanelSection get compactPanelSection => _compactPanelSection;
+
+  /// Opens the compact layout's panel on [section], or switches to it when the
+  /// panel is already open.
+  void openCompactPanel(CompactPanelSection section) {
+    _compactPanelSection = section;
+    showMenu = true;
   }
 
   /// Whether the full side panel, with the active tool's options, is on

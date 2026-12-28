@@ -19,6 +19,7 @@ This document lists the features currently available in fPaint.
 - Recover unsaved work automatically when restarting the app
 - Use the app across iOS, Android, macOS, Windows, Linux, and Web
 - The layout adapts to the space available, from a phone in either orientation to a wide desktop window
+- On a phone, tools and layers open in a bottom sheet within reach of a thumb, and every control keeps clear of the notch and home indicator
 - Embed the same editor in your own Flutter app with the `fpaint` package from pub.dev
 
 ## Detailed Feature Inventory

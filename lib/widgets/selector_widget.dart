@@ -16,6 +16,7 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/effect_preview_bottom_sheet.dart';
 import 'package:fpaint/widgets/marching_ants_path.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/overlay_control_fit.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
 /// The non-readout drag running on the selection overlay; scale and rotate
@@ -53,7 +54,12 @@ class SelectionRectWidget extends StatefulWidget {
     required this.onEffectSelected,
     this.enableMoveAndResize = true,
     this.isDrawing = false,
+    this.controlsArea,
   });
+
+  /// The part of the canvas the contextual toolbar must stay in, or null to
+  /// let it follow the selection anywhere.
+  final Rect? controlsArea;
 
   /// Whether the selection rectangle can be moved and resized.
   final bool enableMoveAndResize;
@@ -192,19 +198,28 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     final ShellProvider? shellProvider = ShellProvider.maybeOf(context);
     final InteractionLayoutProfile interactionProfile =
         shellProvider?.interactionLayoutProfile ?? AppInteractionProfiles.mouse;
-    final double modeToggleSize = interactionProfile.buttonSize;
-    final double modeToggleSpacing = interactionProfile.buttonSpacing;
     final double handleSize = interactionProfile.dragHandleSize;
     final bool showQuickActions = widget.enableMoveAndResize && !widget.isDrawing;
     final Rect bounds = widget.path1!.getBounds();
-    final double contextualToolbarWidth = _selectionToolbarWidth(
-      buttonSize: modeToggleSize,
-      spacing: modeToggleSpacing,
-      showQuickActions: showQuickActions,
+    final List<int> groupButtonCounts = <int>[
+      overlayModeButtonCount,
+      if (showQuickActions) _selectionQuickActionButtonCount,
+    ];
+    final OverlayControlFit controlFit = OverlayControlFit.resolve(
+      profile: interactionProfile,
+      groupButtonCounts: groupButtonCounts,
+      centerX: bounds.center.dx,
+      area: widget.controlsArea,
+    );
+    final double modeToggleSize = controlFit.buttonSize;
+    final double contextualToolbarWidth = overlayControlRowWidth(
+      buttonSize: controlFit.buttonSize,
+      spacing: controlFit.spacing,
+      groupButtonCounts: groupButtonCounts,
     );
     final double width = max(
       bounds.left + bounds.width + handleSize,
-      bounds.center.dx + contextualToolbarWidth / AppMath.pair,
+      controlFit.left + contextualToolbarWidth,
     );
 
     final double rotationOverhead = widget.enableMoveAndResize
@@ -219,6 +234,7 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
         bounds,
         l10n,
         interactionProfile,
+        controlFit,
         showQuickActions: showQuickActions,
       ),
     ];
@@ -291,19 +307,16 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
   Widget _buildModeControls(
     Rect bounds,
     AppLocalizations l10n,
-    InteractionLayoutProfile interactionProfile, {
+    InteractionLayoutProfile interactionProfile,
+    OverlayControlFit controlFit, {
     required bool showQuickActions,
   }) {
-    final double buttonSize = interactionProfile.buttonSize;
-    final double spacing = interactionProfile.buttonSpacing;
+    final double buttonSize = controlFit.buttonSize;
+    final double spacing = controlFit.spacing;
     final double iconSize = interactionProfile.iconSize;
-    final double controlsWidth = _selectionToolbarWidth(
-      buttonSize: buttonSize,
-      spacing: spacing,
-      showQuickActions: showQuickActions,
-    );
     final double viewportHeight = MediaQuery.sizeOf(context).height;
     final double snappedControlsTop =
+        _controlsTopInArea(bounds, interactionProfile.dragHandleSize, buttonSize) ??
         MediaQuery.paddingOf(context).top + AppLayout.shellTopBarHeight + AppSpacing.small;
     final OverlayPlacement placement = computeOverlayPlacement(
       viewportHeight: viewportHeight,
@@ -311,7 +324,7 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
       bottomTop: snappedControlsTop,
       isFeedbackVisible: _isFeedbackVisible,
     );
-    final double controlsLeft = bounds.center.dx - controlsWidth / AppMath.pair;
+    final double controlsLeft = controlFit.left;
     Offset handleCenter(int buttonIndex) => overlayModeHandleCenter(
       surfaceLeft: controlsLeft,
       surfaceTop: placement.controlsTop,
@@ -417,6 +430,21 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
     );
   }
 
+  /// The top of the contextual toolbar inside [SelectionRectWidget.controlsArea]:
+  /// its top edge, or just below the selection's top handles when those are in
+  /// the way. Null without an area to stay in.
+  double? _controlsTopInArea(Rect bounds, double handleSize, double buttonSize) {
+    final double? areaTop = widget.controlsArea?.top;
+    if (areaTop == null) {
+      return null;
+    }
+    final double toolbarBottom = areaTop + buttonSize + overlayControlSurfacePadding * AppMath.pair;
+    final double handlesTop = bounds.top - handleSize / AppMath.pair;
+    final double handlesBottom = bounds.top + handleSize / AppMath.pair;
+    final bool overlapsHandles = handlesTop < toolbarBottom && handlesBottom > areaTop;
+    return overlapsHandles ? handlesBottom + AppSpacing.small : areaTop;
+  }
+
   bool get _duplicateMoveCreatesNewLayer {
     return HardwareKeyboard.instance.isShiftPressed;
   }
@@ -515,19 +543,6 @@ class _SelectionRectWidgetState extends State<SelectionRectWidget> with EscapeFo
 
   bool get _isFeedbackVisible =>
       _gestureFeedback.isVisible || _dragMode == _SelectionOverlayDragMode.resize || widget.isDrawing;
-
-  /// Returns the total width of the contextual toolbar for the current state.
-  double _selectionToolbarWidth({
-    required double buttonSize,
-    required double spacing,
-    required bool showQuickActions,
-  }) {
-    return overlayControlRowWidth(
-      buttonSize: buttonSize,
-      spacing: spacing,
-      groupButtonCounts: <int>[overlayModeButtonCount, if (showQuickActions) _selectionQuickActionButtonCount],
-    );
-  }
 
   bool get _shouldDuplicateMoveGesture {
     if (widget.onDuplicateMove == null) {

@@ -9,6 +9,9 @@ enum _SelectionGroupLayout {
 
   /// The sub-toolbar scrolling horizontally when width is short (responsive layout).
   scrollable,
+
+  /// Only the selector toggle: the options have their own bar on the canvas.
+  toggleOnly,
 }
 
 /// Responsive toolbar domain that keeps related actions inside one shared surface.
@@ -57,7 +60,8 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
   final bool hasActiveSelection = appProvider.selectedTool == ToolKind.selector || appProvider.selectorModel.isVisible;
   final bool canUndo = appProvider.undoProvider.canUndo;
   final bool canRedo = appProvider.undoProvider.canRedo;
-  final bool showSelectionSubToolbar = shouldShowSelectionSubToolbar(appProvider);
+  final bool showSelectionSubToolbar =
+      selectionLayout != _SelectionGroupLayout.toggleOnly && shouldShowSelectionSubToolbar(appProvider);
   final bool selectionScrollable = selectionLayout == _SelectionGroupLayout.scrollable;
   final Widget selectorToggleButton = _buildSelectorToggleButton(
     appProvider: appProvider,
@@ -191,10 +195,14 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
 }
 
 /// Selects grouped toolbar domains and prunes only inside each domain when space is tight.
+///
+/// With [keepsZoomButtonsPaired], losing one zoom button drops the other too:
+/// zooming out with no way back in reads as broken, and a pinch does both.
 List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
   required List<_ToolbarActionGroup> groups,
   required double maxWidth,
   required double groupSpacing,
+  bool keepsZoomButtonsPaired = false,
 }) {
   if (maxWidth <= AppMath.zero) {
     return const <_ToolbarActionGroup>[];
@@ -229,6 +237,15 @@ List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
     );
   }
 
+  if (keepsZoomButtonsPaired) {
+    for (final List<_ToolbarActionEntry> actions in visibleActionsByGroup) {
+      final List<_ToolbarActionEntry> zoomButtons = actions.where(_isZoomButton).toList();
+      if (zoomButtons.length == AppMath.one) {
+        actions.remove(zoomButtons.single);
+      }
+    }
+  }
+
   final List<_ToolbarActionGroup> resolvedGroups = <_ToolbarActionGroup>[];
   for (int index = AppMath.zero; index < groups.length; index++) {
     final List<_ToolbarActionEntry> visibleActions = visibleActionsByGroup[index];
@@ -248,6 +265,10 @@ List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
 
   return resolvedGroups;
 }
+
+/// Whether [entry] is the zoom-in or the zoom-out button.
+bool _isZoomButton(_ToolbarActionEntry entry) =>
+    entry.child.key == Keys.floatActionZoomIn || entry.child.key == Keys.floatActionZoomOut;
 
 /// Estimates the total width of the currently visible grouped toolbar domains.
 double _estimateToolbarGroupsWidth({

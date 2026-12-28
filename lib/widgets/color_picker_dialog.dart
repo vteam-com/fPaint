@@ -8,6 +8,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/layers_provider.dart';
+import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/color_selector.dart';
@@ -56,6 +57,10 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   late TextEditingController _hexController;
   _ColorPickerMode _pickerMode = _ColorPickerMode.wheel;
   static const String _plainTextMimeType = 'text/plain';
+
+  /// Below this height, a phone on its side, the wheel and the palettes go
+  /// side by side; stacked, only the wheel would be in view.
+  static const double _shortSheetHeight = AppLayout.compactHeightBreakpoint * AppLayout.modalSheetMaxHeightFactor;
   @override
   void initState() {
     super.initState();
@@ -72,6 +77,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final LayersProvider layersModel = LayersProvider.of(context);
+    final bool isCompact = ShellProvider.maybeOf(context)?.windowSizeClass == WindowSizeClass.compact;
 
     return PopScope(
       canPop: true,
@@ -80,19 +86,29 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
           widget.onColorChanged(_currentColor);
         }
       },
-      child: AppBottomSheetContent(
-        title: widget.title,
-        titleIcon: widget.titleIcon,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _buildContent(layersModel),
-            AppButtonRow(
-              actions: _buildActions(),
-            ),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (BuildContext _, BoxConstraints constraints) {
+          final Widget content = _buildContent(
+            layersModel,
+            isShort: isCompact && constraints.maxHeight < _shortSheetHeight,
+          );
+          final Widget actions = AppButtonRow(actions: _buildActions());
+
+          return AppBottomSheetContent(
+            title: widget.title,
+            titleIcon: widget.titleIcon,
+            // A phone rarely has the height for everything, so the actions stay
+            // in view there while the rest scrolls.
+            footer: isCompact ? actions : null,
+            child: isCompact
+                ? content
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[content, actions],
+                  ),
+          );
+        },
       ),
     );
   }
@@ -132,148 +148,166 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     }
   }
 
-  /// Builds the content of the dialog.
-  Widget _buildContent(LayersProvider layers) {
-    final AppLocalizations l10n = context.l10n;
+  /// Builds the content of the dialog, in two columns when it [isShort].
+  Widget _buildContent(LayersProvider layers, {required bool isShort}) {
+    final List<Widget> picker = _buildPicker();
+    final List<Widget> palettes = _buildPalettes(layers);
 
+    if (isShort) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.large,
+        children: <Widget>[
+          Expanded(child: _buildSections(picker, spacing: AppSpacing.medium)),
+          Expanded(child: _buildSections(palettes, spacing: AppSpacing.large)),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.large),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.largest,
+      child: _buildSections(<Widget>[...picker, ...palettes], spacing: AppSpacing.largest),
+    );
+  }
+
+  /// The standard colors, the image's own, and the hex value.
+  List<Widget> _buildPalettes(LayersProvider layers) {
+    final AppLocalizations l10n = context.l10n;
+
+    return <Widget>[
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: AppSpacing.small,
+        runSpacing: AppSpacing.small,
         children: <Widget>[
-          _buildPickerModeToggle(l10n),
+          for (final Color color in <Color>[
+            AppColors.black,
+            AppColors.white,
+            AppColors.grey,
+            AppColors.red,
+            AppColors.orange,
+            AppColors.yellow,
+            AppColors.green,
+            AppColors.blue,
+            AppColors.purple,
+          ])
+            ColorPreview(
+              color: color,
+              border: false,
+              minimal: true,
+              onPressed: () => _setColor(color),
+            ),
+        ],
+      ),
 
-          //----------------------------
-          // Color preview and selection sliders
-          Row(
-            spacing: AppSpacing.small,
-            children: <Widget>[
-              SizedBox(
-                height: AppLayout.layerPreviewSize,
-                width: AppLayout.layerPreviewSize,
-                child: transparentPaperContainer(
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.small),
-                    child: ColorPreview(
-                      color: _currentColor,
-                      border: false,
-                      minimal: false,
-                      onPressed: () {},
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: _buildActivePicker(),
-              ),
-            ],
+      //----------------------------
+      // Top colors used in the image
+      ListenableBuilder(
+        listenable: layers.topColorsListenable,
+        builder: (BuildContext _, Widget? _) {
+          return TopColors(
+            colorUsages: layers.topColors,
+            onRefresh: layers.evaluateTopColor,
+            onColorPicked: (Color color) {
+              _setColor(color);
+            },
+            showHeader: false,
+            autoRefreshOnIdle: true,
+            refreshRevision: layers.topColorsRefreshRevision,
+          );
+        },
+      ),
+
+      //----------------------------
+      // Hex value edit copy/paste
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          AppButtonIcon(
+            icon: AppIcon.clipboardPaste,
+            onPressed: () async {
+              final ClipboardData? data = await Clipboard.getData(_plainTextMimeType);
+
+              if (data?.text == null || data!.text is! String) {
+                return;
+              }
+
+              try {
+                final Color color = getColorFromString(data.text as String);
+                _setColor(color);
+              } on FormatException catch (e) {
+                // Invalid hex color in clipboard; ignore the paste.
+                _log.fine('Ignored invalid pasted hex color', e);
+              }
+            },
           ),
-
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.small,
-            runSpacing: AppSpacing.small,
-            children: <Widget>[
-              for (final Color color in <Color>[
-                AppColors.black,
-                AppColors.white,
-                AppColors.grey,
-                AppColors.red,
-                AppColors.orange,
-                AppColors.yellow,
-                AppColors.green,
-                AppColors.blue,
-                AppColors.purple,
-              ])
-                ColorPreview(
-                  color: color,
-                  border: false,
-                  minimal: true,
-                  onPressed: () => _setColor(color),
-                ),
-            ],
+          SizedBox(
+            width: AppLayout.inputFieldWidth,
+            child: AppTextField(
+              controller: _hexController,
+              hintText: l10n.hexColor,
+              selectAllOnFocus: true,
+              onChanged: (String value) {
+                try {
+                  final Color color = getColorFromString(value);
+                  setState(() {
+                    _currentColor = color;
+                  });
+                } on FormatException catch (e) {
+                  // Invalid hex color while the user is still typing; ignore.
+                  _log.fine('Ignored incomplete hex color input', e);
+                }
+              },
+            ),
           ),
-
-          //----------------------------
-          // Top colors used in the image
-          ListenableBuilder(
-            listenable: layers.topColorsListenable,
-            builder: (BuildContext _, Widget? _) {
-              return TopColors(
-                colorUsages: layers.topColors,
-                onRefresh: layers.evaluateTopColor,
-                onColorPicked: (Color color) {
-                  _setColor(color);
-                },
-                showHeader: false,
-                autoRefreshOnIdle: true,
-                refreshRevision: layers.topColorsRefreshRevision,
+          AppButtonIcon(
+            icon: AppIcon.clipboardCopy,
+            onPressed: () {
+              Clipboard.setData(
+                ClipboardData(
+                  text: colorToHexString(_currentColor),
+                ),
+              );
+              context.showSnackBarMessage(
+                l10n.hexColorCopiedToClipboard,
               );
             },
           ),
+        ],
+      ),
+    ];
+  }
 
-          //----------------------------
-          // Hex value edit copy/paste
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              AppButtonIcon(
-                icon: AppIcon.clipboardPaste,
-                onPressed: () async {
-                  final ClipboardData? data = await Clipboard.getData(_plainTextMimeType);
+  /// The mode switch, and the chosen picker beside the current color.
+  List<Widget> _buildPicker() {
+    return <Widget>[
+      _buildPickerModeToggle(context.l10n),
 
-                  if (data?.text == null || data!.text is! String) {
-                    return;
-                  }
-
-                  try {
-                    final Color color = getColorFromString(data.text as String);
-                    _setColor(color);
-                  } on FormatException catch (e) {
-                    // Invalid hex color in clipboard; ignore the paste.
-                    _log.fine('Ignored invalid pasted hex color', e);
-                  }
-                },
-              ),
-              SizedBox(
-                width: AppLayout.inputFieldWidth,
-                child: AppTextField(
-                  controller: _hexController,
-                  hintText: l10n.hexColor,
-                  selectAllOnFocus: true,
-                  onChanged: (String value) {
-                    try {
-                      final Color color = getColorFromString(value);
-                      setState(() {
-                        _currentColor = color;
-                      });
-                    } on FormatException catch (e) {
-                      // Invalid hex color while the user is still typing; ignore.
-                      _log.fine('Ignored incomplete hex color input', e);
-                    }
-                  },
+      //----------------------------
+      // Color preview and selection sliders
+      Row(
+        spacing: AppSpacing.small,
+        children: <Widget>[
+          SizedBox(
+            height: AppLayout.layerPreviewSize,
+            width: AppLayout.layerPreviewSize,
+            child: transparentPaperContainer(
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.small),
+                child: ColorPreview(
+                  color: _currentColor,
+                  border: false,
+                  minimal: false,
+                  onPressed: () {},
                 ),
               ),
-              AppButtonIcon(
-                icon: AppIcon.clipboardCopy,
-                onPressed: () {
-                  Clipboard.setData(
-                    ClipboardData(
-                      text: colorToHexString(_currentColor),
-                    ),
-                  );
-                  context.showSnackBarMessage(
-                    l10n.hexColorCopiedToClipboard,
-                  );
-                },
-              ),
-            ],
+            ),
+          ),
+          Expanded(
+            child: _buildActivePicker(),
           ),
         ],
       ),
-    );
+    ];
   }
 
   /// Builds one mode label button in the sliders/wheel toggle row.
@@ -329,6 +363,15 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
           onPressed: () => _setPickerMode(_ColorPickerMode.wheel),
         ),
       ],
+    );
+  }
+
+  Widget _buildSections(List<Widget> sections, {required double spacing}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: spacing,
+      children: sections,
     );
   }
 

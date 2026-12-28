@@ -49,8 +49,9 @@ state remembered for that class; it is not a gesture side effect.
 
 ### 1b. Compact tool strip and backdrop
 
-- On compact layouts, the tool strip's current-tool button opens the overlay.
-- Tapping the dimmed backdrop beside the open overlay closes it: the overlay
+- On compact layouts, the tool strip's layers and current-tool buttons open the overlay on their own tab.
+- Dragging the bottom sheet's handle or tabs down past its lowest height closes it.
+- Tapping the backdrop beside the open overlay closes it: the overlay
   is modal, and the backdrop is its explicit dismiss control. Taps inside the
   panel never close it.
 
@@ -103,4 +104,4 @@ The following must never change side panel visibility state:
 ## Test Guidance
 
 - Add widget coverage for image placement, transform, and modify flows while asserting that `shellMode`, `isSidePanelExpanded`, or `showMenu` stay unchanged unless the top-left shell button, splitter, or `Tab` shortcut is used.
-- Compact-layout coverage verifies that a backdrop tap closes the overlay and a tap inside the panel does not (`test/main_screen_shell_test.dart`, `test/main_screen_adaptive_layout_test.dart`).
+- Compact-layout coverage verifies that a backdrop tap closes the overlay and a tap inside the panel does not (`test/main_screen_shell_test.dart`, `test/main_screen_adaptive_layout_test.dart`, `test/compact_phone_layout_test.dart`).

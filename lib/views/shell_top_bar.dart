@@ -62,14 +62,18 @@ class ShellTopBar extends StatelessWidget {
     super.key,
     required this.appProvider,
     required this.shellProvider,
+    this.isNarrow = false,
   });
 
   /// Current application state used by toolbar actions.
   final AppProvider appProvider;
 
+  /// Whether the editor is phone-narrow: the selection options then have their
+  /// own bar on the canvas, and the toolbar keeps only their toggle.
+  final bool isNarrow;
+
   /// Current shell state used by layout and toolbar actions.
   final ShellProvider shellProvider;
-
   @override
   Widget build(BuildContext context) {
     final InteractionLayoutProfile interactionProfile = shellProvider.interactionLayoutProfile;
@@ -115,37 +119,44 @@ class ShellTopBar extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
-        children: <Widget>[
-          leadingToolbarButton,
-          Expanded(
-            child: Padding(
-              // A thin vertical inset keeps the grouped surfaces off the bar
-              // edges, like native desktop toolbars.
-              padding: EdgeInsets.symmetric(
-                horizontal: interactionProfile.buttonSpacing,
-                vertical: AppSpacing.thin,
-              ),
-              child: _buildResponsiveToolbarActions(
-                context,
-                shellProvider,
-                appProvider,
-                interactionProfile,
+      child: _insetForCompact(
+        Row(
+          children: <Widget>[
+            leadingToolbarButton,
+            Expanded(
+              child: Padding(
+                // A thin vertical inset keeps the grouped surfaces off the bar
+                // edges, like native desktop toolbars.
+                padding: EdgeInsets.symmetric(
+                  horizontal: interactionProfile.buttonSpacing,
+                  vertical: AppSpacing.thin,
+                ),
+                child: _buildResponsiveToolbarActions(
+                  context,
+                  shellProvider,
+                  appProvider,
+                  interactionProfile,
+                  isNarrow: isNarrow,
+                ),
               ),
             ),
-          ),
-          UpdateButton(
-            interactionProfile: interactionProfile,
-            confirmQuit: (BuildContext context) => confirmQuitWithUnsavedChanges(
-              layers: appProvider.layers,
-              context: context,
+            UpdateButton(
+              interactionProfile: interactionProfile,
+              confirmQuit: (BuildContext context) => confirmQuitWithUnsavedChanges(
+                layers: appProvider.layers,
+                context: context,
+              ),
             ),
-          ),
-          const MainMenu(),
-        ],
+            const MainMenu(),
+          ],
+        ),
       ),
     );
   }
+
+  /// Keeps the controls in [bar] clear of the notch, the Dynamic Island and the
+  /// rounded screen corners in the compact layout.
+  Widget _insetForCompact(Widget bar) => shellProvider.deviceSizeSmall ? SafeArea(bottom: false, child: bar) : bar;
 }
 
 /// Builds the desktop shell control that cycles expanded, narrow, and hidden states.
@@ -196,8 +207,9 @@ Widget _buildResponsiveToolbarActions(
   BuildContext context,
   ShellProvider shellProvider,
   AppProvider appProvider,
-  InteractionLayoutProfile interactionProfile,
-) {
+  InteractionLayoutProfile interactionProfile, {
+  required bool isNarrow,
+}) {
   return ListenableBuilder(
     listenable: appProvider.toolbarActionsListenable,
     builder: (BuildContext _, Widget? _) {
@@ -240,10 +252,11 @@ Widget _buildResponsiveToolbarActions(
                 actions: primaryActions,
                 shellProvider: shellProvider,
               ),
-              selectionLayout: _SelectionGroupLayout.scrollable,
+              selectionLayout: isNarrow ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.scrollable,
             ),
             maxWidth: constraints.maxWidth,
             groupSpacing: interactionProfile.buttonSpacing,
+            keepsZoomButtonsPaired: isNarrow,
           );
 
           if (visibleGroups.isEmpty) {

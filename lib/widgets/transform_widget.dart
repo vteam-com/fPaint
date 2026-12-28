@@ -10,6 +10,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/overlay_control_fit.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
 /// An overlay widget that lets the user interactively skew and change
@@ -23,7 +24,12 @@ class TransformWidget extends StatefulWidget {
     required this.onChanged,
     required this.onConfirm,
     required this.onCancel,
+    this.controlsArea,
   });
+
+  /// The part of the canvas the controls must stay in, or null to let them
+  /// follow the transformed object anywhere.
+  final Rect? controlsArea;
 
   /// The current transform state.
   final TransformModel model;
@@ -331,14 +337,15 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
     required Offset screenCenter,
     required List<Offset> screenCorners,
   }) {
-    final double buttonSize = interactionProfile.buttonSize;
-    final double spacing = interactionProfile.buttonSpacing;
-    final double totalWidth = overlayControlRowWidth(
-      buttonSize: buttonSize,
-      spacing: spacing,
+    final OverlayControlFit controlFit = OverlayControlFit.resolve(
+      profile: interactionProfile,
       groupButtonCounts: const <int>[overlayModeButtonCount, _transformCommitButtonCount],
+      centerX: screenCenter.dx,
+      area: widget.controlsArea,
     );
-    final double viewportHeight = MediaQuery.sizeOf(context).height;
+    final double buttonSize = controlFit.buttonSize;
+    final double spacing = controlFit.spacing;
+    final double viewportHeight = widget.controlsArea?.bottom ?? MediaQuery.sizeOf(context).height;
 
     final double idealControlsTop =
         _screenQuadY(screenCorners, min) - buttonSize - AppInteraction.imagePlacementHandleSize;
@@ -349,7 +356,7 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
       bottomTop: bottomControlsTop,
       isFeedbackVisible: model.isFeedbackVisible,
     );
-    final double controlsLeft = screenCenter.dx - totalWidth / AppMath.pair;
+    final double controlsLeft = controlFit.left;
 
     Offset handleCenter(int buttonIndex) => overlayModeHandleCenter(
       surfaceLeft: controlsLeft,

@@ -774,6 +774,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidePanelLayersSection => 'Layers';
 
   @override
+  String get sidePanelToolsSection => 'Tools';
+
+  @override
   String get startOver => 'New...';
 
   @override

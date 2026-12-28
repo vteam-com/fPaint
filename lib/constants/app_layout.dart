@@ -18,6 +18,26 @@ class AppLayout {
   /// The compact-layout panel overlay is never wider than the expanded panel,
   /// so a phone in landscape keeps most of its canvas visible.
   static const double compactPanelMaxWidth = sidePanelExpanded;
+
+  /// Share of the canvas height the compact panel sheet opens at, leaving
+  /// artwork in view above it.
+  static const double compactSheetHalfFactor = 0.55;
+
+  /// Share of the canvas height the compact panel sheet covers dragged up.
+  static const double compactSheetFullFactor = 0.95;
+
+  /// Released lower than this share, the compact panel sheet closes.
+  static const double compactSheetDismissFactor = 0.4;
+
+  /// The least the compact panel sheet shrinks to under the finger.
+  static const double compactSheetMinFactor = 0.25;
+
+  /// Height of the tabs in the compact panel, a comfortable touch target.
+  static const double compactPanelTabHeight = 44.0;
+
+  /// Size of the grab handle on top of the compact panel sheet.
+  static const double compactSheetHandleWidth = 36.0;
+  static const double compactSheetHandleHeight = 5.0;
   static const double toolAttributeWidgetHeight = 100;
   static const int overlayAlpha = 128;
 

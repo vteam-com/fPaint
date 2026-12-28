@@ -348,6 +348,7 @@
   "shapePolygon": "Polygon",
   "shapePolyline": "Polyline",
   "sidePanelLayersSection": "Layers",
+  "sidePanelToolsSection": "Tools",
   "startOver": "New...",
   "startOverTooltip": "New...",
   "strokeStabilizer": "Stabilizer",

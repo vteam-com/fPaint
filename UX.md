@@ -33,7 +33,7 @@ host window, the editor lays out for 500 pt. `WindowSizeClass.fromSize`
 
 | Class | When | Layout |
 | --- | --- | --- |
-| **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the current tool (opens the panel) and its color (opens the color picker). Brush size stays on the canvas edge slider. The full side panel opens as an overlay from the left, under the menu button, covering at most 85% of the width and never wider than 400 pt |
+| **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the layers and the current tool (each opens the panel on its tab) and the tool's color (opens the color picker). Brush size stays on the canvas edge slider. The panel opens over the canvas, one section at a time; see [Compact layout](#compact-layout) |
 | **Medium** | 600 to 1099 wide: tablets in portrait, split view, narrow desktop windows | The side panel sits beside the canvas and starts as the 100 pt rail, so the canvas gets the width |
 | **Expanded** | 1100 wide and up | The side panel sits beside the canvas and starts expanded at 400 pt, at most about a third of the width |
 
@@ -43,11 +43,34 @@ The breakpoints are `AppLayout.compactWidthBreakpoint`,
 **Full Surface Canvas** works in every class: the shell button cycle or the
 `Tab` key hides everything but the canvas.
 
+### Compact layout
+
+Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
+
+- **Panel.** Two tabs, Tools and Layers, show one section at a time. In an
+  editor narrower than 600 (a phone upright) the panel is a bottom sheet, in
+  reach of a thumb, with the canvas undimmed above it. It opens at about half
+  height; its handle and tabs drag it up, down or closed. In a wider, short
+  editor (a phone on its side) it opens from the left, covering at most 85% of
+  the width and never more than 400 pt plus the notch inset.
+- **Selection.** Narrower than 600, the selection options get their own bar
+  along the bottom of the canvas, and the toolbar keeps only their toggle.
+- **Safe areas.** The toolbar, strip, slider, panel and selection controls keep
+  clear of the notch, the Dynamic Island and the home indicator. The canvas
+  runs under them. The insets come from `MediaQuery.paddingOf`, which a host's
+  own `SafeArea` or app bar already consumes.
+- **Editing controls.** The move, scale and rotate buttons of a selection or a
+  transform stay on screen, and shrink to fit across (`OverlayControlFit`).
+- **Color picker.** Cancel and Apply stay in view while the rest scrolls. In a
+  short editor the wheel and the palettes sit side by side.
+
+In every layout, sheets and dialogs rise above the on-screen keyboard.
+
 ### Shell Visibility Rules
 
 Side panel visibility is explicit shell state. Only the top-left shell button,
 the desktop splitter bar, the `Tab` keyboard shortcut and, in the compact
-layout, the tool strip and the dimmed backdrop may change it. Moving to
+layout, the tool strip, the panel sheet's handle and the backdrop may change it. Moving to
 another size class shows the state remembered for that class.
 
 Canvas gestures, editing overlays and placement/transform gestures must
@@ -80,6 +103,7 @@ the control size override. With a keyboard, `[` and `]` and the Ctrl+Alt
 Top shell toolbar controls are organized into stable domains rather than a flat list of independent buttons.
 
 - Domains: document actions, history, selection, and viewport zoom.
+- In a narrow compact editor the zoom-in and zoom-out buttons show together or not at all; a pinch does both.
 - Each domain must stay inside one shared grouped surface whenever it is visible.
 - Responsive compaction may remove lower-priority buttons from inside a domain, but it must not split a domain into separate standalone buttons or redistribute that domain across multiple surfaces.
 - If a preserved domain still exceeds its responsive allocation, that domain may scroll horizontally inside its own grouped surface instead of forcing the overall top toolbar to overflow or ungroup adjacent domains.

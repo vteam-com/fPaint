@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -11,12 +12,12 @@ import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
 
-/// The compact layout's always-visible strip over the canvas: the current
-/// tool and its color.
+/// The compact layout's always-visible strip over the canvas: the layers, the
+/// current tool and its color.
 ///
-/// With the panel tucked away as an overlay, this keeps both in sight and one
-/// tap from changing: the tool opens the panel, the swatch opens the color
-/// picker. Brush size stays on the canvas edge slider.
+/// With the panel tucked away as an overlay, this keeps them one tap away,
+/// within reach of a thumb: the layers and the tool each open the panel on
+/// their own tab, the swatch opens the color picker. Brush size stays on the canvas edge slider.
 class CompactToolStrip extends StatefulWidget {
   /// Creates the strip for [appProvider], opening [shellProvider]'s panel.
   const CompactToolStrip({
@@ -65,11 +66,18 @@ class _CompactToolStripState extends State<CompactToolStrip> {
             spacing: profile.buttonSpacing,
             children: <Widget>[
               buildToolbarIconButton(
+                key: Keys.compactToolStripLayers,
+                tooltip: l10n.sidePanelLayersSection,
+                icon: AppIcon.layers,
+                interactionProfile: profile,
+                onPressed: () => widget.shellProvider.openCompactPanel(CompactPanelSection.layers),
+              ),
+              buildToolbarIconButton(
                 key: Keys.compactToolStripTool,
                 tooltip: tool.label(l10n),
                 icon: tool.icon,
                 interactionProfile: profile,
-                onPressed: () => widget.shellProvider.showMenu = true,
+                onPressed: () => widget.shellProvider.openCompactPanel(CompactPanelSection.tools),
               ),
               if (toolColor != null)
                 colorPreviewWithTransparentPaper(

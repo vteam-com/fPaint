@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/compact_panel_section.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/material_free.dart';
@@ -20,6 +21,7 @@ class SidePanel extends StatefulWidget {
     super.key,
     required this.minimal,
     required this.preferences,
+    this.section,
   });
 
   /// A boolean indicating whether the side panel should be displayed in minimal mode.
@@ -27,6 +29,9 @@ class SidePanel extends StatefulWidget {
 
   /// The app preferences.
   final AppPreferences preferences;
+
+  /// The only section to show, for the compact layout; null stacks both.
+  final CompactPanelSection? section;
 
   @override
   State<SidePanel> createState() => _SidePanelState();
@@ -80,12 +85,16 @@ class _SidePanelState extends State<SidePanel> {
 
         return DecoratedBox(
           decoration: const BoxDecoration(color: AppColors.shellChromeBackground),
-          child: ShellSplitViewTheme(
-            child: MultiSplitView(
-              controller: _splitController,
-              axis: Axis.vertical,
+          child: switch (widget.section) {
+            CompactPanelSection.tools => ToolsPanel(minimal: widget.minimal),
+            CompactPanelSection.layers => const TopMenuAndLayersPanel(),
+            null => ShellSplitViewTheme(
+              child: MultiSplitView(
+                controller: _splitController,
+                axis: Axis.vertical,
+              ),
             ),
-          ),
+          },
         );
       },
     );

@@ -41,6 +41,7 @@ class AppDefaults {
   static const Duration brushSizePreviewDuration = Duration(milliseconds: 700);
   static const Duration buttonTapAnimationDuration = Duration(milliseconds: 100);
   static const Duration toolPanelRevealAnimationDuration = Duration(milliseconds: 140);
+  static const Duration compactSheetAnimationDuration = Duration(milliseconds: 200);
   static const Duration layerRevealScrollDuration = Duration(milliseconds: 220);
   static const Duration debounceDuration = Duration(seconds: 1);
 

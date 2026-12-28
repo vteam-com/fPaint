@@ -1511,6 +1511,12 @@ abstract class AppLocalizations {
   /// **'Layers'**
   String get sidePanelLayersSection;
 
+  /// No description provided for @sidePanelToolsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get sidePanelToolsSection;
+
   /// No description provided for @startOver.
   ///
   /// In en, this message translates to:

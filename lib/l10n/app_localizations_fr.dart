@@ -778,6 +778,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sidePanelLayersSection => 'Calques';
 
   @override
+  String get sidePanelToolsSection => 'Outils';
+
+  @override
   String get startOver => 'Nouveau...';
 
   @override

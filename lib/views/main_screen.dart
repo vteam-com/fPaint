@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -8,7 +6,7 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/shell_top_bar.dart';
-import 'package:fpaint/widgets/compact_tool_strip.dart';
+import 'package:fpaint/widgets/compact_layout.dart';
 import 'package:fpaint/widgets/file_drop_target.dart';
 import 'package:fpaint/widgets/input_contact_listener.dart';
 import 'package:fpaint/widgets/main_view.dart';
@@ -58,76 +56,18 @@ class MainScreen extends StatelessWidget {
         // may have only part of the window. Measured above everything that
         // reads the size class, so the toolbar and panels build with it.
         child: LayoutBuilder(
-          builder: (BuildContext _, BoxConstraints constraints) {
+          builder: (BuildContext context, BoxConstraints constraints) {
             shellProvider.syncWindowSizeClass(WindowSizeClass.fromSize(constraints.biggest));
-            return _buildScaffold(shellProvider, appProvider, appPreferences);
+            return _buildScaffold(
+              context,
+              shellProvider,
+              appProvider,
+              appPreferences,
+              isNarrow: CompactLayout.isNarrow(constraints.maxWidth),
+            );
           },
         ),
       ),
-    );
-  }
-
-  /// Builds the compact layout: the canvas fills the editor, with the current
-  /// tool and color floating over it, and the full side panel opens over the
-  /// canvas from the left, under the menu button that opens it.
-  Widget _buildCompactLayout(
-    ShellProvider shellProvider,
-    AppPreferences appPreferences,
-  ) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final AppProvider appProvider = AppProvider.of(context);
-        final double panelWidth = math.min(
-          constraints.maxWidth * AppLayout.compactPanelWidthFactor,
-          AppLayout.compactPanelMaxWidth,
-        );
-
-        return Stack(
-          children: <Widget>[
-            const MainView(),
-            if (!shellProvider.showMenu)
-              Positioned(
-                right: AppSpacing.large,
-                bottom: AppSpacing.large,
-                child: ListenableBuilder(
-                  listenable: appProvider.mainViewCompositeListenable,
-                  builder: (BuildContext _, Widget? strip) =>
-                      appProvider.hasActiveTransformOverlay ? const SizedBox.shrink() : strip!,
-                  child: CompactToolStrip(
-                    appProvider: appProvider,
-                    shellProvider: shellProvider,
-                  ),
-                ),
-              ),
-            if (shellProvider.showMenu)
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () {
-                    shellProvider.showMenu = false;
-                  },
-                  child: Container(
-                    color: AppColors.black.withAlpha(AppLayout.overlayAlpha),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        key: Keys.compactPanelOverlay,
-                        width: panelWidth,
-                        // Taps inside the panel stay in the panel.
-                        child: GestureDetector(
-                          onTap: () {},
-                          child: SidePanel(
-                            minimal: false, // The overlay always shows the full panel.
-                            preferences: appPreferences,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
     );
   }
 
@@ -144,17 +84,25 @@ class MainScreen extends StatelessWidget {
     }
 
     if (shellProvider.windowSizeClass == WindowSizeClass.compact) {
-      return _buildCompactLayout(shellProvider, appPreferences);
+      return CompactLayout(
+        shellProvider: shellProvider,
+        preferences: appPreferences,
+      );
     }
     return _buildSplitLayout(shellProvider, appPreferences);
   }
 
   /// Builds the toolbar above the canvas area laid out for the size class.
+  ///
+  /// In the compact layout the toolbar keeps clear of the notch or Dynamic
+  /// Island, so the canvas area below it no longer has a top inset to avoid.
   Widget _buildScaffold(
+    BuildContext context,
     ShellProvider shellProvider,
     AppProvider appProvider,
-    AppPreferences appPreferences,
-  ) {
+    AppPreferences appPreferences, {
+    required bool isNarrow,
+  }) {
     return AppScaffold(
       backgroundColor: AppColors.shellChromeBackground,
       body: Column(
@@ -165,27 +113,32 @@ class MainScreen extends StatelessWidget {
               return ShellTopBar(
                 shellProvider: shellProvider,
                 appProvider: appProvider,
+                isNarrow: isNarrow,
               );
             },
           ),
           Expanded(
-            child: ListenableBuilder(
-              listenable: shellProvider.mainScreenLayoutListenable,
-              builder: (BuildContext _, Widget? _) {
-                final ShellMode shellMode = shellProvider.shellMode;
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: shellProvider.windowSizeClass == WindowSizeClass.compact,
+              child: ListenableBuilder(
+                listenable: shellProvider.mainScreenLayoutListenable,
+                builder: (BuildContext _, Widget? _) {
+                  final ShellMode shellMode = shellProvider.shellMode;
 
-                return shellMode == ShellMode.hidden
-                    ? _buildMainContent(
-                        shellProvider,
-                        appPreferences,
-                      )
-                    : ShellSplitViewTheme(
-                        child: _buildMainContent(
+                  return shellMode == ShellMode.hidden
+                      ? _buildMainContent(
                           shellProvider,
                           appPreferences,
-                        ),
-                      );
-              },
+                        )
+                      : ShellSplitViewTheme(
+                          child: _buildMainContent(
+                            shellProvider,
+                            appPreferences,
+                          ),
+                        );
+                },
+              ),
             ),
           ),
         ],

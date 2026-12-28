@@ -36,10 +36,12 @@ class BrushSizeEdgeSliderOverlay extends StatelessWidget {
         }
         final CanvasEdge edge = appProvider.preferences.brushSizeSliderEdge;
         final bool onLeft = edge == CanvasEdge.left;
+        // Clear of the notch when a phone is on its side.
+        final EdgeInsets safeArea = MediaQuery.paddingOf(context);
 
         return Positioned(
-          left: onLeft ? AppSpacing.medium : null,
-          right: onLeft ? null : AppSpacing.medium,
+          left: onLeft ? safeArea.left + AppSpacing.medium : null,
+          right: onLeft ? null : safeArea.right + AppSpacing.medium,
           top: AppMath.zero.toDouble(),
           bottom: AppMath.zero.toDouble(),
           child: BrushSizeEdgeSlider(

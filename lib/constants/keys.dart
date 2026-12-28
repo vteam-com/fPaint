@@ -31,7 +31,12 @@ class Keys {
   static const Key compactToolStrip = Key('compact-tool-strip');
   static const Key compactToolStripTool = Key('compact-tool-strip-tool');
   static const Key compactToolStripColor = Key('compact-tool-strip-color');
+  static const Key compactToolStripLayers = Key('compact-tool-strip-layers');
   static const Key compactPanelOverlay = Key('compact-panel-overlay');
+  static const Key compactPanelHandle = Key('compact-panel-handle');
+  static const Key compactPanelToolsTab = Key('compact-panel-tools-tab');
+  static const Key compactPanelLayersTab = Key('compact-panel-layers-tab');
+  static const Key compactSelectionBar = Key('compact-selection-bar');
   static const Key notificationAction = Key('notification-action');
   static const Key settingsControlSizeDropdown = Key('settings-control-size-dropdown');
   static const Key settingsBrushSizeSliderEdgeDropdown = Key('settings-brush-size-slider-edge-dropdown');

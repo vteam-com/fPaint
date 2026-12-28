@@ -70,6 +70,8 @@ class _MainViewState extends State<MainView> {
               );
             }
 
+            final Rect? controlsArea = _compactControlsArea(context, shellProvider, constraints.biggest);
+
             return ListenableBuilder(
               listenable: appProvider.mainViewCompositeListenable,
               builder: (BuildContext _, Widget? _) {
@@ -178,6 +180,7 @@ class _MainViewState extends State<MainView> {
                             !appProvider.transformModel.isVisible &&
                             !appProvider.selectorModel.isDrawing,
                         isDrawing: appProvider.selectorModel.isDrawing,
+                        controlsArea: controlsArea,
                         onDrag: (Offset offset) {
                           appProvider.selectionTranslateByScreenDelta(offset);
                         },
@@ -312,6 +315,7 @@ class _MainViewState extends State<MainView> {
                       TransformWidget(
                         model: appProvider.transformModel,
                         viewport: appProvider.viewportTransform,
+                        controlsArea: controlsArea,
                         onChanged: () => appProvider.repaintMainView(),
                         onConfirm: () async {
                           final TransformSessionSource source = appProvider.transformModel.source;
@@ -472,6 +476,18 @@ class _MainViewState extends State<MainView> {
             ),
           ),
       ],
+    );
+  }
+
+  /// The part of a [viewport]-sized canvas where the compact layout keeps the
+  /// editing controls, clear of the edges and the notch; null in the wider
+  /// layouts, where they follow what they edit.
+  Rect? _compactControlsArea(BuildContext context, ShellProvider shellProvider, Size viewport) {
+    if (shellProvider.windowSizeClass != WindowSizeClass.compact) {
+      return null;
+    }
+    return (MediaQuery.paddingOf(context) + const EdgeInsets.all(AppSpacing.medium)).deflateRect(
+      Offset.zero & viewport,
     );
   }
 
