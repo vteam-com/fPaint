@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -11,9 +13,7 @@ import 'package:fpaint/widgets/file_drop_target.dart';
 import 'package:fpaint/widgets/input_contact_listener.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
-import 'package:fpaint/widgets/shell_split_view_theme.dart';
-import 'package:fpaint/widgets/side_panel.dart';
-import 'package:multi_split_view/multi_split_view.dart';
+import 'package:fpaint/widgets/side_panel_split_view.dart';
 
 /// The editor's screen: the top toolbar, the side panel and the canvas.
 ///
@@ -56,9 +56,10 @@ class MainScreen extends StatelessWidget {
         // may have only part of the window. Measured above everything that
         // reads the size class, so the toolbar and panels build with it.
         child: LayoutBuilder(
-          builder: (BuildContext _, BoxConstraints constraints) {
+          builder: (BuildContext context, BoxConstraints constraints) {
             shellProvider.syncWindowSizeClass(WindowSizeClass.fromSize(constraints.biggest));
             return _buildScaffold(
+              context,
               shellProvider,
               appProvider,
               appPreferences,
@@ -70,35 +71,65 @@ class MainScreen extends StatelessWidget {
     );
   }
 
-  /// Builds the main content under the toolbar of the medium and expanded
-  /// layouts for the current shell mode.
-  ///
-  /// If the shell mode is hidden, the main view is returned. Otherwise, a multi-split view
-  /// is returned, which contains the side panel and main view.
+  /// Raises the insets [child] sees to clear the screen's rounded corners,
+  /// which the reported ones leave out: a foldable has none at the top.
+  Widget _buildClearOfCorners(BuildContext context, Widget child) {
+    final MediaQueryData media = MediaQuery.of(context);
+    const double clearance = AppLayout.screenCornerClearance;
+
+    return MediaQuery(
+      data: media.copyWith(
+        padding: EdgeInsets.fromLTRB(
+          math.max(media.padding.left, clearance),
+          math.max(media.padding.top, clearance),
+          math.max(media.padding.right, clearance),
+          math.max(media.padding.bottom, clearance),
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  /// The main content of the medium and expanded layouts for the current shell
+  /// mode: the canvas alone when the shell is hidden, otherwise the side panel
+  /// and the canvas. With [isFullBleed] the canvas runs under everything else.
   Widget _buildMainContent(
     ShellProvider shellProvider,
-    AppPreferences appPreferences,
-  ) {
+    AppPreferences appPreferences, {
+    required bool isFullBleed,
+  }) {
     if (shellProvider.shellMode == ShellMode.hidden) {
-      return const MainView();
+      return MainView(isFullBleed: isFullBleed);
     }
-    return ShellSplitViewTheme(child: _buildSplitLayout(shellProvider, appPreferences));
+    return SidePanelSplitView(
+      key: Key('key_side_panel_size_${shellProvider.isSidePanelExpanded}_$isFullBleed'),
+      shellProvider: shellProvider,
+      preferences: appPreferences,
+      isFullBleed: isFullBleed,
+      collapsedWidth: minSidePanelSize,
+    );
   }
 
   /// Builds the layout for the size class: the toolbar floating over a
-  /// full-bleed canvas when compact, above the canvas area otherwise.
+  /// full-bleed canvas when compact or on a screen with insets, above the
+  /// canvas area otherwise.
   Widget _buildScaffold(
+    BuildContext context,
     ShellProvider shellProvider,
     AppProvider appProvider,
     AppPreferences appPreferences, {
     required bool isNarrow,
   }) {
+    // Insets mean the editor reaches the edges of a phone or tablet screen. The
+    // view padding, unlike the padding, stays while the keyboard is up.
+    final bool isFullBleed = MediaQuery.viewPaddingOf(context) != EdgeInsets.zero;
     final Widget toolbar = ListenableBuilder(
       listenable: shellProvider,
       builder: (BuildContext _, Widget? _) => ShellTopBar(
         shellProvider: shellProvider,
         appProvider: appProvider,
         isNarrow: isNarrow,
+        isFloating: isFullBleed,
       ),
     );
 
@@ -108,16 +139,36 @@ class MainScreen extends StatelessWidget {
         listenable: shellProvider.mainScreenLayoutListenable,
         builder: (BuildContext _, Widget? _) {
           if (shellProvider.windowSizeClass == WindowSizeClass.compact) {
-            return CompactLayout(
+            final CompactLayout layout = CompactLayout(
               shellProvider: shellProvider,
               preferences: appPreferences,
               toolbar: toolbar,
+            );
+            // Most phones' own insets already keep the toolbar off the corners.
+            return isFullBleed && _hasExposedTopCorner(MediaQuery.paddingOf(context))
+                ? _buildClearOfCorners(context, layout)
+                : layout;
+          }
+          if (isFullBleed) {
+            return _buildClearOfCorners(
+              context,
+              Stack(
+                children: <Widget>[
+                  _buildMainContent(shellProvider, appPreferences, isFullBleed: true),
+                  Positioned(
+                    left: AppMath.zero.toDouble(),
+                    right: AppMath.zero.toDouble(),
+                    top: AppMath.zero.toDouble(),
+                    child: toolbar,
+                  ),
+                ],
+              ),
             );
           }
           return Column(
             children: <Widget>[
               toolbar,
-              Expanded(child: _buildMainContent(shellProvider, appPreferences)),
+              Expanded(child: _buildMainContent(shellProvider, appPreferences, isFullBleed: false)),
             ],
           );
         },
@@ -125,34 +176,9 @@ class MainScreen extends StatelessWidget {
     );
   }
 
-  /// Builds the medium and expanded layouts: the side panel beside the canvas.
-  ///
-  /// Its expanded or collapsed state is remembered per size class, so a medium
-  /// editor starts with the narrow rail and an expanded one with the panel.
-  Widget _buildSplitLayout(
-    ShellProvider shellProvider,
-    AppPreferences appPreferences,
-  ) {
-    return MultiSplitView(
-      key: Key('key_side_panel_size_${shellProvider.isSidePanelExpanded}'),
-      axis: Axis.horizontal,
-      onDividerDoubleTap: (int _) {
-        shellProvider.isSidePanelExpanded = !shellProvider.isSidePanelExpanded;
-      },
-      initialAreas: <Area>[
-        Area(
-          size: shellProvider.isSidePanelExpanded ? AppLayout.sidePanelExpanded : minSidePanelSize,
-          min: shellProvider.isSidePanelExpanded ? AppLayout.sidePanelExpandedMin : minSidePanelSize,
-          max: shellProvider.isSidePanelExpanded ? AppLayout.sidePanelExpandedMax : minSidePanelSize,
-          builder: (BuildContext _, Area _) => SidePanel(
-            minimal: !shellProvider.isSidePanelExpanded,
-            preferences: appPreferences,
-          ),
-        ),
-        Area(
-          builder: (BuildContext _, Area _) => const MainView(),
-        ),
-      ],
-    );
-  }
+  /// Whether [insets] leave a top corner of the screen to the toolbar: nothing
+  /// above it, nor beside it on one of the sides.
+  bool _hasExposedTopCorner(EdgeInsets insets) =>
+      insets.top < AppLayout.screenCornerClearance &&
+      math.min(insets.left, insets.right) < AppLayout.screenCornerClearance;
 }

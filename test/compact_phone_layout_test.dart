@@ -19,7 +19,13 @@ import 'helpers/widget_test_harness.dart';
 
 const Size _portrait = Size(402, 874);
 const Size _landscape = Size(874, 402);
-const Size _tablet = Size(820, 1180);
+
+/// The outer screen of a folded iPhone Duo, whose camera insets one side only.
+const Size _folded = Size(466, 678);
+const double _foldedCameraInset = 84;
+
+/// The inner screen of an unfolded iPhone Duo.
+const Size _unfolded = Size(669, 951);
 
 /// The insets of a phone with a Dynamic Island, upright then on its side.
 const double _islandInset = 62;
@@ -249,10 +255,77 @@ void main() {
     await drainTimers(tester);
   });
 
-  testWidgets('the wider layouts are laid out as before, whatever the insets', (WidgetTester tester) async {
-    await pumpEditor(tester, _tablet, const FakeViewPadding(top: _homeInset));
+  testWidgets('folded, with a camera on one side only, the toolbar clears the other corner', (
+    WidgetTester tester,
+  ) async {
+    const FakeViewPadding upright = FakeViewPadding(right: _foldedCameraInset, bottom: _homeInset);
+    const FakeViewPadding onItsSide = FakeViewPadding(left: _foldedCameraInset, bottom: _homeInset);
+    for (final (Size size, FakeViewPadding padding) in <(Size, FakeViewPadding)>[
+      (_folded, upright),
+      (_folded.flipped, onItsSide),
+    ]) {
+      await pumpEditor(tester, size, padding);
+      final Rect clearOfCorners = (Offset.zero & size).deflate(AppLayout.screenCornerClearance);
 
-    expect(tester.getRect(find.byKey(Keys.floatActionToggle)).top, lessThan(_homeInset));
+      expect(shellProvider.windowSizeClass, WindowSizeClass.compact);
+      expect(tester.getRect(find.byType(MainView)), Offset.zero & size);
+      for (final Key key in <Key>[Keys.floatActionUndo, Keys.mainMenuButton, Keys.compactToolStrip]) {
+        final Rect control = tester.getRect(find.byKey(key));
+        expect(clearOfCorners.expandToInclude(control), clearOfCorners);
+      }
+      await drainTimers(tester);
+    }
+  });
+
+  testWidgets('unfolded, the canvas is full bleed and controls clear the corners', (WidgetTester tester) async {
+    await pumpEditor(tester, _unfolded, const FakeViewPadding(bottom: _homeInset));
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pump();
+    final Rect screen = Offset.zero & _unfolded;
+    final Rect clearOfCorners = screen.deflate(AppLayout.screenCornerClearance);
+
+    expect(shellProvider.windowSizeClass, WindowSizeClass.medium);
+    expect(tester.getRect(find.byType(MainView)), screen);
+    for (final Key key in <Key>[Keys.floatActionToggle, Keys.mainMenuButton, Keys.sidePanelCard]) {
+      final Rect control = tester.getRect(find.byKey(key));
+      expect(clearOfCorners.expandToInclude(control), clearOfCorners);
+    }
+
+    // The image is fitted, and the size slider stands, beside the panel.
+    final Rect rail = tester.getRect(find.byKey(Keys.sidePanelCard));
+    expect(appProvider.canvasOffset.dx, greaterThan(rail.right));
+    expect(tester.getRect(find.byKey(Keys.brushSizeEdgeSlider)).left, greaterThan(rail.right));
+
+    // The canvas takes touches around the panel, never through it.
+    final RenderObject canvasBox = tester.renderObject(find.byType(CanvasGestureHandler));
+    bool reachesCanvas(Offset point) =>
+        tester.hitTestOnBinding(point).path.any((HitTestEntry entry) => entry.target == canvasBox);
+    expect(reachesCanvas(screen.center), isTrue);
+    expect(reachesCanvas(Offset(rail.center.dx, screen.bottom - 1)), isTrue);
+    expect(reachesCanvas(rail.center), isFalse);
+    expect(reachesCanvas(rail.centerRight - const Offset(1, 0)), isFalse);
+
+    // Expanded, the panel resizes and the slider follows it.
+    shellProvider.isSidePanelExpanded = true;
+    await tester.pump();
+    final Rect panel = tester.getRect(find.byKey(Keys.sidePanelCard));
+    await tester.dragFrom(panel.centerRight - const Offset(1, 0), const Offset(-40, 0));
+    await tester.pump();
+    expect(tester.getRect(find.byKey(Keys.sidePanelCard)).width, lessThan(panel.width));
+
+    shellProvider.shellMode = ShellMode.hidden;
+    await tester.pump();
+    expect(find.byKey(Keys.sidePanelCard), findsNothing);
+    expect(tester.getRect(find.byType(MainView)), screen);
+    await drainTimers(tester);
+  });
+
+  testWidgets('without insets, as in a desktop window, the canvas has its own room', (WidgetTester tester) async {
+    await pumpEditor(tester, _unfolded, FakeViewPadding.zero);
+
+    expect(find.byKey(Keys.sidePanelCard), findsNothing);
+    expect(tester.getRect(find.byType(MainView)).top, greaterThan(0));
+    expect(tester.getRect(find.byType(MainView)).left, greaterThan(AppLayout.sidePanelCollapsed));
     await drainTimers(tester);
   });
 }

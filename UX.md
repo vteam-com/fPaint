@@ -73,6 +73,23 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
 
 In every layout, sheets and dialogs rise above the on-screen keyboard.
 
+### Medium and expanded layouts on a phone or tablet screen
+
+An unfolded phone and a tablet get the medium or expanded layout, on a screen
+with rounded corners and insets. When the editor sees any inset
+(`MediaQuery.viewPaddingOf`), the canvas is full-bleed there too:
+
+- The toolbar floats as in the compact layout, and the side panel is a card
+  over the canvas (`SidePanelSplitView`, `lib/widgets/side_panel_split_view.dart`).
+- Fitting the image uses the full height, and the width beside the panel.
+- Controls keep clear of the insets, and at least
+  `AppLayout.screenCornerClearance` from every edge: the reported insets leave
+  out rounded corners. The compact layout does the same where its insets leave a
+  top corner exposed, as on a folded phone with its camera to one side.
+
+Without insets, as in a desktop window or a host's `SafeArea`, the toolbar is a
+bar across the top and the canvas lies beside the panel.
+
 ### Shell Visibility Rules
 
 Side panel visibility is explicit shell state. Only the top-left shell button,

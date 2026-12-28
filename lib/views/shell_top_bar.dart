@@ -63,10 +63,15 @@ class ShellTopBar extends StatelessWidget {
     required this.appProvider,
     required this.shellProvider,
     this.isNarrow = false,
+    this.isFloating = false,
   });
 
   /// Current application state used by toolbar actions.
   final AppProvider appProvider;
+
+  /// Whether the toolbar floats over a canvas that fills the screen. The
+  /// compact layout's always does.
+  final bool isFloating;
 
   /// Whether the editor is phone-narrow: the selection options then have their
   /// own bar on the canvas, and the toolbar keeps only their toggle.
@@ -80,9 +85,9 @@ class ShellTopBar extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final Widget? leadingToolbarButton = _buildLeadingButton(l10n, interactionProfile);
 
-    // The compact toolbar floats over the artwork: each control brings its own
+    // A floating toolbar lies over the artwork: each control brings its own
     // surface, and a touch between them reaches the canvas.
-    final bool isFloating = shellProvider.deviceSizeSmall;
+    final bool isFloating = this.isFloating || shellProvider.deviceSizeSmall;
     final double groupSpacing = isNarrow ? AppSpacing.small : interactionProfile.buttonSpacing;
     final Widget controls = Row(
       children: <Widget>[

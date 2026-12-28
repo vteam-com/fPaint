@@ -48,7 +48,7 @@ class CompactLayout extends StatelessWidget {
         final bool narrow = WindowSizeClass.isNarrow(constraints.maxWidth);
         return Stack(
           children: <Widget>[
-            const MainView(),
+            const MainView(isFullBleed: true),
             if (!isPanelOpen) _buildCanvasControls(context, isNarrow: narrow, isShellVisible: isShellVisible),
             if (isPanelOpen) ...<Widget>[
               // The backdrop: any touch beside the panel closes it.

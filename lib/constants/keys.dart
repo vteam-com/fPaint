@@ -21,6 +21,7 @@ class Keys {
   static const Key mainMenuCanvasSize = Key('main-menu-canvas-size');
   static const Key mainMenuUnsavedIndicator = Key('main-menu-unsaved-indicator');
   static const Key mainMenuImageSize = Key('main-menu-image-size');
+  static const Key sidePanelCard = Key('side_panel_card');
   static const Key sidePanelExportButton = Key('side-panel-export-button');
   static const Key appScreenshotBoundary = Key('app-screenshot-boundary');
   static const Key mainViewScreenshotBoundary = Key('main-view-screenshot-boundary');

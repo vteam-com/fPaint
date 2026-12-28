@@ -169,13 +169,15 @@ extension AppProviderCanvas on AppProvider {
     _notifyViewportChange(notifyListener: notifyListener, notifyViewport: notifyViewport);
   }
 
-  /// Centers the canvas within the view.
+  /// Centers the canvas within the part of the view that starts
+  /// [containerLeft] pixels in.
   ///
   /// Fitting returns the view upright: the centring math below is axis-aligned,
   /// and "fit to window" is also the user's way out of an awkward angle.
   void canvasFitToContainer({
     required double containerWidth,
     required double containerHeight,
+    double containerLeft = 0,
   }) {
     layers.rotation = 0;
 
@@ -190,7 +192,8 @@ extension AppProviderCanvas on AppProvider {
       notifyListener: false,
     );
 
-    final double offsetX = ((containerWidth - (layers.width * layers.scale)) / AppMath.pair) - canvasOffset.dx;
+    final double offsetX =
+        containerLeft + ((containerWidth - (layers.width * layers.scale)) / AppMath.pair) - canvasOffset.dx;
     final double offsetY = ((containerHeight - (layers.height * layers.scale)) / AppMath.pair) - canvasOffset.dy;
     final Offset offsetDelta = Offset(offsetX, offsetY);
 

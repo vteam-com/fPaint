@@ -8,6 +8,13 @@ class AppLayout {
   static const double sidePanelExpanded = 400.0;
   static const double sidePanelExpandedMin = 350.0;
   static const double sidePanelExpandedMax = 600.0;
+
+  /// Width of the divider beside the side panel, and between its sections.
+  static const double sidePanelDividerWidth = 10.0;
+
+  /// The least distance between the controls and the edges of a phone or tablet
+  /// screen, which keeps those in a corner clear of its rounding.
+  static const double screenCornerClearance = 16.0;
   static const double sidePanelTopDefault = 200.0;
   static const double modalSheetMaxHeightFactor = 0.9;
   static const double modalSheetMaxWidth = 800.0;

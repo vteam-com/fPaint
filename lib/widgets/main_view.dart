@@ -41,7 +41,17 @@ class MainView extends StatefulWidget {
   /// Creates a [MainView].
   const MainView({
     super.key,
+    this.isFullBleed = false,
+    this.coveredWidth = 0,
   });
+
+  /// How much of the canvas a panel floating over its left side covers; the
+  /// image is fitted beside it.
+  final double coveredWidth;
+
+  /// Whether the canvas runs under a floating toolbar and the screen's insets,
+  /// which its controls then keep clear of.
+  final bool isFullBleed;
 
   @override
   State<MainView> createState() => _MainViewState();
@@ -65,12 +75,13 @@ class _MainViewState extends State<MainView> {
             // layout pass so side-panel resizes cannot leave overlays one frame behind.
             if (shellProvider.canvasPlacement == CanvasAutoPlacement.fit) {
               appProvider.canvasFitToContainer(
-                containerWidth: constraints.maxWidth,
+                containerWidth: constraints.maxWidth - widget.coveredWidth,
                 containerHeight: constraints.maxHeight,
+                containerLeft: widget.coveredWidth,
               );
             }
 
-            final Rect? controlsArea = _compactControlsArea(context, shellProvider, constraints.biggest);
+            final Rect? controlsArea = _fullBleedControlsArea(context, constraints.biggest);
 
             return ListenableBuilder(
               listenable: appProvider.mainViewCompositeListenable,
@@ -488,22 +499,6 @@ class _MainViewState extends State<MainView> {
     );
   }
 
-  /// The part of a [viewport]-sized canvas where the compact layout keeps the
-  /// editing controls, clear of the edges, the notch and the toolbar floating
-  /// over the canvas; null in the wider layouts, where they follow what they edit.
-  Rect? _compactControlsArea(BuildContext context, ShellProvider shellProvider, Size viewport) {
-    if (shellProvider.windowSizeClass != WindowSizeClass.compact) {
-      return null;
-    }
-    const EdgeInsets controlInsets = EdgeInsets.fromLTRB(
-      AppSpacing.medium,
-      AppLayout.shellTopBarHeight + AppSpacing.medium,
-      AppSpacing.medium,
-      AppSpacing.medium,
-    );
-    return (MediaQuery.paddingOf(context) + controlInsets).deflateRect(Offset.zero & viewport);
-  }
-
   /// Builds the canvas display widget.
   ///
   /// This method is responsible for creating the widget that displays the
@@ -539,6 +534,22 @@ class _MainViewState extends State<MainView> {
         ),
       ),
     );
+  }
+
+  /// The part of a [viewport]-sized canvas where a full-bleed layout keeps the
+  /// editing controls, clear of the edges, the notch and what floats over the
+  /// canvas; null when the canvas has its own room, where they follow what they edit.
+  Rect? _fullBleedControlsArea(BuildContext context, Size viewport) {
+    if (!widget.isFullBleed) {
+      return null;
+    }
+    const EdgeInsets controlInsets = EdgeInsets.fromLTRB(
+      AppSpacing.medium,
+      AppLayout.shellTopBarHeight + AppSpacing.medium,
+      AppSpacing.medium,
+      AppSpacing.medium,
+    );
+    return (MediaQuery.paddingOf(context) + controlInsets).deflateRect(Offset.zero & viewport);
   }
 }
 
