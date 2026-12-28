@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show HitTestEntry;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -7,6 +8,8 @@ import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/main_screen.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/canvas_gesture_handler.dart';
+import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/tools_panel.dart';
 import 'package:fpaint/widgets/top_menu_and_layers_panel.dart';
@@ -76,6 +79,65 @@ void main() {
     expect(find.byKey(Keys.floatActionZoomOut), findsNothing);
     expect(find.byKey(Keys.floatActionZoomIn), findsNothing);
     expect(find.byKey(Keys.floatActionCenter), findsOneWidget);
+    await drainTimers(tester);
+  });
+
+  testWidgets('the canvas fills the screen and takes touches between the controls', (WidgetTester tester) async {
+    await pumpEditor(tester, _portrait, _portraitPadding);
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pump();
+
+    expect(tester.getRect(find.byType(MainView)), Offset.zero & _portrait);
+
+    final Finder canvas = find.byType(CanvasGestureHandler);
+    final RenderObject canvasBox = tester.renderObject(canvas);
+    bool reachesCanvas(Offset point) =>
+        tester.hitTestOnBinding(point).path.any((HitTestEntry entry) => entry.target == canvasBox);
+    // Beside the island, and in the gap between two toolbar groups.
+    expect(reachesCanvas(const Offset(AppSpacing.large, _islandInset / 2)), isTrue);
+    final Rect menu = tester.getRect(find.byKey(Keys.floatActionMenuToggle));
+    final Rect undo = tester.getRect(find.byKey(Keys.floatActionUndo));
+    expect(reachesCanvas(Offset((menu.right + undo.left) / 2, menu.center.dy)), isTrue);
+    expect(reachesCanvas(menu.center), isFalse);
+    await drainTimers(tester);
+  });
+
+  testWidgets('upright, the size slider lies beside the strip, off the artwork', (WidgetTester tester) async {
+    await pumpEditor(tester, _portrait, _portraitPadding);
+    appProvider.selectedTool = ToolKind.brush;
+    appProvider.brushSize = 10;
+    await tester.pump();
+
+    final Finder slider = find.byKey(Keys.brushSizeEdgeSlider);
+    final Finder strip = find.byKey(Keys.compactToolStrip);
+    Rect track = tester.getRect(slider);
+    expect(track.width, greaterThan(track.height));
+    expect(track.right, lessThan(tester.getRect(strip).left));
+    expect(track.bottom, lessThanOrEqualTo(_portrait.height - _homeInset));
+
+    // Right grows the brush, with the size above the thumb; left shrinks it.
+    final TestGesture gesture = await tester.startGesture(track.center);
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    final double grown = appProvider.brushSize;
+    expect(grown, greaterThan(10));
+    expect(tester.getRect(find.byKey(Keys.brushSizeEdgeSliderReadout)).bottom, lessThan(track.top));
+    await gesture.moveBy(const Offset(-80, 0));
+    expect(appProvider.brushSize, lessThan(grown));
+    await gesture.up();
+    await tester.pump(AppDefaults.brushSizePreviewDuration);
+
+    // The slider's edge setting swaps the two.
+    await appProvider.preferences.setBrushSizeSliderEdge(CanvasEdge.right);
+    await tester.pump();
+    track = tester.getRect(slider);
+    expect(track.left, greaterThan(tester.getRect(strip).right));
+
+    // The full surface canvas keeps the slider only.
+    shellProvider.shellMode = ShellMode.hidden;
+    await tester.pump();
+    expect(slider, findsOneWidget);
+    expect(strip, findsNothing);
     await drainTimers(tester);
   });
 
@@ -158,7 +220,9 @@ void main() {
     await pumpEditor(tester, _landscape, _landscapePadding);
 
     expect(tester.getRect(find.byKey(Keys.floatActionMenuToggle)).left, greaterThanOrEqualTo(_islandInset));
-    expect(tester.getRect(find.byKey(Keys.brushSizeEdgeSlider)).left, greaterThanOrEqualTo(_islandInset));
+    final Rect slider = tester.getRect(find.byKey(Keys.brushSizeEdgeSlider));
+    expect(slider.left, greaterThanOrEqualTo(_islandInset));
+    expect(slider.height, greaterThan(slider.width));
     expect(
       tester.getRect(find.byKey(Keys.compactToolStrip)).right,
       lessThanOrEqualTo(_landscape.width - _islandInset),

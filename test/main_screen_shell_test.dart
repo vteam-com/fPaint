@@ -22,8 +22,8 @@ const Size _phoneViewSize = Size(500, 800);
 const String _unsupportedDropPath = '/tmp/dropped.unsupported';
 const String _unsupportedDropMessage = 'File format .unsupported is not supported';
 
-/// On the dimmed backdrop: right of the panel, which opens from the left.
-const Offset _phoneOverlayTapPoint = Offset(490, 400);
+/// On the canvas above the panel, which opens as a sheet from the bottom.
+const Offset _phoneOverlayTapPoint = Offset(490, 200);
 const Duration _snackBarDismissWait = Duration(seconds: 5);
 
 void main() {
@@ -98,7 +98,7 @@ void main() {
     await drainTimers(tester);
   });
 
-  testWidgets('on phones, tapping the dimmed backdrop closes the menu overlay', (WidgetTester tester) async {
+  testWidgets('on phones, tapping the canvas above the sheet closes it', (WidgetTester tester) async {
     shellProvider.showMenu = true;
     await pumpMainScreen(tester, _phoneViewSize);
     expect(find.byType(SidePanel), findsOneWidget);

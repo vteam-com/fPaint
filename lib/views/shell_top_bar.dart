@@ -109,6 +109,50 @@ class ShellTopBar extends StatelessWidget {
             interactionProfile: interactionProfile,
           );
 
+    // The compact toolbar floats over the artwork: each control brings its own
+    // surface, and a touch between them reaches the canvas.
+    final bool isFloating = shellProvider.deviceSizeSmall;
+    final double groupSpacing = isNarrow ? AppSpacing.small : interactionProfile.buttonSpacing;
+    final Widget controls = Row(
+      children: <Widget>[
+        _onSurface(leadingToolbarButton, isFloating: isFloating),
+        Expanded(
+          child: Padding(
+            // A thin vertical inset keeps the grouped surfaces off the bar
+            // edges, like native desktop toolbars.
+            padding: EdgeInsets.symmetric(
+              horizontal: groupSpacing,
+              vertical: AppSpacing.thin,
+            ),
+            child: _buildResponsiveToolbarActions(
+              context,
+              shellProvider,
+              appProvider,
+              interactionProfile,
+              groupSpacing: groupSpacing,
+              isNarrow: isNarrow,
+            ),
+          ),
+        ),
+        UpdateButton(
+          interactionProfile: interactionProfile,
+          confirmQuit: (BuildContext context) => confirmQuitWithUnsavedChanges(
+            layers: appProvider.layers,
+            context: context,
+          ),
+        ),
+        _onSurface(const MainMenu(), isFloating: isFloating),
+      ],
+    );
+
+    if (isFloating) {
+      // Clear of the notch, the Dynamic Island and the rounded screen corners.
+      return SafeArea(
+        bottom: false,
+        minimum: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+        child: controls,
+      );
+    }
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.shellChromeBackground,
@@ -119,44 +163,14 @@ class ShellTopBar extends StatelessWidget {
           ),
         ),
       ),
-      child: _insetForCompact(
-        Row(
-          children: <Widget>[
-            leadingToolbarButton,
-            Expanded(
-              child: Padding(
-                // A thin vertical inset keeps the grouped surfaces off the bar
-                // edges, like native desktop toolbars.
-                padding: EdgeInsets.symmetric(
-                  horizontal: interactionProfile.buttonSpacing,
-                  vertical: AppSpacing.thin,
-                ),
-                child: _buildResponsiveToolbarActions(
-                  context,
-                  shellProvider,
-                  appProvider,
-                  interactionProfile,
-                  isNarrow: isNarrow,
-                ),
-              ),
-            ),
-            UpdateButton(
-              interactionProfile: interactionProfile,
-              confirmQuit: (BuildContext context) => confirmQuitWithUnsavedChanges(
-                layers: appProvider.layers,
-                context: context,
-              ),
-            ),
-            const MainMenu(),
-          ],
-        ),
-      ),
+      child: controls,
     );
   }
 
-  /// Keeps the controls in [bar] clear of the notch, the Dynamic Island and the
-  /// rounded screen corners in the compact layout.
-  Widget _insetForCompact(Widget bar) => shellProvider.deviceSizeSmall ? SafeArea(bottom: false, child: bar) : bar;
+  /// Gives a lone [button] the surface the grouped ones have when it floats
+  /// over the artwork.
+  Widget _onSurface(Widget button, {required bool isFloating}) =>
+      isFloating ? buildOverlayControlSurface(child: button) : button;
 }
 
 /// Builds the desktop shell control that cycles expanded, narrow, and hidden states.
@@ -208,6 +222,7 @@ Widget _buildResponsiveToolbarActions(
   ShellProvider shellProvider,
   AppProvider appProvider,
   InteractionLayoutProfile interactionProfile, {
+  required double groupSpacing,
   required bool isNarrow,
 }) {
   return ListenableBuilder(
@@ -255,7 +270,7 @@ Widget _buildResponsiveToolbarActions(
               selectionLayout: isNarrow ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.scrollable,
             ),
             maxWidth: constraints.maxWidth,
-            groupSpacing: interactionProfile.buttonSpacing,
+            groupSpacing: groupSpacing,
             keepsZoomButtonsPaired: isNarrow,
           );
 
@@ -268,7 +283,7 @@ Widget _buildResponsiveToolbarActions(
             child: Row(
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: interactionProfile.buttonSpacing,
+              spacing: groupSpacing,
               children: visibleGroups
                   .map<Widget>(
                     (_ToolbarActionGroup group) => _buildResponsiveToolbarGroupWidget(group),

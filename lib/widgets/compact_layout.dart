@@ -5,6 +5,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/brush_size_edge_slider.dart';
 import 'package:fpaint/widgets/compact_panel_sheet.dart';
 import 'package:fpaint/widgets/compact_panel_tabs.dart';
 import 'package:fpaint/widgets/compact_selection_bar.dart';
@@ -12,19 +13,20 @@ import 'package:fpaint/widgets/compact_tool_strip.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/side_panel.dart';
 
-/// The compact layout: the canvas fills the editor, with the layers, tool and
-/// color floating over it.
+/// The compact layout: the canvas fills the editor from edge to edge, under the
+/// notch and the home indicator too, with every control floating over it.
 ///
 /// The side panel opens over the canvas: from the bottom, within reach of a
 /// thumb, when the editor is narrow (a phone upright), and from the left when
-/// it is short instead (a phone on its side). Every control keeps clear of the
-/// notch and the home indicator; the canvas runs under them.
+/// it is short instead (a phone on its side). The controls keep clear
+/// of the notch and the home indicator.
 class CompactLayout extends StatelessWidget {
   /// Creates the layout over [shellProvider]'s panel state.
   const CompactLayout({
     super.key,
     required this.shellProvider,
     required this.preferences,
+    required this.toolbar,
   });
 
   /// The persisted preferences the panel reads.
@@ -32,30 +34,63 @@ class CompactLayout extends StatelessWidget {
 
   /// The shell state that opens and closes the panel.
   final ShellProvider shellProvider;
+
+  /// The toolbar, which floats over the top of the canvas.
+  final Widget toolbar;
   @override
   Widget build(BuildContext context) {
+    final bool isShellVisible = shellProvider.shellMode != ShellMode.hidden;
+    final bool isPanelOpen = isShellVisible && shellProvider.showMenu;
+
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final bool narrow = isNarrow(constraints.maxWidth);
+        final bool narrow = WindowSizeClass.isNarrow(constraints.maxWidth);
         return Stack(
           children: <Widget>[
             const MainView(),
-            if (!shellProvider.showMenu) _buildCanvasControls(context, showsSelectionBar: narrow),
-            if (shellProvider.showMenu)
-              if (narrow) _buildSheet() else _buildSideOverlay(context, constraints),
+            if (!isPanelOpen) _buildCanvasControls(context, isNarrow: narrow, isShellVisible: isShellVisible),
+            if (isPanelOpen) ...<Widget>[
+              // The backdrop: any touch beside the panel closes it.
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _closePanel,
+                  child: narrow ? null : ColoredBox(color: AppColors.black.withAlpha(AppLayout.overlayAlpha)),
+                ),
+              ),
+              _buildBelowToolbar(
+                context,
+                narrow ? _buildSheet() : _buildSidePanelOverlay(context, constraints),
+              ),
+            ],
+            Positioned(
+              left: AppMath.zero.toDouble(),
+              right: AppMath.zero.toDouble(),
+              top: AppMath.zero.toDouble(),
+              child: toolbar,
+            ),
           ],
         );
       },
     );
   }
 
-  /// Whether an editor [width] wide is too narrow for the selection options to
-  /// share the toolbar, or for a panel beside a useful strip of canvas.
-  static bool isNarrow(double width) => width < AppLayout.compactWidthBreakpoint;
+  /// Places [panel] in the area under the toolbar, which stays usable; the top
+  /// inset is spent there, so nothing inside adds it again.
+  Widget _buildBelowToolbar(BuildContext context, Widget panel) {
+    return Positioned.fill(
+      top: MediaQuery.paddingOf(context).top + AppLayout.shellTopBarHeight,
+      child: MediaQuery.removePadding(context: context, removeTop: true, child: panel),
+    );
+  }
 
   /// The controls along the bottom of the canvas, out of the way while a
   /// transform has its own.
-  Widget _buildCanvasControls(BuildContext context, {required bool showsSelectionBar}) {
+  ///
+  /// When [isNarrow], the brush size slider lies in the row beside the strip,
+  /// where it covers no artwork, on the side the slider's edge setting names.
+  /// A full surface canvas, without [isShellVisible], keeps only the slider.
+  Widget _buildCanvasControls(BuildContext context, {required bool isNarrow, required bool isShellVisible}) {
     final AppProvider appProvider = AppProvider.of(context);
 
     return Positioned(
@@ -66,24 +101,45 @@ class CompactLayout extends StatelessWidget {
         top: false,
         minimum: const EdgeInsets.all(AppSpacing.medium),
         child: ListenableBuilder(
-          listenable: appProvider.mainViewCompositeListenable,
-          builder: (BuildContext _, Widget? controls) =>
-              appProvider.hasActiveTransformOverlay ? const SizedBox.shrink() : controls!,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              CompactToolStrip(
-                appProvider: appProvider,
-                shellProvider: shellProvider,
+          listenable: Listenable.merge(<Listenable>[appProvider.mainViewCompositeListenable, preferences]),
+          builder: (BuildContext _, Widget? _) {
+            if (appProvider.hasActiveTransformOverlay) {
+              return const SizedBox.shrink();
+            }
+            final CanvasEdge sliderEdge = isNarrow ? preferences.brushSizeSliderEdge : CanvasEdge.left;
+            final List<Widget> row = <Widget>[
+              Expanded(
+                child: isNarrow && appProvider.canAdjustBrushSize
+                    ? BrushSizeEdgeSlider(
+                        appProvider: appProvider,
+                        interactionProfile: shellProvider.interactionLayoutProfile,
+                        edge: sliderEdge,
+                        axis: Axis.horizontal,
+                      )
+                    : const SizedBox.shrink(),
               ),
-              if (showsSelectionBar)
-                CompactSelectionBar(
+              if (isShellVisible)
+                CompactToolStrip(
                   appProvider: appProvider,
                   shellProvider: shellProvider,
                 ),
-            ],
-          ),
+            ];
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  spacing: AppSpacing.medium,
+                  children: sliderEdge == CanvasEdge.left ? row : row.reversed.toList(),
+                ),
+                if (isNarrow && isShellVisible)
+                  CompactSelectionBar(
+                    appProvider: appProvider,
+                    shellProvider: shellProvider,
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -92,60 +148,10 @@ class CompactLayout extends StatelessWidget {
   /// The panel as a sheet, over an undimmed canvas so the artwork keeps showing
   /// what an option changes.
   Widget _buildSheet() {
-    return Positioned.fill(
-      child: Stack(
-        children: <Widget>[
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _closePanel,
-          ),
-          CompactPanelSheet(
-            header: CompactPanelTabs(shellProvider: shellProvider),
-            onDismiss: _closePanel,
-            child: _buildSidePanel(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// The panel at the left edge, under the menu button that opens it.
-  Widget _buildSideOverlay(BuildContext context, BoxConstraints constraints) {
-    final double panelWidth = math.min(
-      constraints.maxWidth * AppLayout.compactPanelWidthFactor,
-      AppLayout.compactPanelMaxWidth,
-    );
-
-    return Positioned.fill(
-      child: GestureDetector(
-        onTap: _closePanel,
-        child: Container(
-          color: AppColors.black.withAlpha(AppLayout.overlayAlpha),
-          alignment: Alignment.centerLeft,
-          child: SizedBox(
-            key: Keys.compactPanelOverlay,
-            // The part under the notch is extra, not taken from the panel.
-            width: panelWidth + MediaQuery.paddingOf(context).left,
-            // Taps inside the panel stay in the panel.
-            child: GestureDetector(
-              onTap: () {},
-              child: ColoredBox(
-                color: AppColors.shellChromeBackground,
-                child: SafeArea(
-                  top: false,
-                  right: false,
-                  child: Column(
-                    children: <Widget>[
-                      CompactPanelTabs(shellProvider: shellProvider),
-                      Expanded(child: _buildSidePanel()),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return CompactPanelSheet(
+      header: CompactPanelTabs(shellProvider: shellProvider),
+      onDismiss: _closePanel,
+      child: _buildSidePanel(),
     );
   }
 
@@ -154,6 +160,40 @@ class CompactLayout extends StatelessWidget {
       minimal: false, // The overlay always shows the full panel.
       preferences: preferences,
       section: shellProvider.compactPanelSection,
+    );
+  }
+
+  /// The panel at the left edge, under the menu button that opens it.
+  Widget _buildSidePanelOverlay(BuildContext context, BoxConstraints constraints) {
+    final double panelWidth = math.min(
+      constraints.maxWidth * AppLayout.compactPanelWidthFactor,
+      AppLayout.compactPanelMaxWidth,
+    );
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        key: Keys.compactPanelOverlay,
+        // The part under the notch is extra, not taken from the panel.
+        width: panelWidth + MediaQuery.paddingOf(context).left,
+        // Taps inside the panel stay in the panel.
+        child: GestureDetector(
+          onTap: () {},
+          child: ColoredBox(
+            color: AppColors.shellChromeBackground,
+            child: SafeArea(
+              top: false,
+              right: false,
+              child: Column(
+                children: <Widget>[
+                  CompactPanelTabs(shellProvider: shellProvider),
+                  Expanded(child: _buildSidePanel()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

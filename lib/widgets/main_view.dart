@@ -263,7 +263,10 @@ class _MainViewState extends State<MainView> {
                         child: RepaintBoundary(
                           child: ListenableBuilder(
                             listenable: appProvider.hudOverlayRepaintListenable,
-                            builder: (BuildContext _, Widget? _) => _buildToleranceHudOverlays(appProvider),
+                            builder: (BuildContext _, Widget? _) => _buildToleranceHudOverlays(
+                              appProvider,
+                              top: controlsArea?.top ?? AppSpacing.large,
+                            ),
                           ),
                         ),
                       ),
@@ -273,7 +276,12 @@ class _MainViewState extends State<MainView> {
                     // control): the touch-first counterpart of `[` / `]` and
                     // the Ctrl+Alt drag, shown while the side panel's own
                     // size slider is off screen.
-                    if (!hasActiveTransformOverlay && appProvider.canAdjustBrushSize)
+                    // A phone held upright has it in the row along the bottom
+                    // instead (see CompactLayout), off the artwork.
+                    if (!hasActiveTransformOverlay &&
+                        appProvider.canAdjustBrushSize &&
+                        !(shellProvider.windowSizeClass == WindowSizeClass.compact &&
+                            WindowSizeClass.isNarrow(constraints.maxWidth)))
                       BrushSizeEdgeSliderOverlay(
                         appProvider: appProvider,
                         shellProvider: shellProvider,
@@ -438,8 +446,9 @@ class _MainViewState extends State<MainView> {
   /// start of a tolerance drag (wand or paint bucket — the cursor is hidden,
   /// so this shows the maintained gesture start point) and the Procreate-style
   /// "Fill Tolerance NN%" bar. Rebuilt on
-  /// [AppProvider.hudOverlayRepaintListenable] only.
-  Widget _buildToleranceHudOverlays(AppProvider appProvider) {
+  /// [AppProvider.hudOverlayRepaintListenable] only. The labels sit [top] pixels
+  /// down, clear of a toolbar floating over the canvas.
+  Widget _buildToleranceHudOverlays(AppProvider appProvider, {required double top}) {
     return Stack(
       children: <Widget>[
         if (appProvider.tolerancePointerAnchor != null)
@@ -451,7 +460,7 @@ class _MainViewState extends State<MainView> {
 
         if (appProvider.fillTolerancePreview != null)
           Positioned(
-            top: AppSpacing.large,
+            top: top,
             left: AppMath.zero.toDouble(),
             right: AppMath.zero.toDouble(),
             child: Center(
@@ -466,7 +475,7 @@ class _MainViewState extends State<MainView> {
         // a nearly-90° drift.
         if (appProvider.isViewportRotationFeedbackVisible)
           Positioned(
-            top: AppSpacing.large,
+            top: top,
             left: AppMath.zero.toDouble(),
             right: AppMath.zero.toDouble(),
             child: Center(
@@ -480,15 +489,19 @@ class _MainViewState extends State<MainView> {
   }
 
   /// The part of a [viewport]-sized canvas where the compact layout keeps the
-  /// editing controls, clear of the edges and the notch; null in the wider
-  /// layouts, where they follow what they edit.
+  /// editing controls, clear of the edges, the notch and the toolbar floating
+  /// over the canvas; null in the wider layouts, where they follow what they edit.
   Rect? _compactControlsArea(BuildContext context, ShellProvider shellProvider, Size viewport) {
     if (shellProvider.windowSizeClass != WindowSizeClass.compact) {
       return null;
     }
-    return (MediaQuery.paddingOf(context) + const EdgeInsets.all(AppSpacing.medium)).deflateRect(
-      Offset.zero & viewport,
+    const EdgeInsets controlInsets = EdgeInsets.fromLTRB(
+      AppSpacing.medium,
+      AppLayout.shellTopBarHeight + AppSpacing.medium,
+      AppSpacing.medium,
+      AppSpacing.medium,
     );
+    return (MediaQuery.paddingOf(context) + controlInsets).deflateRect(Offset.zero & viewport);
   }
 
   /// Builds the canvas display widget.

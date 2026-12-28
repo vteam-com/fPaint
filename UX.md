@@ -33,7 +33,7 @@ host window, the editor lays out for 500 pt. `WindowSizeClass.fromSize`
 
 | Class | When | Layout |
 | --- | --- | --- |
-| **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the layers and the current tool (each opens the panel on its tab) and the tool's color (opens the color picker). Brush size stays on the canvas edge slider. The panel opens over the canvas, one section at a time; see [Compact layout](#compact-layout) |
+| **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the layers and the current tool (each opens the panel on its tab) and the tool's color (opens the color picker). A brush size slider lies beside the strip, or stands on the canvas edge when the editor is wide but short. The panel opens over the canvas, one section at a time; see [Compact layout](#compact-layout) |
 | **Medium** | 600 to 1099 wide: tablets in portrait, split view, narrow desktop windows | The side panel sits beside the canvas and starts as the 100 pt rail, so the canvas gets the width |
 | **Expanded** | 1100 wide and up | The side panel sits beside the canvas and starts expanded at 400 pt, at most about a third of the width |
 
@@ -55,9 +55,12 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
   the width and never more than 400 pt plus the notch inset.
 - **Selection.** Narrower than 600, the selection options get their own bar
   along the bottom of the canvas, and the toolbar keeps only their toggle.
+- **Full-bleed canvas.** The canvas fills the editor from edge to edge, under
+  the notch, the Dynamic Island and the home indicator, and fitting the image
+  uses all of it. The toolbar floats over it: each control has its own surface,
+  and a touch between them reaches the canvas.
 - **Safe areas.** The toolbar, strip, slider, panel and selection controls keep
-  clear of the notch, the Dynamic Island and the home indicator. The canvas
-  runs under them. The insets come from `MediaQuery.paddingOf`, which a host's
+  clear of the notch, the Dynamic Island and the home indicator. The insets come from `MediaQuery.paddingOf`, which a host's
   own `SafeArea` or app bar already consumes.
 - **Editing controls.** The move, scale and rotate buttons of a selection or a
   transform stay on screen, and shrink to fit across (`OverlayControlFit`).
@@ -79,7 +82,9 @@ preserve the current side panel state. See
 
 ### Brush Size Edge Slider
 
-A vertical slider on the canvas edge sizes the brush. It shows only while the
+A slider on the canvas sizes the brush. It stands on the canvas edge, except in
+a compact editor narrower than 600 (a phone upright), where the artwork reaches
+both edges: there it lies flat along the bottom, beside the tool strip. It shows only while the
 side panel's own Brush Size slider is off screen
 (`ShellProvider.isFullSidePanelVisible` is false), so one size control is in
 view at a time:
@@ -94,8 +99,9 @@ view at a time:
 
 It sits on the left edge, under a right-handed painter's free hand. The
 **Brush size slider** setting (`AppPreferences.brushSizeSliderEdge`) moves it
-to the right edge. Handedness can't be detected, so this is a setting, like
-the control size override. With a keyboard, `[` and `]` and the Ctrl+Alt
+to the right edge, or to the right of the tool strip when it lies flat. Handedness can't be detected, so this is a setting, like
+the control size override. By touch, holding a finger on the
+canvas opens the quick menu, whose center scrubs the size too. With a keyboard, `[` and `]` and the Ctrl+Alt
 (Cmd+Opt on macOS) drag resize the brush in every layout.
 
 ### Top Toolbar Grouping Rules

@@ -56,14 +56,13 @@ class MainScreen extends StatelessWidget {
         // may have only part of the window. Measured above everything that
         // reads the size class, so the toolbar and panels build with it.
         child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
+          builder: (BuildContext _, BoxConstraints constraints) {
             shellProvider.syncWindowSizeClass(WindowSizeClass.fromSize(constraints.biggest));
             return _buildScaffold(
-              context,
               shellProvider,
               appProvider,
               appPreferences,
-              isNarrow: CompactLayout.isNarrow(constraints.maxWidth),
+              isNarrow: WindowSizeClass.isNarrow(constraints.maxWidth),
             );
           },
         ),
@@ -71,7 +70,8 @@ class MainScreen extends StatelessWidget {
     );
   }
 
-  /// Builds the main content of the application based on the current shell mode.
+  /// Builds the main content under the toolbar of the medium and expanded
+  /// layouts for the current shell mode.
   ///
   /// If the shell mode is hidden, the main view is returned. Otherwise, a multi-split view
   /// is returned, which contains the side panel and main view.
@@ -82,66 +82,45 @@ class MainScreen extends StatelessWidget {
     if (shellProvider.shellMode == ShellMode.hidden) {
       return const MainView();
     }
-
-    if (shellProvider.windowSizeClass == WindowSizeClass.compact) {
-      return CompactLayout(
-        shellProvider: shellProvider,
-        preferences: appPreferences,
-      );
-    }
-    return _buildSplitLayout(shellProvider, appPreferences);
+    return ShellSplitViewTheme(child: _buildSplitLayout(shellProvider, appPreferences));
   }
 
-  /// Builds the toolbar above the canvas area laid out for the size class.
-  ///
-  /// In the compact layout the toolbar keeps clear of the notch or Dynamic
-  /// Island, so the canvas area below it no longer has a top inset to avoid.
+  /// Builds the layout for the size class: the toolbar floating over a
+  /// full-bleed canvas when compact, above the canvas area otherwise.
   Widget _buildScaffold(
-    BuildContext context,
     ShellProvider shellProvider,
     AppProvider appProvider,
     AppPreferences appPreferences, {
     required bool isNarrow,
   }) {
+    final Widget toolbar = ListenableBuilder(
+      listenable: shellProvider,
+      builder: (BuildContext _, Widget? _) => ShellTopBar(
+        shellProvider: shellProvider,
+        appProvider: appProvider,
+        isNarrow: isNarrow,
+      ),
+    );
+
     return AppScaffold(
       backgroundColor: AppColors.shellChromeBackground,
-      body: Column(
-        children: <Widget>[
-          ListenableBuilder(
-            listenable: shellProvider,
-            builder: (BuildContext _, Widget? _) {
-              return ShellTopBar(
-                shellProvider: shellProvider,
-                appProvider: appProvider,
-                isNarrow: isNarrow,
-              );
-            },
-          ),
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: shellProvider.windowSizeClass == WindowSizeClass.compact,
-              child: ListenableBuilder(
-                listenable: shellProvider.mainScreenLayoutListenable,
-                builder: (BuildContext _, Widget? _) {
-                  final ShellMode shellMode = shellProvider.shellMode;
-
-                  return shellMode == ShellMode.hidden
-                      ? _buildMainContent(
-                          shellProvider,
-                          appPreferences,
-                        )
-                      : ShellSplitViewTheme(
-                          child: _buildMainContent(
-                            shellProvider,
-                            appPreferences,
-                          ),
-                        );
-                },
-              ),
-            ),
-          ),
-        ],
+      body: ListenableBuilder(
+        listenable: shellProvider.mainScreenLayoutListenable,
+        builder: (BuildContext _, Widget? _) {
+          if (shellProvider.windowSizeClass == WindowSizeClass.compact) {
+            return CompactLayout(
+              shellProvider: shellProvider,
+              preferences: appPreferences,
+              toolbar: toolbar,
+            );
+          }
+          return Column(
+            children: <Widget>[
+              toolbar,
+              Expanded(child: _buildMainContent(shellProvider, appPreferences)),
+            ],
+          );
+        },
       ),
     );
   }

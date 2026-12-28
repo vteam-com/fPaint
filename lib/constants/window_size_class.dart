@@ -19,9 +19,13 @@ enum WindowSizeClass {
   /// Wide: the side panel starts expanded beside the canvas.
   expanded;
 
+  /// Whether a [width] is narrow, a phone held upright: controls then line up
+  /// along the bottom, where a short but wide editor has room at its sides.
+  static bool isNarrow(double width) => width < AppLayout.compactWidthBreakpoint;
+
   /// The size class for an editor laid out at [size].
   static WindowSizeClass fromSize(Size size) {
-    if (size.width < AppLayout.compactWidthBreakpoint || size.height < AppLayout.compactHeightBreakpoint) {
+    if (isNarrow(size.width) || size.height < AppLayout.compactHeightBreakpoint) {
       return WindowSizeClass.compact;
     }
     if (size.width < AppLayout.expandedWidthBreakpoint) {

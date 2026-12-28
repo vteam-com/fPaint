@@ -6,10 +6,11 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 
-/// Procreate-style vertical brush-size slider pinned to a canvas [edge].
+/// Procreate-style brush-size slider on the canvas: upright at a canvas [edge],
+/// or lying across the bottom of a narrow one.
 ///
-/// Works the same for touch, pen, mouse and trackpad: drag up to grow the
-/// brush, down to shrink it. The scale is logarithmic so small brushes get as
+/// Works the same for touch, pen, mouse and trackpad: drag up, or right when it
+/// lies flat, to grow the brush, and back to shrink it. The scale is logarithmic so small brushes get as
 /// much travel as large ones, and sliding the finger sideways away from the
 /// track while dragging slows the change for fine control. While dragging, a
 /// numeric readout rides beside the thumb and the canvas shows the brush-size
@@ -22,13 +23,17 @@ class BrushSizeEdgeSlider extends StatefulWidget {
     required this.appProvider,
     required this.interactionProfile,
     this.edge = CanvasEdge.left,
+    this.axis = Axis.vertical,
   });
 
   /// The provider whose armed tool's brush size the slider reads and writes.
   final AppProvider appProvider;
 
-  /// The canvas edge the slider sits on; the readout rides on the canvas side
-  /// of the thumb.
+  /// The way the slider runs: upright, or flat and as wide as it is given.
+  final Axis axis;
+
+  /// The canvas edge an upright slider sits on; the readout rides on the canvas
+  /// side of the thumb. A flat one has its readout above the thumb.
   final CanvasEdge edge;
 
   /// Sizing for the dominant input modality (bigger for touch).
@@ -42,17 +47,17 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
   /// idle (the position is then read from the brush size).
   double? _dragFraction;
 
-  /// Horizontal pointer position where the drag started, the origin of the
-  /// fine-scrub distance.
-  double _dragStartDx = AppMath.zero.toDouble();
+  /// Pointer position across the track where the drag started, the origin of
+  /// the fine-scrub distance.
+  double _dragStartAcross = AppMath.zero.toDouble();
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = widget.interactionProfile.buttonSize;
+        final double thickness = widget.interactionProfile.buttonSize;
         final double thumbSize = widget.interactionProfile.dragHandleSize;
         final double trackLength = math.min(
-          constraints.maxHeight * AppLayout.brushSizeEdgeSliderHeightFraction,
+          _isFlat ? constraints.maxWidth : constraints.maxHeight * AppLayout.brushSizeEdgeSliderHeightFraction,
           AppLayout.brushSizeEdgeSliderMaxLength,
         );
         final double travel = trackLength - thumbSize;
@@ -61,13 +66,12 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
         }
 
         final double fraction = _dragFraction ?? widget.appProvider.brushSizeSliderFraction;
-        final double thumbCenterY = thumbSize / AppMath.pair + travel * (AppMath.one - fraction);
         final String sizeLabel = widget.appProvider.brushSize.toStringAsFixed(AppMath.one);
-        final bool onLeft = widget.edge == CanvasEdge.left;
-        final double readoutInset = width + AppSpacing.medium;
 
         return Align(
-          alignment: onLeft ? Alignment.centerLeft : Alignment.centerRight,
+          alignment: widget.edge == CanvasEdge.left ? Alignment.centerLeft : Alignment.centerRight,
+          // Only as tall as the slider when it lies in a row of controls.
+          heightFactor: _isFlat ? AppMath.one.toDouble() : null,
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
@@ -76,7 +80,7 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
                 label: context.l10n.brushSize,
                 value: sizeLabel,
                 child: MouseRegion(
-                  cursor: SystemMouseCursors.resizeUpDown,
+                  cursor: _isFlat ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
                   child: GestureDetector(
                     key: Keys.brushSizeEdgeSlider,
                     behavior: HitTestBehavior.opaque,
@@ -85,13 +89,14 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
                     onPanEnd: (DragEndDetails _) => _onDragEnd(),
                     onPanCancel: _onDragEnd,
                     child: SizedBox(
-                      width: width,
-                      height: trackLength,
+                      width: _isFlat ? trackLength : thickness,
+                      height: _isFlat ? thickness : trackLength,
                       child: CustomPaint(
                         painter: _BrushSizeEdgeSliderPainter(
                           fraction: fraction,
                           thumbSize: thumbSize,
                           isDragging: _dragFraction != null,
+                          axis: widget.axis,
                         ),
                       ),
                     ),
@@ -99,19 +104,10 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
                 ),
               ),
               if (_dragFraction != null)
-                Positioned(
-                  left: onLeft ? readoutInset : null,
-                  right: onLeft ? null : readoutInset,
-                  top: thumbCenterY,
-                  child: IgnorePointer(
-                    child: FractionalTranslation(
-                      translation: const Offset(0, -AppVisual.half),
-                      child: KeyedSubtree(
-                        key: Keys.brushSizeEdgeSliderReadout,
-                        child: buildOverlayFeedbackBubble(label: sizeLabel),
-                      ),
-                    ),
-                  ),
+                _buildReadout(
+                  label: sizeLabel,
+                  inset: thickness + AppSpacing.medium,
+                  thumbOffset: thumbSize / AppMath.pair + travel * (_isFlat ? fraction : AppMath.one - fraction),
                 ),
             ],
           ),
@@ -120,6 +116,32 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
     );
   }
 
+  /// The part of [position] across the track.
+  double _across(Offset position) => _isFlat ? position.dy : position.dx;
+
+  /// The size [label] riding [inset] pixels off the track, [thumbOffset] along
+  /// it from the left or top end.
+  Widget _buildReadout({required String label, required double inset, required double thumbOffset}) {
+    final bool onLeft = widget.edge == CanvasEdge.left;
+
+    return Positioned(
+      left: _isFlat ? thumbOffset : (onLeft ? inset : null),
+      right: _isFlat || onLeft ? null : inset,
+      top: _isFlat ? null : thumbOffset,
+      bottom: _isFlat ? inset : null,
+      child: IgnorePointer(
+        child: FractionalTranslation(
+          translation: _isFlat ? const Offset(-AppVisual.half, 0) : const Offset(0, -AppVisual.half),
+          child: KeyedSubtree(
+            key: Keys.brushSizeEdgeSliderReadout,
+            child: buildOverlayFeedbackBubble(label: label),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool get _isFlat => widget.axis == Axis.horizontal;
   void _onDragEnd() {
     if (_dragFraction == null) {
       return;
@@ -132,11 +154,11 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
   void _onDragStart(DragStartDetails details, double fraction) {
     setState(() {
       _dragFraction = fraction;
-      _dragStartDx = details.localPosition.dx;
+      _dragStartAcross = _across(details.localPosition);
     });
   }
 
-  /// Moves the slider by the vertical drag [details] over a track of [travel]
+  /// Moves the slider by the drag [details] along it over a track of [travel]
   /// pixels, slowed by how far the pointer has strayed sideways from where the
   /// drag started.
   void _onDragUpdate(DragUpdateDetails details, double travel) {
@@ -144,10 +166,11 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
     if (current == null) {
       return;
     }
-    final double strayDistance = (details.localPosition.dx - _dragStartDx).abs();
+    final double strayDistance = (_across(details.localPosition) - _dragStartAcross).abs();
     final double sensitivity =
         AppMath.one / (AppMath.one + strayDistance / AppInteraction.brushSizeEdgeSliderFineScrubPixels);
-    final double next = (current - details.delta.dy / travel * sensitivity).clamp(
+    final double growth = _isFlat ? details.delta.dx : -details.delta.dy;
+    final double next = (current + growth / travel * sensitivity).clamp(
       AppMath.zero.toDouble(),
       AppMath.one.toDouble(),
     );
@@ -158,16 +181,21 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
   }
 }
 
-/// Paints the edge slider: a translucent pill, a groove filled from the bottom
-/// up to the current size, and a round thumb.
+/// Paints the slider: a translucent pill, a groove filled from the small end up
+/// to the current size, and a round thumb.
 class _BrushSizeEdgeSliderPainter extends CustomPainter {
   const _BrushSizeEdgeSliderPainter({
     required this.fraction,
     required this.thumbSize,
     required this.isDragging,
+    required this.axis,
   });
 
-  /// Slider position, 0 (smallest brush, bottom) to 1 (largest, top).
+  /// The way the slider runs.
+  final Axis axis;
+
+  /// Slider position, 0 (smallest brush, bottom or left) to 1
+  /// (largest, top or right).
   final double fraction;
 
   /// Diameter of the round thumb.
@@ -178,30 +206,31 @@ class _BrushSizeEdgeSliderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double radius = size.width / AppMath.pair;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.shortestSide / AppMath.pair)),
       Paint()..color = AppColors.scrim,
     );
 
-    final double centerX = size.width / AppMath.pair;
     final double halfThumb = thumbSize / AppMath.pair;
-    final double top = halfThumb;
-    final double bottom = size.height - halfThumb;
-    final double thumbY = bottom - (bottom - top) * fraction;
-    const Radius grooveRadius = Radius.circular(AppLayout.brushSizeEdgeSliderTrackWidth / AppMath.pair);
-    const double halfGroove = AppLayout.brushSizeEdgeSliderTrackWidth / AppMath.pair;
+    final Offset smallEnd;
+    final Offset largeEnd;
+    if (axis == Axis.horizontal) {
+      final double centerY = size.height / AppMath.pair;
+      smallEnd = Offset(halfThumb, centerY);
+      largeEnd = Offset(size.width - halfThumb, centerY);
+    } else {
+      final double centerX = size.width / AppMath.pair;
+      smallEnd = Offset(centerX, size.height - halfThumb);
+      largeEnd = Offset(centerX, halfThumb);
+    }
+    final Offset thumbCenter = Offset.lerp(smallEnd, largeEnd, fraction)!;
+    final Paint groove = Paint()
+      ..strokeWidth = AppLayout.brushSizeEdgeSliderTrackWidth
+      ..strokeCap = StrokeCap.round;
 
-    canvas.drawRRect(
-      RRect.fromLTRBR(centerX - halfGroove, top, centerX + halfGroove, bottom, grooveRadius),
-      Paint()..color = AppColors.overlayBorder,
-    );
-    canvas.drawRRect(
-      RRect.fromLTRBR(centerX - halfGroove, thumbY, centerX + halfGroove, bottom, grooveRadius),
-      Paint()..color = AppColors.primary,
-    );
+    canvas.drawLine(smallEnd, largeEnd, groove..color = AppColors.overlayBorder);
+    canvas.drawLine(smallEnd, thumbCenter, groove..color = AppColors.primary);
 
-    final Offset thumbCenter = Offset(centerX, thumbY);
     canvas.drawCircle(
       thumbCenter,
       halfThumb,
@@ -221,6 +250,7 @@ class _BrushSizeEdgeSliderPainter extends CustomPainter {
   bool shouldRepaint(covariant _BrushSizeEdgeSliderPainter oldDelegate) {
     return oldDelegate.fraction != fraction ||
         oldDelegate.thumbSize != thumbSize ||
-        oldDelegate.isDragging != isDragging;
+        oldDelegate.isDragging != isDragging ||
+        oldDelegate.axis != axis;
   }
 }
