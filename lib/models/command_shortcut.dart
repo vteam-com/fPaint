@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/shortcut_category.dart';
@@ -27,6 +28,19 @@ enum ShortcutCommand {
 
   /// The shortcuts-help group this command is listed under.
   final ShortcutCategory category;
+
+  /// Display label of this command's main chord: its first listed binding in
+  /// [kCommandShortcuts].
+  String get shortcutLabel {
+    final CommandShortcut binding = kCommandShortcuts.firstWhere(
+      (CommandShortcut shortcut) => shortcut.listed && shortcut.command == this,
+    );
+    return shortcutCombination(<String>[
+      primaryModifierShortcutLabel(),
+      if (binding.shift) shiftModifierShortcutLabel(),
+      binding.label,
+    ]);
+  }
 
   /// The row text of this command in the shortcuts help dialog.
   String description(AppLocalizations l10n) => switch (this) {

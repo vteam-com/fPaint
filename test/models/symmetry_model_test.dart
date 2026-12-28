@@ -105,6 +105,12 @@ void main() {
       expect(snapSymmetryAngle(degrees(-2)), closeTo(0, 1e-9));
     });
 
+    test('locks on at the tolerance boundary', () {
+      final double boundary =
+          AppDrawingAssist.symmetryAngleSnapDegrees + AppDrawingAssist.symmetryAngleSnapToleranceDegrees;
+      expect(snapSymmetryAngle(degrees(boundary)), closeTo(degrees(45), 1e-9));
+    });
+
     test('leaves other angles alone', () {
       expect(snapSymmetryAngle(degrees(30)), degrees(30));
     });

@@ -7,6 +7,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
@@ -618,7 +619,7 @@ Widget _buildCenterAndDimensionButton(
   return AppButton(
     key: Keys.floatActionCenter,
     tooltip:
-        '${tooltipWithShortcut(l10n.shortcutFitCanvasToView, primaryModifiedShortcut(ShortcutKeys.zero))!}\n$zoomAndSizeDetails',
+        '${tooltipWithShortcut(l10n.shortcutFitCanvasToView, ShortcutCommand.fitCanvasToView.shortcutLabel)!}\n$zoomAndSizeDetails',
     onPressed: () {
       Future<void>.microtask(() {
         shellProvider.requestCanvasFitAndRepaint(appProvider.viewCommands.repaintViewport);

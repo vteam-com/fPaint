@@ -1,6 +1,6 @@
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
-import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/models/tool_kind.dart';
 
@@ -51,13 +51,13 @@ enum AppCommand {
   /// when the command has no binding.
   String? get shortcut {
     return switch (this) {
-      AppCommand.importFile => primaryModifiedShortcut(ShortcutKeys.o),
-      AppCommand.saveFile => primaryModifiedShortcut(ShortcutKeys.s),
-      AppCommand.paste => primaryModifiedShortcut(ShortcutKeys.v),
-      AppCommand.undo => primaryModifiedShortcut(ShortcutKeys.z),
-      AppCommand.redo => primaryModifiedShortcut(ShortcutKeys.y),
-      AppCommand.zoomIn => primaryModifiedShortcut(ShortcutKeys.plus),
-      AppCommand.zoomOut => primaryModifiedShortcut(ShortcutKeys.minus),
+      AppCommand.importFile => ShortcutCommand.open.shortcutLabel,
+      AppCommand.saveFile => ShortcutCommand.save.shortcutLabel,
+      AppCommand.paste => ShortcutCommand.paste.shortcutLabel,
+      AppCommand.undo => ShortcutCommand.undo.shortcutLabel,
+      AppCommand.redo => ShortcutCommand.redo.shortcutLabel,
+      AppCommand.zoomIn => ShortcutCommand.zoomIn.shortcutLabel,
+      AppCommand.zoomOut => ShortcutCommand.zoomOut.shortcutLabel,
       AppCommand.selector => toolShortcutLabel(ToolKind.selector),
       AppCommand.newDocument || AppCommand.exportFile => null,
     };

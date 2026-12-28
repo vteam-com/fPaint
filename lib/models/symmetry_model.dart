@@ -1,8 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/models/stroke_modifier_toggle.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/symmetry_mode.dart';
@@ -148,12 +147,8 @@ class SymmetryModel extends ChangeNotifier implements StrokeModifierToggle {
 /// Snaps [radians] to the nearest multiple of
 /// [AppDrawingAssist.symmetryAngleSnapDegrees] when it is within
 /// [AppDrawingAssist.symmetryAngleSnapToleranceDegrees] of it.
-double snapSymmetryAngle(double radians) {
-  final double degrees = radians * AppMath.degreesPerHalfTurn / math.pi;
-  final double nearest =
-      (degrees / AppDrawingAssist.symmetryAngleSnapDegrees).roundToDouble() * AppDrawingAssist.symmetryAngleSnapDegrees;
-  if ((degrees - nearest).abs() > AppDrawingAssist.symmetryAngleSnapToleranceDegrees) {
-    return radians;
-  }
-  return nearest * math.pi / AppMath.degreesPerHalfTurn;
-}
+double snapSymmetryAngle(double radians) => snapAngleToInterval(
+  radians,
+  snapIntervalDegrees: AppDrawingAssist.symmetryAngleSnapDegrees,
+  snapToleranceDegrees: AppDrawingAssist.symmetryAngleSnapToleranceDegrees,
+);

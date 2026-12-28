@@ -2,6 +2,7 @@ import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/models/command_shortcut.dart';
 
 /// Selection commands offered on more than one surface (the selection
 /// sub-toolbar, the on-canvas selection overlay, the quick menu, the top-bar
@@ -55,13 +56,9 @@ enum SelectionCommand {
   /// has none. Add and Remove name the modifier that applies them while
   /// drawing a selection.
   String? get shortcut => switch (this) {
-    SelectionCommand.copy => primaryModifiedShortcut(ShortcutKeys.c),
-    SelectionCommand.cut => primaryModifiedShortcut(ShortcutKeys.x),
-    SelectionCommand.duplicate => shortcutCombination(<String>[
-      primaryModifierShortcutLabel(),
-      shiftModifierShortcutLabel(),
-      ShortcutKeys.d,
-    ]),
+    SelectionCommand.copy => ShortcutCommand.copy.shortcutLabel,
+    SelectionCommand.cut => ShortcutCommand.cut.shortcutLabel,
+    SelectionCommand.duplicate => ShortcutCommand.duplicateNewLayer.shortcutLabel,
     SelectionCommand.add => shiftModifierShortcutLabel(),
     SelectionCommand.remove => secondaryModifierShortcutLabel(),
     SelectionCommand.cancel => singleKeyShortcut(ShortcutKeys.escape),

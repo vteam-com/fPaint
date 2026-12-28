@@ -485,22 +485,11 @@ Future<ui.Image> clipImageToPath(
 ///
 /// The [image] parameter is the image to crop, and [rect] is the rectangle to crop to.
 ui.Image cropImage(ui.Image image, ui.Rect rect) {
-  final ui.PictureRecorder recorder = ui.PictureRecorder();
-  final ui.Canvas canvas = ui.Canvas(recorder);
-
-  final ui.Rect srcRect = ui.Rect.fromLTWH(
-    rect.left,
-    rect.top,
-    rect.width,
-    rect.height,
+  return renderCanvasImageSync(
+    width: rect.width.toInt(),
+    height: rect.height.toInt(),
+    draw: (ui.Canvas canvas) => canvas.drawImageRect(image, rect, ui.Offset.zero & rect.size, ui.Paint()),
   );
-
-  final ui.Rect destRect = ui.Rect.fromLTWH(0, 0, rect.width, rect.height);
-
-  canvas.drawImageRect(image, srcRect, destRect, ui.Paint());
-
-  final ui.Picture picture = recorder.endRecording();
-  return picture.toImageSync(rect.width.toInt(), rect.height.toInt());
 }
 
 /// Returns the tight bounding box of non-transparent pixels in [image].

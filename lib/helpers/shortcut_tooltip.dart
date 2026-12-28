@@ -47,11 +47,6 @@ String shortcutCombination(List<String> parts) {
   return parts.where((String part) => part.isNotEmpty).join(ShortcutModifiers.separator);
 }
 
-/// Returns a shortcut label for a primary-modifier + key combination.
-String primaryModifiedShortcut(String key) {
-  return shortcutCombination(<String>[primaryModifierShortcutLabel(), key]);
-}
-
 /// Returns a shortcut label for a plain single key.
 String singleKeyShortcut(String key) {
   return key;

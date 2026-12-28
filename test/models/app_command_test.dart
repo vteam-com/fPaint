@@ -10,6 +10,9 @@ import 'package:fpaint/models/tool_family.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The label of [key] pressed with the platform's primary modifier.
+String _primaryChord(String key) => shortcutCombination(<String>[primaryModifierShortcutLabel(), key]);
+
 void main() {
   group('AppCommand', () {
     test('every command has an icon and shortcut-less commands keep the bare label', () {
@@ -24,11 +27,11 @@ void main() {
     });
 
     test('undo, redo and zoom advertise their primary-modifier bindings', () {
-      expect(AppCommand.undo.shortcut, primaryModifiedShortcut(ShortcutKeys.z));
-      expect(AppCommand.redo.shortcut, primaryModifiedShortcut(ShortcutKeys.y));
-      expect(AppCommand.zoomIn.shortcut, primaryModifiedShortcut(ShortcutKeys.plus));
-      expect(AppCommand.zoomOut.shortcut, primaryModifiedShortcut(ShortcutKeys.minus));
-      expect(AppCommand.paste.shortcut, primaryModifiedShortcut(ShortcutKeys.v));
+      expect(AppCommand.undo.shortcut, _primaryChord(ShortcutKeys.z));
+      expect(AppCommand.redo.shortcut, _primaryChord(ShortcutKeys.y));
+      expect(AppCommand.zoomIn.shortcut, _primaryChord(ShortcutKeys.plus));
+      expect(AppCommand.zoomOut.shortcut, _primaryChord(ShortcutKeys.minus));
+      expect(AppCommand.paste.shortcut, _primaryChord(ShortcutKeys.v));
     });
 
     test('selector reuses the tool shortcut table', () {
