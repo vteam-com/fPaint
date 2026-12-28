@@ -19,6 +19,10 @@ enum WindowSizeClass {
   /// Wide: the side panel starts expanded beside the canvas.
   expanded;
 
+  /// Whether the selection options get a bar of their own along the bottom of
+  /// the canvas; only an expanded editor's toolbar has room for them all.
+  bool get hasSelectionBar => this != WindowSizeClass.expanded;
+
   /// Whether a [width] is narrow, a phone held upright: controls then line up
   /// along the bottom, where a short but wide editor has room at its sides.
   static bool isNarrow(double width) => width < AppLayout.compactWidthBreakpoint;

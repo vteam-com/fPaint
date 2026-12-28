@@ -285,7 +285,6 @@ double _estimateToolbarGroupsWidth({
     }
 
     requiredWidth += _estimateToolbarGroupWidth(
-      group: groups[index],
       actions: visibleActions,
       spacing: groups[index].spacing,
     );
@@ -299,16 +298,14 @@ double _estimateToolbarGroupsWidth({
 }
 
 /// Estimates one grouped toolbar domain including its shared surface padding.
+///
+/// A scrollable domain counts in full too, so less important actions make way
+/// before any of its own scroll out of view.
 double _estimateToolbarGroupWidth({
-  required _ToolbarActionGroup group,
   required List<_ToolbarActionEntry> actions,
   required double spacing,
 }) {
   if (actions.isEmpty) {
-    return AppMath.zero.toDouble();
-  }
-
-  if (group.isHorizontallyScrollable) {
     return AppMath.zero.toDouble();
   }
 

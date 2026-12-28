@@ -37,7 +37,7 @@ class Keys {
   static const Key compactPanelHandle = Key('compact-panel-handle');
   static const Key compactPanelToolsTab = Key('compact-panel-tools-tab');
   static const Key compactPanelLayersTab = Key('compact-panel-layers-tab');
-  static const Key compactSelectionBar = Key('compact-selection-bar');
+  static const Key selectionBar = Key('selection-bar');
   static const Key notificationAction = Key('notification-action');
   static const Key settingsControlSizeDropdown = Key('settings-control-size-dropdown');
   static const Key settingsBrushSizeSliderEdgeDropdown = Key('settings-brush-size-slider-edge-dropdown');

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show HitTestEntry;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/tool_kind.dart';
+import 'package:fpaint/panels/side_panel/canvas_settings.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
@@ -26,6 +27,11 @@ const double _foldedCameraInset = 84;
 
 /// The inner screen of an unfolded iPhone Duo.
 const Size _unfolded = Size(669, 951);
+
+/// A small phone, or a third of a tablet's screen in split view.
+const Size _small = Size(375, 667);
+const Size _tabletSide = Size(1133, 744);
+const FakeViewPadding _tabletPadding = FakeViewPadding(top: 24, bottom: 20);
 
 /// The insets of a phone with a Dynamic Island, upright then on its side.
 const double _islandInset = 62;
@@ -318,6 +324,90 @@ void main() {
     expect(find.byKey(Keys.sidePanelCard), findsNothing);
     expect(tester.getRect(find.byType(MainView)), screen);
     await drainTimers(tester);
+  });
+
+  testWidgets('every selection option is in view on foldables and tablets', (WidgetTester tester) async {
+    for (final (Size size, FakeViewPadding padding) in <(Size, FakeViewPadding)>[
+      (_landscape, _landscapePadding),
+      (_unfolded, const FakeViewPadding(bottom: _homeInset)),
+      (_unfolded.flipped, const FakeViewPadding(bottom: _homeInset)),
+      (_tabletSide.flipped, _tabletPadding),
+      (_tabletSide, _tabletPadding),
+    ]) {
+      await pumpEditor(tester, size, padding);
+      appProvider.selectedTool = ToolKind.selector;
+      appProvider.selectAll();
+      await tester.pump();
+
+      final bool hasBar = shellProvider.windowSizeClass.hasSelectionBar;
+      expect(find.byKey(Keys.selectionBar), hasBar ? findsOneWidget : findsNothing);
+      for (final Key key in <Key>[Keys.toolSelectorModeRectangle, Keys.toolSelectorCut]) {
+        expect(find.byKey(key), findsOneWidget);
+        expect(find.byKey(key).hitTestable(), findsOneWidget, reason: '$key at $size');
+      }
+      // Effects are offered beside the selection too.
+      expect(find.byKey(Keys.effectsButton).hitTestable(), findsNWidgets(2), reason: 'effects at $size');
+      expect(find.byKey(Keys.floatActionSelector).hitTestable(), findsOneWidget, reason: 'toggle at $size');
+      await drainTimers(tester);
+    }
+  });
+
+  testWidgets('the open panel leaves an unfolded phone half its width, also after rotating', (
+    WidgetTester tester,
+  ) async {
+    const FakeViewPadding padding = FakeViewPadding(bottom: _homeInset);
+    double panelWidth() => tester.getSize(find.byKey(Keys.sidePanelCard)).width - AppLayout.sidePanelDividerWidth;
+    final double half = _unfolded.width * AppLayout.sidePanelExpandedWidthFactor;
+
+    await pumpEditor(tester, _unfolded, padding);
+    shellProvider.isSidePanelExpanded = true;
+    await tester.pump();
+    expect(panelWidth(), half);
+
+    tester.view.physicalSize = _unfolded.flipped;
+    await tester.pump();
+    await tester.pump();
+    expect(panelWidth(), AppLayout.sidePanelExpanded);
+
+    tester.view.physicalSize = _unfolded;
+    await tester.pump();
+    await tester.pump();
+    expect(panelWidth(), half);
+    expect(tester.takeException(), isNull);
+    await drainTimers(tester);
+  });
+
+  testWidgets('unfolded and on its side, the rail shows the brush color', (WidgetTester tester) async {
+    await pumpEditor(tester, _unfolded.flipped, const FakeViewPadding(bottom: _homeInset));
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pumpAndSettle();
+
+    final Rect color = tester.getRect(find.byKey(Keys.toolPanelBrushColor1));
+    expect(color.bottom, lessThanOrEqualTo(tester.getRect(find.byKey(Keys.sidePanelCard)).bottom));
+    await drainTimers(tester);
+  });
+
+  testWidgets('the size sheet fits a small phone, and keeps Apply by the title in a short one', (
+    WidgetTester tester,
+  ) async {
+    for (final Size size in <Size>[_small, _small.flipped]) {
+      await pumpEditor(tester, size, FakeViewPadding.zero);
+      showCanvasSettings(tester.element(find.byType(MainView)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final Rect width = tester.getRect(find.byKey(Keys.canvasSettingsWidthField));
+      final Rect height = tester.getRect(find.byKey(Keys.canvasSettingsHeightField));
+      final Rect apply = tester.getRect(find.byKey(Keys.canvasSettingsApplyButton));
+      expect(width.left, greaterThanOrEqualTo(0));
+      expect(height.right, lessThanOrEqualTo(size.width));
+      expect(apply.top < width.top, size.height < AppLayout.compactHeightBreakpoint);
+
+      await tester.tap(find.byKey(Keys.canvasSettingsApplyButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Keys.canvasSettingsApplyButton), findsNothing);
+      await drainTimers(tester);
+    }
   });
 
   testWidgets('without insets, as in a desktop window, the canvas has its own room', (WidgetTester tester) async {

@@ -57,8 +57,8 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
 - **No panel button.** The tool strip's Tools and Layers buttons open the panel,
   so the toolbar has no button for it. The top-left shell button shows only in
   Full Surface Canvas, where the strip is hidden, to bring the controls back.
-- **Selection.** Narrower than 600, the selection options get their own bar
-  along the bottom of the canvas, and the toolbar keeps only their toggle.
+- **Selection.** The [selection bar](#selection-bar) lies under the tool strip,
+  or beside it when the editor is wide but short.
 - **Full-bleed canvas.** The canvas fills the editor from edge to edge, under
   the notch, the Dynamic Island and the home indicator, and fitting the image
   uses all of it. The toolbar floats over it: each control has its own surface,
@@ -70,6 +70,8 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
   transform stay on screen, and shrink to fit across (`OverlayControlFit`).
 - **Color picker.** Cancel and Apply stay in view while the rest scrolls. In a
   short editor the wheel and the palettes sit side by side.
+- **Size sheets.** The width and height fields shrink to fit side by side. In a
+  short editor Apply sits beside the title, in view above the keyboard.
 
 In every layout, sheets and dialogs rise above the on-screen keyboard.
 
@@ -89,6 +91,22 @@ with rounded corners and insets. When the editor sees any inset
 
 Without insets, as in a desktop window or a host's `SafeArea`, the toolbar is a
 bar across the top and the canvas lies beside the panel.
+
+### Selection bar
+
+In the compact and medium classes (`WindowSizeClass.hasSelectionBar`) the
+selection options get their own bar along the bottom of the canvas
+(`SelectionBar`, `lib/widgets/selection_bar.dart`), and the toolbar keeps only
+their toggle. An expanded editor's toolbar holds them all, and drops less
+important buttons before any of them scrolls out of view.
+
+### Side panel
+
+- Expanded, the panel opens at 400 pt but never more than half the editor's
+  width (`AppLayout.sidePanelExpandedWidthFactor`), so an unfolded phone keeps
+  half for the artwork. Rotating or resizing applies the limit again.
+- On the rail the colors come first among the tool's options, so they stay in
+  view when the editor is not tall.
 
 ### Shell Visibility Rules
 

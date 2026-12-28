@@ -66,9 +66,8 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        SizedBox(
-          width: AppLayout.inputFieldWidth,
-          child: AppTextField(
+        _buildField(
+          AppTextField(
             key: widget.widthFieldKey,
             hintText: context.l10n.width,
             keyboardType: TextInputType.number,
@@ -86,9 +85,8 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
           icon: widget.lockAspectRatio ? AppIcon.link : AppIcon.linkOff,
           onPressed: _toggleLock,
         ),
-        SizedBox(
-          width: AppLayout.inputFieldWidth,
-          child: AppTextField(
+        _buildField(
+          AppTextField(
             key: widget.heightFieldKey,
             hintText: context.l10n.height,
             keyboardType: TextInputType.number,
@@ -102,6 +100,17 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Sizes [field], which shrinks where both don't fit side by side (a small
+  /// phone, or a third of a tablet's screen).
+  Widget _buildField(Widget field) {
+    return Flexible(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppLayout.inputFieldWidth),
+        child: field,
+      ),
     );
   }
 
@@ -202,8 +211,32 @@ Future<void> showSizeSheet({
       final AppLocalizations l10n = context.l10n;
       return StatefulBuilder(
         builder: (BuildContext context, StateSetter setSheetState) {
+          final Widget applyButton = AppRowPrimaryButton(
+            key: applyButtonKey,
+            onPressed: () {
+              final Size? newSize = parsePositiveSize(
+                context,
+                widthText: widthController.text,
+                heightText: heightController.text,
+                mustBePositiveMessage: mustBePositiveMessage,
+              );
+              if (newSize == null) {
+                return;
+              }
+              // Close first: applying may be async and take a moment on a large
+              // canvas; the sheet has nothing further to show.
+              Navigator.pop(context);
+              onApply(newSize, lockAspectRatio);
+            },
+            text: l10n.apply,
+          );
+          // On a phone on its side, the keyboard leaves room for little more
+          // than the title and the fields, so Apply joins the title.
+          final bool isShort = MediaQuery.sizeOf(context).height < AppLayout.compactHeightBreakpoint;
+
           return AppBottomSheetContent(
             title: title,
+            titleTrailing: isShort ? applyButton : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
@@ -222,30 +255,7 @@ Future<void> showSizeSheet({
                   lockButtonKey: lockButtonKey,
                 ),
                 if (extraBuilder != null) extraBuilder(context, setSheetState),
-                AppButtonRow(
-                  actions: <Widget>[
-                    AppRowPrimaryButton(
-                      key: applyButtonKey,
-                      onPressed: () {
-                        final Size? newSize = parsePositiveSize(
-                          context,
-                          widthText: widthController.text,
-                          heightText: heightController.text,
-                          mustBePositiveMessage: mustBePositiveMessage,
-                        );
-                        if (newSize == null) {
-                          return;
-                        }
-                        // Close first: applying may be async and take a
-                        // moment on a large canvas; the sheet has nothing
-                        // further to show.
-                        Navigator.pop(context);
-                        onApply(newSize, lockAspectRatio);
-                      },
-                      text: l10n.apply,
-                    ),
-                  ],
-                ),
+                if (!isShort) AppButtonRow(actions: <Widget>[applyButton]),
               ],
             ),
           );

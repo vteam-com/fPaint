@@ -63,7 +63,7 @@ class MainScreen extends StatelessWidget {
               shellProvider,
               appProvider,
               appPreferences,
-              isNarrow: WindowSizeClass.isNarrow(constraints.maxWidth),
+              width: constraints.maxWidth,
             );
           },
         ),
@@ -92,10 +92,12 @@ class MainScreen extends StatelessWidget {
 
   /// The main content of the medium and expanded layouts for the current shell
   /// mode: the canvas alone when the shell is hidden, otherwise the side panel
-  /// and the canvas. With [isFullBleed] the canvas runs under everything else.
+  /// and the canvas, sharing [width]. With [isFullBleed] the canvas runs under
+  /// everything else.
   Widget _buildMainContent(
     ShellProvider shellProvider,
     AppPreferences appPreferences, {
+    required double width,
     required bool isFullBleed,
   }) {
     if (shellProvider.shellMode == ShellMode.hidden) {
@@ -107,6 +109,7 @@ class MainScreen extends StatelessWidget {
       preferences: appPreferences,
       isFullBleed: isFullBleed,
       collapsedWidth: minSidePanelSize,
+      editorWidth: width,
     );
   }
 
@@ -118,7 +121,7 @@ class MainScreen extends StatelessWidget {
     ShellProvider shellProvider,
     AppProvider appProvider,
     AppPreferences appPreferences, {
-    required bool isNarrow,
+    required double width,
   }) {
     // Insets mean the editor reaches the edges of a phone or tablet screen. The
     // view padding, unlike the padding, stays while the keyboard is up.
@@ -128,7 +131,8 @@ class MainScreen extends StatelessWidget {
       builder: (BuildContext _, Widget? _) => ShellTopBar(
         shellProvider: shellProvider,
         appProvider: appProvider,
-        isNarrow: isNarrow,
+        isNarrow: WindowSizeClass.isNarrow(width),
+        hasSelectionBar: shellProvider.windowSizeClass.hasSelectionBar,
         isFloating: isFullBleed,
       ),
     );
@@ -154,7 +158,7 @@ class MainScreen extends StatelessWidget {
               context,
               Stack(
                 children: <Widget>[
-                  _buildMainContent(shellProvider, appPreferences, isFullBleed: true),
+                  _buildMainContent(shellProvider, appPreferences, width: width, isFullBleed: true),
                   Positioned(
                     left: AppMath.zero.toDouble(),
                     right: AppMath.zero.toDouble(),
@@ -168,7 +172,9 @@ class MainScreen extends StatelessWidget {
           return Column(
             children: <Widget>[
               toolbar,
-              Expanded(child: _buildMainContent(shellProvider, appPreferences, isFullBleed: false)),
+              Expanded(
+                child: _buildMainContent(shellProvider, appPreferences, width: width, isFullBleed: false),
+              ),
             ],
           );
         },

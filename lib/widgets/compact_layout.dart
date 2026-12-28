@@ -9,9 +9,9 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/brush_size_edge_slider.dart';
 import 'package:fpaint/widgets/compact_panel_sheet.dart';
 import 'package:fpaint/widgets/compact_panel_tabs.dart';
-import 'package:fpaint/widgets/compact_selection_bar.dart';
 import 'package:fpaint/widgets/compact_tool_strip.dart';
 import 'package:fpaint/widgets/main_view.dart';
+import 'package:fpaint/widgets/selection_bar.dart';
 import 'package:fpaint/widgets/side_panel.dart';
 
 /// The compact layout: the canvas fills the editor from edge to edge, under the
@@ -94,7 +94,9 @@ class CompactLayout extends StatelessWidget {
   ///
   /// When [isNarrow], the brush size slider lies in the row beside the strip,
   /// where it covers no artwork, on the side the slider's edge setting names.
-  /// A full surface canvas, without [isShellVisible], keeps only the slider.
+  /// The selection options lie under that row, or beside the strip when the
+  /// editor is wide but short. A full surface canvas, without
+  /// [isShellVisible], drops the strip.
   Widget _buildCanvasControls(BuildContext context, {required bool isNarrow, required bool isShellVisible}) {
     final AppProvider appProvider = AppProvider.of(context);
 
@@ -121,7 +123,9 @@ class CompactLayout extends StatelessWidget {
                         edge: sliderEdge,
                         axis: Axis.horizontal,
                       )
-                    : const SizedBox.shrink(),
+                    : isNarrow
+                    ? const SizedBox.shrink()
+                    : SelectionBar(appProvider: appProvider, shellProvider: shellProvider),
               ),
               if (isShellVisible)
                 CompactToolStrip(
@@ -137,10 +141,11 @@ class CompactLayout extends StatelessWidget {
                   spacing: AppSpacing.medium,
                   children: sliderEdge == CanvasEdge.left ? row : row.reversed.toList(),
                 ),
-                if (isNarrow && isShellVisible)
-                  CompactSelectionBar(
+                if (isNarrow)
+                  SelectionBar(
                     appProvider: appProvider,
                     shellProvider: shellProvider,
+                    padding: const EdgeInsets.only(top: AppSpacing.medium),
                   ),
               ],
             );

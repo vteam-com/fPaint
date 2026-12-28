@@ -436,15 +436,16 @@ class ToolsPanel extends StatelessWidget {
           }
         }
 
-        // Brush color
+        final List<Widget> colors = <Widget>[];
         if (selectedTool.isSupported(ActionOptions.brushColor)) {
-          addToolOptionColor(widgets, appProvider, context, true);
+          addToolOptionColor(colors, appProvider, context, true);
         }
-
-        // Fill Color
         if (selectedTool.isSupported(ActionOptions.colorFill)) {
-          addToolOptionColor(widgets, appProvider, context, false);
+          addToolOptionColor(colors, appProvider, context, false);
         }
+        // The rail is tall and often cut short (a tablet or an unfolded phone
+        // on its side), so there the colors come first, in view.
+        widgets.insertAll(minimal ? AppMath.zero : widgets.length, colors);
 
         // Color Tolerance used by Fill and Magic wand
         if (selectedTool.isSupported(ActionOptions.tolerance)) {

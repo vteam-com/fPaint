@@ -28,11 +28,14 @@ import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/quick_menu.dart';
 import 'package:fpaint/widgets/ruler_guide_overlay.dart';
+import 'package:fpaint/widgets/selection_bar.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/symmetry_guide_overlay.dart';
 import 'package:fpaint/widgets/text_editor.dart';
 import 'package:fpaint/widgets/transform_widget.dart';
 import 'package:fpaint/widgets/welcome_overlay.dart';
+
+part 'main_view_pixel_brush_gesture.dart';
 
 /// The main view of the application, which is a stateful widget.
 /// This widget is responsible for managing the state of the main view,
@@ -298,6 +301,19 @@ class _MainViewState extends State<MainView> {
                         shellProvider: shellProvider,
                       ),
 
+                    // The compact layout places the bar beside its own controls.
+                    if (!hasActiveTransformOverlay && shellProvider.windowSizeClass == WindowSizeClass.medium)
+                      Positioned(
+                        left: AppMath.zero.toDouble(),
+                        right: AppMath.zero.toDouble(),
+                        bottom: AppMath.zero.toDouble(),
+                        child: SafeArea(
+                          top: false,
+                          minimum: const EdgeInsets.all(AppSpacing.medium),
+                          child: SelectionBar(appProvider: appProvider, shellProvider: shellProvider),
+                        ),
+                      ),
+
                     if (!hasActiveTransformOverlay && appProvider.selectedTextObject != null) const TextEditor(),
 
                     // Ruler (straightedge + grips). It shows and hides itself
@@ -405,19 +421,9 @@ class _MainViewState extends State<MainView> {
             // commit generates the image: a processing shimmer over the same
             // region.
             child: appProvider.isPixelBrushCommitting
-                ? _PixelBrushProcessingShimmer(
-                    points: appProvider.pixelBrushGesturePoints!,
-                    brushSize: appProvider.pixelBrushGestureSize,
-                    viewport: appProvider.viewportTransform,
-                    symmetry: appProvider.pixelBrushGestureSymmetry,
-                  )
+                ? _PixelBrushProcessingShimmer(gesture: _PixelBrushGesture.of(appProvider))
                 : CustomPaint(
-                    painter: _PixelBrushGestureMarqueePainter(
-                      points: appProvider.pixelBrushGesturePoints!,
-                      brushSize: appProvider.pixelBrushGestureSize,
-                      viewport: appProvider.viewportTransform,
-                      symmetry: appProvider.pixelBrushGestureSymmetry,
-                    ),
+                    painter: _PixelBrushGestureMarqueePainter(gesture: _PixelBrushGesture.of(appProvider)),
                   ),
           ),
 
@@ -652,243 +658,5 @@ class _BrushSizePreviewOverlayPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BrushSizePreviewOverlayPainter oldDelegate) {
     return oldDelegate.color != color;
-  }
-}
-
-/// Minimum on-screen width of the swept smudge/blur band (px).
-const double _kPixelBrushBandMinWidth = 1.5;
-
-/// On-screen width of the band a brush of [brushSize] sweeps through [viewport].
-double _pixelBrushBandWidth(double brushSize, ViewportTransform viewport) {
-  return math.max(_kPixelBrushBandMinWidth, brushSize * viewport.scale);
-}
-
-/// A round-ended stroke [width] pixels wide; the caller sets its colour or
-/// shader.
-Paint _pixelBrushBandPaint(double width) {
-  return Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = width
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
-}
-
-/// Builds the on-screen centre-line path for a smudge/blur gesture: gesture
-/// [points] (canvas space) mapped through [viewport] — the same transform the
-/// canvas panel uses — with one sub-path per [symmetry] copy. A single point
-/// yields a zero-length segment so a round cap renders the footprint.
-Path _pixelBrushStrokePath(List<Offset> points, ViewportTransform viewport, StrokeSymmetry? symmetry) {
-  final Path path = Path();
-  for (final List<Offset> stroke in symmetry?.pointsForEachCopy(points) ?? <List<Offset>>[points]) {
-    final Offset first = viewport.toScreen(stroke.first);
-    path.moveTo(first.dx, first.dy);
-    if (stroke.length == AppMath.one) {
-      path.lineTo(first.dx, first.dy);
-      continue;
-    }
-    for (final Offset point in stroke.skip(AppMath.one)) {
-      final Offset local = viewport.toScreen(point);
-      path.lineTo(local.dx, local.dy);
-    }
-  }
-  return path;
-}
-
-/// Draws the in-progress smudge/blur gesture as a swept brush-width band with a
-/// thin outline, in main-view space. Points are in canvas coordinates and are
-/// mapped to screen through [ViewportTransform] — the same transform the canvas
-/// panel uses — so the band tracks the pixels that will be affected.
-class _PixelBrushGestureMarqueePainter extends CustomPainter {
-  const _PixelBrushGestureMarqueePainter({
-    required this.points,
-    required this.brushSize,
-    required this.viewport,
-    required this.symmetry,
-  });
-
-  final List<Offset> points;
-  final double brushSize;
-  final ViewportTransform viewport;
-  final StrokeSymmetry? symmetry;
-
-  /// Alpha of the soft dark band edge (0–255) — for definition on any content,
-  /// deliberately lighter than a hard outline.
-  static const int _edgeAlpha = 70;
-
-  /// Alpha of the translucent light band fill (0–255).
-  static const int _fillAlpha = 70;
-
-  /// On-screen width of the thin dashed marquee centre line (px).
-  static const double _marqueeLineWidth = 2.0;
-
-  /// Length of each marquee dash and of the gap between successive dashes (px).
-  /// The light dashes are phase-shifted by one dash length to fill the gaps, so
-  /// the two interleave into a continuous dark/light "marching ants" line.
-  static const double _dashLength = 6.0;
-
-  /// Alpha of the dark marquee dashes (0–255).
-  static const int _dashDarkAlpha = 160;
-
-  /// Alpha of the light marquee dashes interleaved with the dark ones (0–255).
-  static const int _dashLightAlpha = 190;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.isEmpty) {
-      return;
-    }
-
-    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
-    final double bandWidth = _pixelBrushBandWidth(brushSize, viewport);
-
-    // A soft translucent band showing the affected brush-width area, with a
-    // faint edge for definition on any content. A single swept stroke per paint
-    // (no per-frame outline math), so cost matches the plain band.
-    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..color = AppColors.black.withAlpha(_edgeAlpha));
-
-    final double fillWidth = math.max(
-      AppMath.zero.toDouble(),
-      bandWidth - (AppMath.pair * _kPixelBrushBandMinWidth),
-    );
-    canvas.drawPath(path, _pixelBrushBandPaint(fillWidth)..color = AppColors.white.withAlpha(_fillAlpha));
-
-    // A thin dark/light dashed marquee tracing the stroke centre — the "marching
-    // ants" cue. Kept thin (not swept at brush width) so dashes never fan out on
-    // a dense freehand path; dashing the centre line is cheap (one PathMetrics
-    // walk, no per-frame outline computation).
-    _drawDashedCentreLine(canvas, path);
-  }
-
-  /// Draws [path] as a thin dark/light dashed line: dark dashes occupy the first
-  /// half of each `2·_dashLength` period, light dashes the second, so together
-  /// they read as a continuous marching-ants marquee. A zero-length path (a
-  /// tap) yields no dashes, leaving just the footprint band.
-  void _drawDashedCentreLine(Canvas canvas, Path path) {
-    drawTwoToneDashedPath(
-      canvas,
-      path,
-      dashLength: _dashLength,
-      firstPaint: _dashPaint(AppColors.black.withAlpha(_dashDarkAlpha)),
-      secondPaint: _dashPaint(AppColors.white.withAlpha(_dashLightAlpha)),
-    );
-  }
-
-  Paint _dashPaint(Color color) => Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = _marqueeLineWidth
-    ..strokeCap = StrokeCap.butt
-    ..strokeJoin = StrokeJoin.round;
-
-  @override
-  bool shouldRepaint(covariant _PixelBrushGestureMarqueePainter oldDelegate) {
-    return !identical(oldDelegate.points, points) ||
-        !identical(oldDelegate.symmetry, symmetry) ||
-        oldDelegate.brushSize != brushSize ||
-        oldDelegate.viewport != viewport;
-  }
-}
-
-/// Processing overlay shown over the affected region while a smudge/blur commit
-/// generates the image: a light "shimmer" sweeps across the swept band (à la
-/// iOS Photos Clean Up). [LoopingPaint] isolates it in a [RepaintBoundary] so
-/// its per-frame repaint re-runs only this tiny painter and never
-/// re-rasterizes the canvas.
-class _PixelBrushProcessingShimmer extends StatelessWidget {
-  const _PixelBrushProcessingShimmer({
-    required this.points,
-    required this.brushSize,
-    required this.viewport,
-    required this.symmetry,
-  });
-  static const Duration _sweepPeriod = Duration(milliseconds: 1100);
-  final double brushSize;
-  final List<Offset> points;
-  final StrokeSymmetry? symmetry;
-  final ViewportTransform viewport;
-  @override
-  Widget build(BuildContext context) {
-    return LoopingPaint(
-      duration: _sweepPeriod,
-      size: Size.infinite,
-      painterBuilder: (Animation<double> loop) => _PixelBrushProcessingShimmerPainter(
-        loop,
-        points: points,
-        brushSize: brushSize,
-        viewport: viewport,
-        symmetry: symmetry,
-      ),
-    );
-  }
-}
-
-/// Paints the smudge/blur processing shimmer: a faint base band over the
-/// affected area plus a bright light stripe swept across it by [progress]
-/// (0→1, looping). The stripe is masked to the band by using it as the stroke
-/// shader, so the shimmer only lights up the pixels being generated.
-class _PixelBrushProcessingShimmerPainter extends LoopingPainter {
-  _PixelBrushProcessingShimmerPainter(
-    super.animation, {
-    required this.points,
-    required this.brushSize,
-    required this.viewport,
-    required this.symmetry,
-  });
-
-  final List<Offset> points;
-  final double brushSize;
-  final ViewportTransform viewport;
-  final StrokeSymmetry? symmetry;
-
-  /// Alpha of the faint base band so the region stays visible between sweeps.
-  static const int _baseAlpha = 45;
-
-  /// Alpha of the bright shimmer stripe at its centre.
-  static const int _shimmerAlpha = 140;
-
-  /// Width of the sweeping stripe as a fraction of the band's bounding width.
-  static const double _stripeFraction = 0.35;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.isEmpty) {
-      return;
-    }
-
-    final Path path = _pixelBrushStrokePath(points, viewport, symmetry);
-    final double bandWidth = _pixelBrushBandWidth(brushSize, viewport);
-
-    // Faint base band so the affected region reads as "busy" between sweeps.
-    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..color = AppColors.white.withAlpha(_baseAlpha));
-
-    // Bright stripe swept across the band's bounds, masked to the band by using
-    // the gradient as the stroke's shader.
-    final Rect bounds = path.getBounds().inflate(bandWidth / AppMath.pair);
-    if (bounds.width <= AppMath.zero || bounds.height <= AppMath.zero) {
-      return;
-    }
-    final double stripeWidth = math.max(bandWidth, bounds.width * _stripeFraction);
-    final double startX = bounds.left - stripeWidth;
-    final double stripeX = startX + ((bounds.right - startX) * progress);
-    final Rect stripeRect = Rect.fromLTWH(stripeX, bounds.top, stripeWidth, bounds.height);
-    final Shader shimmer = LinearGradient(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      colors: <Color>[
-        AppColors.white.withAlpha(AppMath.zero),
-        AppColors.white.withAlpha(_shimmerAlpha),
-        AppColors.white.withAlpha(AppMath.zero),
-      ],
-    ).createShader(stripeRect);
-    canvas.drawPath(path, _pixelBrushBandPaint(bandWidth)..shader = shimmer);
-  }
-
-  @override
-  bool shouldRepaint(covariant _PixelBrushProcessingShimmerPainter oldDelegate) {
-    return !identical(oldDelegate.animation, animation) ||
-        !identical(oldDelegate.points, points) ||
-        !identical(oldDelegate.symmetry, symmetry) ||
-        oldDelegate.brushSize != brushSize ||
-        oldDelegate.viewport != viewport;
   }
 }

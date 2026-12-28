@@ -64,17 +64,22 @@ class ShellTopBar extends StatelessWidget {
     required this.shellProvider,
     this.isNarrow = false,
     this.isFloating = false,
+    this.hasSelectionBar = false,
   });
 
   /// Current application state used by toolbar actions.
   final AppProvider appProvider;
 
+  /// Whether the selection options have their own bar on the canvas: the
+  /// toolbar then keeps only their toggle.
+  final bool hasSelectionBar;
+
   /// Whether the toolbar floats over a canvas that fills the screen. The
   /// compact layout's always does.
   final bool isFloating;
 
-  /// Whether the editor is phone-narrow: the selection options then have their
-  /// own bar on the canvas, and the toolbar keeps only their toggle.
+  /// Whether the editor is phone-narrow: the groups then sit closer together,
+  /// and the zoom buttons show as a pair or not at all.
   final bool isNarrow;
 
   /// Current shell state used by layout and toolbar actions.
@@ -107,6 +112,7 @@ class ShellTopBar extends StatelessWidget {
               interactionProfile,
               groupSpacing: groupSpacing,
               isNarrow: isNarrow,
+              hasSelectionBar: hasSelectionBar,
             ),
           ),
         ),
@@ -230,6 +236,7 @@ Widget _buildResponsiveToolbarActions(
   InteractionLayoutProfile interactionProfile, {
   required double groupSpacing,
   required bool isNarrow,
+  required bool hasSelectionBar,
 }) {
   return ListenableBuilder(
     listenable: appProvider.toolbarActionsListenable,
@@ -249,7 +256,7 @@ Widget _buildResponsiveToolbarActions(
               appProvider: appProvider,
               interactionProfile: interactionProfile,
               primaryActions: primaryActions,
-              selectionLayout: _SelectionGroupLayout.fixed,
+              selectionLayout: hasSelectionBar ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.fixed,
             );
             final double fullToolbarWidth =
                 _estimateToolbarActionWidth(
@@ -273,7 +280,7 @@ Widget _buildResponsiveToolbarActions(
                 actions: primaryActions,
                 shellProvider: shellProvider,
               ),
-              selectionLayout: isNarrow ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.scrollable,
+              selectionLayout: hasSelectionBar ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.scrollable,
             ),
             maxWidth: constraints.maxWidth,
             groupSpacing: groupSpacing,

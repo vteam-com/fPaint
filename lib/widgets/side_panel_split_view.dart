@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/app_preferences.dart';
@@ -24,10 +26,14 @@ class SidePanelSplitView extends StatefulWidget {
     required this.preferences,
     required this.isFullBleed,
     required this.collapsedWidth,
+    required this.editorWidth,
   });
 
   /// Width of the collapsed panel.
   final double collapsedWidth;
+
+  /// Width the panel and the canvas share.
+  final double editorWidth;
 
   /// Whether the canvas runs under the panel and the toolbar.
   final bool isFullBleed;
@@ -50,7 +56,7 @@ class _SidePanelSplitViewState extends State<SidePanelSplitView> {
   void initState() {
     super.initState();
     final bool isExpanded = widget.shellProvider.isSidePanelExpanded;
-    _panelWidth = isExpanded ? AppLayout.sidePanelExpanded : widget.collapsedWidth;
+    _panelWidth = isExpanded ? _expandedWidth : widget.collapsedWidth;
     _splitController = MultiSplitViewController(
       areas: <Area>[
         Area(
@@ -71,6 +77,18 @@ class _SidePanelSplitViewState extends State<SidePanelSplitView> {
   void dispose() {
     _splitController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(SidePanelSplitView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Rotated or resized: the open panel goes back to its share of the width
+    // where that share changed.
+    if (widget.shellProvider.isSidePanelExpanded &&
+        _expandedWidthIn(oldWidget.editorWidth) != _expandedWidthIn(widget.editorWidth)) {
+      _panelWidth = _expandedWidth;
+      _splitController.areas.first.size = _panelWidth;
+    }
   }
 
   @override
@@ -138,6 +156,12 @@ class _SidePanelSplitViewState extends State<SidePanelSplitView> {
     final Widget panel = SidePanel(minimal: !isExpanded, preferences: widget.preferences);
     return widget.isFullBleed ? ClipRRect(borderRadius: _cardRadius, child: panel) : panel;
   }
+
+  double get _expandedWidth => _expandedWidthIn(widget.editorWidth);
+
+  /// The width the expanded panel opens at in an editor [editorWidth] wide.
+  double _expandedWidthIn(double editorWidth) =>
+      math.min(AppLayout.sidePanelExpanded, editorWidth * AppLayout.sidePanelExpandedWidthFactor);
 
   /// Keeps what floats on the canvas beside the panel while it is resized.
   void _followDivider() {

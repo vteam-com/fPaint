@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Change
+
+- Show every selection option on foldables and tablets, in a bar along the bottom of the canvas
+- Keep at least half the width for the artwork when the side panel opens on an unfolded phone
+- Keep the brush color in view on the narrow side panel
+- Fit the canvas and image size sheets on small phones, with Apply above the keyboard in landscape
+
 ## [2.4.1+15] - 2026-12-27
 
 ### Change

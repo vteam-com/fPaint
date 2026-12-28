@@ -6,8 +6,12 @@ class AppLayout {
   static const double minPanelExtent = 100.0;
   static const double sidePanelCollapsed = 100.0;
   static const double sidePanelExpanded = 400.0;
-  static const double sidePanelExpandedMin = 350.0;
+  static const double sidePanelExpandedMin = 300.0;
   static const double sidePanelExpandedMax = 600.0;
+
+  /// Largest share of the editor's width the expanded side panel opens at, so
+  /// a medium editor (an unfolded phone upright) keeps half for the artwork.
+  static const double sidePanelExpandedWidthFactor = 0.5;
 
   /// Width of the divider beside the side panel, and between its sections.
   static const double sidePanelDividerWidth = 10.0;
