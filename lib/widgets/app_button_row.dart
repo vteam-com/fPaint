@@ -351,14 +351,13 @@ class _AppButtonRowActionDescription {
 
 /// Wraps button-row previews with directionality and a constrained width.
 Widget _buildButtonRowPreviewContainer({
-  required double width,
   required Widget child,
 }) {
   return Directionality(
     textDirection: TextDirection.ltr,
     child: Center(
       child: SizedBox(
-        width: width,
+        width: _previewWideContainerWidth,
         child: child,
       ),
     ),
@@ -371,7 +370,6 @@ void _noopButtonRowPreviewAction() {}
 @Preview(name: previewNameAppRowDangerButton)
 Widget appRowDangerButtonPreview() {
   return _buildButtonRowPreviewContainer(
-    width: _previewWideContainerWidth,
     child: const AppRowDangerButton(
       onPressed: _noopButtonRowPreviewAction,
       text: _previewTextDelete,
@@ -383,7 +381,6 @@ Widget appRowDangerButtonPreview() {
 @Preview(name: previewNameAppRowIconButton, size: previewSizeAppRowIconButton)
 Widget appRowIconButtonPreview() {
   return _buildButtonRowPreviewContainer(
-    width: _previewWideContainerWidth,
     child: const AppRowIconButton(
       icon: AppIcon.refresh,
       onPressed: _noopButtonRowPreviewAction,
@@ -396,7 +393,6 @@ Widget appRowIconButtonPreview() {
 @Preview(name: previewNameAppRowSecondaryButton)
 Widget appRowSecondaryButtonPreview() {
   return _buildButtonRowPreviewContainer(
-    width: _previewWideContainerWidth,
     child: const AppRowSecondaryButton(
       onPressed: _noopButtonRowPreviewAction,
       text: _previewTextCancel,
@@ -408,7 +404,6 @@ Widget appRowSecondaryButtonPreview() {
 @Preview(name: previewNameAppRowPrimaryButton, size: previewSizeAppRowPrimaryButton)
 Widget appRowPrimaryButtonPreview() {
   return _buildButtonRowPreviewContainer(
-    width: _previewWideContainerWidth,
     child: const AppRowPrimaryButton(
       onPressed: _noopButtonRowPreviewAction,
       text: _previewTextApply,

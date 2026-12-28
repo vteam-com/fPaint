@@ -696,8 +696,6 @@ Widget _buildActionPicker({
   required String name,
   required AppIcon icon,
   bool isSelected = false,
-  Color? color,
-  bool useSourceColors = false,
   required VoidCallback onPressed,
 }) {
   return AppButtonIcon.toolOption(
@@ -705,8 +703,8 @@ Widget _buildActionPicker({
     icon: icon,
     compact: minimal,
     isSelected: isSelected,
-    color: color,
-    useSourceColors: useSourceColors,
+    color: null,
+    useSourceColors: false,
     onPressed: onPressed,
     tooltip: name,
   );

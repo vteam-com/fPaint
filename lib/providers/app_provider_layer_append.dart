@@ -24,7 +24,6 @@ extension AppProviderLayerAppend on AppProvider {
     required String name,
     required List<LayerProvider> Function() resolveTargets,
     required List<UserActionDrawing> Function(int) buildActions,
-    List<ui.Image> retainedImages = const <ui.Image>[],
     Object? historyBoundaryKey,
     bool notifyAfterReplay = true,
   }) {
@@ -33,7 +32,7 @@ extension AppProviderLayerAppend on AppProvider {
     final List<int> appendedCounts = <int>[];
     // The record holds this same list; forward fills it on its first run
     // (right after the record is stored), so it lists the textures redo re-adds.
-    final List<ui.Image> retained = <ui.Image>[...retainedImages];
+    final List<ui.Image> retained = <ui.Image>[];
 
     undoProvider.executeAction(
       name: name,
