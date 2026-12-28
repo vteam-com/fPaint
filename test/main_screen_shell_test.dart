@@ -103,6 +103,8 @@ void main() {
     await pumpMainScreen(tester, _phoneViewSize);
     expect(find.byType(SidePanel), findsOneWidget);
 
+    // Screen readers find the way out by its name.
+    expect(find.bySemanticsLabel('Close'), findsOneWidget);
     await tester.tapAt(_phoneOverlayTapPoint);
     await tester.pump();
 

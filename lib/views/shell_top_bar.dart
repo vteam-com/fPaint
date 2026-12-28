@@ -78,36 +78,7 @@ class ShellTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final InteractionLayoutProfile interactionProfile = shellProvider.interactionLayoutProfile;
     final AppLocalizations l10n = context.l10n;
-    final Widget leadingToolbarButton = shellProvider.deviceSizeSmall
-        ? buildToolbarIconButton(
-            key: Keys.floatActionMenuToggle,
-            tooltip: shellProvider.showMenu
-                ? l10n.cancel
-                : tooltipWithShortcut(
-                    l10n.menuTooltip,
-                    singleKeyShortcut(ShortcutKeys.tab),
-                  ),
-            icon: shellProvider.showMenu ? AppIcon.close : AppIcon.menu,
-            interactionProfile: interactionProfile,
-            onPressed: () {
-              Future<void>.microtask(() {
-                if (shellProvider.shellMode == ShellMode.hidden) {
-                  shellProvider.shellMode = ShellMode.full;
-                  shellProvider.showMenu = true;
-                  return;
-                }
-                shellProvider.showMenu = !shellProvider.showMenu;
-              });
-            },
-          )
-        : _buildDesktopShellCycleButton(
-            shellProvider: shellProvider,
-            tooltip: tooltipWithShortcut(
-              l10n.menuTooltip,
-              singleKeyShortcut(ShortcutKeys.tab),
-            )!,
-            interactionProfile: interactionProfile,
-          );
+    final Widget? leadingToolbarButton = _buildLeadingButton(l10n, interactionProfile);
 
     // The compact toolbar floats over the artwork: each control brings its own
     // surface, and a touch between them reaches the canvas.
@@ -115,7 +86,7 @@ class ShellTopBar extends StatelessWidget {
     final double groupSpacing = isNarrow ? AppSpacing.small : interactionProfile.buttonSpacing;
     final Widget controls = Row(
       children: <Widget>[
-        _onSurface(leadingToolbarButton, isFloating: isFloating),
+        if (leadingToolbarButton != null) _onSurface(leadingToolbarButton, isFloating: isFloating),
         Expanded(
           child: Padding(
             // A thin vertical inset keeps the grouped surfaces off the bar
@@ -164,6 +135,36 @@ class ShellTopBar extends StatelessWidget {
         ),
       ),
       child: controls,
+    );
+  }
+
+  /// The shell button at the left end, or null when the toolbar has none.
+  ///
+  /// The compact tool strip opens the panel, so there the button shows only
+  /// while the shell is hidden, strip included, to bring it back by touch.
+  Widget? _buildLeadingButton(AppLocalizations l10n, InteractionLayoutProfile interactionProfile) {
+    final String tooltip = tooltipWithShortcut(
+      l10n.menuTooltip,
+      singleKeyShortcut(ShortcutKeys.tab),
+    )!;
+    if (shellProvider.deviceSizeSmall == false) {
+      return _buildDesktopShellCycleButton(
+        shellProvider: shellProvider,
+        tooltip: tooltip,
+        interactionProfile: interactionProfile,
+      );
+    }
+    if (shellProvider.shellMode != ShellMode.hidden) {
+      return null;
+    }
+    return buildToolbarIconButton(
+      key: Keys.floatActionMenuToggle,
+      tooltip: tooltip,
+      icon: AppIcon.menu,
+      interactionProfile: interactionProfile,
+      onPressed: () {
+        Future<void>.microtask(() => shellProvider.shellMode = ShellMode.full);
+      },
     );
   }
 

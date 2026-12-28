@@ -40,8 +40,8 @@ host window, the editor lays out for 500 pt. `WindowSizeClass.fromSize`
 The breakpoints are `AppLayout.compactWidthBreakpoint`,
 `AppLayout.compactHeightBreakpoint` and `AppLayout.expandedWidthBreakpoint`.
 
-**Full Surface Canvas** works in every class: the shell button cycle or the
-`Tab` key hides everything but the canvas.
+**Full Surface Canvas** works in every class: the `Tab` key, or the shell button
+cycle in the medium and expanded layouts, hides everything but the canvas.
 
 ### Compact layout
 
@@ -53,6 +53,10 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
   height; its handle and tabs drag it up, down or closed. In a wider, short
   editor (a phone on its side) it opens from the left, covering at most 85% of
   the width and never more than 400 pt plus the notch inset.
+  A touch beside the panel closes it.
+- **No panel button.** The tool strip's Tools and Layers buttons open the panel,
+  so the toolbar has no button for it. The top-left shell button shows only in
+  Full Surface Canvas, where the strip is hidden, to bring the controls back.
 - **Selection.** Narrower than 600, the selection options get their own bar
   along the bottom of the canvas, and the toolbar keeps only their toggle.
 - **Full-bleed canvas.** The canvas fills the editor from edge to edge, under

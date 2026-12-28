@@ -102,7 +102,7 @@ void main() {
     expect(appProvider.transformModel.isVisible, isFalse);
   });
 
-  testWidgets('small-device menu toggle reveals a hidden shell, then toggles the menu', (
+  testWidgets('the compact toolbar has a menu button only to reveal a hidden shell', (
     WidgetTester tester,
   ) async {
     shellProvider.deviceSizeSmall = true;
@@ -112,11 +112,10 @@ void main() {
     await tester.tap(find.byKey(Keys.floatActionMenuToggle));
     await tester.pump();
     expect(shellProvider.shellMode, ShellMode.full);
-    expect(shellProvider.showMenu, isTrue);
-
-    await tester.tap(find.byKey(Keys.floatActionMenuToggle));
-    await tester.pump();
     expect(shellProvider.showMenu, isFalse);
+
+    await pumpTopBar(tester);
+    expect(find.byKey(Keys.floatActionMenuToggle), findsNothing);
   });
 
   testWidgets('the ShellTopBar widget preview builds inside a shell scope', (WidgetTester tester) async {

@@ -71,13 +71,17 @@ void main() {
   testWidgets('upright, controls keep clear of the island and home indicator', (WidgetTester tester) async {
     await pumpEditor(tester, _portrait, _portraitPadding);
 
-    for (final Key key in <Key>[Keys.floatActionMenuToggle, Keys.floatActionRedo, Keys.floatActionSelector]) {
+    for (final Key key in <Key>[Keys.floatActionUndo, Keys.floatActionRedo, Keys.floatActionSelector]) {
       expect(tester.getRect(find.byKey(key)).top, greaterThanOrEqualTo(_islandInset));
     }
     expect(tester.getRect(find.byKey(Keys.compactToolStrip)).bottom, lessThanOrEqualTo(_portrait.height - _homeInset));
+    // The strip opens the panel, so the toolbar has no button for it.
+    expect(find.byKey(Keys.floatActionMenuToggle), findsNothing);
     // Never a zoom-out button without its zoom-in.
-    expect(find.byKey(Keys.floatActionZoomOut), findsNothing);
-    expect(find.byKey(Keys.floatActionZoomIn), findsNothing);
+    expect(
+      find.byKey(Keys.floatActionZoomOut).evaluate().length,
+      find.byKey(Keys.floatActionZoomIn).evaluate().length,
+    );
     expect(find.byKey(Keys.floatActionCenter), findsOneWidget);
     await drainTimers(tester);
   });
@@ -95,10 +99,10 @@ void main() {
         tester.hitTestOnBinding(point).path.any((HitTestEntry entry) => entry.target == canvasBox);
     // Beside the island, and in the gap between two toolbar groups.
     expect(reachesCanvas(const Offset(AppSpacing.large, _islandInset / 2)), isTrue);
-    final Rect menu = tester.getRect(find.byKey(Keys.floatActionMenuToggle));
-    final Rect undo = tester.getRect(find.byKey(Keys.floatActionUndo));
-    expect(reachesCanvas(Offset((menu.right + undo.left) / 2, menu.center.dy)), isTrue);
-    expect(reachesCanvas(menu.center), isFalse);
+    final Rect redo = tester.getRect(find.byKey(Keys.floatActionRedo));
+    final Rect selector = tester.getRect(find.byKey(Keys.floatActionSelector));
+    expect(reachesCanvas(Offset((redo.right + selector.left) / 2, redo.center.dy)), isTrue);
+    expect(reachesCanvas(redo.center), isFalse);
     await drainTimers(tester);
   });
 
@@ -161,12 +165,6 @@ void main() {
     await tester.tapAt(sheet.topCenter - const Offset(0, AppSpacing.largest));
     await tester.pump();
     expect(shellProvider.showMenu, isFalse);
-
-    // The menu button brings back the section last shown.
-    await tester.tap(find.byKey(Keys.floatActionMenuToggle));
-    await tester.pump();
-    await tester.pump();
-    expect(find.byType(ToolsPanel), findsOneWidget);
     await drainTimers(tester);
   });
 
@@ -219,7 +217,7 @@ void main() {
   testWidgets('on its side, controls keep clear of the notch and the resize handles', (WidgetTester tester) async {
     await pumpEditor(tester, _landscape, _landscapePadding);
 
-    expect(tester.getRect(find.byKey(Keys.floatActionMenuToggle)).left, greaterThanOrEqualTo(_islandInset));
+    expect(tester.getRect(find.byKey(Keys.floatActionUndo)).left, greaterThanOrEqualTo(_islandInset));
     final Rect slider = tester.getRect(find.byKey(Keys.brushSizeEdgeSlider));
     expect(slider.left, greaterThanOrEqualTo(_islandInset));
     expect(slider.height, greaterThan(slider.width));

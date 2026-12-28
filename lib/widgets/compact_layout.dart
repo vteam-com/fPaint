@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
@@ -52,10 +53,14 @@ class CompactLayout extends StatelessWidget {
             if (isPanelOpen) ...<Widget>[
               // The backdrop: any touch beside the panel closes it.
               Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _closePanel,
-                  child: narrow ? null : ColoredBox(color: AppColors.black.withAlpha(AppLayout.overlayAlpha)),
+                child: Semantics(
+                  button: true,
+                  label: context.l10n.close,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _closePanel,
+                    child: narrow ? null : ColoredBox(color: AppColors.black.withAlpha(AppLayout.overlayAlpha)),
+                  ),
                 ),
               ),
               _buildBelowToolbar(
@@ -163,7 +168,7 @@ class CompactLayout extends StatelessWidget {
     );
   }
 
-  /// The panel at the left edge, under the menu button that opens it.
+  /// The panel at the left edge, under the toolbar.
   Widget _buildSidePanelOverlay(BuildContext context, BoxConstraints constraints) {
     final double panelWidth = math.min(
       constraints.maxWidth * AppLayout.compactPanelWidthFactor,

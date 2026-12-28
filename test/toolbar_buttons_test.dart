@@ -709,7 +709,7 @@ void main() {
         showMenu: false,
       );
 
-      expect(find.byKey(Keys.floatActionMenuToggle), findsOneWidget);
+      expect(find.byKey(Keys.floatActionMenuToggle), findsNothing);
       expect(find.byKey(Keys.floatActionToggle), findsNothing);
       expect(find.byKey(Keys.mainMenuButton), findsOneWidget);
       expect(find.byKey(Keys.floatActionUndo), findsOneWidget);

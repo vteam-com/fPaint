@@ -45,7 +45,7 @@ state remembered for that class; it is not a gesture side effect.
 
 - This is the primary shell control.
 - On medium and expanded layouts it cycles through the 3 desktop states: **Expanded -> Collapsed -> Hidden -> Expanded**.
-- On compact layouts it opens or closes the side panel overlay.
+- On compact layouts the tool strip opens the overlay instead. The button shows only while the shell is hidden, and brings the shell back.
 
 ### 1b. Compact tool strip and backdrop
 
@@ -97,7 +97,7 @@ The following must never change side panel visibility state:
 3. Switching from image placement to perspective transform preserves the current side panel state.
 4. Completing or canceling image placement or transform preserves the current side panel state.
 5. On compact layouts, a backdrop tap closes the overlay, and a tap inside the panel does not.
-6. The top-left shell button still cycles the allowed states.
+6. The top-left shell button still cycles the allowed states on medium and expanded layouts, and only reveals a hidden shell on compact ones.
 7. Splitter interactions still resize the panel and may toggle expanded/collapsed.
 8. Pressing `Tab` still toggles shell visibility.
 

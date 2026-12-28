@@ -272,8 +272,7 @@ class ShellProvider extends ChangeNotifier {
 
   CompactPanelSection _compactPanelSection = CompactPanelSection.tools;
 
-  /// The section the compact layout's panel shows, kept while it is closed so
-  /// the menu button reopens it where it was.
+  /// The section the compact layout's panel shows, kept while it is closed.
   CompactPanelSection get compactPanelSection => _compactPanelSection;
 
   /// Opens the compact layout's panel on [section], or switches to it when the
