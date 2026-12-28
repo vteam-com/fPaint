@@ -111,7 +111,6 @@ class ShellTopBar extends StatelessWidget {
               appProvider,
               interactionProfile,
               groupSpacing: groupSpacing,
-              isNarrow: isNarrow,
               hasSelectionBar: hasSelectionBar,
             ),
           ),
@@ -235,7 +234,6 @@ Widget _buildResponsiveToolbarActions(
   AppProvider appProvider,
   InteractionLayoutProfile interactionProfile, {
   required double groupSpacing,
-  required bool isNarrow,
   required bool hasSelectionBar,
 }) {
   return ListenableBuilder(
@@ -284,7 +282,6 @@ Widget _buildResponsiveToolbarActions(
             ),
             maxWidth: constraints.maxWidth,
             groupSpacing: groupSpacing,
-            keepsZoomButtonsPaired: isNarrow,
           );
 
           if (visibleGroups.isEmpty) {

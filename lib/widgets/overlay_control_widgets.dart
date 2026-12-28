@@ -738,7 +738,10 @@ class OverlayPlacement {
 ///
 /// Pass [idealTop] (the preferred top-above-content position) and [bottomTop]
 /// (the fallback position below content). When both positions would clip,
-/// the controls are centred within [viewportHeight].
+/// the controls are centred between [viewportTop] and [viewportHeight].
+///
+/// [viewportTop] is where the room for them starts: below a toolbar floating
+/// over the canvas, or the top of the view.
 ///
 /// [buttonSize] and [spacing] are the ones the row is built with; a finger or
 /// a phone gets other sizes than a mouse does.
@@ -749,17 +752,18 @@ OverlayPlacement computeOverlayPlacement({
   required double buttonSize,
   required double spacing,
   required bool isFeedbackVisible,
+  double viewportTop = 0,
 }) {
   final double rowHeight = buttonSize + overlayControlSurfacePadding * AppMath.pair;
   final double controlsHeight = isFeedbackVisible ? buttonSize + spacing + rowHeight : rowHeight;
 
   final double topPositionedTop = isFeedbackVisible ? idealTop - buttonSize : idealTop;
-  final bool topClips = topPositionedTop < 0;
+  final bool topClips = topPositionedTop < viewportTop;
   final bool bottomClips = bottomTop + controlsHeight > viewportHeight;
 
   final bool isBottom = topClips && !bottomClips;
   final bool isCentered = topClips && bottomClips;
-  final double centeredTop = max(AppMath.zero.toDouble(), (viewportHeight - controlsHeight) / AppMath.pair);
+  final double centeredTop = max(viewportTop, (viewportTop + viewportHeight - controlsHeight) / AppMath.pair);
   final double controlsTop = isCentered
       ? centeredTop + (isFeedbackVisible ? buttonSize + spacing : 0)
       : (isBottom ? bottomTop : idealTop);

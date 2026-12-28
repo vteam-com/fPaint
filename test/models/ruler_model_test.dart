@@ -102,6 +102,23 @@ void main() {
       expect(model.angle, 0);
     });
 
+    test('beside a panel it is laid, and must be, in the part in view', () {
+      const Offset origin = Offset(200, 0);
+      void place() {
+        model.setEnabled(true);
+        model.resolvePlacement(viewSize: _viewSize, viewOrigin: origin, viewport: ViewportTransform.identity());
+      }
+
+      final Offset middle = (origin & _viewSize).center;
+      place();
+      expectOffset(model.center, middle);
+      // Under the panel is not in view.
+      model.moveCenter(const Offset(100, 100));
+      model.setEnabled(false);
+      place();
+      expectOffset(model.center, middle);
+    });
+
     test('settling with nothing pending changes nothing', () {
       int notifications = 0;
       model.addListener(() => notifications++);

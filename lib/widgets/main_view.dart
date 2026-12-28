@@ -62,6 +62,8 @@ class MainView extends StatefulWidget {
 
 /// State for [MainView], composing the canvas and editing overlays.
 class _MainViewState extends State<MainView> {
+  /// Whether the last fit made room for the selection bar.
+  bool _fitClearsSelectionBar = false;
   @override
   Widget build(BuildContext context) {
     final AppProvider appProvider = AppProvider.of(context);
@@ -77,23 +79,39 @@ class _MainViewState extends State<MainView> {
             // Keep the canvas viewport and every screen-space overlay in the same
             // layout pass so side-panel resizes cannot leave overlays one frame behind.
             if (shellProvider.canvasPlacement == CanvasAutoPlacement.fit) {
-              appProvider.canvasFitToContainer(
-                containerWidth: constraints.maxWidth - widget.coveredWidth,
-                containerHeight: constraints.maxHeight,
-                containerLeft: widget.coveredWidth,
-              );
+              _fitCanvas(context, appProvider, shellProvider, constraints.biggest);
             }
 
             final Rect? controlsArea = _fullBleedControlsArea(context, constraints.biggest);
+            final Rect uncoveredArea = Rect.fromLTRB(
+              widget.coveredWidth,
+              AppMath.zero.toDouble(),
+              constraints.maxWidth,
+              constraints.maxHeight,
+            );
 
             return ListenableBuilder(
               listenable: appProvider.mainViewCompositeListenable,
               builder: (BuildContext _, Widget? _) {
                 final bool hasActiveTransformOverlay = appProvider.hasActiveTransformOverlay;
+                final bool hasSelectionBar = _hasSelectionBar(appProvider, shellProvider);
+
+                // The bar came or went since the image was fitted.
+                if (shellProvider.canvasPlacement == CanvasAutoPlacement.fit &&
+                    hasSelectionBar != _fitClearsSelectionBar) {
+                  _fitCanvas(context, appProvider, shellProvider, constraints.biggest);
+                  // For what shows the zoom outside this view.
+                  WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+                    if (mounted) {
+                      appProvider.repaintViewport();
+                    }
+                  });
+                }
 
                 return Stack(
                   children: <Widget>[
                     CanvasGestureHandler(
+                      controlsArea: controlsArea,
                       child: _displayCanvas(appProvider),
                     ),
 
@@ -113,7 +131,8 @@ class _MainViewState extends State<MainView> {
                         child: RepaintBoundary(
                           child: ListenableBuilder(
                             listenable: appProvider.hudOverlayRepaintListenable,
-                            builder: (BuildContext _, Widget? _) => _buildGestureHudOverlays(appProvider),
+                            builder: (BuildContext _, Widget? _) =>
+                                _buildGestureHudOverlays(appProvider, viewCenter: uncoveredArea.center),
                           ),
                         ),
                       ),
@@ -262,6 +281,14 @@ class _MainViewState extends State<MainView> {
                         height: double.infinity,
                         child: FillWidget(
                           fillModel: appProvider.fillModel,
+                          controlsArea: hasSelectionBar
+                              ? _aboveSelectionBar(
+                                  context,
+                                  shellProvider,
+                                  controlsArea ?? uncoveredArea,
+                                  constraints.maxHeight,
+                                )
+                              : controlsArea,
                           onUpdate: (GradientPoint _) {
                             appProvider.updateGradientPreview();
                           },
@@ -325,6 +352,7 @@ class _MainViewState extends State<MainView> {
                       Positioned.fill(
                         child: RulerGuideOverlay(
                           model: appProvider.rulerModel,
+                          viewArea: uncoveredArea,
                           viewport: appProvider.viewportTransform,
                           isToolActive: appProvider.toolHonorsRuler,
                         ),
@@ -373,6 +401,7 @@ class _MainViewState extends State<MainView> {
                         child: QuickMenu(
                           appProvider: appProvider,
                           interactionProfile: shellProvider.interactionLayoutProfile,
+                          controlsArea: controlsArea,
                         ),
                       ),
                   ],
@@ -382,6 +411,16 @@ class _MainViewState extends State<MainView> {
           },
         ),
       ),
+    );
+  }
+
+  /// The part of [area] above the selection bar, in a view [viewHeight] high.
+  Rect _aboveSelectionBar(BuildContext context, ShellProvider shellProvider, Rect area, double viewHeight) {
+    return Rect.fromLTRB(
+      area.left,
+      area.top,
+      area.right,
+      math.min(area.bottom, _selectionBarTop(context, shellProvider, viewHeight) - AppSpacing.medium),
     );
   }
 
@@ -400,8 +439,9 @@ class _MainViewState extends State<MainView> {
   /// Builds the pointer-frequency gesture HUD overlays: the smudge/blur
   /// marquee (or its processing shimmer), the brush-size preview ring, and the
   /// live Edge Detection tolerance readout. Rebuilt on
-  /// [AppProvider.hudOverlayRepaintListenable] only.
-  Widget _buildGestureHudOverlays(AppProvider appProvider) {
+  /// [AppProvider.hudOverlayRepaintListenable] only. A ring that belongs to no
+  /// stroke shows at [viewCenter], the middle of the canvas in view.
+  Widget _buildGestureHudOverlays(AppProvider appProvider, {required Offset viewCenter}) {
     // The brush-size ring is a paint-tool affordance. The selector (incl. Edge
     // Detection wand) never paints, so it is hidden there — except when an
     // effect brush is armed, which paints (clipped to the selection) even
@@ -427,17 +467,9 @@ class _MainViewState extends State<MainView> {
                   ),
           ),
 
-        if (showBrushSizePreview && appProvider.brushSizePreviewPosition == null)
-          Center(
-            child: _BrushSizePreviewOverlay(
-              diameter: appProvider.brushSizePreviewSize! * appProvider.layers.scale,
-              color: appProvider.brushSizePreviewColor,
-            ),
-          ),
-
-        if (showBrushSizePreview && appProvider.brushSizePreviewPosition != null)
+        if (showBrushSizePreview)
           centeredPositioned(
-            center: appProvider.brushSizePreviewPosition!,
+            center: appProvider.brushSizePreviewPosition ?? viewCenter,
             size: Size.square(appProvider.brushSizePreviewSize! * appProvider.layers.scale),
             child: _BrushSizePreviewOverlay(
               diameter: appProvider.brushSizePreviewSize! * appProvider.layers.scale,
@@ -542,6 +574,29 @@ class _MainViewState extends State<MainView> {
     );
   }
 
+  /// Fits the image to a [viewport]-sized canvas, beside the side panel. Where
+  /// the selection bar would cover the bottom handles of a selection that
+  /// reaches the image's edge, the image ends above the bar.
+  void _fitCanvas(BuildContext context, AppProvider appProvider, ShellProvider shellProvider, Size viewport) {
+    void fitToHeight(double height) => appProvider.canvasFitToContainer(
+      containerWidth: viewport.width - widget.coveredWidth,
+      containerHeight: height,
+      containerLeft: widget.coveredWidth,
+    );
+
+    _fitClearsSelectionBar = _hasSelectionBar(appProvider, shellProvider);
+    fitToHeight(viewport.height);
+    if (!_fitClearsSelectionBar) {
+      return;
+    }
+    final double handleOverhang = shellProvider.interactionLayoutProfile.dragHandleSize / AppMath.pair;
+    final double clearHeight = _selectionBarTop(context, shellProvider, viewport.height) - handleOverhang;
+    final double imageBottom = appProvider.fromCanvas(appProvider.layers.size.bottomRight(Offset.zero)).dy;
+    if (imageBottom > clearHeight && clearHeight > AppMath.zero) {
+      fitToHeight(clearHeight);
+    }
+  }
+
   /// The part of a [viewport]-sized canvas where a full-bleed layout keeps the
   /// editing controls, clear of the edges, the notch and what floats over the
   /// canvas; null when the canvas has its own room, where they follow what they edit.
@@ -557,6 +612,17 @@ class _MainViewState extends State<MainView> {
     );
     return (MediaQuery.paddingOf(context) + controlInsets).deflateRect(Offset.zero & viewport);
   }
+
+  /// Whether this view shows the selection bar, or does as soon as a transform
+  /// ends. The compact layout places its own.
+  bool _hasSelectionBar(AppProvider appProvider, ShellProvider shellProvider) =>
+      shellProvider.windowSizeClass == WindowSizeClass.medium && appProvider.isSelecting;
+
+  /// The top edge of the selection bar in a view [viewHeight] high.
+  double _selectionBarTop(BuildContext context, ShellProvider shellProvider, double viewHeight) =>
+      viewHeight -
+      math.max(MediaQuery.paddingOf(context).bottom, AppSpacing.medium) -
+      SelectionBar.heightFor(shellProvider.interactionLayoutProfile);
 }
 
 /// A fixed ring-and-dot marker pinned at the start of a horizontal tolerance

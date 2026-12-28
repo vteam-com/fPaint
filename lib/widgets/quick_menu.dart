@@ -46,10 +46,15 @@ class QuickMenu extends StatefulWidget {
     super.key,
     required this.appProvider,
     required this.interactionProfile,
+    this.controlsArea,
   });
 
   /// Application state the menu reads and drives.
   final AppProvider appProvider;
+
+  /// The part of the canvas clear of what floats over it, where the menu
+  /// opens; null for all of it.
+  final Rect? controlsArea;
 
   /// Button sizing for the current input modality.
   final InteractionLayoutProfile interactionProfile;
@@ -79,7 +84,7 @@ class _QuickMenuState extends State<QuickMenu> {
         return LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) => _buildMenu(
             context.l10n,
-            clampQuickMenuAnchor(anchor, constraints.biggest),
+            clampQuickMenuAnchor(anchor, constraints.biggest, clearArea: widget.controlsArea),
           ),
         );
       },

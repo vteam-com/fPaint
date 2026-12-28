@@ -20,12 +20,31 @@ import 'package:fpaint/workflows/import_files.dart';
 /// It lays itself out for the room it is given, not for the device: its own
 /// size picks the [WindowSizeClass] (see UX.md), so it adapts to rotation,
 /// window resizing, and the pane a host app embeds it in.
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   /// Creates a [MainScreen] widget.
   const MainScreen({super.key});
 
   /// The minimum size of the side panel.
   final double minSidePanelSize = AppLayout.sidePanelCollapsed;
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  /// Whether the editor reaches the edges of a phone or tablet screen, which
+  /// insets tell. Once seen it holds: Android reports none while the immersive
+  /// mode hides its bars, and the layout must not change each time a swipe
+  /// brings them back.
+  bool _isFullBleed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The view padding, unlike the padding, stays while the keyboard is up.
+    _isFullBleed = _isFullBleed || MediaQuery.viewPaddingOf(context) != EdgeInsets.zero;
+  }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
@@ -92,23 +111,22 @@ class MainScreen extends StatelessWidget {
 
   /// The main content of the medium and expanded layouts for the current shell
   /// mode: the canvas alone when the shell is hidden, otherwise the side panel
-  /// and the canvas, sharing [width]. With [isFullBleed] the canvas runs under
+  /// and the canvas, sharing [width]. When full bleed the canvas runs under
   /// everything else.
   Widget _buildMainContent(
     ShellProvider shellProvider,
     AppPreferences appPreferences, {
     required double width,
-    required bool isFullBleed,
   }) {
     if (shellProvider.shellMode == ShellMode.hidden) {
-      return MainView(isFullBleed: isFullBleed);
+      return MainView(isFullBleed: _isFullBleed);
     }
     return SidePanelSplitView(
-      key: Key('key_side_panel_size_${shellProvider.isSidePanelExpanded}_$isFullBleed'),
+      key: Key('key_side_panel_size_${shellProvider.isSidePanelExpanded}_$_isFullBleed'),
       shellProvider: shellProvider,
       preferences: appPreferences,
-      isFullBleed: isFullBleed,
-      collapsedWidth: minSidePanelSize,
+      isFullBleed: _isFullBleed,
+      collapsedWidth: widget.minSidePanelSize,
       editorWidth: width,
     );
   }
@@ -123,9 +141,6 @@ class MainScreen extends StatelessWidget {
     AppPreferences appPreferences, {
     required double width,
   }) {
-    // Insets mean the editor reaches the edges of a phone or tablet screen. The
-    // view padding, unlike the padding, stays while the keyboard is up.
-    final bool isFullBleed = MediaQuery.viewPaddingOf(context) != EdgeInsets.zero;
     final Widget toolbar = ListenableBuilder(
       listenable: shellProvider,
       builder: (BuildContext _, Widget? _) => ShellTopBar(
@@ -133,7 +148,7 @@ class MainScreen extends StatelessWidget {
         appProvider: appProvider,
         isNarrow: WindowSizeClass.isNarrow(width),
         hasSelectionBar: shellProvider.windowSizeClass.hasSelectionBar,
-        isFloating: isFullBleed,
+        isFloating: _isFullBleed,
       ),
     );
 
@@ -149,16 +164,16 @@ class MainScreen extends StatelessWidget {
               toolbar: toolbar,
             );
             // Most phones' own insets already keep the toolbar off the corners.
-            return isFullBleed && _hasExposedTopCorner(MediaQuery.paddingOf(context))
+            return _isFullBleed && _hasExposedTopCorner(MediaQuery.paddingOf(context))
                 ? _buildClearOfCorners(context, layout)
                 : layout;
           }
-          if (isFullBleed) {
+          if (_isFullBleed) {
             return _buildClearOfCorners(
               context,
               Stack(
                 children: <Widget>[
-                  _buildMainContent(shellProvider, appPreferences, width: width, isFullBleed: true),
+                  _buildMainContent(shellProvider, appPreferences, width: width),
                   Positioned(
                     left: AppMath.zero.toDouble(),
                     right: AppMath.zero.toDouble(),
@@ -173,7 +188,7 @@ class MainScreen extends StatelessWidget {
             children: <Widget>[
               toolbar,
               Expanded(
-                child: _buildMainContent(shellProvider, appPreferences, width: width, isFullBleed: false),
+                child: _buildMainContent(shellProvider, appPreferences, width: width),
               ),
             ],
           );

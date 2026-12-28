@@ -195,13 +195,12 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
 
 /// Selects grouped toolbar domains and prunes only inside each domain when space is tight.
 ///
-/// With [keepsZoomButtonsPaired], losing one zoom button drops the other too:
-/// zooming out with no way back in reads as broken, and a pinch does both.
+/// Losing one zoom button drops the other too: zooming out with no way back in
+/// reads as broken.
 List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
   required List<_ToolbarActionGroup> groups,
   required double maxWidth,
   required double groupSpacing,
-  bool keepsZoomButtonsPaired = false,
 }) {
   if (maxWidth <= AppMath.zero) {
     return const <_ToolbarActionGroup>[];
@@ -236,12 +235,10 @@ List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
     );
   }
 
-  if (keepsZoomButtonsPaired) {
-    for (final List<_ToolbarActionEntry> actions in visibleActionsByGroup) {
-      final List<_ToolbarActionEntry> zoomButtons = actions.where(_isZoomButton).toList();
-      if (zoomButtons.length == AppMath.one) {
-        actions.remove(zoomButtons.single);
-      }
+  for (final List<_ToolbarActionEntry> actions in visibleActionsByGroup) {
+    final List<_ToolbarActionEntry> zoomButtons = actions.where(_isZoomButton).toList();
+    if (zoomButtons.length == AppMath.one) {
+      actions.remove(zoomButtons.single);
     }
   }
 

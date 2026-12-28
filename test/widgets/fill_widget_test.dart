@@ -10,6 +10,7 @@ Widget _buildTestApp({
   required void Function(GradientPoint) onUpdate,
   VoidCallback? onApply,
   VoidCallback? onCancel,
+  Rect? controlsArea,
 }) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -17,6 +18,7 @@ Widget _buildTestApp({
     home: SizedBox.expand(
       child: FillWidget(
         fillModel: fillModel,
+        controlsArea: controlsArea,
         onUpdate: onUpdate,
         onApply: onApply ?? () {},
         onCancel: onCancel ?? () {},
@@ -45,6 +47,23 @@ FillModel _createRadialFillModel() {
 
 void main() {
   group('FillWidget', () {
+    testWidgets('keeps Apply and Cancel inside the controls area', (WidgetTester tester) async {
+      // The gradient's center, (225, 225), lies below and right of the area.
+      const Rect area = Rect.fromLTRB(20, 20, 200, 200);
+      await tester.pumpWidget(
+        _buildTestApp(
+          fillModel: _createLinearFillModel(),
+          onUpdate: (GradientPoint _) {},
+          controlsArea: area,
+        ),
+      );
+      await tester.pump();
+
+      for (final Key key in <Key>[Keys.fillApply, Keys.fillCancel]) {
+        expect(area.expandToInclude(tester.getRect(find.byKey(key))), area);
+      }
+    });
+
     testWidgets('renders linear gradient with marching ants and handles', (WidgetTester tester) async {
       final FillModel model = _createLinearFillModel();
       final List<GradientPoint> updatedPoints = <GradientPoint>[];

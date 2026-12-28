@@ -79,11 +79,15 @@ In every layout, sheets and dialogs rise above the on-screen keyboard.
 
 An unfolded phone and a tablet get the medium or expanded layout, on a screen
 with rounded corners and insets. When the editor sees any inset
-(`MediaQuery.viewPaddingOf`), the canvas is full-bleed there too:
+(`MediaQuery.viewPaddingOf`), the canvas is full-bleed there too, and stays so
+while the editor is open: Android's immersive mode reports insets only while its
+bars show, and the layout must not follow them.
 
 - The toolbar floats as in the compact layout, and the side panel is a card
   over the canvas (`SidePanelSplitView`, `lib/widgets/side_panel_split_view.dart`).
 - Fitting the image uses the full height, and the width beside the panel.
+- What belongs to the canvas, such as the quick menu, a new ruler and the brush
+  size ring, opens in the part the panel leaves in view.
 - Controls keep clear of the insets, and at least
   `AppLayout.screenCornerClearance` from every edge: the reported insets leave
   out rounded corners. The compact layout does the same where its insets leave a
@@ -97,14 +101,17 @@ bar across the top and the canvas lies beside the panel.
 In the compact and medium classes (`WindowSizeClass.hasSelectionBar`) the
 selection options get their own bar along the bottom of the canvas
 (`SelectionBar`, `lib/widgets/selection_bar.dart`), and the toolbar keeps only
-their toggle. An expanded editor's toolbar holds them all, and drops less
-important buttons before any of them scrolls out of view.
+their toggle. In the medium class a fitted image that would reach under the bar
+ends above it while selecting, so its bottom handles stay in reach. An expanded
+editor's toolbar holds them all, and drops less important buttons before any of
+them scrolls out of view.
 
 ### Side panel
 
 - Expanded, the panel opens at 400 pt but never more than half the editor's
   width (`AppLayout.sidePanelExpandedWidthFactor`), so an unfolded phone keeps
-  half for the artwork. Rotating or resizing applies the limit again.
+  half for the artwork. A width the user drags it to is kept. Rotating or
+  resizing applies the limit again, and gives that width back when it fits.
 - On the rail the colors come first among the tool's options, so they stay in
   view when the editor is not tall.
 

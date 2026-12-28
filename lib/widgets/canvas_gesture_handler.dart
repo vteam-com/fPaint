@@ -49,9 +49,14 @@ class CanvasGestureHandler extends StatefulWidget {
   const CanvasGestureHandler({
     super.key,
     required this.child,
+    this.controlsArea,
   });
 
   final Widget child;
+
+  /// The part of the canvas clear of what floats over it, where the quick menu
+  /// opens; null for all of it.
+  final Rect? controlsArea;
 
   @override
   State<CanvasGestureHandler> createState() => _CanvasGestureHandlerState();

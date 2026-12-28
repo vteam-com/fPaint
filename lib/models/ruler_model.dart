@@ -77,16 +77,21 @@ class RulerModel extends ChangeNotifier implements StrokeModifierToggle {
 
   /// Settles a pending placement for a view of [viewSize] seen through
   /// [viewport]: the ruler stays where it was while its centre is on screen,
-  /// and is otherwise laid level across the middle of the view.
-  void resolvePlacement({required Size viewSize, required ViewportTransform viewport}) {
+  /// and is otherwise laid level across the middle of the view. The view starts
+  /// at [viewOrigin], beside a panel that covers the rest of the canvas.
+  void resolvePlacement({
+    required Size viewSize,
+    required ViewportTransform viewport,
+    Offset viewOrigin = Offset.zero,
+  }) {
     if (!_placementPending) {
       return;
     }
     final Offset? center = _center;
-    final bool keep =
-        center != null && !_recenterRequested && (Offset.zero & viewSize).contains(viewport.toScreen(center));
+    final Rect view = viewOrigin & viewSize;
+    final bool keep = center != null && !_recenterRequested && view.contains(viewport.toScreen(center));
     if (!keep) {
-      _center = viewport.toCanvas(viewSize.center(Offset.zero));
+      _center = viewport.toCanvas(view.center);
       _angle = AppMath.zero.toDouble();
       _lengthScreen = (viewSize.shortestSide * AppDrawingAssist.rulerLengthViewFraction).clamp(
         AppDrawingAssist.rulerLengthMinScreen,

@@ -351,6 +351,7 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
         _screenQuadY(screenCorners, min) - buttonSize - AppInteraction.imagePlacementHandleSize;
     final double bottomControlsTop = _screenQuadY(screenCorners, max) + AppInteraction.imagePlacementHandleSize;
     final OverlayPlacement placement = computeOverlayPlacement(
+      viewportTop: widget.controlsArea?.top ?? AppMath.zero.toDouble(),
       viewportHeight: viewportHeight,
       idealTop: idealControlsTop,
       bottomTop: bottomControlsTop,

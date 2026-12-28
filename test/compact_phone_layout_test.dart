@@ -1,4 +1,4 @@
-import 'package:flutter/gestures.dart' show HitTestEntry;
+import 'package:flutter/gestures.dart' show HitTestEntry, PointerDeviceKind, kSecondaryButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -9,11 +9,14 @@ import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/main_screen.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/app_overlay.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/main_view.dart';
+import 'package:fpaint/widgets/selection_bar.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
 import 'package:fpaint/widgets/tools_panel.dart';
 import 'package:fpaint/widgets/top_menu_and_layers_panel.dart';
+import 'package:fpaint/widgets/transform_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/widget_test_harness.dart';
@@ -31,6 +34,7 @@ const Size _unfolded = Size(669, 951);
 /// A small phone, or a third of a tablet's screen in split view.
 const Size _small = Size(375, 667);
 const Size _tabletSide = Size(1133, 744);
+const Size _tablet = Size(1194, 834);
 const FakeViewPadding _tabletPadding = FakeViewPadding(top: 24, bottom: 20);
 
 /// The insets of a phone with a Dynamic Island, upright then on its side.
@@ -38,6 +42,7 @@ const double _islandInset = 62;
 const double _homeInset = 34;
 const FakeViewPadding _portraitPadding = FakeViewPadding(top: _islandInset, bottom: _homeInset);
 const FakeViewPadding _landscapePadding = FakeViewPadding(left: _islandInset, right: _islandInset);
+const Duration _menuAnimationWait = Duration(milliseconds: 500);
 const Duration _snackBarDismissWait = Duration(seconds: 5);
 
 /// Guards the compact layout on a phone: every control in reach, on screen, and
@@ -374,6 +379,171 @@ void main() {
     await tester.pump();
     expect(panelWidth(), half);
     expect(tester.takeException(), isNull);
+    await drainTimers(tester);
+  });
+
+  testWidgets('the open panel keeps the width it was dragged to while there is room', (WidgetTester tester) async {
+    double panelWidth() => tester.getSize(find.byKey(Keys.sidePanelCard)).width - AppLayout.sidePanelDividerWidth;
+    Future<void> resize(Size size) async {
+      tester.view.physicalSize = size;
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await pumpEditor(tester, _tablet, _tabletPadding);
+    await resize(_tablet.flipped);
+    shellProvider.isSidePanelExpanded = true;
+    await resize(_tablet);
+    Future<void> dragPanel(double dx) async {
+      final Rect card = tester.getRect(find.byKey(Keys.sidePanelCard));
+      await tester.dragFrom(card.centerRight - const Offset(1, 0), Offset(dx, 0));
+      await tester.pump();
+    }
+
+    await dragPanel(150);
+    final double wide = panelWidth();
+    expect(wide, greaterThan(AppLayout.sidePanelExpanded));
+
+    await resize(_tablet.flipped);
+    expect(panelWidth(), _tablet.height * AppLayout.sidePanelExpandedWidthFactor);
+    await resize(_tablet);
+    expect(panelWidth(), wide);
+
+    await dragPanel(-wide);
+    expect(panelWidth(), AppLayout.sidePanelExpandedMin);
+    await resize(Size(_tablet.width - 10, _tablet.height));
+    expect(panelWidth(), AppLayout.sidePanelExpandedMin);
+    await drainTimers(tester);
+  });
+
+  testWidgets('the layout holds when the system bars, and their insets, come and go', (WidgetTester tester) async {
+    await pumpEditor(tester, _tablet, _tabletPadding);
+    final State<StatefulWidget> canvas = tester.state(find.byType(MainView));
+
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewPadding = FakeViewPadding.zero;
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(Keys.sidePanelCard), findsOneWidget);
+    expect(tester.state(find.byType(MainView)), same(canvas));
+    await drainTimers(tester);
+  });
+
+  testWidgets('the selection bar covers no resize handle, and its effects menu opens upwards', (
+    WidgetTester tester,
+  ) async {
+    await pumpEditor(tester, _unfolded.flipped, const FakeViewPadding(bottom: _homeInset));
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pump();
+    double imageBottom() => appProvider.fromCanvas(appProvider.layers.size.bottomRight(Offset.zero)).dy;
+    final double fitted = imageBottom();
+
+    appProvider.selectedTool = ToolKind.selector;
+    appProvider.selectAll();
+    await tester.pump();
+    final Rect bar = tester.getRect(find.byKey(Keys.selectionBar));
+    expect(bar.height, SelectionBar.heightFor(AppInteractionProfiles.touch));
+    expect(imageBottom() + AppInteractionProfiles.touch.dragHandleSize / 2, lessThanOrEqualTo(bar.top));
+
+    final Finder button = find.descendant(
+      of: find.byKey(Keys.selectionBar),
+      matching: find.byKey(Keys.effectsButton),
+    );
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(_menuAnimationWait);
+    final Rect menu = tester.getRect(find.byType(AppOverlaySurface));
+    expect(menu.bottom, tester.getRect(button).top);
+    expect(menu.height, greaterThan(AppLayout.popupMenuItemHeight * 4));
+    expect(menu.top, greaterThanOrEqualTo(0));
+    await tester.tapAt(const Offset(1, 1));
+    await tester.pump();
+    await tester.pump(_menuAnimationWait);
+
+    appProvider.clearSelectionAndRestorePreviousTool();
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pump();
+    expect(imageBottom(), closeTo(fitted, 0.01));
+    await drainTimers(tester);
+  });
+
+  testWidgets('beside an open panel, what belongs to the canvas is in view', (WidgetTester tester) async {
+    await pumpEditor(tester, _tabletSide.flipped, _tabletPadding);
+    appProvider.selectedTool = ToolKind.brush;
+    shellProvider.isSidePanelExpanded = true;
+    await tester.pump();
+    final Rect panel = tester.getRect(find.byKey(Keys.sidePanelCard));
+    final double middle = (panel.right + _tabletSide.height) / 2;
+
+    appProvider.brushSize = 20;
+    await tester.pump();
+    expect(tester.getCenter(find.byKey(Keys.brushSizePreviewOverlay)).dx, closeTo(middle, 0.01));
+
+    appProvider.rulerModel.setEnabled(true);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getCenter(find.byKey(Keys.rulerAngleReadout)).dx, closeTo(middle, 0.01));
+    await drainTimers(tester);
+  });
+
+  testWidgets('on a tablet the quick menu opens clear of the panel and the toolbar', (WidgetTester tester) async {
+    await pumpEditor(tester, _tablet, _tabletPadding);
+    appProvider.selectedTool = ToolKind.brush;
+    await tester.pump();
+    final Rect panel = tester.getRect(find.byKey(Keys.sidePanelCard));
+
+    final TestGesture gesture = await tester.startGesture(
+      panel.topRight + const Offset(20, 20),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryButton,
+    );
+    await gesture.up();
+    await tester.pump();
+    final Offset anchor = appProvider.quickMenuModel.anchor!;
+    expect(anchor.dx - AppLayout.quickMenuReach, greaterThanOrEqualTo(panel.right));
+    expect(anchor.dy - AppLayout.quickMenuReach, greaterThanOrEqualTo(panel.top - AppSpacing.small));
+    await drainTimers(tester);
+  });
+
+  testWidgets('a transform at the top of the canvas keeps its buttons below the toolbar', (WidgetTester tester) async {
+    await pumpEditor(tester, _tablet, _tabletPadding);
+    appProvider.selectedTool = ToolKind.selector;
+    appProvider.selectAll();
+    await tester.pump();
+    // The buttons' usual place, above the content, is then behind the toolbar.
+    final double toolbarBottom = _tabletPadding.top + AppLayout.shellTopBarHeight;
+    shellProvider.canvasPlacement = CanvasAutoPlacement.manual;
+    appProvider.canvasPan(offsetDelta: Offset(0, toolbarBottom + AppSpacing.largest - appProvider.canvasOffset.dy));
+    await tester.runAsync(appProvider.startTransform);
+    await tester.pump();
+
+    final Finder icons = find.descendant(of: find.byType(TransformWidget), matching: find.byType(AppSvgIcon));
+    expect(icons, findsWidgets);
+    for (int i = 0; i < icons.evaluate().length; i++) {
+      expect(tester.getRect(icons.at(i)).top, greaterThan(toolbarBottom));
+    }
+    appProvider.cancelTransform();
+    await tester.pump();
+    await drainTimers(tester);
+  });
+
+  testWidgets('a selection never leaves an expanded toolbar with only one zoom button', (WidgetTester tester) async {
+    await pumpEditor(tester, _tablet, _tabletPadding);
+    appProvider.selectedTool = ToolKind.selector;
+    appProvider.selectAll();
+    appProvider.rotateAboutCenter(1);
+    shellProvider.canvasPlacement = CanvasAutoPlacement.manual;
+    for (double width = 1100; width <= 1500; width += 10) {
+      tester.view.physicalSize = Size(width, _tablet.height);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.byKey(Keys.floatActionZoomOut).evaluate().length,
+        find.byKey(Keys.floatActionZoomIn).evaluate().length,
+        reason: 'at $width',
+      );
+    }
     await drainTimers(tester);
   });
 

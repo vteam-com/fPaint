@@ -12,6 +12,15 @@ All notable changes to this project will be documented in this file.
 - Keep at least half the width for the artwork when the side panel opens on an unfolded phone
 - Keep the brush color in view on the narrow side panel
 - Fit the canvas and image size sheets on small phones, with Apply above the keyboard in landscape
+- Keep the side panel at the width it was dragged to, within half the editor, when rotating or resizing
+
+### Fix
+
+- Keep the Transform buttons, quick menu, ruler and brush size ring clear of the side panel and toolbar on tablets and foldables
+- Keep the bottom selection handles, and the gradient's Apply and Cancel, clear of the selection bar
+- Open a menu upwards when it does not fit below its button
+- Keep the layout steady on Android tablets when the system bars appear
+- Never show only one of the two zoom buttons
 
 ## [2.4.1+15] - 2026-12-27
 

@@ -269,6 +269,23 @@ void main() {
       expect(place(AppInteractionProfiles.touch.buttonSize).isCentered, isTrue);
     });
 
+    test('a row that would lie under a floating toolbar goes below the content, or to the middle', () {
+      const double toolbarBottom = 80;
+      OverlayPlacement place(double viewportHeight) => computeOverlayPlacement(
+        viewportTop: toolbarBottom,
+        viewportHeight: viewportHeight,
+        idealTop: toolbarBottom - 1,
+        bottomTop: viewportHeight == tallViewportHeight ? toolbarBottom * 2 : viewportHeight,
+        buttonSize: AppInteraction.imagePlacementButtonSize,
+        spacing: AppInteraction.imagePlacementButtonSpacing,
+        isFeedbackVisible: false,
+      );
+
+      expect(place(tallViewportHeight).isFlippedToBottom, isTrue);
+      expect(place(viewportHeight).isCentered, isTrue);
+      expect(place(viewportHeight).controlsTop, toolbarBottom);
+    });
+
     test('centred placement offsets the buttons below the feedback bubble', () {
       final OverlayPlacement placement = computeOverlayPlacement(
         viewportHeight: viewportHeight,

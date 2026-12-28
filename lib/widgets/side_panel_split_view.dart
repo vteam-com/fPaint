@@ -51,6 +51,10 @@ class SidePanelSplitView extends StatefulWidget {
 class _SidePanelSplitViewState extends State<SidePanelSplitView> {
   static const BorderRadius _cardRadius = BorderRadius.all(Radius.circular(AppRadius.large));
   late double _panelWidth;
+
+  /// The width the user last dragged the expanded panel to, which it returns to
+  /// when the editor has room for it again.
+  double _preferredWidth = AppLayout.sidePanelExpanded;
   late final MultiSplitViewController _splitController;
   @override
   void initState() {
@@ -82,10 +86,9 @@ class _SidePanelSplitViewState extends State<SidePanelSplitView> {
   @override
   void didUpdateWidget(SidePanelSplitView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Rotated or resized: the open panel goes back to its share of the width
-    // where that share changed.
-    if (widget.shellProvider.isSidePanelExpanded &&
-        _expandedWidthIn(oldWidget.editorWidth) != _expandedWidthIn(widget.editorWidth)) {
+    // Rotated or resized: the open panel keeps the width it was given, up to its
+    // share of the editor's.
+    if (widget.shellProvider.isSidePanelExpanded && oldWidget.editorWidth != widget.editorWidth) {
       _panelWidth = _expandedWidth;
       _splitController.areas.first.size = _panelWidth;
     }
@@ -157,17 +160,21 @@ class _SidePanelSplitViewState extends State<SidePanelSplitView> {
     return widget.isFullBleed ? ClipRRect(borderRadius: _cardRadius, child: panel) : panel;
   }
 
-  double get _expandedWidth => _expandedWidthIn(widget.editorWidth);
-
-  /// The width the expanded panel opens at in an editor [editorWidth] wide.
-  double _expandedWidthIn(double editorWidth) =>
-      math.min(AppLayout.sidePanelExpanded, editorWidth * AppLayout.sidePanelExpandedWidthFactor);
+  /// The expanded panel's width: the preferred one, up to its share of the
+  /// editor's, and never less than its minimum.
+  double get _expandedWidth => math.max(
+    AppLayout.sidePanelExpandedMin,
+    math.min(_preferredWidth, widget.editorWidth * AppLayout.sidePanelExpandedWidthFactor),
+  );
 
   /// Keeps what floats on the canvas beside the panel while it is resized.
   void _followDivider() {
     final double width = _splitController.areas.first.size ?? _panelWidth;
     if (width != _panelWidth) {
-      setState(() => _panelWidth = width);
+      setState(() {
+        _panelWidth = width;
+        _preferredWidth = width;
+      });
     }
   }
 }

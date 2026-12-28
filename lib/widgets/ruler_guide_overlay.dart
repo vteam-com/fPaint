@@ -29,6 +29,7 @@ class RulerGuideOverlay extends StatefulWidget {
     required this.model,
     required this.viewport,
     required this.isToolActive,
+    this.viewArea,
   });
 
   /// Whether the active tool follows the ruler; the ruler hides otherwise.
@@ -36,6 +37,10 @@ class RulerGuideOverlay extends StatefulWidget {
 
   /// The ruler the overlay shows and edits.
   final RulerModel model;
+
+  /// The part of the canvas no panel covers, where a new ruler is laid; null
+  /// for all of it.
+  final Rect? viewArea;
 
   /// The canvas-to-screen transform the canvas is drawn with.
   final ViewportTransform viewport;
@@ -68,7 +73,7 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
           builder: (BuildContext context, BoxConstraints constraints) {
             final Offset? center = model.center;
             if (model.isPlacementPending || center == null) {
-              _schedulePlacement(constraints.biggest);
+              _schedulePlacement(widget.viewArea ?? Offset.zero & constraints.biggest);
               return const SizedBox.shrink();
             }
             return _buildRuler(context.l10n, center);
@@ -158,9 +163,9 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
     );
   }
 
-  /// Settles the model's pending placement for a view of [viewSize] after this
+  /// Settles the model's pending placement for a view of [viewArea] after this
   /// frame: the model cannot change while the frame that read it is building.
-  void _schedulePlacement(Size viewSize) {
+  void _schedulePlacement(Rect viewArea) {
     if (_isPlacementScheduled) {
       return;
     }
@@ -168,7 +173,11 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
     SchedulerBinding.instance.addPostFrameCallback((Duration _) {
       _isPlacementScheduled = false;
       if (mounted) {
-        widget.model.resolvePlacement(viewSize: viewSize, viewport: widget.viewport);
+        widget.model.resolvePlacement(
+          viewSize: viewArea.size,
+          viewOrigin: viewArea.topLeft,
+          viewport: widget.viewport,
+        );
       }
     });
   }

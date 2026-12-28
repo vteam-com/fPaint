@@ -140,5 +140,18 @@ void main() {
 
       expect(clampQuickMenuAnchor(Offset.zero, tiny), const Offset(50, 50));
     });
+
+    test('keeps clear of what floats over the canvas, then of the viewport edges', () {
+      const Size viewport = Size(1000, 1000);
+      const Rect clear = Rect.fromLTRB(400, 60, 1000, 1000);
+      expect(
+        clampQuickMenuAnchor(Offset.zero, viewport, clearArea: clear),
+        clear.topLeft + const Offset(_reach, _reach),
+      );
+
+      // Too little room beside the panel: against the far edge, never past it.
+      const Rect narrow = Rect.fromLTRB(700, 0, 1000, 1000);
+      expect(clampQuickMenuAnchor(Offset.zero, viewport, clearArea: narrow).dx, viewport.width - _reach);
+    });
   });
 }

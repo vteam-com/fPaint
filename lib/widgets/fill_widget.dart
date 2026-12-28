@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -19,7 +21,12 @@ class FillWidget extends StatefulWidget {
     required this.onUpdate,
     required this.onApply,
     required this.onCancel,
+    this.controlsArea,
   });
+
+  /// The part of the canvas Apply and Cancel stay in; null to let them follow
+  /// the gradient anywhere.
+  final Rect? controlsArea;
 
   /// The fill model to use.
   final FillModel fillModel;
@@ -218,10 +225,10 @@ class _FillWidgetState extends State<FillWidget> {
   /// live gradient-fill session.
   Widget _buildSessionControls(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final Offset anchor = widget.fillModel.centerPoint;
+    final Offset topLeft = _sessionControlsTopLeft();
     return Positioned(
-      left: anchor.dx - AppInteraction.fillControlsHalfWidth,
-      top: anchor.dy + AppInteraction.fillControlsVerticalOffset,
+      left: topLeft.dx,
+      top: topLeft.dy,
       child: buildOverlayConfirmCancelButtons(
         l10n: l10n,
         onConfirm: widget.onApply,
@@ -304,5 +311,22 @@ class _FillWidgetState extends State<FillWidget> {
     });
 
     widget.onUpdate(widget.fillModel.gradientPoints.first);
+  }
+
+  /// Where Apply and Cancel go: below the gradient's center, moved as far as
+  /// [FillWidget.controlsArea] needs.
+  Offset _sessionControlsTopLeft() {
+    final Offset ideal =
+        widget.fillModel.centerPoint +
+        const Offset(-AppInteraction.fillControlsHalfWidth, AppInteraction.fillControlsVerticalOffset);
+    final Rect? area = widget.controlsArea;
+    if (area == null) {
+      return ideal;
+    }
+    const double width = AppInteraction.fillControlsHalfWidth * AppMath.pair;
+    return Offset(
+      ideal.dx.clamp(area.left, math.max(area.left, area.right - width)),
+      ideal.dy.clamp(area.top, math.max(area.top, area.bottom - AppInteraction.imagePlacementButtonSize)),
+    );
   }
 }

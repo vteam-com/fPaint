@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/shell_selection_sub_toolbar.dart';
 
 /// The selection options in a bar of their own along the bottom of the canvas,
@@ -27,7 +28,6 @@ class SelectionBar extends StatelessWidget {
 
   /// The shell state that sizes the buttons.
   final ShellProvider shellProvider;
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -53,4 +53,9 @@ class SelectionBar extends StatelessWidget {
       },
     );
   }
+
+  /// The height of the bar with buttons sized by [profile], for keeping what it
+  /// would cover clear of it.
+  static double heightFor(InteractionLayoutProfile profile) =>
+      profile.iconSize + (AppSpacing.small + overlayControlSurfacePadding) * AppMath.pair;
 }

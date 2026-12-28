@@ -94,7 +94,8 @@ Offset? menuAnchorBelow(BuildContext context, {bool centered = false}) {
 }
 
 /// Shows a popup menu of [items] anchored just below [context]'s widget
-/// (see [menuAnchorBelow]). Resolves to `null` when dismissed or when the
+/// (see [menuAnchorBelow]), or just above it when the menu does not fit below
+/// and there is more room above. Resolves to `null` when dismissed or when the
 /// widget is not laid out.
 Future<T?> showAppMenuBelow<T>({
   required BuildContext context,
@@ -109,14 +110,19 @@ Future<T?> showAppMenuBelow<T>({
     context: context,
     position: RelativeRect.fromLTRB(anchor.dx, anchor.dy, anchor.dx, anchor.dy),
     items: items,
+    bottomWhenAbove: anchor.dy - context.size!.height,
   );
 }
 
 /// Shows a popup menu at the given position, replacing Material [showMenu].
+///
+/// With [bottomWhenAbove], a menu too tall for the room below [position] opens
+/// upwards from there instead when that side has more room.
 Future<T?> showAppMenu<T>({
   required BuildContext context,
   required RelativeRect position,
   required List<AppPopupMenuItem<T>> items,
+  double? bottomWhenAbove,
 }) async {
   final OverlayState overlayState = Overlay.of(context);
   final RenderObject? overlayRenderObject = overlayState.context.findRenderObject();
@@ -145,6 +151,8 @@ Future<T?> showAppMenu<T>({
                   position.left,
                   position.top.clamp(0, math.max(0, overlaySize.height - AppLayout.popupMenuItemHeight)),
                 ),
+                bottomWhenAbove: bottomWhenAbove,
+                topInset: MediaQuery.paddingOf(dialogContext).top,
               ),
               child: IntrinsicWidth(
                 child: ConstrainedBox(
@@ -184,28 +192,48 @@ Future<T?> showAppMenu<T>({
 }
 
 /// Lays a popup menu out at [anchor], moved left as far as its real width needs
-/// to stay on screen, and no taller than the space below.
+/// to stay on screen, and no taller than the space below, or than the space
+/// above when it opens upwards.
 class _PopupMenuLayoutDelegate extends SingleChildLayoutDelegate {
-  const _PopupMenuLayoutDelegate(this.anchor);
+  const _PopupMenuLayoutDelegate(this.anchor, {required this.bottomWhenAbove, required this.topInset});
 
   /// Where the menu's top-left corner goes when it fits.
   final Offset anchor;
+
+  /// Where the menu's bottom edge goes when it opens upwards; null when it
+  /// always opens downwards.
+  final double? bottomWhenAbove;
+
+  /// The part of the top of the screen an upwards menu keeps clear of.
+  final double topInset;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     return BoxConstraints(
       maxWidth: constraints.maxWidth,
-      maxHeight: math.max(0, constraints.maxHeight - anchor.dy),
+      maxHeight: math.max(_roomBelow(constraints.maxHeight), _roomAbove),
     );
   }
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    return Offset(anchor.dx.clamp(0, math.max(0, size.width - childSize.width)), anchor.dy);
+    // Taller than the room below, it was given the room above.
+    final bool opensUpwards = childSize.height > _roomBelow(size.height);
+    return Offset(
+      anchor.dx.clamp(0, math.max(0, size.width - childSize.width)),
+      opensUpwards ? bottomWhenAbove! - childSize.height : anchor.dy,
+    );
   }
 
   @override
-  bool shouldRelayout(_PopupMenuLayoutDelegate oldDelegate) => oldDelegate.anchor != anchor;
+  bool shouldRelayout(_PopupMenuLayoutDelegate oldDelegate) =>
+      oldDelegate.anchor != anchor ||
+      oldDelegate.bottomWhenAbove != bottomWhenAbove ||
+      oldDelegate.topInset != topInset;
+
+  double get _roomAbove => math.max(0, (bottomWhenAbove ?? 0) - topInset);
+
+  double _roomBelow(double height) => math.max(0, height - anchor.dy);
 }
 
 /// A button that opens a popup menu, replacing Material [PopupMenuButton].

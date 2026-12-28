@@ -88,7 +88,9 @@ extension _CanvasGestureHandlerStateQuickMenuMethods on _CanvasGestureHandlerSta
     }
     final Size? viewport = context.size;
     _quickMenuPointer = trackingPointer;
-    appProvider.openQuickMenu(viewport == null ? position : clampQuickMenuAnchor(position, viewport));
+    appProvider.openQuickMenu(
+      viewport == null ? position : clampQuickMenuAnchor(position, viewport, clearArea: widget.controlsArea),
+    );
   }
 
   /// Highlights the ring slot the tracking pointer aims at. Returns whether

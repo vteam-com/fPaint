@@ -64,19 +64,27 @@ int? quickMenuSlotAt({
 
 /// Moves [anchor] just far enough that the whole menu, including an expanded
 /// sub-ring, stays inside [viewport]; a viewport too small for it centres it.
-Offset clampQuickMenuAnchor(Offset anchor, Size viewport) {
-  const double margin = AppLayout.quickMenuReach;
+///
+/// [clearArea] is the part of the viewport no panel or toolbar covers. The menu
+/// stays inside it too, or as far inside as the viewport allows.
+Offset clampQuickMenuAnchor(Offset anchor, Size viewport, {Rect? clearArea}) {
+  final Offset clear = clearArea == null ? anchor : _clampInside(anchor, clearArea);
+  return _clampInside(clear, Offset.zero & viewport);
+}
+
+Offset _clampInside(Offset anchor, Rect area) {
   return Offset(
-    _clampAxis(anchor.dx, margin, viewport.width),
-    _clampAxis(anchor.dy, margin, viewport.height),
+    _clampAxis(anchor.dx, area.left, area.right),
+    _clampAxis(anchor.dy, area.top, area.bottom),
   );
 }
 
-double _clampAxis(double value, double margin, double extent) {
-  if (extent <= margin * AppMath.pair) {
-    return extent / AppMath.pair;
+double _clampAxis(double value, double start, double end) {
+  const double margin = AppLayout.quickMenuReach;
+  if (end - start <= margin * AppMath.pair) {
+    return (start + end) / AppMath.pair;
   }
-  return value.clamp(margin, extent - margin);
+  return value.clamp(start + margin, end - margin);
 }
 
 double _slotSweep(int count) => AppMath.radiansPerFullTurn / count;
