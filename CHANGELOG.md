@@ -4,6 +4,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.2+16] - 2026-12-28
+
+### Change
+
+- Speed up the test suite and raise coverage to 97.5%
+- Remove unused width, color and retainedImages parameters in app_button_row, tools_panel and app_provider_layer_append, hardcoding the preview width and defaults, and cover NonRenderingAction.copyWith
+- Add LaunchImage.imageset launch images so the app opens on a branded splash screen instead of a blank one
+- Overview: a hero with the checks' progress, then the score, errors, warnings, lints and actions, and the code at a glance; every check one actionable row, in its place from the project's opening, none told twice; platforms named; section title actions at the end
+- Improve the editor on small phones, foldables and tablets
+- Remove duplicated shortcut labels, angle snapping and crop code
+- Fix smudge patches on canvas flip and early preference changes
+- Make the canvas full screen on foldables and tablets
+- Remove the redundant menu button from the phone toolbar
+- Make the phone canvas full screen and move the size slider
+- Optimize the compact layout for iPhone
+
 ## [Unreleased]
 
 ### Change
