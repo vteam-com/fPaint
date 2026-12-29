@@ -51,6 +51,11 @@ Hue · Noise · Pixelate · Shadow · Vignette.
 | Options shown | that tool's params | brush **size** and **strength** |
 | How it applies | paint / place | paint the stroke |
 
+Every tool and every effect **keeps its own brush size**, so sizing the eraser
+never resizes the brush (`AppPreferences.brushSizeFor`). The eraser end of a pen
+erases at the eraser's size. The brush style and the hatch settings are shared by
+the tools that use them, and all of these survive a restart.
+
 Exactly **one tool is active at a time across both sections**: arming an effect
 deselects the gesture tool (and swaps in the effect's controls); picking any
 gesture tool disarms the effect. The active tool's controls render beneath
@@ -187,6 +192,12 @@ Brush styles are picked visually, Procreate-style, never from a text list:
 - **Library dialog** (`BrushLibrary`): every `BrushStyle` as a tile with a live
   stroke preview, grouped by `BrushStyleCategory` (Lines / Sketching / Inking).
   Tapping a tile selects it and the dialog stays open, so styles can be compared.
+- **My brushes** (`SavedBrushShelf`), at the top of the library: the artist's own
+  brushes. **Save this brush** keeps the current size, style, stabilizer and
+  hatch settings under a name (`SavedBrush`); a tile's menu renames or deletes
+  it. The color is not part of a brush, so switching brushes never changes it. A
+  saved brush is not a tool: Brush, Line, Rectangle and Circle take it as they
+  are, and any other active tool gives way to Brush.
 - Previews call the real `drawPathWithBrushStyle`, so a tile always matches
   what the brush lays down. A new `BrushStyle` must get a category in
   `BrushStyle.category`; the exhaustive `switch` makes the compiler enforce it.
@@ -283,13 +294,15 @@ capture an un-applied preview — commit or Apply first.
 
 Right-click, a pen barrel-button press, or a touch-and-hold on the canvas opens
 a radial **quick menu** at the pointer: the six most recently used rail tools
-plus **Select** and **Undo** on the ring, recent colors on an inner arc, and a
-centre puck that scrubs brush size (and, with an effect armed, strength — drag
+plus **My brushes** (once one is saved), **Select** and **Undo** on the ring,
+recent colors on an inner arc, and a centre puck that scrubs brush size (and, with an effect armed, strength — drag
 up / down). A pen or finger that opened it can flick toward a slot and lift to
 pick it.
 
-Select and Undo each fan out an **outer sub-ring** beside themselves rather
-than acting alone: Select shows the selection modes (picking one arms the
+My brushes, Select and Undo each fan out an **outer sub-ring** beside themselves
+rather than acting alone. My brushes shows the latest saved brushes, and opens as
+soon as a pressed pen or finger points at it: slide on out to a brush and lift to
+take it, all in one gesture. Select shows the selection modes (picking one arms the
 selector in that mode) followed by **Add / Remove** (toggles that keep the ring
 open so a mode can be picked next), **Invert**, and **Cancel selection** — the
 same calls the on-canvas selection sub-toolbar makes. Undo steps back once and
@@ -368,6 +381,8 @@ change.
 | Section orders + builders (`kBrushToolOrder`, `kElementToolOrder`, `brushSectionTools`, `elementSectionTools`) | [lib/models/tool_descriptor.dart](lib/models/tool_descriptor.dart) |
 | Gesture tool labels | [lib/models/tool_family.dart](lib/models/tool_family.dart) |
 | Effect definitions, polarity, `apply()` | [lib/models/selection_effect.dart](lib/models/selection_effect.dart) |
+| Saved brushes: value type, actions | [lib/models/saved_brush.dart](lib/models/saved_brush.dart), [lib/providers/app_provider_saved_brushes.dart](lib/providers/app_provider_saved_brushes.dart) |
+| My brushes shelf in the library | [lib/widgets/saved_brush_shelf.dart](lib/widgets/saved_brush_shelf.dart) |
 | Hatch geometry value type | [lib/models/hatch_pattern.dart](lib/models/hatch_pattern.dart) |
 | Hatch tile cache + canvas-space shader | [lib/models/brush_hatch.dart](lib/models/brush_hatch.dart) |
 | Hatch marks geometry + tapered-mark renderer | [lib/models/hatch_marks.dart](lib/models/hatch_marks.dart), [lib/models/hatch_marks_renderer.dart](lib/models/hatch_marks_renderer.dart) |

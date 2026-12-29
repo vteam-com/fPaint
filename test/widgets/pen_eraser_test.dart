@@ -10,6 +10,9 @@ import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 
 import '../helpers/widget_test_harness.dart';
 
+/// The eraser's own size, unlike the armed brush's.
+const double _eraserSize = 42;
+
 /// Performs a pointer stroke across the canvas with the given [kind]/[buttons].
 ///
 /// Mirrors the human-drag helpers used across the test suite but keeps the input
@@ -54,6 +57,8 @@ void main() {
     WidgetTester tester,
   ) async {
     // Arm a brush (not the eraser) so the pen eraser must override it.
+    appProvider.selectedTool = ToolKind.eraser;
+    appProvider.brushSize = _eraserSize;
     appProvider.selectedTool = ToolKind.brush;
     final Offset start = await canvasStart(tester);
 
@@ -70,6 +75,7 @@ void main() {
 
     expect(appProvider.layers.selectedLayer.lastUserAction?.action, ActionType.eraser);
     expect(appProvider.selectedTool, ToolKind.brush, reason: 'The armed tool must be left untouched.');
+    expect(appProvider.layers.selectedLayer.lastUserAction?.brush?.size, _eraserSize);
   });
 
   testWidgets('a selected brush still draws a brush with a normal mouse stroke', (

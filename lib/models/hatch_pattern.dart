@@ -1,4 +1,5 @@
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/json_values.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 
 /// The geometry of a hatch pattern: parallel lines at [angleDegrees], every
@@ -15,6 +16,17 @@ class HatchPattern {
     this.lineWidth = AppHatch.defaultLineWidth,
     this.crossed = false,
   });
+
+  /// Reads the geometry written by [toJson], within the [AppHatch] bounds.
+  factory HatchPattern.fromJson(Map<String, Object?> json) => HatchPattern(
+    angleDegrees: jsonInt(json, _keyAngle, AppHatch.defaultAngleDegrees),
+    spacing: jsonInt(json, _keySpacing, AppHatch.defaultSpacing),
+    lineWidth: jsonInt(json, _keyLineWidth, AppHatch.defaultLineWidth),
+  ).clamped();
+
+  static const String _keyAngle = 'angle';
+  static const String _keySpacing = 'spacing';
+  static const String _keyLineWidth = 'lineWidth';
 
   /// Line direction in degrees; 0 is horizontal, positive turns counter-clockwise
   /// on screen. Values wrap every half turn since a line has no heading.
@@ -60,6 +72,14 @@ class HatchPattern {
       crossed: crossed,
     );
   }
+
+  /// The geometry as JSON. [crossed] is left out: the brush style or the fill
+  /// decides it.
+  Map<String, Object> toJson() => <String, Object>{
+    _keyAngle: angleDegrees,
+    _keySpacing: spacing,
+    _keyLineWidth: lineWidth,
+  };
 
   @override
   bool operator ==(Object other) {

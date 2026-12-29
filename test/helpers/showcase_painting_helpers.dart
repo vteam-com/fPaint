@@ -11,6 +11,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
 import 'package:fpaint/models/hatch_marks.dart';
+import 'package:fpaint/models/quick_menu_slot.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
@@ -22,6 +23,7 @@ import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/hatch_settings_picker.dart';
 import 'package:fpaint/widgets/layer_thumbnail.dart';
+import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -190,6 +192,47 @@ Future<void> selectBrushStyleViaUi(WidgetTester tester, BrushStyle style, {bool 
 
   Navigator.of(tester.element(tile)).pop();
   await pumpForDialogTransition(tester);
+}
+
+/// Saves the current brush settings as [name] in the brush library.
+Future<void> saveBrushViaUi(WidgetTester tester, String name) async {
+  await _settleToolPanel(tester);
+  await tapByKey(tester, Keys.toolBrushStyleSwatch);
+  await pumpForDialogTransition(tester);
+  await tapByKey(tester, Keys.savedBrushSaveButton);
+  await pumpForDialogTransition(tester);
+  await tester.enterText(find.byKey(Keys.nameDialogTextField), name);
+  await tapByKey(tester, Keys.nameDialogApplyButton);
+  await pumpForDialogTransition(tester);
+  await captureShowcaseFrame(tester);
+
+  Navigator.of(tester.element(find.byType(BrushLibrary))).pop();
+  await pumpForDialogTransition(tester);
+}
+
+/// Takes up the saved brush [name] from the on-canvas quick menu, the way a
+/// painter does without looking away from the stroke: right-click, My brushes,
+/// the brush.
+Future<void> takeSavedBrushFromQuickMenuViaUi(WidgetTester tester, String name, {required Offset canvasPoint}) async {
+  final AppProvider appProvider = appProviderFromTester(tester);
+  final Offset position = tester.getTopLeft(find.byType(MainView)) + appProvider.fromCanvas(canvasPoint);
+  await captureShowcaseFrame(tester);
+  InteractionTracker.recordTap(position);
+  final TestGesture click = await tester.startGesture(
+    position,
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryButton,
+  );
+  await click.up();
+  await captureShowcaseFrame(tester);
+
+  final int parent = appProvider.quickMenuParentSlot(QuickMenuSubmenu.savedBrushes);
+  await tapByKey(tester, ValueKey<String>('${Keys.quickMenuSlotKeyPrefixText}$parent'));
+  final int index = appProvider
+      .quickMenuSubmenuSlots(QuickMenuSubmenu.savedBrushes)
+      .indexWhere((QuickMenuSlot slot) => slot.savedBrush?.name == name);
+  await tapByKey(tester, ValueKey<String>('${Keys.quickMenuSubmenuKeyPrefixText}$index'));
+  expect(appProvider.quickMenuModel.isOpen, isFalse);
 }
 
 /// Sets the brush size through the tool panel's size slider.
@@ -778,11 +821,11 @@ Future<void> renameSelectedLayerViaUi(WidgetTester tester, String name) async {
   await tester.longPress(nameText.first);
   await pumpForDialogTransition(tester);
 
-  final Finder field = find.byKey(Keys.layerRenameTextField);
+  final Finder field = find.byKey(Keys.nameDialogTextField);
   expect(field, findsOneWidget, reason: 'Rename dialog should open');
   await tester.enterText(field, name);
   await tester.pump();
-  await tapByKey(tester, Keys.layerRenameApplyButton);
+  await tapByKey(tester, Keys.nameDialogApplyButton);
   await pumpForDialogTransition(tester);
   tester.binding.focusManager.primaryFocus?.unfocus();
   await tester.pump();

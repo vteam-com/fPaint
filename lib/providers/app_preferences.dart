@@ -1,9 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/drawing_assist_settings.dart';
+import 'package:fpaint/helpers/json_values.dart';
 import 'package:fpaint/helpers/log_helper.dart';
+import 'package:fpaint/models/brush_style.dart';
+import 'package:fpaint/models/hatch_marks.dart';
+import 'package:fpaint/models/hatch_pattern.dart';
+import 'package:fpaint/models/saved_brush.dart';
+import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:logging/logging.dart';
@@ -34,6 +41,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   // Keys for preferences
   static const String keyBrushSize = 'keyBrushSize';
+
+  /// The size of each tool the user has resized, by [ToolDescriptor.id].
+  static const String keyToolBrushSizes = 'keyToolBrushSizes';
+  static const String keyBrushStyle = 'keyBrushStyle';
+  static const String keyHatchPattern = 'keyHatchPattern';
+  static const String keyHatchMarks = 'keyHatchMarks';
+  static const String keySavedBrushes = 'keySavedBrushes';
   static const String keySmudgeIntensity = 'keySmudgeIntensity';
   static const String keyBlurBrushIntensity = 'keyBlurBrushIntensity';
   static const String keyLastBrushColor = 'keyLastBrushColor';
@@ -74,6 +88,11 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   // Default values
   double _sidePanelDistance = AppLayout.sidePanelTopDefault;
   double _brushSize = AppDefaults.brushSize;
+  Map<String, double> _toolBrushSizes = <String, double>{};
+  BrushStyle _brushStyle = BrushStyle.solid;
+  HatchPattern _hatchPattern = const HatchPattern();
+  HatchMarks _hatchMarks = const HatchMarks();
+  List<SavedBrush> _savedBrushes = <SavedBrush>[];
   double _smudgeIntensity = AppDefaults.smudgeIntensity;
   double _blurBrushIntensity = AppDefaults.blurBrushIntensity;
   Color _brushColor = AppDefaults.brushColor;
@@ -104,8 +123,24 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   /// Gets the side panel distance.
   double get sidePanelDistance => _sidePanelDistance;
 
-  /// Gets the brush size.
+  /// Gets the brush size of every tool that has none of its own, as last set
+  /// with [setBrushSize]; see [brushSizeFor].
   double get brushSize => _brushSize;
+
+  /// The size [tool] paints with: the one it was last given, or [brushSize].
+  double brushSizeFor(ToolDescriptor tool) => _toolBrushSizes[tool.id] ?? _brushSize;
+
+  /// Gets the brush style.
+  BrushStyle get brushStyle => _brushStyle;
+
+  /// Gets the line geometry of the hatch brushes and the hatch fill.
+  HatchPattern get hatchPattern => _hatchPattern;
+
+  /// Gets the mark geometry of the hatch-marks brush.
+  HatchMarks get hatchMarks => _hatchMarks;
+
+  /// Gets the brushes saved by the user, oldest first.
+  List<SavedBrush> get savedBrushes => List<SavedBrush>.unmodifiable(_savedBrushes);
 
   /// Gets the brush color.
   Color get brushColor => _brushColor;
@@ -204,11 +239,61 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     notifies: false,
   );
 
-  /// Sets the brush size.
+  /// Sets the brush size of every tool, replacing the sizes they had.
   Future<void> setBrushSize(double size) => _change(
-    () => _brushSize = size,
-    (SharedPreferences prefs) => prefs.setDouble(keyBrushSize, size),
+    () {
+      _brushSize = size;
+      _toolBrushSizes.clear();
+    },
+    (SharedPreferences prefs) async {
+      await prefs.setDouble(keyBrushSize, size);
+      await _saveToolBrushSizes(prefs);
+    },
     notifies: false,
+  );
+
+  /// Sets the size [tool] paints with, leaving every other tool's alone.
+  Future<void> setBrushSizeFor(ToolDescriptor tool, double size) => _change(
+    () => _toolBrushSizes[tool.id] = size,
+    _saveToolBrushSizes,
+    notifies: false,
+  );
+
+  Future<void> _saveToolBrushSizes(SharedPreferences prefs) =>
+      prefs.setString(keyToolBrushSizes, jsonEncode(_toolBrushSizes));
+
+  /// Sets the brush style.
+  Future<void> setBrushStyle(BrushStyle value) => _change(
+    () => _brushStyle = value,
+    (SharedPreferences prefs) => prefs.setString(keyBrushStyle, value.name),
+    notifies: false,
+  );
+
+  /// Sets the line geometry of the hatch brushes and the hatch fill.
+  Future<void> setHatchPattern(HatchPattern value) => _change(
+    () => _hatchPattern = value,
+    (SharedPreferences prefs) => prefs.setString(keyHatchPattern, jsonEncode(value.toJson())),
+    notifies: false,
+  );
+
+  /// Sets the mark geometry of the hatch-marks brush.
+  Future<void> setHatchMarks(HatchMarks value) => _change(
+    () => _hatchMarks = value,
+    (SharedPreferences prefs) => prefs.setString(keyHatchMarks, jsonEncode(value.toJson())),
+    notifies: false,
+  );
+
+  /// Changes the saved brushes with [edit], which is given the current list.
+  ///
+  /// An edit rather than a new list, so that one made before the stored
+  /// brushes have loaded keeps them.
+  Future<void> editSavedBrushes(void Function(List<SavedBrush> brushes) edit) => _change(
+    () => edit(_savedBrushes),
+    (SharedPreferences prefs) => prefs.setStringList(
+      keySavedBrushes,
+      _savedBrushes.map((SavedBrush brush) => brush.encode()).toList(),
+    ),
+    notifies: true,
   );
 
   /// Clamps a smudge/blur intensity into its valid range. Applied to stored
@@ -485,6 +570,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
     // Load brush size
     _brushSize = _prefs!.getDouble(keyBrushSize) ?? AppDefaults.brushSize;
+    _loadBrushSettings(_prefs!);
 
     _smudgeIntensity = _validIntensity(_prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity);
 
@@ -537,6 +623,21 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
       files: _prefs!.getStringList(keyLastLayerFiles) ?? <String>[],
       indices: _prefs!.getStringList(keyLastLayerIndices) ?? <String>[],
     );
+  }
+
+  /// Loads each tool's size, the brush style and hatch settings, and the saved
+  /// brushes. A saved brush that cannot be read is left out.
+  void _loadBrushSettings(SharedPreferences prefs) {
+    final Map<String, Object?> sizes = decodeJsonObject(prefs.getString(keyToolBrushSizes));
+    _toolBrushSizes = <String, double>{
+      for (final String toolId in sizes.keys) toolId: jsonDouble(sizes, toolId, _brushSize),
+    };
+    _brushStyle = BrushStyle.values.asNameMap()[prefs.getString(keyBrushStyle)] ?? BrushStyle.solid;
+    _hatchPattern = HatchPattern.fromJson(decodeJsonObject(prefs.getString(keyHatchPattern)));
+    _hatchMarks = HatchMarks.fromJson(decodeJsonObject(prefs.getString(keyHatchMarks)));
+    _savedBrushes = <SavedBrush>[
+      for (final String text in prefs.getStringList(keySavedBrushes) ?? const <String>[]) ?SavedBrush.decode(text),
+    ];
   }
 
   /// Loads bookmark entries and repairs legacy macOS-pref storage formats.

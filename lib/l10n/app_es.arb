@@ -313,6 +313,24 @@
       "fileName": {}
     }
   },
+  "savedBrushDefaultName": "{style} de {size} px",
+  "@savedBrushDefaultName": {
+    "placeholders": {
+      "style": {},
+      "size": {}
+    }
+  },
+  "savedBrushDeleted": "Se eliminó {name}",
+  "@savedBrushDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "savedBrushes": "Mis pinceles",
+  "savedBrushName": "Nombre del pincel",
+  "savedBrushOptions": "Opciones del pincel",
+  "savedBrushRename": "Renombrar pincel",
+  "savedBrushSave": "Guardar este pincel",
   "savedLabel": "Guardado",
   "saveLabel": "Guardar",
   "savingLabel": "Guardando...",

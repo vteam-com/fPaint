@@ -13,7 +13,7 @@ import 'package:fpaint/widgets/layer_actions.dart';
 import 'package:fpaint/widgets/layer_thumbnail.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/material_free.dart';
-import 'package:fpaint/widgets/rename_layer_dialog.dart';
+import 'package:fpaint/widgets/name_dialog.dart';
 import 'package:fpaint/widgets/truncated_text.dart';
 
 /// A widget that displays a layer in the layer selector panel.
@@ -90,12 +90,13 @@ class LayerSelector extends StatelessWidget {
 
   /// Renames the layer.
   Future<void> renameLayer() async {
-    final String? newName = await showAppDialog<String>(
+    final String? newName = await showNameDialog(
       context: context,
-      builder: (BuildContext _) => RenameLayerDialog(initialName: layer.name),
+      title: context.l10n.layerNameTitle,
+      initialName: layer.name,
     );
 
-    if (newName == null || newName.isEmpty) {
+    if (newName == null) {
       return;
     }
     layer.name = newName;

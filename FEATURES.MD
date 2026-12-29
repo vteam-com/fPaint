@@ -5,6 +5,7 @@ This document lists the features currently available in fPaint.
 ## User Features (Quick List)
 
 - Draw with freehand, line, rectangle, and circle tools
+- Save your own brushes by name, and keep a separate size for every tool
 - Smooth shaky strokes with the Stabilizer, and hold at the end of a stroke to snap it into a clean shape
 - On touchscreens: two-finger tap to undo, three-finger tap to redo
 - Add and style text on the canvas
@@ -76,6 +77,11 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 ## Drawing and Painting Tools
 
 - Freehand painting workflow with adjustable brush settings
+- Every tool and effect keeps its own brush size; the sizes, the brush style and
+  the hatch settings are remembered between sessions
+- **My brushes**: save the current size, style, stabilizer and hatch settings
+  under a name, from the top of the brush library. Pick them again there or from
+  the quick menu; rename or delete them from their menu
 - On-canvas brush size slider on the left or right edge (a setting), shown
   whenever the side panel's own size slider is out of view
 - Smudge tool (paint-driven)

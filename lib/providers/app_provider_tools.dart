@@ -110,11 +110,20 @@ extension AppProviderTools on AppProvider {
   /// Whether Shift+Alt is held, arming the click-to-select-owning-layer gesture.
   bool get isLayerPickerModifierActive => CanvasModifierChords.current().layerPicker;
 
+  /// The eraser's own brush size, whichever tool is active: the eraser end of
+  /// a pen erases with it.
+  double get eraserSize => preferences.brushSizeFor(const ToolDescriptor.gesture(ToolKind.eraser));
+
   /// A fresh [MyBrush] snapshot of the current brush settings (color, size,
-  /// style and hatch geometry) for a new stroke.
-  MyBrush get currentBrush => MyBrush(
+  /// style and hatch geometry) for a new stroke of the active tool.
+  MyBrush get currentBrush => _brushOfSize(brushSize);
+
+  /// [currentBrush] at [eraserSize], for a new eraser stroke.
+  MyBrush get eraserBrush => _brushOfSize(eraserSize);
+
+  MyBrush _brushOfSize(double size) => MyBrush(
     color: brushColor,
-    size: brushSize,
+    size: size,
     style: brushStyle,
     hatch: hatchPattern,
     marks: hatchMarks,

@@ -628,12 +628,14 @@ class ToolsPanel extends StatelessWidget {
     }
   }
 
-  /// Opens the visual brush library bound to the provider's brush style.
+  /// Opens the visual brush library bound to the provider's brush style and
+  /// saved brushes.
   void _openBrushLibrary(BuildContext context, AppProvider appProvider) {
     showBrushStylePicker(
       context,
       appProvider.brushStyle,
       (BrushStyle selectedBrushStyle) => appProvider.brushStyle = selectedBrushStyle,
+      savedBrushesOf: appProvider,
     );
   }
 

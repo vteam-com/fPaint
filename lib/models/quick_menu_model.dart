@@ -25,6 +25,10 @@ class QuickMenuModel extends ChangeNotifier {
   /// Ring slot under a still-pressed opening pointer, or null for none.
   int? _highlightedSlot;
 
+  /// Slot of the expanded sub-ring under a still-pressed opening pointer, or
+  /// null for none.
+  int? _highlightedSubmenuSlot;
+
   List<ToolDescriptor> _recentTools = List<ToolDescriptor>.of(_defaultRecentTools);
 
   /// The outer sub-ring currently expanded, or null for none.
@@ -35,6 +39,10 @@ class QuickMenuModel extends ChangeNotifier {
 
   /// Ring slot under a still-pressed opening pointer, or null for none.
   int? get highlightedSlot => _highlightedSlot;
+
+  /// Slot of the expanded sub-ring under a still-pressed opening pointer, or
+  /// null for none.
+  int? get highlightedSubmenuSlot => _highlightedSubmenuSlot;
 
   /// Whether the menu is showing.
   bool get isOpen => _anchor != null;
@@ -52,6 +60,7 @@ class QuickMenuModel extends ChangeNotifier {
     }
     _anchor = null;
     _highlightedSlot = null;
+    _highlightedSubmenuSlot = null;
     _submenu = null;
     notifyListeners();
   }
@@ -59,6 +68,7 @@ class QuickMenuModel extends ChangeNotifier {
   /// Stops following the opening pointer, leaving the menu open for taps.
   void endTracking() {
     highlightedSlot = null;
+    highlightedSubmenuSlot = null;
   }
 
   /// Expands [submenu] as the outer sub-ring, replacing any other.
@@ -74,6 +84,7 @@ class QuickMenuModel extends ChangeNotifier {
   void open(Offset anchor) {
     _anchor = anchor;
     _highlightedSlot = null;
+    _highlightedSubmenuSlot = null;
     _submenu = null;
     notifyListeners();
   }
@@ -94,6 +105,26 @@ class QuickMenuModel extends ChangeNotifier {
       tool,
       ..._recentTools.where((ToolDescriptor recentTool) => recentTool != tool),
     ].take(AppLimits.quickMenuRecentToolCount).toList();
+  }
+
+  /// Highlights the sub-ring slot under the still-pressed opening pointer.
+  set highlightedSubmenuSlot(int? slot) {
+    if (slot == _highlightedSubmenuSlot) {
+      return;
+    }
+    _highlightedSubmenuSlot = slot;
+    notifyListeners();
+  }
+
+  /// Aims the still-pressed opening pointer at ring [slot], which opens
+  /// [submenu] at once; null closes the sub-ring such a slot had opened.
+  void trackSlot(int? slot, {QuickMenuSubmenu? submenu}) {
+    highlightedSubmenuSlot = null;
+    highlightedSlot = slot;
+    if (_submenu != submenu) {
+      _submenu = submenu;
+      notifyListeners();
+    }
   }
 
   /// Highlights the ring slot under the still-pressed opening pointer.

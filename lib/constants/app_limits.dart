@@ -72,4 +72,7 @@ class AppLimits {
 
   /// Recently used tools offered on the quick menu ring.
   static const int quickMenuRecentToolCount = 6;
+
+  /// Saved brushes offered on the quick menu's outer ring: the latest ones.
+  static const int quickMenuSavedBrushCount = 10;
 }

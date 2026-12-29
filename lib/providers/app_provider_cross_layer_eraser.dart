@@ -39,7 +39,7 @@ extension AppProviderCrossLayerEraser on AppProvider {
     final StrokeAction action = StrokeAction(
       action: ActionType.eraser,
       positions: <Offset>[position, position],
-      brush: MyBrush(color: brushColor, size: brushSize, style: brushStyle),
+      brush: MyBrush(color: brushColor, size: eraserSize, style: brushStyle),
       fillColor: fillColor,
       symmetry: activeStrokeSymmetry,
       clipPath: selectorModel.activeClipPath,

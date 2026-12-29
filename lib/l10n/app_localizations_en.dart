@@ -754,6 +754,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String savedBrushDefaultName(Object style, Object size) {
+    return '$style $size px';
+  }
+
+  @override
+  String savedBrushDeleted(Object name) {
+    return 'Deleted $name';
+  }
+
+  @override
+  String get savedBrushes => 'My brushes';
+
+  @override
+  String get savedBrushName => 'Brush name';
+
+  @override
+  String get savedBrushOptions => 'Brush options';
+
+  @override
+  String get savedBrushRename => 'Rename brush';
+
+  @override
+  String get savedBrushSave => 'Save this brush';
+
+  @override
   String get savedLabel => 'Saved';
 
   @override

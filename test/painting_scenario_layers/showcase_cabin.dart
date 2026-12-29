@@ -75,6 +75,9 @@ const List<Offset> _cabinGrassLine = <Offset>[
   Offset(916, 707), Offset(930, 714),
 ];
 
+/// The brush saved for the window's light and taken up again for the smoke.
+const String _softBrushName = 'Soft light';
+
 const double _smokeSmudgeSize = 14;
 const double _smokeSmudgeIntensity = 0.6;
 const Offset _smokeDrift = Offset(10, -6);
@@ -182,6 +185,8 @@ Future<void> paintShowcaseCabin(PaintingScenarioSession session) async {
   appProvider.brushColor = _cabinLightSpillColor;
   await setBrushSizeViaSlider(tester, _cabinLightSpillSize);
   await paintCanvasStroke(tester, <Offset>[_cabinWindow.centerLeft, _cabinWindow.center, _cabinWindow.centerRight]);
+  // The soft brush is wanted again after the grass, so keep it.
+  await saveBrushViaUi(tester, _softBrushName);
 
   // Grass in front of the base, reusing the bank's hatch-mark blades.
   await selectBrushStyleViaUi(tester, BrushStyle.hatchMarks);
@@ -194,7 +199,9 @@ Future<void> paintShowcaseCabin(PaintingScenarioSession session) async {
     await setBrushSizeViaSlider(tester, size);
     await paintCanvasStroke(tester, _cabinGrassLine);
   }
-  await selectBrushStyleViaUi(tester, BrushStyle.soft);
+  await takeSavedBrushFromQuickMenuViaUi(tester, _softBrushName, canvasPoint: _cabinBody.center);
+  expect(appProvider.brushStyle, BrushStyle.soft);
+  expect(appProvider.brushSize, _cabinLightSpillSize);
 
   // Smoke: a soft wisp, smudged downwind.
   appProvider.brushColor = _smokeColor;

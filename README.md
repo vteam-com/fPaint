@@ -26,7 +26,8 @@ any host app, so both run the same editor.
 ![Six fPaint features: the brush library, the layer menu, the color wheel, radial symmetry guides, the ruler, and the effects menu on a selection](docs/readme/features.png)
 
 - **Brushes:** pencil, brush, smudge and eraser, with pen pressure and a
-  library of line, sketching and inking styles.
+  library of line, sketching and inking styles. Save your own brushes, and every
+  tool remembers its size.
 - **Effects you paint on:** blur, sharpen, brightness, contrast, saturation,
   hue, noise, pixelate, shadow and vignette. Or apply one to a whole selection.
 - **Drawing assists:** stroke stabilizer, snap-to-shape on hold, symmetry and

@@ -8,6 +8,7 @@ import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/saved_brush.dart';
 import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/models/selector_mode_display.dart';
 import 'package:fpaint/models/selector_model.dart';
@@ -15,6 +16,8 @@ import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/app_text.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
+import 'package:fpaint/widgets/brush_stroke_preview.dart';
+import 'package:fpaint/widgets/saved_brush_preview.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
 
 /// Opacity of the dark disc behind the ring, matching the toolbar surfaces.
@@ -35,8 +38,8 @@ const double _halfDisc = AppLayout.quickMenuDiscSize / AppMath.pair;
 /// The on-canvas radial quick menu (in the manner of Krita's pop-up
 /// palette): recent tools plus Select and Undo on the ring, recent colors on
 /// an inner arc, and a centre puck that scrubs brush size (and, for an armed
-/// effect, strength). Select and Undo each fan out an outer sub-ring beside
-/// themselves: the selection modes, or undo / redo.
+/// effect, strength). My brushes, Select and Undo each fan out an outer sub-ring
+/// beside themselves: the saved brushes, the selection modes, or undo / redo.
 ///
 /// It opens where the artist is working, so switching tool, color, or size
 /// never takes eyes or hand off the stroke. Tapping anywhere else closes it.
@@ -190,6 +193,31 @@ class _QuickMenuState extends State<QuickMenu> {
     );
   }
 
+  /// The button of a saved brush: the stroke it paints, ringed while it is
+  /// the brush in use.
+  Widget _buildSavedBrushButton(QuickMenuSlot slot, SavedBrush brush, {required Key key, required bool isSelected}) {
+    return AppTooltip(
+      message: brush.name,
+      child: BrushPreviewTapTarget(
+        key: key,
+        label: brush.name,
+        isSelected: isSelected,
+        onTap: () => _appProvider.pickQuickMenuSlot(slot),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: isSelected
+                ? Border.all(color: AppColors.selected, width: AppBrushLibrary.selectedBorderWidth)
+                : null,
+          ),
+          padding: const EdgeInsets.all(AppSpacing.small),
+          child: SizedBox.expand(child: SavedBrushPreview(brush: brush)),
+        ),
+      ),
+    );
+  }
+
   /// One slot: a tool, selection mode, or command, selected / enabled as the
   /// provider reports, and ringed while a still-pressed pointer aims at it.
   Widget _buildSlot(
@@ -199,15 +227,19 @@ class _QuickMenuState extends State<QuickMenu> {
     required bool inSubmenu,
     bool isHighlighted = false,
   }) {
-    final Widget button = buildToolbarIconButton(
-      key: key,
-      tooltip: _slotTooltip(l10n, slot),
-      icon: _slotIcon(slot),
-      interactionProfile: widget.interactionProfile,
-      isSelected: _appProvider.isQuickMenuSlotSelected(slot, inSubmenu: inSubmenu),
-      enabled: _appProvider.isQuickMenuSlotEnabled(slot, inSubmenu: inSubmenu),
-      onPressed: () => _appProvider.pickQuickMenuSlot(slot),
-    );
+    final SavedBrush? brush = slot.savedBrush;
+    final bool isSelected = _appProvider.isQuickMenuSlotSelected(slot, inSubmenu: inSubmenu);
+    final Widget button = brush != null
+        ? _buildSavedBrushButton(slot, brush, key: key, isSelected: isSelected)
+        : buildToolbarIconButton(
+            key: key,
+            tooltip: _slotTooltip(l10n, slot),
+            icon: _slotIcon(slot),
+            interactionProfile: widget.interactionProfile,
+            isSelected: isSelected,
+            enabled: _appProvider.isQuickMenuSlotEnabled(slot, inSubmenu: inSubmenu),
+            onPressed: () => _appProvider.pickQuickMenuSlot(slot),
+          );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -226,7 +258,7 @@ class _QuickMenuState extends State<QuickMenu> {
     );
   }
 
-  /// The expanded outer sub-ring (history or selection modes), fanned along
+  /// The expanded outer sub-ring (saved brushes, history or selection modes), fanned along
   /// the outer ring beside the inner slot that opened it; empty when none is.
   List<Widget> _buildSubmenu(AppLocalizations l10n, Offset center, int parentCount) {
     final QuickMenuSubmenu? submenu = _model.submenu;
@@ -252,6 +284,7 @@ class _QuickMenuState extends State<QuickMenu> {
             slots[index],
             key: ValueKey<String>('${Keys.quickMenuSubmenuKeyPrefixText}$index'),
             inSubmenu: true,
+            isHighlighted: _model.highlightedSubmenuSlot == index,
           ),
         ),
     ];
@@ -308,6 +341,7 @@ class _QuickMenuState extends State<QuickMenu> {
       return mode.icon;
     }
     return switch (slot.command!) {
+      QuickMenuCommand.savedBrushes => AppIcon.star,
       QuickMenuCommand.selection => AppCommand.selector.icon,
       QuickMenuCommand.undo => AppCommand.undo.icon,
       QuickMenuCommand.redo => AppCommand.redo.icon,
@@ -329,6 +363,7 @@ class _QuickMenuState extends State<QuickMenu> {
       return mode.label(l10n);
     }
     return switch (slot.command!) {
+      QuickMenuCommand.savedBrushes => l10n.savedBrushes,
       QuickMenuCommand.selection => AppCommand.selector.tooltip(l10n.toolSelector),
       QuickMenuCommand.undo => AppCommand.undo.tooltip(l10n.gestureUndo),
       QuickMenuCommand.redo => AppCommand.redo.tooltip(l10n.gestureRedo),

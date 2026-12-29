@@ -53,6 +53,12 @@ class ToolDescriptor {
   /// The effect for an effect entry; null for a gesture tool.
   final SelectionEffect? effect;
 
+  /// Prefix that keeps an effect's [id] apart from a tool of the same name.
+  static const String _effectIdPrefix = 'effect.';
+
+  /// Stable token this tool's settings are stored under.
+  String get id => effect != null ? '$_effectIdPrefix${effect!.name}' : tool!.name;
+
   /// The icon shown on the rail button.
   AppIcon get icon => effect?.icon ?? tool!.icon;
 

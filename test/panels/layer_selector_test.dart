@@ -137,8 +137,8 @@ void main() {
       // The row is built once here, so it keeps showing the original name.
       await tester.longPress(find.text(_topLayerName));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(Keys.layerRenameTextField), typed);
-      await tester.tap(find.byKey(Keys.layerRenameApplyButton));
+      await tester.enterText(find.byKey(Keys.nameDialogTextField), typed);
+      await tester.tap(find.byKey(Keys.nameDialogApplyButton));
       await tester.pumpAndSettle();
     }
 

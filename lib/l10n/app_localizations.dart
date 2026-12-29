@@ -1475,6 +1475,48 @@ abstract class AppLocalizations {
   /// **'Save as {fileName}'**
   String saveAsFile(Object fileName);
 
+  /// No description provided for @savedBrushDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'{style} {size} px'**
+  String savedBrushDefaultName(Object style, Object size);
+
+  /// No description provided for @savedBrushDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}'**
+  String savedBrushDeleted(Object name);
+
+  /// No description provided for @savedBrushes.
+  ///
+  /// In en, this message translates to:
+  /// **'My brushes'**
+  String get savedBrushes;
+
+  /// No description provided for @savedBrushName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush name'**
+  String get savedBrushName;
+
+  /// No description provided for @savedBrushOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush options'**
+  String get savedBrushOptions;
+
+  /// No description provided for @savedBrushRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename brush'**
+  String get savedBrushRename;
+
+  /// No description provided for @savedBrushSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this brush'**
+  String get savedBrushSave;
+
   /// No description provided for @savedLabel.
   ///
   /// In en, this message translates to:

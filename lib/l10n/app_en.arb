@@ -337,6 +337,24 @@
       "fileName": {}
     }
   },
+  "savedBrushDefaultName": "{style} {size} px",
+  "@savedBrushDefaultName": {
+    "placeholders": {
+      "style": {},
+      "size": {}
+    }
+  },
+  "savedBrushDeleted": "Deleted {name}",
+  "@savedBrushDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "savedBrushes": "My brushes",
+  "savedBrushName": "Brush name",
+  "savedBrushOptions": "Brush options",
+  "savedBrushRename": "Rename brush",
+  "savedBrushSave": "Save this brush",
   "savedLabel": "Saved",
   "saveLabel": "Save",
   "savingLabel": "Saving...",

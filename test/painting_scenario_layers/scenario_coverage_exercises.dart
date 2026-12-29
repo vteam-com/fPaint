@@ -1172,14 +1172,14 @@ Future<void> _exerciseLayerRenameDialog(
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
 
     // Type a new name in the rename text field.
-    final Finder renameField = find.byKey(Keys.layerRenameTextField);
+    final Finder renameField = find.byKey(Keys.nameDialogTextField);
     if (renameField.evaluate().isNotEmpty) {
       final String originalName = layersProvider.selectedLayer.name;
       await tester.enterText(renameField, _coverageRenamedLayerName);
       await tester.pump();
 
       // Tap apply.
-      await tapByKey(tester, Keys.layerRenameApplyButton);
+      await tapByKey(tester, Keys.nameDialogApplyButton);
       await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
 
       expect(layersProvider.selectedLayer.name, _coverageRenamedLayerName);

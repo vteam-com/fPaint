@@ -247,6 +247,11 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.rulerMoveHint, isNotEmpty);
   expect(l10n.rulerTurnHint, isNotEmpty);
   expect(l10n.runOnMostBrowsers, isNotEmpty);
+  expect(l10n.savedBrushes, isNotEmpty);
+  expect(l10n.savedBrushName, isNotEmpty);
+  expect(l10n.savedBrushOptions, isNotEmpty);
+  expect(l10n.savedBrushRename, isNotEmpty);
+  expect(l10n.savedBrushSave, isNotEmpty);
   expect(l10n.saveLabel, isNotEmpty);
   expect(l10n.savedLabel, isNotEmpty);
   expect(l10n.savingLabel, isNotEmpty);
@@ -383,6 +388,8 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.percentageValue(_sampleText), contains(_sampleText));
   expect(l10n.pixelsValue(_sampleText), contains(_sampleText));
   expect(l10n.saveAsFile(_sampleText), contains(_sampleText));
+  expect(l10n.savedBrushDefaultName(_sampleText, _sampleNumber), contains(_sampleText));
+  expect(l10n.savedBrushDeleted(_sampleText), contains(_sampleText));
   expect(l10n.shortcutToolName(_sampleText), contains(_sampleText));
   expect(l10n.topColors(_sampleText), contains(_sampleText));
   expect(l10n.updateAvailableTooltip(_sampleText), contains(_sampleText));

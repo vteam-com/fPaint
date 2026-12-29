@@ -315,6 +315,24 @@
       "fileName": {}
     }
   },
+  "savedBrushDefaultName": "{style} de {size} px",
+  "@savedBrushDefaultName": {
+    "placeholders": {
+      "style": {},
+      "size": {}
+    }
+  },
+  "savedBrushDeleted": "{name} supprimé",
+  "@savedBrushDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "savedBrushes": "Mes pinceaux",
+  "savedBrushName": "Nom du pinceau",
+  "savedBrushOptions": "Options du pinceau",
+  "savedBrushRename": "Renommer le pinceau",
+  "savedBrushSave": "Enregistrer ce pinceau",
   "savedLabel": "Enregistre",
   "saveLabel": "Enregistrer",
   "savingLabel": "Enregistrement...",

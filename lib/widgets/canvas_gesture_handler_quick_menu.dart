@@ -5,8 +5,9 @@ part of 'canvas_gesture_handler.dart';
 ///
 /// A pen or finger that opens the menu stays "tracking": sliding it out past
 /// the colors highlights the ring slot it points at, and lifting it there picks
-/// that slot (a marking-menu flick). Lifting it without aiming leaves the menu
-/// open for taps.
+/// that slot (a marking-menu flick). Pointing at My brushes opens its outer
+/// ring, so sliding on out and lifting takes a saved brush in the same gesture.
+/// Lifting it without aiming leaves the menu open for taps.
 extension _CanvasGestureHandlerStateQuickMenuMethods on _CanvasGestureHandlerState {
   /// Arms the touch-and-hold for a lone finger, or cancels it once a second
   /// finger joins (a pinch / twist, never a hold).
@@ -93,7 +94,7 @@ extension _CanvasGestureHandlerStateQuickMenuMethods on _CanvasGestureHandlerSta
     );
   }
 
-  /// Highlights the ring slot the tracking pointer aims at. Returns whether
+  /// Highlights the ring or sub-ring slot the tracking pointer aims at. Returns whether
   /// [event] belonged to that pointer (and so must not reach any tool).
   bool _trackQuickMenuPointer(AppProvider appProvider, PointerEvent event) {
     if (event.pointer != _quickMenuPointer) {
@@ -101,13 +102,26 @@ extension _CanvasGestureHandlerStateQuickMenuMethods on _CanvasGestureHandlerSta
     }
     final QuickMenuModel menu = appProvider.quickMenuModel;
     final Offset? anchor = menu.anchor;
-    if (anchor != null) {
-      menu.highlightedSlot = quickMenuSlotAt(
+    if (anchor == null) {
+      return true;
+    }
+    final List<QuickMenuSlot> slots = appProvider.quickMenuSlots;
+    final QuickMenuSubmenu? submenu = menu.submenu;
+    if (submenu != null) {
+      final int? submenuSlot = quickMenuSubmenuSlotAt(
         center: anchor,
         point: event.localPosition,
-        count: appProvider.quickMenuSlots.length,
+        parentIndex: appProvider.quickMenuParentSlot(submenu),
+        parentCount: slots.length,
+        count: appProvider.quickMenuSubmenuSlots(submenu).length,
       );
+      if (submenuSlot != null) {
+        menu.highlightedSubmenuSlot = submenuSlot;
+        return true;
+      }
     }
+    final int? slot = quickMenuSlotAt(center: anchor, point: event.localPosition, count: slots.length);
+    menu.trackSlot(slot, submenu: slot == null ? null : slots[slot].command?.submenuWhileTracking);
     return true;
   }
 
@@ -127,15 +141,27 @@ extension _CanvasGestureHandlerStateQuickMenuMethods on _CanvasGestureHandlerSta
     _activePointers.remove(event.pointer);
 
     final QuickMenuModel menu = appProvider.quickMenuModel;
-    final int? slot = menu.highlightedSlot;
-    if (pickHighlighted && menu.isOpen && slot != null) {
-      final List<QuickMenuSlot> slots = appProvider.quickMenuSlots;
-      if (slot < slots.length) {
-        appProvider.pickQuickMenuSlot(slots[slot]);
-        return true;
-      }
+    final QuickMenuSlot? slot = pickHighlighted && menu.isOpen ? _highlightedQuickMenuSlot(appProvider) : null;
+    // A slot whose sub-ring opened under the pointer has nothing left to do:
+    // its sub-ring stays open for a tap.
+    if (slot != null && slot.command?.submenuWhileTracking == null) {
+      appProvider.pickQuickMenuSlot(slot);
+      return true;
     }
     menu.endTracking();
     return true;
+  }
+
+  /// The slot the tracking pointer aims at: one of the open sub-ring's, else
+  /// one of the inner ring's, or null for none.
+  QuickMenuSlot? _highlightedQuickMenuSlot(AppProvider appProvider) {
+    final QuickMenuModel menu = appProvider.quickMenuModel;
+    final QuickMenuSubmenu? submenu = menu.submenu;
+    final int? submenuSlot = menu.highlightedSubmenuSlot;
+    if (submenu != null && submenuSlot != null) {
+      return appProvider.quickMenuSubmenuSlots(submenu).elementAtOrNull(submenuSlot);
+    }
+    final int? slot = menu.highlightedSlot;
+    return slot == null ? null : appProvider.quickMenuSlots.elementAtOrNull(slot);
   }
 }

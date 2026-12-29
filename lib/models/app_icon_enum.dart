@@ -99,6 +99,7 @@ enum AppIcon {
 
   smudge('assets/icons/smudge.svg'),
   stabilizer('assets/icons/stabilizer.svg'),
+  star('assets/icons/star.svg'),
   square('assets/icons/square.svg'),
   support('assets/icons/support.svg'),
   symmetry('assets/icons/symmetry.svg'),

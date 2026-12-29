@@ -28,6 +28,7 @@ import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
 import 'package:fpaint/models/ruler_model.dart';
 import 'package:fpaint/models/ruler_stroke_lock.dart';
+import 'package:fpaint/models/saved_brush.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
@@ -73,6 +74,7 @@ part 'app_provider_layer_append.dart';
 part 'app_provider_pixel_brush.dart';
 part 'app_provider_quick_menu.dart';
 part 'app_provider_ruler.dart';
+part 'app_provider_saved_brushes.dart';
 part 'app_provider_selection.dart';
 part 'app_provider_selection_commit.dart';
 part 'app_provider_selection_crop.dart';
@@ -232,8 +234,11 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     super.dispose();
   }
 
+  /// Stored settings arrive here once loaded, so the hatch tiles they need are
+  /// generated too (a no-op for tiles that exist).
   void _handlePreferencesChanged() {
-    update();
+    this._prewarmHatchTiles();
+    updateWithToolOptions();
   }
 
   /// Layer-list structural changes (document load/new, add/remove/reorder)
@@ -436,13 +441,13 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   //-------------------------
   // Line Weight
 
-  /// Gets the brush size. Part of [SelectorGeometryHost].
+  /// Gets the active tool's brush size. Part of [SelectorGeometryHost].
   @override
-  double get brushSize => preferences.brushSize;
+  double get brushSize => preferences.brushSizeFor(this.activeTool);
 
-  /// Sets the brush size.
+  /// Sets the active tool's brush size; every other tool keeps its own.
   set brushSize(double value) {
-    preferences.setBrushSize(value);
+    preferences.setBrushSizeFor(this.activeTool, value);
     this._showBrushSizePreview(value);
     updateWithToolOptions();
   }
@@ -476,25 +481,18 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
 
   //-------------------------
   // Brush Style
-  BrushStyle _brushStyle = BrushStyle.solid;
 
   /// Gets the brush style.
-  BrushStyle get brushStyle => _brushStyle;
+  BrushStyle get brushStyle => preferences.brushStyle;
 
   /// Sets the brush style.
   set brushStyle(BrushStyle value) {
-    _brushStyle = value;
+    preferences.setBrushStyle(value);
     if (value.isHatch) {
       this._prewarmHatchTiles();
     }
     updateWithToolOptions();
   }
-
-  //-------------------------
-  // Hatch pattern (shared by the hatch brush styles and the hatch fill); the
-  // accessors live in the AppProviderHatch extension (app_provider_hatch.dart).
-  HatchPattern _hatchPattern = const HatchPattern();
-  HatchMarks _hatchMarks = const HatchMarks();
 
   //-------------------------
   // Brush Color

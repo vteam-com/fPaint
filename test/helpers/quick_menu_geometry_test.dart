@@ -81,6 +81,49 @@ void main() {
     });
   });
 
+  group('quickMenuSubmenuSlotAt', () {
+    int? slotAt(Offset point, {int count = 3}) => quickMenuSubmenuSlotAt(
+      center: _center,
+      point: point,
+      parentIndex: 5,
+      parentCount: _slotCount,
+      count: count,
+    );
+
+    test('maps each point of the fan to the slot drawn there, wherever its parent sits', () {
+      for (int parentIndex = 0; parentIndex < _slotCount; parentIndex++) {
+        for (int index = 0; index < 4; index++) {
+          final Offset slotCenter = quickMenuSubmenuSlotCenter(
+            center: _center,
+            parentIndex: parentIndex,
+            parentCount: _slotCount,
+            index: index,
+            count: 4,
+          );
+          expect(
+            quickMenuSubmenuSlotAt(
+              center: _center,
+              point: slotCenter,
+              parentIndex: parentIndex,
+              parentCount: _slotCount,
+              count: 4,
+            ),
+            index,
+          );
+        }
+      }
+    });
+
+    test('picks nothing near the inner ring, beside the fan, or in an empty ring', () {
+      final Offset parent = quickMenuSlotCenter(center: _center, index: 5, count: _slotCount);
+      final Offset outside = _center + (parent - _center) * 2;
+      expect(slotAt(parent), isNull);
+      expect(slotAt(outside), 1);
+      expect(slotAt(outside, count: 0), isNull);
+      expect(slotAt(_center - (parent - _center) * 2), isNull, reason: 'the opposite side');
+    });
+  });
+
   group('quickMenuSubmenuSlotCenter', () {
     test('sits on the outer ring', () {
       final Offset slot = quickMenuSubmenuSlotCenter(

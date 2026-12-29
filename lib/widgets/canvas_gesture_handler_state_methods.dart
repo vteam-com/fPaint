@@ -604,7 +604,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
       action: StrokeAction(
         action: type,
         positions: <ui.Offset>[adjustedPosition, adjustedPosition],
-        brush: appProvider.currentBrush,
+        brush: type == ActionType.eraser ? appProvider.eraserBrush : appProvider.currentBrush,
         fillColor: appProvider.fillColor,
         pressures: pressures,
         symmetry: appProvider.activeStrokeSymmetry,
@@ -642,7 +642,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
           adjustedPosition,
         ],
         action: ActionType.eraser,
-        brush: appProvider.currentBrush,
+        brush: appProvider.eraserBrush,
         symmetry: appProvider.activeStrokeSymmetry,
         clipPath: appProvider.selectorModel.activeClipPath,
       ),
@@ -705,7 +705,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     // A stroke on the ruler shows its brush ring on the edge it follows, where
     // the paint lands, rather than under the pointer.
     appProvider.showDrawingToolPreviewAt(
-      size: appProvider.brushSize,
+      size: _activeGesture is _PenEraserGesture ? appProvider.eraserSize : appProvider.brushSize,
       position: _rulerLock == null
           ? localPosition
           : appProvider.fromCanvas(_followRuler(appProvider.toCanvas(localPosition))),

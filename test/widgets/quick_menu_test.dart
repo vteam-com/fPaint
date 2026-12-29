@@ -31,6 +31,8 @@ const int _historyRedoIndex = 1;
 /// invert, cancel.
 final int _selectionCancelIndex = SelectorMode.values.length + 3;
 
+const String _savedBrushName = 'Inker';
+
 /// Corners of a small marquee drawn for the selection-ring tests.
 const Offset _selectionCorner = Offset(10, 10);
 const Offset _selectionOppositeCorner = Offset(60, 60);
@@ -196,6 +198,68 @@ void main() {
 
       expect(appProvider.selectedTool, ToolKind.eraser);
       expect(menu().isOpen, isFalse);
+    });
+
+    testWidgets('sliding onto My brushes and on out takes a saved brush in one gesture', (WidgetTester tester) async {
+      appProvider.brushStyle = BrushStyle.soft;
+      appProvider.saveCurrentBrush(_savedBrushName);
+      appProvider.brushStyle = BrushStyle.solid;
+      final Offset point = await pumpCanvas(tester);
+
+      final TestGesture gesture = await tester.startGesture(point, kind: PointerDeviceKind.touch);
+      await tester.pump(AppInteraction.quickMenuHoldDelay + _holdSettle);
+      final Offset center = menuCenter(tester);
+      final int count = appProvider.quickMenuSlots.length;
+      final int parent = appProvider.quickMenuParentSlot(QuickMenuSubmenu.savedBrushes);
+
+      await gesture.moveTo(quickMenuSlotCenter(center: center, index: parent, count: count));
+      await tester.pump();
+      expect(menu().submenu, QuickMenuSubmenu.savedBrushes);
+      expect(find.byKey(_submenuKey(0)), findsOneWidget);
+
+      await gesture.moveTo(
+        quickMenuSubmenuSlotCenter(center: center, parentIndex: parent, parentCount: count, index: 0, count: 1),
+      );
+      await tester.pump();
+      expect(menu().highlightedSubmenuSlot, 0);
+
+      await gesture.up();
+      await tester.pump();
+      expect(appProvider.brushStyle, BrushStyle.soft);
+      expect(menu().isOpen, isFalse);
+      await tester.pump(AppDefaults.brushSizePreviewDuration);
+    });
+
+    testWidgets('lifting on My brushes leaves its ring open for a tap; sliding off closes it', (
+      WidgetTester tester,
+    ) async {
+      appProvider.saveCurrentBrush(_savedBrushName);
+      final Offset point = await pumpCanvas(tester);
+      final TestGesture gesture = await tester.startGesture(point, kind: PointerDeviceKind.touch);
+      await tester.pump(AppInteraction.quickMenuHoldDelay + _holdSettle);
+      final Offset center = menuCenter(tester);
+      final int count = appProvider.quickMenuSlots.length;
+      Offset slot(int index) => quickMenuSlotCenter(center: center, index: index, count: count);
+      final int parent = appProvider.quickMenuParentSlot(QuickMenuSubmenu.savedBrushes);
+
+      await gesture.moveTo(slot(parent));
+      await gesture.moveTo(slot(_eraserSlot));
+      await tester.pump();
+      expect(menu().submenu, isNull);
+
+      await gesture.moveTo(slot(parent));
+      await gesture.up();
+      await tester.pump();
+      expect(menu().isOpen, isTrue);
+      expect(menu().submenu, QuickMenuSubmenu.savedBrushes);
+
+      await tapByKey(tester, _submenuKey(0));
+      expect(menu().isOpen, isFalse);
+
+      await rightClick(tester, point);
+      await tapByKey(tester, _slotKey(parent));
+      expect(menu().submenu, QuickMenuSubmenu.savedBrushes, reason: 'a tap opens the ring too');
+      await tester.pump(AppDefaults.brushSizePreviewDuration);
     });
 
     testWidgets('tapping a tool slot activates it and closes the menu', (WidgetTester tester) async {
