@@ -586,6 +586,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerChangeBlendMode => 'Change Blend Mode';
 
   @override
+  String get layerClippedToBelow => 'Clipped to the layer below';
+
+  @override
+  String get layerClipToBelow => 'Clip to the layer below';
+
+  @override
   String get layerDelete => 'Delete this layer';
 
   @override
@@ -607,6 +613,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layerLockEdits => 'Lock layer edits';
+
+  @override
+  String get layerLockTransparency => 'Lock transparency';
 
   @override
   String get layerMergeBelow => 'Merge to below layer';
@@ -632,6 +641,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerPickerTooltip => 'Pick layer and color from canvas';
 
   @override
+  String get layerReleaseClip => 'Stop clipping to the layer below';
+
+  @override
   String get layerRename => 'Rename layer';
 
   @override
@@ -644,7 +656,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerToggleVisibility => 'Hide/Show this layer';
 
   @override
+  String get layerTransparencyLocked => 'Transparency locked';
+
+  @override
+  String layerTransparencyLockedForErasing(Object layerName) {
+    return 'The transparency of $layerName is locked. Unlock it to erase.';
+  }
+
+  @override
   String get layerUnlockEdits => 'Unlock layer edits';
+
+  @override
+  String get layerUnlockTransparency => 'Unlock transparency';
 
   @override
   String get menuTooltip => 'Menu';

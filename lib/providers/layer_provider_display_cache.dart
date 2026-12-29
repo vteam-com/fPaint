@@ -101,9 +101,9 @@ extension LayerDisplayCache on LayerProvider {
   }
 
   /// Composites the display cache (stretched to the layer's canvas-space
-  /// bounds, opacity/blend applied) onto [canvas]. Returns false, drawing
-  /// nothing, when there is no cache.
-  bool drawDisplayCache(Canvas canvas, {required FilterQuality filterQuality}) {
+  /// bounds, with [paint] or the layer's own opacity/blend applied) onto
+  /// [canvas]. Returns false, drawing nothing, when there is no cache.
+  bool drawDisplayCache(Canvas canvas, {required FilterQuality filterQuality, Paint? paint}) {
     final ui.Image? cache = _displayCache;
     if (cache == null) {
       return false;
@@ -112,7 +112,7 @@ extension LayerDisplayCache on LayerProvider {
       cache,
       Rect.fromLTWH(0, 0, cache.width.toDouble(), cache.height.toDouble()),
       Offset.zero & size,
-      compositePaint()..filterQuality = filterQuality,
+      (paint ?? compositePaint())..filterQuality = filterQuality,
     );
     return true;
   }
@@ -135,7 +135,8 @@ extension LayerDisplayCache on LayerProvider {
   /// When a display-resolution cache exists it is drawn scaled immediately. If
   /// it is too soft for the current zoom, [requestRebuild] sharpens it in the
   /// background while the existing projection remains visible. Only a missing
-  /// Draws this layer into an untransformed viewport canvas.
+  /// Draws this layer into an untransformed viewport canvas, composited with
+  /// [paint] (its own [compositePaint] by default).
   void renderLayerForViewportDisplay(
     Canvas canvas,
     double requiredScale,
@@ -144,11 +145,12 @@ extension LayerDisplayCache on LayerProvider {
     required ViewportTransform viewport,
     required Rect visibleCanvasBounds,
     required FilterQuality filterQuality,
+    Paint? paint,
   }) {
     // A finished stroke still folding into the projection keeps showing its
     // baseline + stroke, rather than replaying the whole history meanwhile.
     if (_strokeFold != null && _strokeBaselineDisplay != null) {
-      canvas.saveLayer(viewportBounds, compositePaint());
+      canvas.saveLayer(viewportBounds, paint ?? compositePaint());
       canvas.transform(viewport.matrix.storage);
       canvas.clipRect(visibleCanvasBounds, doAntiAlias: false);
       _renderStrokeBaselineAndTail(canvas);
@@ -164,7 +166,7 @@ extension LayerDisplayCache on LayerProvider {
       // unrotated canvas space, so a rotate gesture never invalidates it.
       canvas.transform(viewport.matrix.storage);
       canvas.clipRect(visibleCanvasBounds, doAntiAlias: false);
-      drawDisplayCache(canvas, filterQuality: filterQuality);
+      drawDisplayCache(canvas, filterQuality: filterQuality, paint: paint);
       canvas.restore();
       if (!_displayCacheSufficientFor(requiredScale)) {
         requestRebuild();
@@ -177,6 +179,7 @@ extension LayerDisplayCache on LayerProvider {
       viewportBounds: viewportBounds,
       viewport: viewport,
       visibleCanvasBounds: visibleCanvasBounds,
+      paint: paint,
     );
     if (cacheEligible) {
       requestRebuild();
@@ -239,9 +242,12 @@ extension LayerDisplayCache on LayerProvider {
   /// analog of the committed cut+image actions. Cheap (all display-res). No-op
   /// when there is no cache yet; the painter will build a fresh one that already
   /// includes the newly-appended action.
+  ///
+  /// An [alphaLocked] patch recolors what is there instead of replacing it.
   Future<void> updateDisplayCacheWithPatch({
     required ui.Image patchImage,
     required Rect patchBounds,
+    bool alphaLocked = false,
   }) async {
     final ui.Image? base = _displayCache;
     if (base == null) {
@@ -266,12 +272,16 @@ extension LayerDisplayCache on LayerProvider {
       height: base.height,
       draw: (ui.Canvas canvas) {
         canvas.drawImage(base, Offset.zero, Paint());
-        renderRegionErase(canvas, Path()..addRect(scaledBounds));
+        if (!alphaLocked) {
+          renderRegionErase(canvas, Path()..addRect(scaledBounds));
+        }
         canvas.drawImageRect(
           patchImage,
           Rect.fromLTWH(0, 0, patchImage.width.toDouble(), patchImage.height.toDouble()),
           scaledBounds,
-          Paint()..filterQuality = FilterQuality.medium,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..blendMode = alphaLocked ? ui.BlendMode.srcATop : ui.BlendMode.srcOver,
         );
       },
     );

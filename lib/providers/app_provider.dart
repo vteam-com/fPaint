@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/alpha_lock_pixels.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/smudge_helper.dart';
@@ -47,6 +48,7 @@ import 'package:fpaint/providers/canvas_view_commands.dart';
 import 'package:fpaint/providers/cross_layer_lift_entry.dart';
 import 'package:fpaint/providers/fill_service.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/layer_clip_group.dart';
 import 'package:fpaint/providers/layer_crop_state.dart';
 import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/pixel_brush_commit.dart';
@@ -315,6 +317,8 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     if (selectorModel.isVisible) {
       action.clipPath = selectorModel.path1;
     }
+    // Deleting a selection is a command, not painting, so the lock allows it.
+    action.alphaLocked = layers.selectedLayer.preserveAlpha && action is! CutAction;
 
     this._executeLayerAppend(
       name: action.action.name,

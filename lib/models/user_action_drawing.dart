@@ -23,7 +23,7 @@ part 'text_action.dart';
 /// Each subtype declares exactly the data its rendering needs, which is what
 /// makes the payload accessors below non-nullable (Liskov substitution).
 sealed class UserActionDrawing {
-  UserActionDrawing({required this.action, required this.positions, this.clipPath});
+  UserActionDrawing({required this.action, required this.positions, this.clipPath, this.alphaLocked = false});
 
   /// The type of action performed.
   final ActionType action;
@@ -35,6 +35,13 @@ sealed class UserActionDrawing {
 
   /// Optional clip path restricting where the action paints.
   ui.Path? clipPath;
+
+  /// Whether the action was painted under the layer's alpha lock: it recolors
+  /// what the layer already holds and leaves its transparency as it was.
+  ///
+  /// Kept per action, so turning the lock on or off later never changes what
+  /// is already painted.
+  bool alphaLocked;
 
   /// Whether this action erases the whole layer, making every earlier action
   /// invisible. Marks a collapse point for the action stack.
@@ -76,12 +83,27 @@ sealed class UserActionDrawing {
     ui.Image? image,
     ui.Path? clipPath,
     TextObject? textObject,
-  });
+  }) => _rebuild(
+    positions: positions,
+    path: path,
+    image: image,
+    clipPath: clipPath,
+    textObject: textObject,
+  )..alphaLocked = alphaLocked;
 
   @override
   String toString() {
     return '$action';
   }
+
+  /// The variant's half of [copyWith]: a new action with its own payload.
+  UserActionDrawing _rebuild({
+    List<ui.Offset>? positions,
+    ui.Path? path,
+    ui.Image? image,
+    ui.Path? clipPath,
+    TextObject? textObject,
+  });
 }
 
 /// What a committed [UserActionDrawing] is.

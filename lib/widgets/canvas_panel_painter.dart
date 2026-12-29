@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
+import 'package:fpaint/providers/layer_clip_group.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 import 'package:fpaint/providers/stroke_layer_composite.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
@@ -71,10 +72,10 @@ class CanvasPanelPainter extends CustomPainter {
     final FilterQuality filterQuality = useLowQualitySampling ? FilterQuality.none : FilterQuality.medium;
     final StrokeLayerComposite? strokeComposite = requestRebuild == null ? null : resolveStrokeComposite?.call(_layers);
     ui.Image? lastGroup;
-    for (final LayerProvider layer in _layers.reversed) {
+    for (final LayerClipGroup clipGroup in LayerClipGroup.of(_layers)) {
       // During a stroke, one pre-flattened image stands in for each contiguous
       // run of untouched layers; draw it once, at its first layer.
-      final ui.Image? group = strokeComposite?.groupImageFor(layer);
+      final ui.Image? group = strokeComposite?.groupImageFor(clipGroup.base);
       if (group != null) {
         if (!identical(group, lastGroup)) {
           strokeComposite!.paintGroup(
@@ -88,26 +89,32 @@ class CanvasPanelPainter extends CustomPainter {
         }
         continue;
       }
-      if (layer.isVisible) {
-        if (requestRebuild == null) {
-          layer.renderLayerInViewport(
-            canvas,
-            viewportBounds: viewportBounds,
-            viewport: viewport,
-            visibleCanvasBounds: visibleCanvasBounds,
-          );
-        } else {
-          layer.renderLayerForViewportDisplay(
-            canvas,
-            displayScale,
-            () => requestRebuild(layer, displayScale),
-            viewportBounds: viewportBounds,
-            viewport: viewport,
-            visibleCanvasBounds: visibleCanvasBounds,
-            filterQuality: filterQuality,
-          );
-        }
-      }
+      clipGroup.paint(
+        canvas,
+        bounds: viewportBounds,
+        paintLayer: (LayerProvider layer, Paint paint) {
+          if (requestRebuild == null) {
+            layer.renderLayerInViewport(
+              canvas,
+              viewportBounds: viewportBounds,
+              viewport: viewport,
+              visibleCanvasBounds: visibleCanvasBounds,
+              paint: paint,
+            );
+          } else {
+            layer.renderLayerForViewportDisplay(
+              canvas,
+              displayScale,
+              () => requestRebuild(layer, displayScale),
+              viewportBounds: viewportBounds,
+              viewport: viewport,
+              visibleCanvasBounds: visibleCanvasBounds,
+              filterQuality: filterQuality,
+              paint: paint,
+            );
+          }
+        },
+      );
     }
   }
 

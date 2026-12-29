@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
 import 'package:fpaint/helpers/image_helper.dart';
-import 'package:fpaint/models/render_helper.dart';
+import 'package:fpaint/models/action_bounds.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 
@@ -23,7 +23,7 @@ extension LayerProviderStorageExport on LayerProvider {
 
     ui.Rect? estimatedBounds;
     for (final UserActionDrawing userAction in actionStack) {
-      final ui.Rect? actionBounds = _estimateActionBoundsForStorage(userAction);
+      final ui.Rect? actionBounds = estimateActionBounds(userAction);
       if (actionBounds == null || actionBounds.isEmpty) {
         continue;
       }
@@ -61,80 +61,6 @@ extension LayerProviderStorageExport on LayerProvider {
         renderLayer(canvas, compositeBounds: normalizedBounds);
       },
     );
-  }
-
-  /// Returns a conservative export-bounds estimate for [userAction], covering
-  /// every symmetry copy of a stroke.
-  ui.Rect? _estimateActionBoundsForStorage(UserActionDrawing userAction) {
-    final ui.Rect? bounds = _estimateOwnBoundsForStorage(userAction);
-    if (bounds != null && userAction is StrokeAction) {
-      return userAction.symmetry?.expandBounds(bounds) ?? bounds;
-    }
-    return bounds;
-  }
-
-  /// Returns a conservative export-bounds estimate for [userAction] as drawn
-  /// once, before any symmetry copies.
-  ui.Rect? _estimateOwnBoundsForStorage(UserActionDrawing userAction) {
-    switch (userAction.action) {
-      case ActionType.pencil:
-      case ActionType.brush:
-      case ActionType.eraser:
-      case ActionType.line:
-        final MyBrush? brush = userAction.brush;
-        if (brush == null) {
-          return null;
-        }
-        return _estimateBoundsFromPositions(
-          positions: userAction.positions,
-          outset: brushStrokeOutset(brush),
-        );
-
-      case ActionType.circle:
-      case ActionType.rectangle:
-        final MyBrush? brush = userAction.brush;
-        if (brush == null || userAction.positions.isEmpty) {
-          return null;
-        }
-        final ui.Offset start = userAction.positions.first;
-        final ui.Offset end = userAction.positions.length > AppMath.one
-            ? userAction.positions.last
-            : userAction.positions.first;
-        return ui.Rect.fromPoints(start, end).inflate(brushStrokeOutset(brush));
-
-      case ActionType.region:
-      case ActionType.cut:
-        return userAction.path?.getBounds();
-
-      case ActionType.image:
-      case ActionType.smudge:
-      case ActionType.blurBrush:
-        final ui.Image? image = userAction.image;
-        if (image == null || userAction.positions.isEmpty) {
-          return null;
-        }
-        final ui.Offset origin = userAction.positions.first;
-        return ui.Rect.fromLTWH(
-          origin.dx,
-          origin.dy,
-          image.width.toDouble(),
-          image.height.toDouble(),
-        );
-
-      case ActionType.text:
-        return userAction.textObject?.getBounds();
-
-      case ActionType.fill:
-        return null;
-    }
-  }
-
-  /// Returns the bounds of [positions], inflated by [outset] for stroke width.
-  ui.Rect? _estimateBoundsFromPositions({
-    required List<ui.Offset> positions,
-    required double outset,
-  }) {
-    return boundsOfPoints(positions)?.inflate(outset);
   }
 
   /// Returns a minimal transparent export rect for empty layers.

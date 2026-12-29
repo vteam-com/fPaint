@@ -1163,6 +1163,18 @@ abstract class AppLocalizations {
   /// **'Change Blend Mode'**
   String get layerChangeBlendMode;
 
+  /// No description provided for @layerClippedToBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipped to the layer below'**
+  String get layerClippedToBelow;
+
+  /// No description provided for @layerClipToBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip to the layer below'**
+  String get layerClipToBelow;
+
   /// No description provided for @layerDelete.
   ///
   /// In en, this message translates to:
@@ -1204,6 +1216,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lock layer edits'**
   String get layerLockEdits;
+
+  /// No description provided for @layerLockTransparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock transparency'**
+  String get layerLockTransparency;
 
   /// No description provided for @layerMergeBelow.
   ///
@@ -1247,6 +1265,12 @@ abstract class AppLocalizations {
   /// **'Pick layer and color from canvas'**
   String get layerPickerTooltip;
 
+  /// No description provided for @layerReleaseClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop clipping to the layer below'**
+  String get layerReleaseClip;
+
   /// No description provided for @layerRename.
   ///
   /// In en, this message translates to:
@@ -1271,11 +1295,29 @@ abstract class AppLocalizations {
   /// **'Hide/Show this layer'**
   String get layerToggleVisibility;
 
+  /// No description provided for @layerTransparencyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparency locked'**
+  String get layerTransparencyLocked;
+
+  /// No description provided for @layerTransparencyLockedForErasing.
+  ///
+  /// In en, this message translates to:
+  /// **'The transparency of {layerName} is locked. Unlock it to erase.'**
+  String layerTransparencyLockedForErasing(Object layerName);
+
   /// No description provided for @layerUnlockEdits.
   ///
   /// In en, this message translates to:
   /// **'Unlock layer edits'**
   String get layerUnlockEdits;
+
+  /// No description provided for @layerUnlockTransparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock transparency'**
+  String get layerUnlockTransparency;
 
   /// No description provided for @menuTooltip.
   ///

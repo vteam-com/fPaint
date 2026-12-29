@@ -55,6 +55,24 @@ void main() {
     expect(LayerAction.visibility.label(l10n, layer), l10n.layerShow);
   });
 
+  test('alpha lock reflects the layer transparency lock', () {
+    expect(LayerAction.alphaLock.iconColor(layer), isNull);
+    expect(LayerAction.alphaLock.label(l10n, layer), l10n.layerLockTransparency);
+
+    layer.preserveAlpha = true;
+    expect(LayerAction.alphaLock.iconColor(layer), AppColors.layerHiddenWarning);
+    expect(LayerAction.alphaLock.label(l10n, layer), l10n.layerUnlockTransparency);
+  });
+
+  test('clip to below reflects whether the layer is clipped', () {
+    expect(LayerAction.clipToBelow.iconColor(layer), isNull);
+    expect(LayerAction.clipToBelow.label(l10n, layer), l10n.layerClipToBelow);
+
+    layer.isClippedToBelow = true;
+    expect(LayerAction.clipToBelow.iconColor(layer), AppColors.primary);
+    expect(LayerAction.clipToBelow.label(l10n, layer), l10n.layerReleaseClip);
+  });
+
   test('stateless actions have no tint', () {
     expect(LayerAction.rename.iconColor(layer), isNull);
   });

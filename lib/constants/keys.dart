@@ -51,6 +51,8 @@ class Keys {
   static const Key layerAddAboveButton = Key('layer-add-above-button');
   static const Key layersAllLayersToggleButton = Key('layers-all-layers-toggle');
   static const Key layerPickerToggleButton = Key('layer-picker-toggle-button');
+  static const Key layerAlphaLockButton = Key('layer-alpha-lock-button');
+  static const Key layerClipToBelowButton = Key('layer-clip-to-below-button');
   static const Key layerModifyButton = Key('layer-modify-button');
   static const Key layerToggleLockButton = Key('layer-toggle-lock-button');
   static const Key nameDialogTextField = Key('name-dialog-text-field');

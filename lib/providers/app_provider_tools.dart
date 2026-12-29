@@ -460,6 +460,13 @@ extension AppProviderTools on AppProvider {
     return action.path == null ? null : action;
   }
 
+  /// The layers whose pixels what is painted now will show within: the selected
+  /// layer itself under its alpha lock, and the one it is clipped to.
+  List<LayerProvider> get paintMasks => <LayerProvider>[
+    if (layers.selectedLayer.preserveAlpha) layers.selectedLayer,
+    ?LayerClipGroup.baseOf(layers.selectedLayer, layers.list),
+  ];
+
   /// Rebuilds the live solid-fill preview at [position] as a **held** action the
   /// canvas overlay paints — never appended to the layer, so re-previewing while
   /// dragging the tolerance costs O(region path), not a full-canvas re-composite.

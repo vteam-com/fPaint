@@ -55,6 +55,7 @@ Future<LayerProvider> _appendDecodedLayer(
   newLayer.isLocked = decoded.locked;
   newLayer.parentGroupName = decoded.parentGroupName;
   newLayer.preserveAlpha = decoded.preserveAlpha;
+  newLayer.isClippedToBelow = decoded.clippedToBelow;
 
   final DecodedLayerPixels? pixels = decoded.pixels;
   if (pixels != null) {

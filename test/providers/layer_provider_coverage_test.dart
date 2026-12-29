@@ -33,7 +33,7 @@ void main() {
       expect(layer.hasChanged, false);
       expect(layer.isUserDrawing, false);
       expect(layer.blendMode, ui.BlendMode.srcOver);
-      expect(layer.preserveAlpha, true);
+      expect(layer.preserveAlpha, false);
       expect(layer.backgroundColor, null);
       expect(layer.parentGroupName, '');
       expect(layer.id, '');

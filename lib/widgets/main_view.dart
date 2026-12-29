@@ -269,6 +269,7 @@ class _MainViewState extends State<MainView> {
                       FillPreviewOverlay(
                         action: appProvider.fillPreviewAction!,
                         viewport: appProvider.viewportTransform,
+                        masks: appProvider.paintMasks,
                       ),
 
                     //

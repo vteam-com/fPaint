@@ -7,6 +7,7 @@ class CutAction extends UserActionDrawing {
     List<ui.Offset>? positions,
     this.erasesEntireLayer = false,
     super.clipPath,
+    super.alphaLocked,
   }) : super(action: ActionType.cut, positions: positions ?? <ui.Offset>[]);
 
   @override
@@ -16,7 +17,7 @@ class CutAction extends UserActionDrawing {
   final bool erasesEntireLayer;
 
   @override
-  CutAction copyWith({
+  CutAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,

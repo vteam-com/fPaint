@@ -238,6 +238,8 @@
   "layerBlend": "Fusion : ",
   "layerBlendMode": "Mode de fusion",
   "layerChangeBlendMode": "Changer le mode de fusion",
+  "layerClippedToBelow": "Écrêté sur le calque inférieur",
+  "layerClipToBelow": "Écrêter sur le calque inférieur",
   "layerDelete": "Supprimer ce calque",
   "layerEditsLocked": "Modification verrouillee",
   "layerHidden": "Masqué",
@@ -250,6 +252,7 @@
     }
   },
   "layerLockEdits": "Verrouiller la modification du calque",
+  "layerLockTransparency": "Verrouiller la transparence",
   "layerMergeBelow": "Fusionner avec le calque inférieur",
   "layerModify": "Modifier",
   "layerNameTitle": "Nom du calque",
@@ -262,11 +265,20 @@
     }
   },
   "layerPickerTooltip": "Choisir le calque et la couleur sur la toile",
+  "layerReleaseClip": "Ne plus écrêter sur le calque inférieur",
   "layerRename": "Renommer le calque",
   "layerShow": "Afficher le calque",
   "layerShowAll": "Afficher tous les calques",
   "layerToggleVisibility": "Masquer/Afficher ce calque",
+  "layerTransparencyLocked": "Transparence verrouillée",
+  "layerTransparencyLockedForErasing": "La transparence de {layerName} est verrouillée. Déverrouillez-la pour gommer.",
+  "@layerTransparencyLockedForErasing": {
+    "placeholders": {
+      "layerName": {}
+    }
+  },
   "layerUnlockEdits": "Deverrouiller la modification du calque",
+  "layerUnlockTransparency": "Déverrouiller la transparence",
   "menuTooltip": "Menu principal",
   "mobileApp": "Application mobile.",
   "moreOptions": "Plus d'options",

@@ -958,6 +958,23 @@ Future<void> setLayerOpacityViaUi(
   expect(layer.opacity, closeTo(opacity, AppMath.tinyPercentage * AppMath.pair));
 }
 
+/// Locks or unlocks the selected layer's transparency with its row button.
+Future<void> setLayerAlphaLockViaUi(WidgetTester tester, {required bool locked}) =>
+    _toggleLayerViaUi(tester, Keys.layerAlphaLockButton, (LayerProvider layer) => layer.preserveAlpha == locked);
+
+/// Clips the selected layer to the one below with its row button.
+Future<void> clipLayerToBelowViaUi(WidgetTester tester) =>
+    _toggleLayerViaUi(tester, Keys.layerClipToBelowButton, (LayerProvider layer) => layer.isClippedToBelow);
+
+/// Taps the selected layer's [button] and waits until the layer [isToggled]: the
+/// row holds a tap back until it cannot become a double-tap.
+Future<void> _toggleLayerViaUi(WidgetTester tester, Key button, bool Function(LayerProvider layer) isToggled) async {
+  final LayerProvider layer = layersProviderFromTester(tester).selectedLayer;
+  await tapByKey(tester, button);
+  expect(await pumpUntilIdle(tester, () => isToggled(layer)), isTrue, reason: 'The layer button should take effect');
+  await captureShowcaseFrame(tester);
+}
+
 /// Merges the selected layer into the one below with the layer row's
 /// "Merge below" button, then names the merged layer [mergedName].
 Future<void> mergeSelectedLayerDownViaUi(WidgetTester tester, {required String mergedName}) async {

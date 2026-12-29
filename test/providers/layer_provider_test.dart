@@ -94,9 +94,10 @@ void main() {
       expect(layer.hasChanged, isFalse);
     });
 
-    test('preserveAlpha is true by default', () {
+    test('a new layer has its transparency unlocked and is clipped to nothing', () {
       final LayerProvider layer = _createLayer();
-      expect(layer.preserveAlpha, isTrue);
+      expect(layer.preserveAlpha, isFalse);
+      expect(layer.isClippedToBelow, isFalse);
     });
 
     test('size matches constructor', () {

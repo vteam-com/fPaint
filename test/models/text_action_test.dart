@@ -11,7 +11,8 @@ void main() {
         textObject: TextObject(text: 'Text', position: Offset.zero, color: const Color(0xFF2196F3), size: 1.0),
         clipPath: Path(),
       );
-      final TextAction copy = original.copyWith();
+      final UserActionDrawing copy = original.copyWith();
+      expect(copy, isA<TextAction>());
       expect(copy.positions, original.positions);
       expect(copy.textObject, original.textObject);
       expect(copy.clipPath, original.clipPath);
@@ -24,7 +25,7 @@ void main() {
         size: 1.0,
       );
       final Path clipPath = Path();
-      final TextAction copy =
+      final UserActionDrawing copy =
           TextAction(
             positions: <Offset>[const Offset(1, 2)],
             textObject: TextObject(text: 'Text', position: Offset.zero, color: const Color(0xFF2196F3), size: 1.0),

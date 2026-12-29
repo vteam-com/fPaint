@@ -14,6 +14,7 @@ This document lists the features currently available in fPaint.
 - Duplicate a selected region quickly without overwriting existing clipboard contents
 - Scale, rotate, and transform selected content
 - Work with multiple layers, including visibility, opacity, rename, and merge
+- Lock a layer's transparency to recolor it without going over its edges, or clip a layer to the one below to shade it
 - Resize/crop the canvas with anchor positioning
 - Save and export artwork as ORA, PNG, JPEG, TIFF, WEBP, and HEIC (macOS)
 - Import images in PNG, JPEG, TIFF, WEBP, HEIC, ORA, and PSD (Photoshop) formats
@@ -156,6 +157,9 @@ finger. Distances are measured on screen, so they feel the same at any zoom.
 - Merge layers
 - Layer visibility control
 - Layer opacity control
+- Lock transparency: painting only recolors what the layer already holds, with every brush, effect, shape, fill and text
+- Clip to layer below: the layer shows only where the one under it has pixels, and releasing it brings everything back. Several layers can share one base
+- Both are saved in ORA and TIFF files, and opened from Photoshop PSD files
 
 ## Canvas Management
 

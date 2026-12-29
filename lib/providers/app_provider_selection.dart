@@ -252,13 +252,16 @@ extension AppProviderSelection on AppProvider {
   /// `false` is returned. Callers never dispose it themselves.
   ///
   /// Set [erasesEntireLayer] when [erasePath] covers the whole canvas, so the
-  /// action stack can collapse the generations it hides.
+  /// action stack can collapse the generations it hides. Set [isPainting] when
+  /// [replacement] recolors the region (an effect) rather than moving it: an
+  /// alpha-locked layer then keeps its transparency, so nothing is erased.
   bool replaceRegion({
     required String name,
     required Path erasePath,
     required ui.Image replacement,
     required Offset offset,
     bool erasesEntireLayer = false,
+    bool isPainting = false,
   }) {
     if (isSelectedLayerLocked) {
       // Refused: no action will own the GPU texture, so release it here.
@@ -266,14 +269,15 @@ extension AppProviderSelection on AppProvider {
       return false;
     }
 
+    final bool alphaLocked = isPainting && layers.selectedLayer.preserveAlpha;
     this._executeLayerAppend(
       name: name,
       resolveTargets: this._selectedLayerTarget,
       // A whole-layer replace starts a new generation of this layer's history.
-      historyBoundaryKey: erasesEntireLayer ? layers.selectedLayer : null,
+      historyBoundaryKey: erasesEntireLayer && !alphaLocked ? layers.selectedLayer : null,
       buildActions: (_) => <UserActionDrawing>[
-        CutAction(path: erasePath, erasesEntireLayer: erasesEntireLayer),
-        ImageAction.placedAt(image: replacement, offset: offset),
+        if (!alphaLocked) CutAction(path: erasePath, erasesEntireLayer: erasesEntireLayer),
+        ImageAction.placedAt(image: replacement, offset: offset)..alphaLocked = alphaLocked,
       ],
     );
 

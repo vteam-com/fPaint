@@ -588,6 +588,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get layerChangeBlendMode => 'Changer le mode de fusion';
 
   @override
+  String get layerClippedToBelow => 'Écrêté sur le calque inférieur';
+
+  @override
+  String get layerClipToBelow => 'Écrêter sur le calque inférieur';
+
+  @override
   String get layerDelete => 'Supprimer ce calque';
 
   @override
@@ -609,6 +615,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get layerLockEdits => 'Verrouiller la modification du calque';
+
+  @override
+  String get layerLockTransparency => 'Verrouiller la transparence';
 
   @override
   String get layerMergeBelow => 'Fusionner avec le calque inférieur';
@@ -634,6 +643,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get layerPickerTooltip => 'Choisir le calque et la couleur sur la toile';
 
   @override
+  String get layerReleaseClip => 'Ne plus écrêter sur le calque inférieur';
+
+  @override
   String get layerRename => 'Renommer le calque';
 
   @override
@@ -646,7 +658,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get layerToggleVisibility => 'Masquer/Afficher ce calque';
 
   @override
+  String get layerTransparencyLocked => 'Transparence verrouillée';
+
+  @override
+  String layerTransparencyLockedForErasing(Object layerName) {
+    return 'La transparence de $layerName est verrouillée. Déverrouillez-la pour gommer.';
+  }
+
+  @override
   String get layerUnlockEdits => 'Deverrouiller la modification du calque';
+
+  @override
+  String get layerUnlockTransparency => 'Déverrouiller la transparence';
 
   @override
   String get menuTooltip => 'Menu principal';

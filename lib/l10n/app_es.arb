@@ -236,6 +236,8 @@
   "layerBlend": "Mezcla: ",
   "layerBlendMode": "Modo de mezcla",
   "layerChangeBlendMode": "Cambiar modo de mezcla",
+  "layerClippedToBelow": "Recortada con la capa inferior",
+  "layerClipToBelow": "Recortar con la capa inferior",
   "layerDelete": "Eliminar esta capa",
   "layerEditsLocked": "Edicion bloqueada",
   "layerHidden": "Oculta",
@@ -248,6 +250,7 @@
     }
   },
   "layerLockEdits": "Bloquear edición de la capa",
+  "layerLockTransparency": "Bloquear transparencia",
   "layerMergeBelow": "Fusionar con la capa inferior",
   "layerModify": "Modificar",
   "layerNameTitle": "Nombre de la capa",
@@ -260,11 +263,20 @@
     }
   },
   "layerPickerTooltip": "Elegir capa y color del lienzo",
+  "layerReleaseClip": "Dejar de recortar con la capa inferior",
   "layerRename": "Renombrar capa",
   "layerShow": "Mostrar capa",
   "layerShowAll": "Mostrar todas las capas",
   "layerToggleVisibility": "Ocultar/Mostrar esta capa",
+  "layerTransparencyLocked": "Transparencia bloqueada",
+  "layerTransparencyLockedForErasing": "La transparencia de {layerName} está bloqueada. Desbloquéala para borrar.",
+  "@layerTransparencyLockedForErasing": {
+    "placeholders": {
+      "layerName": {}
+    }
+  },
   "layerUnlockEdits": "Desbloquear edición de la capa",
+  "layerUnlockTransparency": "Desbloquear transparencia",
   "menuTooltip": "Menu principal",
   "mobileApp": "Aplicacion movil.",
   "moreOptions": "Más opciones",

@@ -67,6 +67,11 @@ const double _reedSize = 1.4;
 const double _reedHeadSize = 4;
 const double _reedHeadLength = 6;
 
+/// Evening light washing over the banks, wider than they are: the locked
+/// transparency keeps it off the water.
+const Color _shoreGlowColor = Color(0x66D9784A);
+const double _shoreGlowSize = 88;
+
 /// Earthy texture: low-alpha Grain-brush passes over the banks. (Grain is a
 /// fixed-seed, canvas-locked tile; the Noise effect is randomized per apply,
 /// which would make the regression image differ on every run.)
@@ -99,9 +104,18 @@ Future<void> paintShowcaseShore(PaintingScenarioSession session) async {
   }
   await clearSelectionViaUi(tester);
 
-  // Rim light along the water-facing edges.
+  // Evening light: with the transparency locked, broad strokes along the edges
+  // recolor the banks and nothing spills over the water.
+  await setLayerAlphaLockViaUi(tester, locked: true);
   await selectBrushTool(tester);
   await selectBrushStyleViaUi(tester, BrushStyle.soft);
+  appProviderFromTester(tester).brushColor = _shoreGlowColor;
+  await setBrushSizeViaSlider(tester, _shoreGlowSize);
+  await paintCanvasStroke(tester, _shoreWestEdge());
+  await paintCanvasStroke(tester, _shoreEastEdge());
+  await setLayerAlphaLockViaUi(tester, locked: false);
+
+  // Rim light along the water-facing edges.
   appProviderFromTester(tester).brushColor = _shoreRimColor;
   await setBrushSizeViaSlider(tester, _shoreRimSize);
   await paintCanvasStroke(tester, _shoreWestEdge());

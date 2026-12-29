@@ -7,7 +7,8 @@ part of 'app_provider.dart';
 /// its positions once extends the erase on every layer, and each layer's own
 /// freehand-stroke preview renders the shared tail live.
 class CrossLayerEraserStroke {
-  /// Visible, unlocked layers the active stroke erases (empty when idle).
+  /// Visible, unlocked layers the active stroke erases (empty when idle);
+  /// none whose transparency is locked.
   final List<LayerProvider> targets = <LayerProvider>[];
 
   /// The stroke shared by every target layer, or null when idle.
@@ -19,19 +20,20 @@ class CrossLayerEraserStroke {
 
 /// Eraser strokes under the sticky "All layers" scope
 /// ([SelectorModel.allLayers]): one stroke erases every visible, unlocked
-/// layer as a single undo entry, leaving locked and hidden layers untouched.
+/// layer as a single undo entry, leaving hidden layers and those with locked
+/// edits or transparency untouched.
 extension AppProviderCrossLayerEraser on AppProvider {
   /// Whether an eraser stroke should erase across all layers right now.
   bool get isCrossLayerEraserScope => selectorModel.allLayers && !isLayerModifyMode;
 
-  /// Whether at least one layer is visible and unlocked for a cross-layer erase.
-  bool get hasCrossLayerEditTargets => _crossLayerEditTargets.isNotEmpty;
+  /// Whether at least one layer may be erased by a cross-layer erase.
+  bool get hasCrossLayerEditTargets => _crossLayerEraseTargets.isNotEmpty;
 
   /// Starts an eraser stroke at [position] on every visible, unlocked layer.
   /// Returns false (and records nothing) when no layer can be erased or an
   /// async undo replay is in flight.
   bool startCrossLayerEraserStroke(Offset position) {
-    final List<LayerProvider> targets = _crossLayerEditTargets;
+    final List<LayerProvider> targets = _crossLayerEraseTargets;
     if (targets.isEmpty || undoProvider.isReplaying) {
       return false;
     }

@@ -147,6 +147,7 @@ extension AppProviderSelectionEffects on AppProvider {
       replacement: maskedImage,
       offset: Offset(state.bounds.left, state.bounds.top),
       erasesEntireLayer: coversEntireLayer,
+      isPainting: true,
     );
 
     if (coversEntireLayer) {
@@ -268,7 +269,7 @@ extension AppProviderSelectionEffects on AppProvider {
         clipPath: clipPath,
       );
       if (patch != null) {
-        patches.add(patch);
+        patches.add(patch..alphaLocked = layers.selectedLayer.preserveAlpha);
       }
     }
     if (patches.isEmpty) {

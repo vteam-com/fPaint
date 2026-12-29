@@ -27,7 +27,8 @@ ActionType pixelBrushActionType(PixelBrushMode mode) {
 
 /// Restores the target layer baseline state and applies [patch] as the latest
 /// pixel-brush action for [mode], followed by the [mirroredPatches] a
-/// symmetric stroke painted.
+/// symmetric stroke painted. [alphaLocked] patches recolor the layer without
+/// changing its transparency.
 void applyPixelBrushPatchToLayer({
   required ImagePlacementLayerRestoreState restoreState,
   required LayerProvider targetLayer,
@@ -35,6 +36,7 @@ void applyPixelBrushPatchToLayer({
   required PixelBrushMode mode,
   List<PixelBrushLayerPatch> mirroredPatches = const <PixelBrushLayerPatch>[],
   bool retainCache = false,
+  bool alphaLocked = false,
 }) {
   final LayerStateSnapshot layerState = restoreState.layerState;
   targetLayer.actionStack
@@ -63,7 +65,7 @@ void applyPixelBrushPatchToLayer({
         action: pixelBrushActionType(mode),
         bounds: committed.bounds,
         image: committed.image,
-      ),
+      )..alphaLocked = alphaLocked,
     );
   }
 }

@@ -51,7 +51,9 @@ class LayerSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(minimal ? AppSpacing.thin : AppSpacing.small),
+      margin: EdgeInsets.all(
+        minimal ? AppSpacing.thin : AppSpacing.small,
+      ).copyWith(left: layer.isClippedToBelow && !minimal ? AppSpacing.large : null),
       padding: EdgeInsets.all(minimal ? AppSpacing.thin : AppSpacing.small),
       decoration: BoxDecoration(
         color: layer.isVisible ? null : AppColors.grey600,
@@ -82,6 +84,8 @@ class LayerSelector extends StatelessWidget {
       layer.name,
       if (!layer.isVisible) l10n.layerHidden,
       if (layer.isLocked) l10n.layerEditsLocked,
+      if (layer.preserveAlpha) l10n.layerTransparencyLocked,
+      if (layer.isClippedToBelow) l10n.layerClippedToBelow,
       '${l10n.layerOpacity}${layer.opacity.toStringAsFixed(0)}',
       '${l10n.layerBlend}${blendModeToText(layer.blendMode, l10n)}',
     ];
@@ -217,6 +221,9 @@ class LayerSelector extends StatelessWidget {
               },
             ),
           ),
+        _buildActionButton(LayerAction.alphaLock, layers, key: Keys.layerAlphaLockButton),
+        if (_isOffered(LayerAction.clipToBelow))
+          _buildActionButton(LayerAction.clipToBelow, layers, key: Keys.layerClipToBelowButton),
         _buildActionButton(LayerAction.modify, layers, key: Keys.layerModifyButton),
       ],
     );
@@ -231,6 +238,9 @@ class LayerSelector extends StatelessWidget {
         return Row(
           mainAxisSize: hasBoundedWidth ? MainAxisSize.max : MainAxisSize.min,
           children: <Widget>[
+            // The selected layer shows both states on its own buttons.
+            if (layer.isClippedToBelow && !isSelected) _buildStateIcon(LayerAction.clipToBelow),
+            if (layer.preserveAlpha && !isSelected) _buildStateIcon(LayerAction.alphaLock),
             if (layer.parentGroupName.isNotEmpty)
               Opacity(
                 opacity: AppVisual.half,
@@ -278,7 +288,7 @@ class LayerSelector extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     return <AppPopupMenuItem<LayerAction>>[
       for (final LayerAction action in LayerAction.values)
-        if (allowRemoveLayer || !action.requiresRemovableLayer)
+        if (_isOffered(action))
           buildMenuItem<LayerAction>(
             value: action,
             text: action.label(l10n, layer),
@@ -287,6 +297,9 @@ class LayerSelector extends StatelessWidget {
           ),
     ];
   }
+
+  /// Builds the icon that shows the state [action] toggles.
+  Widget _buildStateIcon(LayerAction action) => AppSvgIcon(icon: action.icon(layer), color: action.iconColor(layer));
 
   /// Builds the thumbnail preview widget.
   Widget _buildThumbnailPreview(
@@ -336,7 +349,7 @@ class LayerSelector extends StatelessWidget {
           alignment: Alignment.topCenter,
           children: <Widget>[
             _buildThumbnailPreview(layers, layer),
-            if (minimal && (layer.isLocked || !layer.isVisible))
+            if (minimal)
               Positioned(
                 top: AppSpacing.thin,
                 right: AppSpacing.thin,
@@ -344,10 +357,12 @@ class LayerSelector extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     for (final LayerAction badge in <LayerAction>[
+                      if (layer.isClippedToBelow) LayerAction.clipToBelow,
+                      if (layer.preserveAlpha) LayerAction.alphaLock,
                       if (layer.isLocked) LayerAction.lock,
                       if (!layer.isVisible) LayerAction.visibility,
                     ])
-                      AppSvgIcon(icon: badge.icon(layer), color: badge.iconColor(layer)),
+                      _buildStateIcon(badge),
                   ],
                 ),
               ),
@@ -364,6 +379,15 @@ class LayerSelector extends StatelessWidget {
       fit: hasBoundedWidth ? FlexFit.tight : FlexFit.loose,
       child: child,
     );
+  }
+
+  /// Whether [action] makes sense on this layer now. The bottom layer has
+  /// nothing to be clipped to, but one that already is can be released.
+  bool _isOffered(LayerAction action) {
+    if (action == LayerAction.clipToBelow) {
+      return layer.isClippedToBelow || layer != layers.list.last;
+    }
+    return allowRemoveLayer || !action.requiresRemovableLayer;
   }
 
   /// Inserts a new layer above the currently selected one (undoable).
@@ -407,6 +431,10 @@ class LayerSelector extends StatelessWidget {
         }
       case LayerAction.blendMode:
         await _pickBlendMode(menuAnchor, layer);
+      case LayerAction.alphaLock:
+        layers.layersToggleAlphaLock(layer);
+      case LayerAction.clipToBelow:
+        layers.layersToggleClipToBelow(layer);
       case LayerAction.lock:
         layers.layersToggleLock(layer);
       case LayerAction.visibility:

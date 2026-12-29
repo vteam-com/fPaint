@@ -257,6 +257,8 @@
   "layerBlend": "Blend: ",
   "layerBlendMode": "Blend Mode",
   "layerChangeBlendMode": "Change Blend Mode",
+  "layerClippedToBelow": "Clipped to the layer below",
+  "layerClipToBelow": "Clip to the layer below",
   "layerDelete": "Delete this layer",
   "layerEditsLocked": "Edits locked",
   "layerHidden": "Hidden",
@@ -269,6 +271,7 @@
     }
   },
   "layerLockEdits": "Lock layer edits",
+  "layerLockTransparency": "Lock transparency",
   "layerMergeBelow": "Merge to below layer",
   "layerModify": "Modify",
   "layerNameTitle": "Layer Name",
@@ -281,11 +284,20 @@
     }
   },
   "layerPickerTooltip": "Pick layer and color from canvas",
+  "layerReleaseClip": "Stop clipping to the layer below",
   "layerRename": "Rename layer",
   "layerShow": "Show layer",
   "layerShowAll": "Show all layers",
   "layerToggleVisibility": "Hide/Show this layer",
+  "layerTransparencyLocked": "Transparency locked",
+  "layerTransparencyLockedForErasing": "The transparency of {layerName} is locked. Unlock it to erase.",
+  "@layerTransparencyLockedForErasing": {
+    "placeholders": {
+      "layerName": {}
+    }
+  },
   "layerUnlockEdits": "Unlock layer edits",
+  "layerUnlockTransparency": "Unlock transparency",
   "menuTooltip": "Menu",
   "mobileApp": "Mobile app.",
   "moreOptions": "More options",

@@ -520,7 +520,7 @@ void main() {
     expect(layers.list[0].name, 'NoSrc');
     final DecodedRasterLayer decoded = (await decodeOraStack(archive, xmlDoc)).layers.single;
     expect(decoded.pixels, isNull);
-    expect(decoded.preserveAlpha, isTrue);
+    expect(decoded.preserveAlpha, isFalse);
   });
 
   test('decodeOraStack keeps a layer whose png is missing as an empty layer', () async {
@@ -612,31 +612,42 @@ void _oraRoundTripRegressionTests() {
     expect(imported.list[2].parentGroupName, _groupName);
   });
 
-  test('createOraArchive round-trips alpha-preserve on layers with and without pixels', () async {
+  test('createOraArchive round-trips the transparency lock and the clip on layers with and without pixels', () async {
     final LayersProvider layers = LayersProvider()..size = const ui.Size(_smallCanvasSide, _smallCanvasSide);
     // The default document has one white background layer, which has pixels.
-    layers.list[0].preserveAlpha = false;
-    layers.addTop(name: _looseLayerName).preserveAlpha = false;
-
-    final List<int> archiveData = await createOraArchive(layers, includePreviews: false);
-    final XmlDocument stack = XmlDocument.parse(
-      utf8.decode(
-        ZipDecoder().decodeBytes(archiveData).files.firstWhere((ArchiveFile f) => f.name == _stackXmlEntry).content
-            as List<int>,
-      ),
-    );
-    expect(
-      stack.findAllElements(_layerElement).map((XmlElement e) => e.getAttribute('alpha-preserve')),
-      everyElement('false'),
-    );
+    layers.list[0].preserveAlpha = true;
+    layers.addTop(name: _looseLayerName)
+      ..preserveAlpha = true
+      ..isClippedToBelow = true;
 
     final LayersProvider imported = LayersProvider();
-    await readOraFileFromBytes(imported, Uint8List.fromList(archiveData));
-    expect(imported.list.map((LayerProvider layer) => layer.preserveAlpha), everyElement(isFalse));
+    await readOraFileFromBytes(imported, Uint8List.fromList(await createOraArchive(layers, includePreviews: false)));
+    expect(imported.list.map((LayerProvider layer) => layer.preserveAlpha), everyElement(isTrue));
+    expect(imported.list.map((LayerProvider layer) => layer.isClippedToBelow), <bool>[true, false]);
 
-    layers.list.forEach((LayerProvider layer) => layer.preserveAlpha = true);
+    layers.list.forEach((LayerProvider layer) {
+      layer
+        ..preserveAlpha = false
+        ..isClippedToBelow = false;
+    });
     final LayersProvider reimported = LayersProvider();
     await readOraFileFromBytes(reimported, Uint8List.fromList(await createOraArchive(layers, includePreviews: false)));
-    expect(reimported.list.map((LayerProvider layer) => layer.preserveAlpha), everyElement(isTrue));
+    expect(reimported.list.map((LayerProvider layer) => layer.preserveAlpha), everyElement(isFalse));
+    expect(reimported.list.map((LayerProvider layer) => layer.isClippedToBelow), everyElement(isFalse));
+  });
+
+  // Earlier versions wrote alpha-preserve="true" on every layer without ever
+  // locking anything, so those files must open ready to paint on.
+  test('a file with the old alpha-preserve attribute opens with its layers unlocked', () async {
+    const String input = '''<?xml version="1.0" encoding="UTF-8"?>
+          <image version="0.0.1" w="100" h="100">
+            <stack>
+              <layer name="Old" visibility="visible" opacity="1.0" alpha-preserve="true" x="0" y="0"/>
+            </stack>
+          </image>''';
+
+    final DecodedRasterLayer decoded = (await decodeOraStack(Archive(), XmlDocument.parse(input))).layers.single;
+
+    expect(decoded.preserveAlpha, isFalse);
   });
 }

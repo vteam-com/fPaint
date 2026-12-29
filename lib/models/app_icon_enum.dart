@@ -1,5 +1,6 @@
 /// App icon identifiers, backed by SVG assets.
 enum AppIcon {
+  alphaLock('assets/icons/alpha_lock.svg'),
   arrowDown('assets/icons/arrow_down.svg'),
   arrowDownLeft('assets/icons/arrow_down_left.svg'),
   arrowDownRight('assets/icons/arrow_down_right.svg'),
@@ -16,6 +17,7 @@ enum AppIcon {
   check('assets/icons/check.svg'),
   checkCircle('assets/icons/check_circle.svg'),
   circle('assets/icons/circle.svg'),
+  clipToBelow('assets/icons/clip_to_below.svg'),
   close('assets/icons/close.svg'),
   colorLens('assets/icons/color_lens.svg'),
   eyedropper('assets/icons/eyedropper.svg'),

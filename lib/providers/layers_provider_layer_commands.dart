@@ -24,6 +24,20 @@ extension LayersProviderLayerCommands on LayersProvider {
     );
   }
 
+  /// Turns [layer]'s alpha lock on or off.
+  void layersToggleAlphaLock(LayerProvider layer) {
+    layer.preserveAlpha = !layer.preserveAlpha;
+    update();
+  }
+
+  /// Clips [layer] to the one below it, or releases it.
+  void layersToggleClipToBelow(LayerProvider layer) {
+    layer.isClippedToBelow = !layer.isClippedToBelow;
+    // It changes the picture, so a cached composite must not be exported.
+    layer.hasChanged = true;
+    update();
+  }
+
   /// Removes [layer] from the stack as one undo entry named [undoName].
   ///
   /// Undo re-inserts the same instance at its original index, content

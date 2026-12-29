@@ -145,6 +145,41 @@ how strokes are laid down and gates no tool.
 
 ---
 
+## Alpha lock and clipping are layer modifiers
+
+Both belong to a **layer**, not to a tool. They are toggled on its row in the
+Layers panel and in its menu, are saved with the document (ORA and TIFF), and
+gate no tool.
+
+**Alpha lock** keeps a layer's transparency as it is, so painting only recolors
+what the layer already holds.
+
+- **What follows it:** everything that paints: strokes, shapes, fills, text,
+  smudge, blur and effects. The fill preview is cut to the layer too.
+- **What does not:** commands that move or remove pixels, which are deleting or
+  cutting a selection, pasting, transforming, and flipping or rotating.
+- **The eraser** would do nothing on a locked layer, so it says so instead. With
+  "All layers" on, it skips the locked ones.
+- **How it records:** each action keeps whether it was painted under the lock
+  (`UserActionDrawing.alphaLocked`), so turning the lock on or off later never
+  changes earlier paint. Path strokes, fills and text are composited with
+  `srcATop`. Smudge, blur and effects put back the original alpha in the patch
+  they commit.
+
+**Clip to the layer below** shows a layer only where the layer under it has
+pixels. Shade a shape on its own layer, without staying inside the lines.
+
+- **Several layers in a row** can be clipped: they all share the first unclipped
+  layer below them, their *base*. The base's opacity, blend mode and visibility
+  apply to the whole group.
+- **Nothing is cut away.** The clip is applied when the layers are composited
+  (`LayerClipGroup`), so releasing it brings back everything that was painted.
+- **Merging** a clipped layer into its base keeps the picture as it was.
+- Everything that composites layers must go through `LayerClipGroup.of`: the
+  canvas, the stroke cache, export, color picking and the layer picker.
+
+---
+
 ## Painting an effect
 
 An armed effect is laid down by **painting** it onto a band, the same as any
@@ -367,7 +402,12 @@ change.
    cannot draw a straight edge (rectangle, circle) or a tap tool must not list
    it.
 
-10. **Localize and constant-ize.** New tool/effect labels go through
+10. **Alpha lock follows the action, not the tool.** Anything new that paints
+    goes through `recordExecuteDrawingActionToSelectedLayer`, which stamps the
+    layer's lock on it. A tool that commits a finished patch must restore the
+    original alpha itself (`restoreAlphaInPlace`).
+
+11. **Localize and constant-ize.** New tool/effect labels go through
    `AppLocalizations`; no inline strings or magic numbers (see
    [RULES.md](RULES.md) / [AGENTS.md](AGENTS.md)).
 
@@ -390,6 +430,8 @@ change.
 | Hatch rendering (`drawPathWithBrushStyle`, `applyHatchPaint`, `renderRegion`) | [lib/models/render_helper.dart](lib/models/render_helper.dart) |
 | Hatching settings dialog + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
 | Effect display labels | [lib/models/effect_labels.dart](lib/models/effect_labels.dart) |
+| Alpha lock when rendering actions, and in pixel patches | [lib/providers/layer_provider_action_render.dart](lib/providers/layer_provider_action_render.dart), [lib/helpers/alpha_lock_pixels.dart](lib/helpers/alpha_lock_pixels.dart) |
+| Clipped layers: which belong together, and drawing them | [lib/providers/layer_clip_group.dart](lib/providers/layer_clip_group.dart) |
 | Armed effect-brush state | [lib/models/effect_brush_model.dart](lib/models/effect_brush_model.dart) |
 | Gesture actions | [lib/models/user_action_drawing.dart](lib/models/user_action_drawing.dart) |
 | Shared tool activation (`activeTool`, `activateTool`) + quick menu actions | [lib/providers/app_provider_quick_menu.dart](lib/providers/app_provider_quick_menu.dart) |

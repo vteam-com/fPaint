@@ -32,7 +32,9 @@ any host app, so both run the same editor.
   hue, noise, pixelate, shadow and vignette. Or apply one to a whole selection.
 - **Drawing assists:** stroke stabilizer, snap-to-shape on hold, symmetry and
   a ruler.
-- **Layers:** blend modes, opacity, lock, hide, rename and merge.
+- **Layers:** blend modes, opacity, lock, hide, rename and merge. Lock a
+  layer's transparency to recolor it, or clip a layer to the one below to shade
+  it.
 - **Selections:** rectangle, circle, lasso and magic wand. Then move, scale,
   rotate, flip, copy or cut.
 - **Fills, shapes and text:** solid, linear and radial gradient fills, lines,

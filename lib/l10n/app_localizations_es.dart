@@ -583,6 +583,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerChangeBlendMode => 'Cambiar modo de mezcla';
 
   @override
+  String get layerClippedToBelow => 'Recortada con la capa inferior';
+
+  @override
+  String get layerClipToBelow => 'Recortar con la capa inferior';
+
+  @override
   String get layerDelete => 'Eliminar esta capa';
 
   @override
@@ -604,6 +610,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get layerLockEdits => 'Bloquear edición de la capa';
+
+  @override
+  String get layerLockTransparency => 'Bloquear transparencia';
 
   @override
   String get layerMergeBelow => 'Fusionar con la capa inferior';
@@ -629,6 +638,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerPickerTooltip => 'Elegir capa y color del lienzo';
 
   @override
+  String get layerReleaseClip => 'Dejar de recortar con la capa inferior';
+
+  @override
   String get layerRename => 'Renombrar capa';
 
   @override
@@ -641,7 +653,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerToggleVisibility => 'Ocultar/Mostrar esta capa';
 
   @override
+  String get layerTransparencyLocked => 'Transparencia bloqueada';
+
+  @override
+  String layerTransparencyLockedForErasing(Object layerName) {
+    return 'La transparencia de $layerName está bloqueada. Desbloquéala para borrar.';
+  }
+
+  @override
   String get layerUnlockEdits => 'Desbloquear edición de la capa';
+
+  @override
+  String get layerUnlockTransparency => 'Desbloquear transparencia';
 
   @override
   String get menuTooltip => 'Menu principal';

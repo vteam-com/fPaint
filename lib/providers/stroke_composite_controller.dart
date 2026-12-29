@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/stale_request_guard.dart';
+import 'package:fpaint/providers/layer_clip_group.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 import 'package:fpaint/providers/stroke_layer_composite.dart';
 
@@ -72,10 +73,10 @@ class StrokeCompositeController {
   Future<void> _build(List<LayerProvider> layers, LayerProvider active) async {
     _building = true;
     final int build = _builds.current;
-    final int activeIndex = layers.indexOf(active);
-    // The list is top-first: lower indices are drawn above the active layer.
-    final List<LayerProvider> above = layers.sublist(0, activeIndex);
-    final List<LayerProvider> below = layers.sublist(activeIndex + 1);
+    final List<LayerClipGroup> groups = LayerClipGroup.of(layers);
+    final int activeIndex = groups.indexWhere((LayerClipGroup group) => group.layers.contains(active));
+    final List<LayerClipGroup> below = groups.sublist(0, activeIndex);
+    final List<LayerClipGroup> above = groups.sublist(activeIndex + 1);
     final ui.Image? aboveImage = await _flatten(above, active.size);
     final ui.Image? belowImage = await _flatten(below, active.size);
     if (!_builds.isCurrent(build)) {
@@ -90,16 +91,19 @@ class StrokeCompositeController {
       canvasSize: active.size,
       aboveImage: aboveImage,
       belowImage: belowImage,
-      aboveLayers: aboveImage == null ? const <LayerProvider>{} : above.toSet(),
-      belowLayers: belowImage == null ? const <LayerProvider>{} : below.toSet(),
+      aboveLayers: aboveImage == null ? const <LayerProvider>{} : _layersOf(above),
+      belowLayers: belowImage == null ? const <LayerProvider>{} : _layersOf(below),
     );
     onReady();
   }
 
-  /// Flattens the visible layers of [group] (top-first) from their display
-  /// caches, or returns null when the group is not worth or not safe to flatten.
-  static Future<ui.Image?> _flatten(List<LayerProvider> group, Size canvasSize) async {
-    final List<LayerProvider> visible = group.where((LayerProvider layer) => layer.isVisible).toList();
+  static Set<LayerProvider> _layersOf(List<LayerClipGroup> groups) =>
+      groups.expand((LayerClipGroup group) => group.layers).toSet();
+
+  /// Flattens the visible layers of [groups] (bottom-first) from their display
+  /// caches, or returns null when they are not worth or not safe to flatten.
+  static Future<ui.Image?> _flatten(List<LayerClipGroup> groups, Size canvasSize) async {
+    final List<LayerProvider> visible = groups.expand((LayerClipGroup group) => group.visibleLayers).toList();
     if (visible.length < AppLimits.strokeCompositeMinLayers) {
       return null;
     }
@@ -117,8 +121,13 @@ class StrokeCompositeController {
       height: height,
       draw: (ui.Canvas canvas) {
         canvas.scale(width / canvasSize.width, height / canvasSize.height);
-        for (final LayerProvider layer in visible.reversed) {
-          layer.drawDisplayCache(canvas, filterQuality: FilterQuality.medium);
+        for (final LayerClipGroup group in groups) {
+          group.paint(
+            canvas,
+            bounds: Offset.zero & canvasSize,
+            paintLayer: (LayerProvider layer, Paint paint) =>
+                layer.drawDisplayCache(canvas, filterQuality: FilterQuality.medium, paint: paint),
+          );
         }
       },
     );

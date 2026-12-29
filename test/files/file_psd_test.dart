@@ -21,6 +21,35 @@ const ui.Size _samplePsdCanvasSize = ui.Size(4112, 2440);
 // space; the reader trims it.
 const String _samplePsdLayerName = 'Layer1';
 
+/// The names of the clipped layers, topmost first.
+List<String> _clippedNames(LayersProvider layers) => layers.list
+    .where((LayerProvider layer) => layer.isClippedToBelow)
+    .map((LayerProvider layer) => layer.name)
+    .toList();
+
+/// A PSD pixel layer covering a 4x4 canvas.
+TestPsdLayer _fullPsdLayer(String name, {bool clipped = false, bool transparencyProtected = false}) => TestPsdLayer(
+  name: name,
+  left: 0,
+  top: 0,
+  width: 4,
+  height: 4,
+  color: const TestPsdColor(10, 20, 30),
+  clipped: clipped,
+  transparencyProtected: transparencyProtected,
+);
+
+/// A PSD record without pixels: an empty layer, or a group boundary.
+TestPsdLayer _emptyPsdLayer(String name, {PsdSectionType sectionType = PsdSectionType.normal}) => TestPsdLayer(
+  name: name,
+  left: 0,
+  top: 0,
+  width: 0,
+  height: 0,
+  color: const TestPsdColor(0, 0, 0),
+  sectionType: sectionType,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -165,6 +194,52 @@ void main() {
       expect(layers.get(1).opacity, closeTo(128 / 255, 0.001));
       expect(layers.get(2).opacity, 1.0);
       expect(layers.get(2).blendMode, ui.BlendMode.srcOver);
+    });
+
+    test('keeps clipping masks and locked transparency', () async {
+      final LayersProvider layers = createInitializedLayersProvider();
+      final Uint8List psdBytes = buildTestPsd(
+        width: 4,
+        height: 4,
+        layers: <TestPsdLayer>[
+          _fullPsdLayer('Base', transparencyProtected: true),
+          _fullPsdLayer('Shade', clipped: true),
+          _fullPsdLayer('Light', clipped: true),
+          _fullPsdLayer('Loose'),
+        ],
+      );
+
+      await readPsdFileFromBytes(layers, psdBytes);
+
+      expect(_clippedNames(layers), <String>['Light', 'Shade']);
+      expect(
+        layers.list.where((LayerProvider layer) => layer.preserveAlpha).map((LayerProvider layer) => layer.name),
+        <String>['Base'],
+      );
+    });
+
+    // Groups are flattened, so a layer clipped to one would be cut to the shape
+    // of whichever child ended up below it.
+    test('releases a layer whose clip base is a group or has no pixels', () async {
+      final LayersProvider layers = createInitializedLayersProvider();
+      final Uint8List psdBytes = buildTestPsd(
+        width: 4,
+        height: 4,
+        layers: <TestPsdLayer>[
+          _fullPsdLayer('Background'),
+          _emptyPsdLayer('Empty base'),
+          _fullPsdLayer('Clipped to nothing', clipped: true),
+          _emptyPsdLayer('</Layer group>', sectionType: PsdSectionType.boundingSectionDivider),
+          _fullPsdLayer('Inside group'),
+          _emptyPsdLayer('Group', sectionType: PsdSectionType.openFolder),
+          _fullPsdLayer('Clipped to group', clipped: true),
+        ],
+      );
+
+      await readPsdFileFromBytes(layers, psdBytes);
+
+      expect(layers.length, 4);
+      expect(_clippedNames(layers), isEmpty);
     });
 
     test('skips group folders and keeps their child layers', () async {

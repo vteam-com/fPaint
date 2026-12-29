@@ -34,6 +34,7 @@ void main() {
   Future<void> pumpSelector(
     WidgetTester tester, {
     bool minimal = false,
+    bool isSelected = true,
     void Function(LayersProvider layers)? arrange,
   }) async {
     undo = UndoProvider();
@@ -65,7 +66,7 @@ void main() {
                   layers: layers,
                   layer: layers.list.first,
                   minimal: minimal,
-                  isSelected: true,
+                  isSelected: isSelected,
                   allowRemoveLayer: true,
                 ),
               ),
@@ -128,6 +129,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder badge(AppIcon icon) => find.byWidgetPredicate((Widget widget) => widget is AppSvgIcon && widget.icon == icon);
+
   void addTopLayer(LayersProvider layers) => layers.addTop(name: _topLayerName);
 
   testWidgets('long-pressing the name renames the layer; an empty name is refused', (WidgetTester tester) async {
@@ -169,6 +172,74 @@ void main() {
     expect(layers.list.map((LayerProvider layer) => layer.name), isNot(contains(_topLayerName)));
     await drainThumbnailTimer(tester);
   });
+
+  testWidgets('the row buttons lock the transparency and clip to the layer below', (WidgetTester tester) async {
+    await pumpSelector(tester, arrange: addTopLayer);
+
+    await tester.tap(find.byKey(Keys.layerAlphaLockButton));
+    await tester.pumpAndSettle();
+    expect(layers.list.first.preserveAlpha, isTrue);
+
+    await tester.tap(find.byKey(Keys.layerClipToBelowButton));
+    await tester.pumpAndSettle();
+    expect(layers.list.first.isClippedToBelow, isTrue);
+    expect(layers.hasChanged, isTrue);
+
+    await tester.tap(find.byKey(Keys.layerAlphaLockButton));
+    await tester.tap(find.byKey(Keys.layerClipToBelowButton));
+    await tester.pumpAndSettle();
+    expect(layers.list.first.preserveAlpha, isFalse);
+    expect(layers.list.first.isClippedToBelow, isFalse);
+    await drainThumbnailTimer(tester);
+  });
+
+  testWidgets('the thumbnail menu locks the transparency and clips the layer', (WidgetTester tester) async {
+    await pumpSelector(tester, arrange: addTopLayer);
+
+    await pickFromMenu(tester, LayerAction.alphaLock);
+    expect(layers.list.first.preserveAlpha, isTrue);
+
+    await pickFromMenu(tester, LayerAction.clipToBelow);
+    expect(layers.list.first.isClippedToBelow, isTrue);
+    await drainThumbnailTimer(tester);
+  });
+
+  testWidgets('the bottom layer is not offered a clip', (WidgetTester tester) async {
+    await pumpSelector(tester);
+
+    expect(find.byKey(Keys.layerAlphaLockButton), findsOneWidget);
+    expect(find.byKey(Keys.layerClipToBelowButton), findsNothing);
+    await drainThumbnailTimer(tester);
+  });
+
+  testWidgets('a clipped layer that became the bottom one can be released', (WidgetTester tester) async {
+    await pumpSelector(tester, arrange: (LayersProvider layers) => layers.list.first.isClippedToBelow = true);
+
+    await tester.tap(find.byKey(Keys.layerClipToBelowButton));
+    await tester.pumpAndSettle();
+
+    expect(layers.list.first.isClippedToBelow, isFalse);
+    await drainThumbnailTimer(tester);
+  });
+
+  for (final bool minimal in <bool>[false, true]) {
+    testWidgets('a layer that is not selected shows its transparency lock and clip (minimal: $minimal)', (
+      WidgetTester tester,
+    ) async {
+      await pumpSelector(
+        tester,
+        minimal: minimal,
+        isSelected: false,
+        arrange: (LayersProvider layers) => layers.addTop(name: _topLayerName)
+          ..preserveAlpha = true
+          ..isClippedToBelow = true,
+      );
+
+      expect(badge(AppIcon.alphaLock), findsOneWidget);
+      expect(badge(AppIcon.clipToBelow), findsOneWidget);
+      await drainThumbnailTimer(tester);
+    });
+  }
 
   testWidgets('scrubbing the thumbnail changes the opacity', (WidgetTester tester) async {
     await pumpSelector(tester, arrange: addTopLayer);
@@ -215,8 +286,6 @@ void main() {
         ..isVisible = false,
     );
 
-    Finder badge(AppIcon icon) =>
-        find.byWidgetPredicate((Widget widget) => widget is AppSvgIcon && widget.icon == icon);
     expect(badge(AppIcon.lock), findsOneWidget);
     expect(badge(AppIcon.visibilityOff), findsOneWidget);
     await drainThumbnailTimer(tester);

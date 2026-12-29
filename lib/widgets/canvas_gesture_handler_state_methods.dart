@@ -63,12 +63,18 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     required bool isEraser,
     bool isForced = false,
   }) {
-    return isEraser && (isForced || !appProvider.effectBrushModel.isArmed) && appProvider.isCrossLayerEraserScope;
+    return _erases(appProvider, isEraser: isEraser, isForced: isForced) && appProvider.isCrossLayerEraserScope;
   }
+
+  /// Whether the stroke really erases: an armed effect brush paints with its
+  /// effect even while the eraser is the selected tool.
+  bool _erases(AppProvider appProvider, {required bool isEraser, required bool isForced}) =>
+      isEraser && (isForced || !appProvider.effectBrushModel.isArmed);
 
   /// Returns whether a stroke may start. A cross-layer erase only needs some
   /// visible, unlocked layer; when none exists the selected layer is hidden or
-  /// locked too, so its message explains why nothing happens.
+  /// locked too, so its message explains why nothing happens. Erasing also
+  /// needs a layer whose transparency is not locked.
   bool _canStartDrawing(
     AppProvider appProvider, {
     required bool isEraser,
@@ -78,7 +84,15 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
         appProvider.hasCrossLayerEditTargets) {
       return true;
     }
-    return _canStartDrawingOnSelectedLayer(appProvider);
+    if (!_canStartDrawingOnSelectedLayer(appProvider)) {
+      return false;
+    }
+    if (_erases(appProvider, isEraser: isEraser, isForced: isForced) &&
+        !guardSelectedLayerErasable(context, appProvider)) {
+      _releaseActivePointer();
+      return false;
+    }
+    return true;
   }
 
   /// Releases the active pointer and forgets the gesture it started, and the
