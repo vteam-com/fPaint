@@ -34,6 +34,7 @@ class Keys {
   static const Key compactToolStripColor = Key('compact-tool-strip-color');
   static const Key compactToolStripLayers = Key('compact-tool-strip-layers');
   static const Key compactPanelOverlay = Key('compact-panel-overlay');
+  static const Key appSheetHandle = Key('app-sheet-handle');
   static const Key compactPanelHandle = Key('compact-panel-handle');
   static const Key compactPanelToolsTab = Key('compact-panel-tools-tab');
   static const Key compactPanelLayersTab = Key('compact-panel-layers-tab');
@@ -64,8 +65,8 @@ class Keys {
   static const Key imageSizeApplyButton = Key('image-size-apply-button');
   static const Key textEditorBoldButton = Key('text-editor-bold-button');
   static const Key textEditorItalicButton = Key('text-editor-italic-button');
+  static const Key textEditorColorButton = Key('text-editor-color-button');
   static const Key textEditorAlignmentDropdown = Key('text-editor-alignment-dropdown');
-  static const Key colorPickerModeToggle = Key('color-picker-mode-toggle');
   static const Key colorPickerModeSlidersButton = Key('color-picker-mode-sliders-button');
   static const Key colorPickerModeWheelButton = Key('color-picker-mode-wheel-button');
   static const Key colorPickerWheelSelector = Key('color-picker-wheel-selector');
@@ -100,6 +101,7 @@ class Keys {
   static const Key toolSelectorCut = Key('tool-selector-cut');
 
   static const Key toolPanelTopColorsToggle = Key('tool-panel-top-colors-toggle');
+  static const Key toolPanelTextStyleButton = Key('tool-panel-text-style-button');
   static const Key toolPanelFillColor = Key('toolPanelFillColor');
   static const Key toolPanelHalftoneDotColor = Key('toolPanelHalftoneDotColor');
   static const Key toolPanelBrushColor1 = Key('toolPanelBrushColor1');
@@ -115,7 +117,6 @@ class Keys {
   static const Key effectIntensityCancelButton = Key('effect-intensity-cancel-button');
   static const Key effectIntensitySlider = Key('effect-intensity-slider');
   static const Key effectIntensityDialogSlider = Key('effect-intensity-dialog-slider');
-  static const Key effectSizeSlider = Key('effect-size-slider');
   static const Key effectSizeDialogSlider = Key('effect-size-dialog-slider');
   static const Key effectPaintStrengthSlider = Key('effect-paint-strength-slider');
   static const Key effectPaintSizeSlider = Key('effect-paint-size-slider');
@@ -162,6 +163,7 @@ class Keys {
   static const Key hatchAngleSlider = Key('hatch-angle-slider');
   static const Key hatchSpacingSlider = Key('hatch-spacing-slider');
   static const Key hatchLineWidthSlider = Key('hatch-line-width-slider');
+  static const Key hatchEnabledSwitch = Key('hatch-enabled-switch');
   static const Key hatchCrossedToggle = Key('hatch-crossed-toggle');
   static const Key toolBrushHatchMarksButton = Key('tool-brush-hatch-marks-button');
   static const Key toolBrushHatchMarksSlider = Key('tool-brush-hatch-marks-slider');

@@ -12,6 +12,7 @@
   "addText": "Add Text",
   "apply": "Apply",
   "availablePlatforms": "Available Platforms",
+  "back": "Back",
   "blendModeColorBurnDescription": "Darkens the destination by increasing contrast based on the source color.",
   "blendModeColorBurnLabel": "Color Burn",
   "blendModeColorDescription": "Uses the source's hue and saturation, but keeps the destination's luminance.",
@@ -58,6 +59,7 @@
   "blendModeScreenLabel": "Screen",
   "blendModeSoftLightDescription": "Softens the contrast by darkening or lightening the destination depending on the source.",
   "blendModeSoftLightLabel": "Soft Light",
+  "bold": "Bold",
   "browseFiles": "Browse Files...",
   "brushCategoryInking": "Inking",
   "brushCategoryLines": "Lines",
@@ -182,6 +184,7 @@
   "exportedLabel": "Exported",
   "exportingLabel": "Exporting...",
   "exportLabel": "Export...",
+  "exportTitle": "Export",
   "exportTooltip": "Export...",
   "failedToLoadImage": "Failed to load image: {error}",
   "@failedToLoadImage": {
@@ -237,6 +240,8 @@
   "importLabel": "Open...",
   "importTooltip": "Open...",
   "invalidImageSizeDimensionsMustBeNumbers": "Invalid image size: Dimensions must be numbers.",
+  "italic": "Italic",
+  "keepProportions": "Keep proportions",
   "keepSaveBackupsSubtitle": "Before overwriting a saved file, keep up to 3 timestamped backups of the previous version.",
   "keepSaveBackupsTitle": "Keep Save Backups",
   "keyboardShortcuts": "Keyboard Shortcuts",
@@ -283,6 +288,7 @@
   "layerUnlockEdits": "Unlock layer edits",
   "menuTooltip": "Menu",
   "mobileApp": "Mobile app.",
+  "moreOptions": "More options",
   "newCanvasSize": "New Canvas Size",
   "newFromClipboard": "New from Clipboard",
   "no": "No",
@@ -301,6 +307,7 @@
       "value": {}
     }
   },
+  "pickColorFromCanvas": "Pick color from canvas",
   "pixelsValue": "{value} px",
   "@pixelsValue": {
     "placeholders": {
@@ -314,6 +321,7 @@
   "quickShapeTitle": "Snap shapes on hold",
   "quitWithoutSaving": "Quit Without Saving",
   "recentFilesLabel": "Recent",
+  "refreshTopColors": "Refresh colors",
   "resetViewRotation": "Reset Rotation",
   "resizeRotate": "Resize / Rotate",
   "rotateCanvasTooltip": "Rotate Canvas 90° CW",
@@ -335,12 +343,6 @@
   "scale": "Scale",
   "selectionAllLayers": "All layers",
   "selectionIsHidden": "Selection is hidden.",
-  "selectValue": "Select {value}",
-  "@selectValue": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "settings": "Settings...",
   "settingsTitle": "Settings",
   "shapeArc": "Arc",
@@ -408,6 +410,7 @@
   "textAlignLeft": "Left",
   "textAlignRight": "Right",
   "textColor": "Text Color",
+  "textStyle": "Text Style",
   "toggleShell": "Toggle Shell",
   "tolerance": "Tolerance",
   "toolAdd": "Add",

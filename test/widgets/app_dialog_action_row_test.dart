@@ -78,7 +78,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: Center(
             child: SizedBox(
-              width: 120,
+              width: AppSpacing.largest + AppSpacing.large,
               child: AppButtonRow(
                 actions: <Widget>[
                   _TestDialogAction(slot: AppButtonRowSlot.secondary, boxKey: _secondaryKey),

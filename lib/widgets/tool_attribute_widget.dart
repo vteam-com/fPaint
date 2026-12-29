@@ -1,13 +1,20 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/material_free.dart';
 
 const String previewNameToolAttributeWidget = 'ToolAttributeWidget';
 const Size previewSizeToolAttributeWidget = Size(350, 100);
 
-/// A widget that displays a tool attribute with a label and a child widget.
+/// One row of tool options, which all share this layout: an icon or a color on
+/// the left, then the option's name with its switch and settings button, then
+/// the control under the name.
+///
+/// In the narrow rail ([compact]) only [childLeft] fits, and it is a button.
 class ToolAttributeWidget extends StatelessWidget {
   const ToolAttributeWidget({
     super.key,
@@ -15,15 +22,18 @@ class ToolAttributeWidget extends StatelessWidget {
     required this.compact,
     this.childLeft,
     this.childRight,
+    this.showsName = false,
     this.enabled,
     this.onEnabledChanged,
     this.enabledToggleKey,
+    this.onMoreOptions,
+    this.moreOptionsKey,
   });
 
   /// The widget to display on the left side of the tool attribute.
   final Widget? childLeft;
 
-  /// The widget to display on the right side of the tool attribute.
+  /// The option's control, shown under its name.
   final Widget? childRight;
 
   /// Whether the widget is in minimal mode.
@@ -35,40 +45,47 @@ class ToolAttributeWidget extends StatelessWidget {
   /// Optional key for the enable toggle control.
   final Key? enabledToggleKey;
 
+  /// Optional key for the button that opens every setting of the option.
+  final Key? moreOptionsKey;
+
   /// The name of the tool attribute.
   final String name;
 
   /// Optional callback to toggle the attribute on or off.
   final ValueChanged<bool>? onEnabledChanged;
 
+  /// Opens every setting of the option, when there are more than fit here.
+  final VoidCallback? onMoreOptions;
+
+  /// Whether to write out [name] on a row that neither toggles nor has more
+  /// options. A control that says its own name doesn't need it.
+  final bool showsName;
+
   @override
   Widget build(BuildContext context) {
     if (compact && childRight == null) {
-      if (!_showsEnabledToggle) {
-        return SizedBox(
-          width: AppLayout.toolbarButtonSize,
-          height: AppLayout.toolbarButtonSize,
-          child: childLeft!,
-        );
-      }
-      return SizedBox(
-        width: AppLayout.toolbarButtonSize,
-        height: AppLayout.toolbarButtonSize,
-        child: Stack(
-          children: <Widget>[
-            Center(child: childLeft!),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Transform.scale(
-                scale: AppVisual.half,
-                alignment: Alignment.bottomRight,
-                child: _buildCompactEnabledToggle(),
-              ),
-            ),
-          ],
-        ),
-      );
+      return _buildRailButton();
     }
+
+    final double titleHeight = InteractionDensity.of(context).iconButtonSize;
+    final Widget row = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: _hasTitleControls ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      spacing: AppSpacing.medium,
+      children: <Widget>[
+        if (childLeft case final Widget icon?)
+          _hasTitleControls
+              ? SizedBox(
+                  height: titleHeight,
+                  child: Center(widthFactor: 1, child: icon),
+                )
+              : icon,
+        if (_hasTitle)
+          Expanded(child: _buildTitledControl(context, titleHeight))
+        else if (childRight case final Widget control?)
+          Expanded(child: control),
+      ],
+    );
 
     return Container(
       padding: EdgeInsets.all(compact ? 0 : AppSpacing.small),
@@ -76,84 +93,90 @@ class ToolAttributeWidget extends StatelessWidget {
         color: AppColors.panelBackground,
         borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
-      child: AppTooltip(
-        message: name,
-        child: _buildAttributeRow(),
-      ),
+      child: _hasTitle ? row : AppTooltip(message: name, child: row),
     );
   }
 
-  /// Builds the main attribute content row, collapsing the secondary control when disabled.
-  Widget _buildAttributeRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: AppSpacing.medium,
-      children: <Widget>[
-        // ignore: use_null_aware_elements
-        if (childLeft != null) childLeft!,
-        if (childRight case final Widget childRightWidget?)
-          Expanded(
-            child: _buildExpandedContent(childRightWidget),
-          ),
-        if (_showsEnabledToggle && childRight == null)
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Opacity(
-                opacity: enabled == true ? AppVisual.full : AppVisual.disabled,
-                child: _buildEnabledTitleToggle(),
-              ),
-            ),
-          ),
-      ],
+  /// The rail's one button, with a small switch in its corner when the option
+  /// can be off.
+  Widget _buildRailButton() {
+    return SizedBox(
+      width: AppLayout.toolbarButtonSize,
+      height: AppLayout.toolbarButtonSize,
+      child: _isToggleable
+          ? Stack(
+              children: <Widget>[
+                Center(child: childLeft!),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Transform.scale(
+                    scale: AppVisual.half,
+                    alignment: Alignment.bottomRight,
+                    child: _buildSwitch(isDense: true),
+                  ),
+                ),
+              ],
+            )
+          : childLeft!,
     );
   }
 
-  /// Builds the compact-mode switch shown when there is no room for a text toggle.
-  Widget _buildCompactEnabledToggle() {
+  Widget _buildSwitch({bool isDense = false}) {
     return AppSwitch(
       key: enabledToggleKey,
+      isDense: isDense,
       value: enabled!,
       onChanged: onEnabledChanged!,
     );
   }
 
-  /// Builds the non-compact title button used to toggle the attribute state.
-  Widget _buildEnabledTitleToggle() {
-    return AppButtonText(
-      key: enabledToggleKey,
-      onPressed: () => onEnabledChanged!(!enabled!),
-      text: name,
+  /// The name of a toggleable row turns it on and off too, so there is no need
+  /// to aim for the switch.
+  Widget _buildTitle(BuildContext context, double height) {
+    final Widget title = Row(
+      spacing: AppSpacing.small,
+      children: <Widget>[
+        Expanded(child: AppText(name)),
+        if (onMoreOptions case final VoidCallback openOptions?)
+          AppButtonIcon(
+            key: moreOptionsKey,
+            icon: AppIcon.settings,
+            color: AppColors.textSecondary,
+            size: AppLayout.iconSizeDense,
+            tooltip: context.l10n.moreOptions,
+            onPressed: openOptions,
+          ),
+        if (_isToggleable) _buildSwitch(),
+      ],
+    );
+    if (!_hasTitleControls) {
+      return title;
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _isToggleable ? () => onEnabledChanged!(!enabled!) : null,
+      child: SizedBox(height: height, child: title),
     );
   }
 
-  /// Builds the expanded attribute area, keeping the title toggle in the former caption slot.
-  Widget _buildExpandedContent(Widget childRightWidget) {
-    if (!_showsEnabledToggle) {
-      return childRightWidget;
-    }
-
-    final bool showsExpandedControl = enabled == true;
+  /// The title above the control, which folds away while the option is off.
+  Widget _buildTitledControl(BuildContext context, double titleHeight) {
+    final Widget? control = enabled == false ? null : childRight;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.small,
       children: <Widget>[
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Opacity(
-            opacity: enabled == true ? AppVisual.full : AppVisual.disabled,
-            child: _buildEnabledTitleToggle(),
-          ),
-        ),
-        AppRevealSwitcher(
-          child: showsExpandedControl ? childRightWidget : const SizedBox.shrink(),
-        ),
+        _buildTitle(context, titleHeight),
+        AppRevealSwitcher(child: control ?? const SizedBox.shrink()),
       ],
     );
   }
 
-  bool get _showsEnabledToggle => enabled != null && onEnabledChanged != null;
+  bool get _hasTitle => showsName || _hasTitleControls;
+
+  bool get _hasTitleControls => _isToggleable || onMoreOptions != null;
+
+  bool get _isToggleable => enabled != null && onEnabledChanged != null;
 }
 
 /// Widget preview entry for [ToolAttributeWidget].

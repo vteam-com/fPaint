@@ -266,16 +266,19 @@ BoxDecoration _overlayPanelDecoration({required Color color, required double rad
 /// every side.
 const double overlayControlSurfacePadding = AppSpacing.small;
 
+/// The surface every group of controls floating over the canvas sits on.
+final BoxDecoration overlayControlSurfaceDecoration = _overlayPanelDecoration(
+  color: AppColors.overlayDark,
+  radius: AppRadius.large,
+);
+
 /// Wraps overlay actions in a shared surface so related controls scan as one unit.
 Widget buildOverlayControlSurface({
   required Widget child,
   EdgeInsetsGeometry padding = const EdgeInsets.all(overlayControlSurfacePadding),
 }) {
   return DecoratedBox(
-    decoration: _overlayPanelDecoration(
-      color: AppColors.overlayDark,
-      radius: AppRadius.large,
-    ),
+    decoration: overlayControlSurfaceDecoration,
     child: Padding(
       padding: padding,
       child: child,
@@ -314,9 +317,10 @@ Widget buildPositionedOverlayControls({
   );
 }
 
-/// Builds the standard Apply (green check) and Cancel (red X) button row
-/// used by canvas overlays such as transform, image placement, eye dropper and
-/// the gradient-fill session. [confirmKey] / [cancelKey] key the two buttons.
+/// Builds the standard Cancel (red X) and Apply (check) button row used by
+/// canvas overlays such as transform, image placement, eye dropper and the
+/// gradient-fill session, in the order every dialog has them: the button that
+/// finishes comes last. [confirmKey] / [cancelKey] key the two buttons.
 Widget buildOverlayConfirmCancelButtons({
   required AppLocalizations l10n,
   required VoidCallback onConfirm,
@@ -332,16 +336,6 @@ Widget buildOverlayConfirmCancelButtons({
     spacing: spacing,
     children: <Widget>[
       buildOverlayCircleButton(
-        key: confirmKey,
-        tooltip: l10n.apply,
-        icon: AppIcon.check,
-        contentSemantic: AppButtonContentSemantic.enabled,
-        cursor: SystemMouseCursors.click,
-        size: buttonSize,
-        iconSize: iconSize,
-        onTap: onConfirm,
-      ),
-      buildOverlayCircleButton(
         key: cancelKey,
         tooltip: tooltipWithShortcut(l10n.cancel, singleKeyShortcut(ShortcutKeys.escape))!,
         icon: AppIcon.close,
@@ -350,6 +344,16 @@ Widget buildOverlayConfirmCancelButtons({
         size: buttonSize,
         iconSize: iconSize,
         onTap: onCancel,
+      ),
+      buildOverlayCircleButton(
+        key: confirmKey,
+        tooltip: l10n.apply,
+        icon: AppIcon.check,
+        contentSemantic: AppButtonContentSemantic.enabled,
+        cursor: SystemMouseCursors.click,
+        size: buttonSize,
+        iconSize: iconSize,
+        onTap: onConfirm,
       ),
     ],
   );

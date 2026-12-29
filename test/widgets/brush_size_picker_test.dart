@@ -254,7 +254,7 @@ void main() {
       await tester.pumpAndSettle(); // Allow dialog to show
 
       expect(find.byType(BrushSizePicker), findsOneWidget);
-      expect(find.text('Select Dialog Test'), findsOneWidget); // Dialog title
+      expect(find.text('Dialog Test'), findsOneWidget); // Dialog title
       expect(
         find.byWidgetPredicate(
           (Widget widget) => widget is AppSvgIcon && widget.key == titleIconKey,

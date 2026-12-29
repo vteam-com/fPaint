@@ -6,6 +6,7 @@
   "addText": "Ajouter du texte",
   "apply": "Appliquer",
   "availablePlatforms": "Plateformes disponibles",
+  "back": "Retour",
   "blendModeColorBurnDescription": "Assombrit la destination en augmentant le contraste basé sur la couleur source.",
   "blendModeColorBurnLabel": "Densité couleur +",
   "blendModeColorDescription": "Utilise la teinte et la saturation de la source, mais conserve la luminance de la destination.",
@@ -40,6 +41,7 @@
   "blendModeScreenLabel": "Superposition",
   "blendModeSoftLightDescription": "Adoucit le contraste en assombrissant ou éclaircissant la destination selon la source.",
   "blendModeSoftLightLabel": "Lumière tamisée",
+  "bold": "Gras",
   "browseFiles": "Parcourir...",
   "brushCategoryInking": "Encrage",
   "brushCategoryLines": "Lignes",
@@ -160,6 +162,7 @@
   "exportedLabel": "Exporté",
   "exportingLabel": "Exportation...",
   "exportLabel": "Exporter...",
+  "exportTitle": "Exporter",
   "exportTooltip": "Exporter...",
   "failedToLoadImage": "Echec du chargement de l'image : {error}",
   "@failedToLoadImage": {
@@ -218,6 +221,8 @@
   "importLabel": "Ouvrir...",
   "importTooltip": "Ouvrir...",
   "invalidImageSizeDimensionsMustBeNumbers": "Taille d'image invalide: les dimensions doivent etre des nombres.",
+  "italic": "Italique",
+  "keepProportions": "Conserver les proportions",
   "keepSaveBackupsSubtitle": "Avant d'ecraser un fichier enregistre, conservez jusqu'a 3 sauvegardes horodatees de la version precedente.",
   "keepSaveBackupsTitle": "Conserver des sauvegardes a l'enregistrement",
   "keyboardShortcuts": "Raccourcis clavier",
@@ -264,6 +269,7 @@
   "layerUnlockEdits": "Deverrouiller la modification du calque",
   "menuTooltip": "Menu principal",
   "mobileApp": "Application mobile.",
+  "moreOptions": "Plus d'options",
   "newCanvasSize": "Nouvelle taille de toile",
   "newFromClipboard": "Importé du Presse-papiers",
   "no": "Non",
@@ -279,6 +285,7 @@
       "value": {}
     }
   },
+  "pickColorFromCanvas": "Prélever une couleur sur la toile",
   "pixelsValue": "{value} pixels",
   "@pixelsValue": {
     "placeholders": {
@@ -292,6 +299,7 @@
   "quickShapeTitle": "Formes nettes par maintien",
   "quitWithoutSaving": "Quitter sans enregistrer",
   "recentFilesLabel": "Récents",
+  "refreshTopColors": "Actualiser les couleurs",
   "resetViewRotation": "Réinitialiser la rotation",
   "resizeRotate": "Redimensionner / Pivoter",
   "rotateCanvasTooltip": "Pivoter la toile de 90 degres sens horaire",
@@ -313,12 +321,6 @@
   "scale": "Mettre a l'echelle",
   "selectionAllLayers": "Tous les calques",
   "selectionIsHidden": "La selection est masquee.",
-  "selectValue": "Selectionner {value}",
-  "@selectValue": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "settings": "Parametres...",
   "settingsTitle": "Paramètres",
   "shapeArc": "Arc de cercle",
@@ -379,6 +381,7 @@
   "textAlignLeft": "Gauche",
   "textAlignRight": "Droite",
   "textColor": "Couleur du texte",
+  "textStyle": "Style du texte",
   "toggleShell": "Afficher ou masquer l'interface",
   "tolerance": "Tolérance",
   "toolAdd": "Ajouter",

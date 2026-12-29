@@ -1203,9 +1203,7 @@ Future<void> applyEffectViaUi(
   }
 
   if (effect.supportsSizeControl && size != null) {
-    final Finder bottomSheetSlider = find.byKey(Keys.effectSizeDialogSlider);
-    final Finder sidePanelSlider = find.byKey(Keys.effectSizeSlider);
-    final Finder sliderFinder = bottomSheetSlider.evaluate().isNotEmpty ? bottomSheetSlider : sidePanelSlider;
+    final Finder sliderFinder = find.byKey(Keys.effectSizeDialogSlider);
     expect(sliderFinder, findsAtLeastNWidgets(1), reason: 'Size slider should be visible');
 
     final Offset sliderCenter = tester.getCenter(sliderFinder.first);

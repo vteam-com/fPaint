@@ -27,12 +27,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(preferences.trackpadPressure, isTrue);
+    await tester.ensureVisible(find.text('Trackpad pressure'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trackpad pressure'));
     await tester.pumpAndSettle();
     expect(preferences.trackpadPressure, isFalse);
 
     // Pen-only and snap shapes come first; finger taps are hidden on macOS.
     expect(find.text('Finger tap gestures'), findsNothing);
+    await tester.ensureVisible(find.byType(AppToggleSwitch).at(2));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(AppToggleSwitch).at(2));
     await tester.pumpAndSettle();
     expect(preferences.trackpadPressure, isTrue);
@@ -114,10 +118,14 @@ void main() {
     expect(preferences.quickShape, isTrue);
     expect(preferences.fingerTapGestures, isTrue);
 
+    await tester.ensureVisible(find.text('Snap shapes on hold'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Snap shapes on hold'));
     await tester.pumpAndSettle();
     expect(preferences.quickShape, isFalse);
 
+    await tester.ensureVisible(find.text('Finger tap gestures'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Finger tap gestures'));
     await tester.pumpAndSettle();
     expect(preferences.fingerTapGestures, isFalse);

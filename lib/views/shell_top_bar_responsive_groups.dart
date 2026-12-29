@@ -1,7 +1,5 @@
 part of 'shell_top_bar.dart';
 
-const double _toolbarGroupHorizontalPadding = AppSpacing.small * 2;
-
 /// How the selection group presents itself in a given toolbar layout.
 enum _SelectionGroupLayout {
   /// The sub-toolbar at full width when a selection is active (wide layout).
@@ -72,11 +70,11 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
   return <_ToolbarActionGroup>[
     _ToolbarActionGroup(
       actions: primaryActions.take(AppMath.four).toList(),
-      spacing: AppSpacing.small,
+      spacing: interactionProfile.toolbarSpacing(AppSpacing.small),
     ),
     _ToolbarActionGroup(
       actions: primaryActions.skip(AppMath.four).toList(),
-      spacing: AppSpacing.small,
+      spacing: interactionProfile.toolbarSpacing(AppSpacing.small),
     ),
     _ToolbarActionGroup(
       actions: <_ToolbarActionEntry>[
@@ -105,7 +103,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
           _ToolbarActionImportance.medium,
         ),
       ],
-      spacing: interactionProfile.buttonSpacing,
+      spacing: interactionProfile.toolbarSpacing(interactionProfile.buttonSpacing),
       minimumVisibleActions: AppMath.one,
     ),
     _ToolbarActionGroup(
@@ -126,12 +124,13 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
                   _iconActionWidth(interactionProfile),
                   hasVisibleSelection: appProvider.selectorModel.isVisible,
                   includeToggleButton: true,
+                  spacing: interactionProfile.toolbarSpacing(AppSpacing.small),
                 )
               : _iconActionWidth(interactionProfile),
           importance: _ToolbarActionImportance.critical,
         ),
       ],
-      spacing: interactionProfile.buttonSpacing,
+      spacing: interactionProfile.toolbarSpacing(interactionProfile.buttonSpacing),
       minimumVisibleActions: AppMath.one,
       isHorizontallyScrollable: selectionScrollable && showSelectionSubToolbar,
       usesCustomSurface: showSelectionSubToolbar,
@@ -152,7 +151,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
           _ToolbarActionImportance.medium,
         ),
         _ToolbarActionEntry(
-          child: _buildCenterAndDimensionButton(l10n, shellProvider, appProvider),
+          child: _buildCenterAndDimensionButton(l10n, shellProvider, appProvider, interactionProfile),
           estimatedWidth: _toolbarCenterActionEstimatedWidth,
           importance: _ToolbarActionImportance.critical,
         ),
@@ -187,7 +186,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
           _ToolbarActionImportance.medium,
         ),
       ],
-      spacing: interactionProfile.buttonSpacing,
+      spacing: interactionProfile.toolbarSpacing(interactionProfile.buttonSpacing),
       minimumVisibleActions: AppMath.one,
     ),
   ];
@@ -199,6 +198,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
 /// reads as broken.
 List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
   required List<_ToolbarActionGroup> groups,
+  required InteractionLayoutProfile interactionProfile,
   required double maxWidth,
   required double groupSpacing,
 }) {
@@ -215,6 +215,7 @@ List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
   double requiredWidth = _estimateToolbarGroupsWidth(
     groups: groups,
     visibleActionsByGroup: visibleActionsByGroup,
+    interactionProfile: interactionProfile,
     groupSpacing: groupSpacing,
   );
 
@@ -231,6 +232,7 @@ List<_ToolbarActionGroup> _selectResponsiveToolbarActionGroups({
     requiredWidth = _estimateToolbarGroupsWidth(
       groups: groups,
       visibleActionsByGroup: visibleActionsByGroup,
+      interactionProfile: interactionProfile,
       groupSpacing: groupSpacing,
     );
   }
@@ -270,6 +272,7 @@ bool _isZoomButton(_ToolbarActionEntry entry) =>
 double _estimateToolbarGroupsWidth({
   required List<_ToolbarActionGroup> groups,
   required List<List<_ToolbarActionEntry>> visibleActionsByGroup,
+  required InteractionLayoutProfile interactionProfile,
   required double groupSpacing,
 }) {
   double requiredWidth = AppMath.zero.toDouble();
@@ -283,6 +286,7 @@ double _estimateToolbarGroupsWidth({
 
     requiredWidth += _estimateToolbarGroupWidth(
       actions: visibleActions,
+      interactionProfile: interactionProfile,
       spacing: groups[index].spacing,
     );
     if (visibleGroupCount > AppMath.zero) {
@@ -300,13 +304,14 @@ double _estimateToolbarGroupsWidth({
 /// before any of its own scroll out of view.
 double _estimateToolbarGroupWidth({
   required List<_ToolbarActionEntry> actions,
+  required InteractionLayoutProfile interactionProfile,
   required double spacing,
 }) {
   if (actions.isEmpty) {
     return AppMath.zero.toDouble();
   }
 
-  return _estimateToolbarActionWidth(actions, spacing) + _toolbarGroupHorizontalPadding;
+  return _estimateToolbarActionWidth(actions, spacing) + interactionProfile.toolbarSurfacePadding * AppMath.pair;
 }
 
 /// Finds the next removable action while preserving at least one action in required groups.

@@ -6,22 +6,20 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/symmetry_mode.dart';
 import 'package:fpaint/models/symmetry_model.dart';
 import 'package:fpaint/widgets/app_icon.dart';
-import 'package:fpaint/widgets/base_picker.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/switched_picker_dialog.dart';
 
 /// Live controls for symmetry painting: the mode buttons and, for a radial
 /// symmetry, its segment count and mirror switch.
 ///
-/// The tool-options row shows them inline; the picker sheet adds the on/off
-/// switch ([showEnabledSwitch]) and the axis reset ([showAxisReset]). They
-/// rebuild from [model] on their own, so they stay live inside a bottom sheet
-/// that sits above the editor's scopes.
+/// The tool-options row shows them inline; the dialog adds the axis reset
+/// ([showAxisReset]). They rebuild from [model] on their own, so they stay live
+/// inside a dialog that sits above the editor's scopes.
 class SymmetryControls extends StatelessWidget {
   /// Creates the symmetry controls editing [model].
   const SymmetryControls({
     super.key,
     required this.model,
-    this.showEnabledSwitch = false,
     this.showAxisReset = false,
   });
 
@@ -31,8 +29,6 @@ class SymmetryControls extends StatelessWidget {
   /// Whether to show the button that puts the guide back in the middle.
   final bool showAxisReset;
 
-  /// Whether to show the on/off switch (the tool-options row has its own).
-  final bool showEnabledSwitch;
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -44,13 +40,6 @@ class SymmetryControls extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.small,
           children: <Widget>[
-            if (showEnabledSwitch)
-              buildLabeledSwitch(
-                key: Keys.symmetryEnabledSwitch,
-                label: l10n.symmetry,
-                value: model.enabled,
-                onChanged: model.setEnabled,
-              ),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: AppSpacing.small,
@@ -128,13 +117,15 @@ Key symmetryModeKey(SymmetryMode mode) {
   };
 }
 
-/// Shows every symmetry control ([SymmetryControls]) in a bottom sheet that
-/// leaves the canvas and its guide visible.
+/// Shows every symmetry control ([SymmetryControls]) and the symmetry switch,
+/// leaving the canvas and its guide visible.
 void showSymmetryPicker({required BuildContext context, required SymmetryModel model}) {
-  showPickerDialog(
+  showStrokeModifierDialog(
     context: context,
+    modifier: model,
     title: context.l10n.symmetry,
     titleIcon: const AppSvgIcon(icon: AppIcon.symmetry),
-    child: SymmetryControls(model: model, showEnabledSwitch: true, showAxisReset: true),
+    switchKey: Keys.symmetryEnabledSwitch,
+    child: SymmetryControls(model: model, showAxisReset: true),
   );
 }

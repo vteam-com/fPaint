@@ -6,6 +6,7 @@
   "addText": "Agregar texto",
   "apply": "Aplicar",
   "availablePlatforms": "Plataformas disponibles",
+  "back": "Atrás",
   "blendModeColorBurnDescription": "Oscurece el destino aumentando el contraste basado en el color de origen.",
   "blendModeColorBurnLabel": "Subexponer color",
   "blendModeColorDescription": "Usa el tono y saturación del origen, pero mantiene la luminancia del destino.",
@@ -40,6 +41,7 @@
   "blendModeScreenLabel": "Trama",
   "blendModeSoftLightDescription": "Suaviza el contraste oscureciendo o aclarando el destino según el origen.",
   "blendModeSoftLightLabel": "Luz suave",
+  "bold": "Negrita",
   "browseFiles": "Explorar archivos...",
   "brushCategoryInking": "Entintado",
   "brushCategoryLines": "Líneas",
@@ -161,6 +163,7 @@
   "exportedLabel": "Exportado",
   "exportingLabel": "Exportando...",
   "exportLabel": "Exportar...",
+  "exportTitle": "Exportar",
   "exportTooltip": "Exportar...",
   "failedToLoadImage": "No se pudo cargar la imagen: {error}",
   "@failedToLoadImage": {
@@ -216,6 +219,8 @@
   "importLabel": "Abrir...",
   "importTooltip": "Abrir...",
   "invalidImageSizeDimensionsMustBeNumbers": "Tamano de imagen invalido: las dimensiones deben ser numeros.",
+  "italic": "Cursiva",
+  "keepProportions": "Mantener proporciones",
   "keepSaveBackupsSubtitle": "Antes de sobrescribir un archivo guardado, conserva hasta 3 copias de seguridad con marca de tiempo de la version anterior.",
   "keepSaveBackupsTitle": "Mantener copias de seguridad al guardar",
   "keyboardShortcuts": "Atajos de teclado",
@@ -262,6 +267,7 @@
   "layerUnlockEdits": "Desbloquear edición de la capa",
   "menuTooltip": "Menu principal",
   "mobileApp": "Aplicacion movil.",
+  "moreOptions": "Más opciones",
   "newCanvasSize": "Tamano del nuevo lienzo",
   "newFromClipboard": "Nuevo desde el portapapeles",
   "no": "No",
@@ -277,6 +283,7 @@
       "value": {}
     }
   },
+  "pickColorFromCanvas": "Tomar un color del lienzo",
   "pixelsValue": "{value} píxeles",
   "@pixelsValue": {
     "placeholders": {
@@ -290,6 +297,7 @@
   "quickShapeTitle": "Ajustar formas al mantener",
   "quitWithoutSaving": "Salir sin guardar",
   "recentFilesLabel": "Recientes",
+  "refreshTopColors": "Actualizar colores",
   "resetViewRotation": "Restablecer rotación",
   "resizeRotate": "Redimensionar / Girar",
   "rotateCanvasTooltip": "Girar lienzo 90 grados en sentido horario",
@@ -311,12 +319,6 @@
   "scale": "Escalar",
   "selectionAllLayers": "Todas las capas",
   "selectionIsHidden": "La seleccion esta oculta.",
-  "selectValue": "Seleccionar {value}",
-  "@selectValue": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "settings": "Configuracion...",
   "settingsTitle": "Configuración",
   "shapeArc": "Arco",
@@ -377,6 +379,7 @@
   "textAlignLeft": "Izquierda",
   "textAlignRight": "Derecha",
   "textColor": "Color de texto",
+  "textStyle": "Estilo de texto",
   "toggleShell": "Alternar interfaz",
   "tolerance": "Tolerancia",
   "toolAdd": "Agregar",

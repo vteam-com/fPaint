@@ -1,6 +1,9 @@
 // ignore: fcheck_one_class_per_file
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/providers/interaction_density.dart';
+import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_popup_menu.dart';
 
 /// A dropdown button replacement for Material [DropdownButton].
@@ -20,6 +23,8 @@ class AppDropdown<T> extends StatelessWidget {
       (AppDropdownItem<T>? item) => item?.value == value,
       orElse: () => null,
     );
+
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
 
     return GestureDetector(
       onTap: () async {
@@ -41,9 +46,10 @@ class AppDropdown<T> extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.divider),
-              borderRadius: BorderRadius.circular(AppRadius.small),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
-            child: Padding(
+            child: Container(
+              constraints: BoxConstraints(minHeight: profile.iconButtonSize),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.medium,
                 vertical: AppSpacing.small,
@@ -52,14 +58,11 @@ class AppDropdown<T> extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   DefaultTextStyle(
-                    style: AppTextStyle.body,
+                    style: AppTextStyle.body.copyWith(fontSize: profile.fontSize),
                     child: selected?.child ?? const SizedBox.shrink(),
                   ),
                   const SizedBox(width: AppSpacing.small),
-                  const Text(
-                    '▼',
-                    style: AppTextStyle.label,
-                  ),
+                  AppSvgIcon(icon: AppIcon.arrowDropDown, size: profile.iconSize),
                 ],
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
+import 'package:fpaint/widgets/toolbar_icon_button.dart';
 
 /// Procreate-style brush-size slider on the canvas: upright at a canvas [edge],
 /// or lying across the bottom of a narrow one.
@@ -54,13 +55,14 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double thickness = widget.interactionProfile.buttonSize;
+        final double thickness = widget.interactionProfile.toolbarSurfaceHeight;
         final double thumbSize = widget.interactionProfile.dragHandleSize;
         final double trackLength = math.min(
           _isFlat ? constraints.maxWidth : constraints.maxHeight * AppLayout.brushSizeEdgeSliderHeightFraction,
           AppLayout.brushSizeEdgeSliderMaxLength,
         );
-        final double travel = trackLength - thumbSize;
+        // The thumb keeps as far from the ends as from the sides.
+        final double travel = trackLength - thickness;
         if (travel <= AppMath.zero) {
           return const SizedBox.shrink();
         }
@@ -91,12 +93,15 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
                     child: SizedBox(
                       width: _isFlat ? trackLength : thickness,
                       height: _isFlat ? thickness : trackLength,
-                      child: CustomPaint(
-                        painter: _BrushSizeEdgeSliderPainter(
-                          fraction: fraction,
-                          thumbSize: thumbSize,
-                          isDragging: _dragFraction != null,
-                          axis: widget.axis,
+                      child: DecoratedBox(
+                        decoration: overlayControlSurfaceDecoration,
+                        child: CustomPaint(
+                          painter: _BrushSizeEdgeSliderPainter(
+                            fraction: fraction,
+                            thumbSize: thumbSize,
+                            isDragging: _dragFraction != null,
+                            axis: widget.axis,
+                          ),
                         ),
                       ),
                     ),
@@ -107,7 +112,7 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
                 _buildReadout(
                   label: sizeLabel,
                   inset: thickness + AppSpacing.medium,
-                  thumbOffset: thumbSize / AppMath.pair + travel * (_isFlat ? fraction : AppMath.one - fraction),
+                  thumbOffset: thickness / AppMath.pair + travel * (_isFlat ? fraction : AppMath.one - fraction),
                 ),
             ],
           ),
@@ -181,8 +186,8 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
   }
 }
 
-/// Paints the slider: a translucent pill, a groove filled from the small end up
-/// to the current size, and a round thumb.
+/// Paints the slider: a groove filled from the small end up to the current
+/// size, and a round thumb.
 class _BrushSizeEdgeSliderPainter extends CustomPainter {
   const _BrushSizeEdgeSliderPainter({
     required this.fraction,
@@ -206,22 +211,18 @@ class _BrushSizeEdgeSliderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.shortestSide / AppMath.pair)),
-      Paint()..color = AppColors.scrim,
-    );
-
     final double halfThumb = thumbSize / AppMath.pair;
+    final double endInset = size.shortestSide / AppMath.pair;
     final Offset smallEnd;
     final Offset largeEnd;
     if (axis == Axis.horizontal) {
       final double centerY = size.height / AppMath.pair;
-      smallEnd = Offset(halfThumb, centerY);
-      largeEnd = Offset(size.width - halfThumb, centerY);
+      smallEnd = Offset(endInset, centerY);
+      largeEnd = Offset(size.width - endInset, centerY);
     } else {
       final double centerX = size.width / AppMath.pair;
-      smallEnd = Offset(centerX, size.height - halfThumb);
-      largeEnd = Offset(centerX, halfThumb);
+      smallEnd = Offset(centerX, size.height - endInset);
+      largeEnd = Offset(centerX, endInset);
     }
     final Offset thumbCenter = Offset.lerp(smallEnd, largeEnd, fraction)!;
     final Paint groove = Paint()

@@ -5,19 +5,13 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/effect_labels.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/widgets/app_button_row.dart';
 import 'package:fpaint/widgets/app_icon.dart';
-import 'package:fpaint/widgets/app_slider.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
+import 'package:fpaint/widgets/material_free.dart';
 
-/// Shared effect sliders and Apply/Cancel controls for an active effect preview.
-///
-/// Displays the selected effect's icon and name as a header, then an intensity
-/// slider that drives a live canvas preview. Pixelate and noise also expose a
-/// size slider, followed by Apply and Cancel buttons.
-///
-/// Used by both the side panel ([_EffectsSection] in tools_panel.dart) and the
-/// bottom sheet shown on tablet or when the side panel is collapsed.
+/// The dialog of an active effect preview: the effect's icon, name and
+/// strength, a slider that drives the live preview, and Cancel and Apply.
+/// Pixelate and noise also have a size slider.
 class EffectIntensityControls extends StatefulWidget {
   const EffectIntensityControls({
     super.key,
@@ -39,7 +33,7 @@ class EffectIntensityControls extends StatefulWidget {
 
   final AppLocalizations l10n;
 
-  /// Called after Apply or Cancel so the parent can dismiss a wrapping sheet.
+  /// Called after Apply or Cancel so the parent can close the dialog.
   final VoidCallback? onDismiss;
 
   /// Key placed on the intensity [AppSlider].
@@ -66,18 +60,18 @@ class _EffectIntensityControlsState extends State<EffectIntensityControls> {
       return const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
-      child: Column(
+    return AppDialog(
+      title: effectLabel(widget.l10n, effect),
+      titleIcon: AppSvgIcon(icon: effect.icon, size: AppLayout.iconSize),
+      titleTrailing: AppText(formatFractionPercent(widget.l10n, _strength)),
+      onCancel: _cancel,
+      content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppSlider(
             key: widget.sliderKey,
-            icon: AppSvgIcon(icon: effect.icon, size: AppLayout.iconSize),
-            label: effectLabel(widget.l10n, effect),
             value: _strength,
-            valueLabel: formatFractionPercent(widget.l10n, _strength),
             min: effect.minStrength,
             max: AppEffects.maxIntensity,
             onChanged: (double value) async {
@@ -87,9 +81,7 @@ class _EffectIntensityControlsState extends State<EffectIntensityControls> {
           ),
           if (effect.supportsSizeControl)
             AppSlider(
-              key: widget.sliderKey == Keys.effectIntensityDialogSlider
-                  ? Keys.effectSizeDialogSlider
-                  : Keys.effectSizeSlider,
+              key: Keys.effectSizeDialogSlider,
               label: widget.l10n.effectSize,
               value: _size,
               valueLabel: '${effect.sizeValue(_size)}',
@@ -100,32 +92,34 @@ class _EffectIntensityControlsState extends State<EffectIntensityControls> {
                 await widget.appProvider.updateEffectPreviewSize(value);
               },
             ),
-          AppButtonRow(
-            actions: <Widget>[
-              AppRowSecondaryButton(
-                key: widget.cancelButtonKey,
-                onPressed: () {
-                  widget.appProvider.cancelEffectPreview();
-                  widget.onDismiss?.call();
-                },
-                text: widget.l10n.cancel,
-              ),
-              AppRowPrimaryButton(
-                key: widget.applyButtonKey,
-                onPressed: () async {
-                  if (!guardSelectedLayerUnlocked(context, widget.appProvider)) {
-                    return;
-                  }
-
-                  await widget.appProvider.confirmEffectPreview();
-                  widget.onDismiss?.call();
-                },
-                text: widget.l10n.apply,
-              ),
-            ],
-          ),
         ],
       ),
+      actions: <Widget>[
+        AppRowSecondaryButton(
+          key: widget.cancelButtonKey,
+          onPressed: _cancel,
+          text: widget.l10n.cancel,
+        ),
+        AppRowPrimaryButton(
+          key: widget.applyButtonKey,
+          onPressed: _apply,
+          text: widget.l10n.apply,
+        ),
+      ],
     );
+  }
+
+  /// Applies the effect, unless the layer was locked meanwhile, and closes.
+  Future<void> _apply() async {
+    if (!guardSelectedLayerUnlocked(context, widget.appProvider)) {
+      return;
+    }
+    await widget.appProvider.confirmEffectPreview();
+    widget.onDismiss?.call();
+  }
+
+  void _cancel() {
+    widget.appProvider.cancelEffectPreview();
+    widget.onDismiss?.call();
   }
 }

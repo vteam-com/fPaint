@@ -38,6 +38,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.addText, isNotEmpty);
   expect(l10n.apply, isNotEmpty);
   expect(l10n.availablePlatforms, isNotEmpty);
+  expect(l10n.back, isNotEmpty);
   expect(l10n.blendModeColorBurnDescription, isNotEmpty);
   expect(l10n.blendModeColorBurnLabel, isNotEmpty);
   expect(l10n.blendModeColorDescription, isNotEmpty);
@@ -72,6 +73,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.blendModeScreenLabel, isNotEmpty);
   expect(l10n.blendModeSoftLightDescription, isNotEmpty);
   expect(l10n.blendModeSoftLightLabel, isNotEmpty);
+  expect(l10n.bold, isNotEmpty);
   expect(l10n.browseFiles, isNotEmpty);
   expect(l10n.brushCategoryInking, isNotEmpty);
   expect(l10n.brushCategoryLines, isNotEmpty);
@@ -141,6 +143,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.effects, isNotEmpty);
   expect(l10n.enterYourTextHere, isNotEmpty);
   expect(l10n.exportLabel, isNotEmpty);
+  expect(l10n.exportTitle, isNotEmpty);
   expect(l10n.exportTooltip, isNotEmpty);
   expect(l10n.exportedLabel, isNotEmpty);
   expect(l10n.exportingLabel, isNotEmpty);
@@ -180,6 +183,8 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.importLabel, isNotEmpty);
   expect(l10n.importTooltip, isNotEmpty);
   expect(l10n.invalidImageSizeDimensionsMustBeNumbers, isNotEmpty);
+  expect(l10n.italic, isNotEmpty);
+  expect(l10n.keepProportions, isNotEmpty);
   expect(l10n.keepSaveBackupsSubtitle, isNotEmpty);
   expect(l10n.keepSaveBackupsTitle, isNotEmpty);
   expect(l10n.keyboardShortcuts, isNotEmpty);
@@ -214,6 +219,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.layerUnlockEdits, isNotEmpty);
   expect(l10n.menuTooltip, isNotEmpty);
   expect(l10n.mobileApp, isNotEmpty);
+  expect(l10n.moreOptions, isNotEmpty);
   expect(l10n.newCanvasSize, isNotEmpty);
   expect(l10n.newFromClipboard, isNotEmpty);
   expect(l10n.no, isNotEmpty);
@@ -223,6 +229,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.penOnlyDrawingSubtitle, isNotEmpty);
   expect(l10n.penOnlyDrawingTitle, isNotEmpty);
   expect(l10n.pencilSize, isNotEmpty);
+  expect(l10n.pickColorFromCanvas, isNotEmpty);
   expect(l10n.platforms, isNotEmpty);
   expect(l10n.previewUnavailable, isNotEmpty);
   expect(l10n.privacyPolicy, isNotEmpty);
@@ -230,6 +237,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.quickShapeTitle, isNotEmpty);
   expect(l10n.quitWithoutSaving, isNotEmpty);
   expect(l10n.recentFilesLabel, isNotEmpty);
+  expect(l10n.refreshTopColors, isNotEmpty);
   expect(l10n.resetViewRotation, isNotEmpty);
   expect(l10n.resizeRotate, isNotEmpty);
   expect(l10n.rotateCanvasTooltip, isNotEmpty);
@@ -304,6 +312,7 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.textAlignLeft, isNotEmpty);
   expect(l10n.textAlignRight, isNotEmpty);
   expect(l10n.textColor, isNotEmpty);
+  expect(l10n.textStyle, isNotEmpty);
   expect(l10n.toggleShell, isNotEmpty);
   expect(l10n.tolerance, isNotEmpty);
   expect(l10n.toolAdd, isNotEmpty);
@@ -374,7 +383,6 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.percentageValue(_sampleText), contains(_sampleText));
   expect(l10n.pixelsValue(_sampleText), contains(_sampleText));
   expect(l10n.saveAsFile(_sampleText), contains(_sampleText));
-  expect(l10n.selectValue(_sampleText), contains(_sampleText));
   expect(l10n.shortcutToolName(_sampleText), contains(_sampleText));
   expect(l10n.topColors(_sampleText), contains(_sampleText));
   expect(l10n.updateAvailableTooltip(_sampleText), contains(_sampleText));

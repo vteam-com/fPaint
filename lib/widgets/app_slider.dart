@@ -5,7 +5,8 @@ import 'package:fpaint/widgets/app_text.dart';
 
 /// A slider widget replacing Material [Slider].
 ///
-/// Uses [GestureDetector] for drag interaction and [CustomPaint] for rendering.
+/// Drag along it, or tap a point on it. Dragging across it is left to whatever
+/// it sits in, so a panel full of sliders still scrolls.
 class AppSlider extends StatelessWidget {
   const AppSlider({
     super.key,
@@ -45,14 +46,16 @@ class AppSlider extends StatelessWidget {
         final double fraction = (value - min) / (max - min);
 
         return GestureDetector(
-          onPanStart: (DragStartDetails details) => _handleDrag(details.localPosition.dx, trackWidth),
-          onPanUpdate: (DragUpdateDetails details) => _handleDrag(details.localPosition.dx, trackWidth),
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (TapUpDetails details) => _handleDrag(details.localPosition.dx, trackWidth),
+          onHorizontalDragStart: (DragStartDetails details) => _handleDrag(details.localPosition.dx, trackWidth),
+          onHorizontalDragUpdate: (DragUpdateDetails details) => _handleDrag(details.localPosition.dx, trackWidth),
           child: CustomPaint(
             size: Size(trackWidth, AppLayout.sliderHeight),
             painter: _SliderPainter(
               fraction: fraction,
               activeColor: activeColor ?? AppColors.secondary,
-              inactiveColor: inactiveColor ?? AppColors.surfaceVariant,
+              inactiveColor: inactiveColor ?? AppColors.controlTrack,
             ),
           ),
         );

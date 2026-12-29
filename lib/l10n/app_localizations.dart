@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'Available Platforms'**
   String get availablePlatforms;
 
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
   /// No description provided for @blendModeColorBurnDescription.
   ///
   /// In en, this message translates to:
@@ -328,6 +334,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soft Light'**
   String get blendModeSoftLightLabel;
+
+  /// No description provided for @bold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get bold;
 
   /// No description provided for @browseFiles.
   ///
@@ -803,6 +815,12 @@ abstract class AppLocalizations {
   /// **'Export...'**
   String get exportLabel;
 
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
   /// No description provided for @exportTooltip.
   ///
   /// In en, this message translates to:
@@ -1043,6 +1061,18 @@ abstract class AppLocalizations {
   /// **'Invalid image size: Dimensions must be numbers.'**
   String get invalidImageSizeDimensionsMustBeNumbers;
 
+  /// No description provided for @italic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get italic;
+
+  /// No description provided for @keepProportions.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep proportions'**
+  String get keepProportions;
+
   /// No description provided for @keepSaveBackupsSubtitle.
   ///
   /// In en, this message translates to:
@@ -1259,6 +1289,12 @@ abstract class AppLocalizations {
   /// **'Mobile app.'**
   String get mobileApp;
 
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
   /// No description provided for @newCanvasSize.
   ///
   /// In en, this message translates to:
@@ -1319,6 +1355,12 @@ abstract class AppLocalizations {
   /// **'{value}%'**
   String percentageValue(Object value);
 
+  /// No description provided for @pickColorFromCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick color from canvas'**
+  String get pickColorFromCanvas;
+
   /// No description provided for @pixelsValue.
   ///
   /// In en, this message translates to:
@@ -1366,6 +1408,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent'**
   String get recentFilesLabel;
+
+  /// No description provided for @refreshTopColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh colors'**
+  String get refreshTopColors;
 
   /// No description provided for @resetViewRotation.
   ///
@@ -1462,12 +1510,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selection is hidden.'**
   String get selectionIsHidden;
-
-  /// No description provided for @selectValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Select {value}'**
-  String selectValue(Object value);
 
   /// No description provided for @settings.
   ///
@@ -1828,6 +1870,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text Color'**
   String get textColor;
+
+  /// No description provided for @textStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Style'**
+  String get textStyle;
 
   /// No description provided for @toggleShell.
   ///

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_divider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
@@ -49,7 +50,7 @@ AppPopupMenuItem<T> buildMenuItem<T>({
     startsGroup: startsGroup,
     child: Row(
       key: key,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: <Widget>[
         if (icon != null) AppSvgIcon(icon: icon, size: AppSpacing.large, color: iconColor),
         if (icon != null) const SizedBox(width: AppSpacing.small),
@@ -94,8 +95,7 @@ Offset? menuAnchorBelow(BuildContext context, {bool centered = false}) {
 }
 
 /// Shows a popup menu of [items] anchored just below [context]'s widget
-/// (see [menuAnchorBelow]), or just above it when the menu does not fit below
-/// and there is more room above. Resolves to `null` when dismissed or when the
+/// (see [menuAnchorBelow]), or just above it when the menu fits only there. Resolves to `null` when dismissed or when the
 /// widget is not laid out.
 Future<T?> showAppMenuBelow<T>({
   required BuildContext context,
@@ -117,7 +117,7 @@ Future<T?> showAppMenuBelow<T>({
 /// Shows a popup menu at the given position, replacing Material [showMenu].
 ///
 /// With [bottomWhenAbove], a menu too tall for the room below [position] opens
-/// upwards from there instead when that side has more room.
+/// upwards from there instead when it fits that side.
 Future<T?> showAppMenu<T>({
   required BuildContext context,
   required RelativeRect position,
@@ -152,7 +152,7 @@ Future<T?> showAppMenu<T>({
                   position.top.clamp(0, math.max(0, overlaySize.height - AppLayout.popupMenuItemHeight)),
                 ),
                 bottomWhenAbove: bottomWhenAbove,
-                topInset: MediaQuery.paddingOf(dialogContext).top,
+                screenInsets: MediaQuery.paddingOf(dialogContext),
               ),
               child: IntrinsicWidth(
                 child: ConstrainedBox(
@@ -192,10 +192,13 @@ Future<T?> showAppMenu<T>({
 }
 
 /// Lays a popup menu out at [anchor], moved left as far as its real width needs
-/// to stay on screen, and no taller than the space below, or than the space
-/// above when it opens upwards.
+/// to stay on screen with a margin.
+///
+/// A menu too tall for the room below opens upwards, and one too tall for
+/// either side covers what it opened from: showing every item matters more. It
+/// only scrolls when the whole screen is too low for it.
 class _PopupMenuLayoutDelegate extends SingleChildLayoutDelegate {
-  const _PopupMenuLayoutDelegate(this.anchor, {required this.bottomWhenAbove, required this.topInset});
+  const _PopupMenuLayoutDelegate(this.anchor, {required this.bottomWhenAbove, required this.screenInsets});
 
   /// Where the menu's top-left corner goes when it fits.
   final Offset anchor;
@@ -204,24 +207,29 @@ class _PopupMenuLayoutDelegate extends SingleChildLayoutDelegate {
   /// always opens downwards.
   final double? bottomWhenAbove;
 
-  /// The part of the top of the screen an upwards menu keeps clear of.
-  final double topInset;
+  /// The edges of the screen a menu keeps clear of: the notch and the home
+  /// indicator.
+  final EdgeInsets screenInsets;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     return BoxConstraints(
-      maxWidth: constraints.maxWidth,
-      maxHeight: math.max(_roomBelow(constraints.maxHeight), _roomAbove),
+      maxWidth: constraints.maxWidth - screenInsets.horizontal - AppSpacing.small * AppMath.pair,
+      maxHeight: math.max(
+        0,
+        constraints.maxHeight - screenInsets.vertical - AppSpacing.small * AppMath.pair,
+      ),
     );
   }
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    // Taller than the room below, it was given the room above.
-    final bool opensUpwards = childSize.height > _roomBelow(size.height);
     return Offset(
-      anchor.dx.clamp(0, math.max(0, size.width - childSize.width)),
-      opensUpwards ? bottomWhenAbove! - childSize.height : anchor.dy,
+      math.max(
+        screenInsets.left + AppSpacing.small,
+        math.min(anchor.dx, size.width - screenInsets.right - AppSpacing.small - childSize.width),
+      ),
+      _topFor(size.height, childSize.height),
     );
   }
 
@@ -229,11 +237,18 @@ class _PopupMenuLayoutDelegate extends SingleChildLayoutDelegate {
   bool shouldRelayout(_PopupMenuLayoutDelegate oldDelegate) =>
       oldDelegate.anchor != anchor ||
       oldDelegate.bottomWhenAbove != bottomWhenAbove ||
-      oldDelegate.topInset != topInset;
+      oldDelegate.screenInsets != screenInsets;
 
-  double get _roomAbove => math.max(0, (bottomWhenAbove ?? 0) - topInset);
-
-  double _roomBelow(double height) => math.max(0, height - anchor.dy);
+  /// Where the top of a menu [menuHeight] tall goes on a screen of [height].
+  double _topFor(double height, double menuHeight) {
+    final double lowestBottom = height - screenInsets.bottom - AppSpacing.small;
+    if (anchor.dy + menuHeight <= lowestBottom) {
+      return anchor.dy;
+    }
+    final double highestTop = screenInsets.top + AppSpacing.small;
+    final double topWhenAbove = (bottomWhenAbove ?? 0) - menuHeight;
+    return topWhenAbove >= highestTop ? topWhenAbove : math.max(highestTop, lowestBottom - menuHeight);
+  }
 }
 
 /// A button that opens a popup menu, replacing Material [PopupMenuButton].
@@ -251,8 +266,11 @@ class AppPopupMenuButton<T> extends StatelessWidget {
   final String? tooltip;
   @override
   Widget build(BuildContext context) {
+    final double targetSize = InteractionDensity.of(context).iconButtonSize;
+
     return AppButton(
       tooltip: tooltip,
+      constraints: BoxConstraints(minWidth: targetSize, minHeight: targetSize),
       onPressed: () async {
         final T? value = await showAppMenuBelow<T>(
           context: context,
@@ -265,7 +283,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
           onSelected(value);
         }
       },
-      child: child,
+      child: Center(widthFactor: 1, heightFactor: 1, child: child),
     );
   }
 }

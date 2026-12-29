@@ -66,6 +66,25 @@ void main() {
     expect(picked, <Color>[_blue]);
   });
 
+  testWidgets('an image without colors shows no empty strip', (WidgetTester tester) async {
+    for (final List<ColorUsage> usages in <List<ColorUsage>>[<ColorUsage>[], buildUsages()]) {
+      await tester.pumpWidget(
+        buildLocalizedScaffoldTestApp(
+          bodyBuilder: (BuildContext _) => SingleChildScrollView(
+            child: TopColors(
+              colorUsages: usages,
+              onRefresh: () {},
+              onColorPicked: (Color _) {},
+              showHeader: false,
+              minimal: true,
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(TopColors)).height > 0, usages.isNotEmpty);
+    }
+  });
+
   testWidgets('minimal mode hides the header title but keeps the refresh button', (WidgetTester tester) async {
     await tester.pumpWidget(
       buildLocalizedScaffoldTestApp(

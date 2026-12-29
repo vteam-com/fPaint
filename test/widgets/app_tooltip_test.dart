@@ -104,4 +104,32 @@ void main() {
     await tester.pump();
     expect(find.text('brush'), findsNothing);
   });
+
+  testWidgets('holding shows it where asked to, for as long as the finger is down', (WidgetTester tester) async {
+    for (final bool showsOnLongPress in <bool>[true, false]) {
+      await tester.pumpWidget(
+        _buildTooltipTestApp(
+          child: AppTooltip(
+            message: 'Undo',
+            showsOnLongPress: showsOnLongPress,
+            child: const SizedBox.square(
+              dimension: AppLayout.toolbarButtonSize,
+              child: ColoredBox(color: Colors.red),
+            ),
+          ),
+        ),
+      );
+      final TestGesture finger = await tester.startGesture(tester.getCenter(find.byType(AppTooltip)));
+      await tester.pump(kLongPressTimeout);
+      await tester.pump();
+      expect(find.text('Undo'), showsOnLongPress ? findsOneWidget : findsNothing);
+      if (showsOnLongPress) {
+        // Above, where the finger doesn't cover it.
+        expect(tester.getRect(find.text('Undo')).bottom, lessThan(tester.getRect(find.byType(AppTooltip)).top));
+      }
+      await finger.up();
+      await tester.pump();
+      expect(find.text('Undo'), findsNothing);
+    }
+  });
 }

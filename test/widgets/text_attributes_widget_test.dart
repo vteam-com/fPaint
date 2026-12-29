@@ -6,6 +6,7 @@ import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
+import 'package:fpaint/widgets/app_dialog.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/color_selector.dart';
@@ -27,20 +28,20 @@ void main() {
     appProvider = AppProvider(preferences: preferences);
   });
 
-  Future<void> pumpAttributes(WidgetTester tester) => tester.pumpWidget(
+  Future<void> pumpAttributes(WidgetTester tester, {bool minimal = false}) => tester.pumpWidget(
     provideEditorControllerScopes(
       shell: ShellProvider(),
       preferences: preferences,
       app: appProvider,
       layers: appProvider.layers,
       child: buildLocalizedScaffoldTestApp(
-        bodyBuilder: (BuildContext _) => const SingleChildScrollView(child: TextAttributesWidget(minimal: false)),
+        bodyBuilder: (BuildContext _) => SingleChildScrollView(child: TextAttributesWidget(minimal: minimal)),
       ),
     ),
   );
 
-  testWidgets('the size button and color swatch open pickers', (WidgetTester tester) async {
-    await pumpAttributes(tester);
+  testWidgets('in the rail, the size, style and color buttons open dialogs', (WidgetTester tester) async {
+    await pumpAttributes(tester, minimal: true);
 
     await tester.tap(
       find.byWidgetPredicate((Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.formatSize),
@@ -51,6 +52,14 @@ void main() {
     tester.widget<BrushSizePicker>(picker).onChanged(_newSize);
     expect(appProvider.textToolState.size, _newSize);
     Navigator.of(tester.element(picker)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Keys.toolPanelTextStyleButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Keys.textEditorBoldButton));
+    await tester.pump();
+    expect(appProvider.textToolState.fontWeight, FontWeight.bold);
+    Navigator.of(tester.element(find.byType(AppDialog))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Keys.toolPanelFontColor));

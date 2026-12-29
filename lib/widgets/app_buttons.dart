@@ -1,8 +1,10 @@
 // ignore: fcheck_one_class_per_file
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
 
@@ -67,6 +69,9 @@ enum AppButtonLabelSemantic {
 
   /// Destructive emphasis used by risky actions.
   dangerous,
+
+  /// Strong filled emphasis on a destructive action the user is asked about.
+  filledDangerous,
 }
 
 /// Resolves shared visual tokens for [AppButtonLabelSemantic].
@@ -77,6 +82,7 @@ extension AppButtonLabelSemanticStyleX on AppButtonLabelSemantic {
       AppButtonLabelSemantic.subtle => AppColors.primary.withAlpha(_subtleButtonBackgroundAlpha),
       AppButtonLabelSemantic.filled => AppColors.primary,
       AppButtonLabelSemantic.dangerous => AppColors.red.withAlpha(_subtleButtonBackgroundAlpha),
+      AppButtonLabelSemantic.filledDangerous => AppColors.dangerFill,
     };
   }
 
@@ -86,6 +92,7 @@ extension AppButtonLabelSemanticStyleX on AppButtonLabelSemantic {
       AppButtonLabelSemantic.subtle => AppButtonContentSemantic.enabled,
       AppButtonLabelSemantic.filled => AppButtonContentSemantic.enabled,
       AppButtonLabelSemantic.dangerous => AppButtonContentSemantic.dangerous,
+      AppButtonLabelSemantic.filledDangerous => AppButtonContentSemantic.enabled,
     };
   }
 
@@ -95,6 +102,7 @@ extension AppButtonLabelSemanticStyleX on AppButtonLabelSemantic {
       AppButtonLabelSemantic.subtle => AppSpacing.big,
       AppButtonLabelSemantic.filled => AppSpacing.large,
       AppButtonLabelSemantic.dangerous => AppSpacing.big,
+      AppButtonLabelSemantic.filledDangerous => AppSpacing.large,
     };
   }
 }
@@ -164,17 +172,36 @@ class AppButtonPrimary extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.text,
+    this.isDestructive = false,
   });
+
+  /// Whether to fill the button in red instead of the accent color.
+  final bool isDestructive;
   final VoidCallback onPressed;
   final String text;
   @override
   Widget build(BuildContext context) {
     return _AppLabelButton(
-      semantic: AppButtonLabelSemantic.filled,
+      semantic: isDestructive ? AppButtonLabelSemantic.filledDangerous : AppButtonLabelSemantic.filled,
       onPressed: onPressed,
       text: text,
     );
   }
+}
+
+/// The width a button with the label [text] takes to show it at full size.
+double labelButtonWidth(BuildContext context, String text) {
+  final TextPainter painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: AppTextStyle.button.copyWith(fontSize: InteractionDensity.of(context).fontSize),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final double width = painter.width + AppSpacing.large * AppMath.pair;
+  painter.dispose();
+  return width;
 }
 
 class _AppLabelButton extends StatelessWidget {
@@ -190,24 +217,33 @@ class _AppLabelButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+
     return AppButton(
       onPressed: onPressed,
       hoverScale: AppVisual.full,
       padding: EdgeInsets.zero,
+      constraints: BoxConstraints(minHeight: profile.buttonSize),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: semantic.backgroundColor,
-          borderRadius: BorderRadius.circular(AppRadius.small),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: semantic.horizontalPadding,
-            vertical: AppSpacing.medium,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: semantic.horizontalPadding),
           child: Center(
-            child: DefaultTextStyle(
-              style: AppTextStyle.button.copyWith(color: semantic.contentSemantic.color),
-              child: Text(text),
+            widthFactor: 1,
+            heightFactor: 1,
+            // A long word in another language shrinks to fit rather than wrap.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: DefaultTextStyle(
+                style: AppTextStyle.button.copyWith(
+                  color: semantic.contentSemantic.color,
+                  fontSize: profile.fontSize,
+                ),
+                child: Text(text),
+              ),
             ),
           ),
         ),
@@ -226,14 +262,15 @@ class AppButtonIcon extends StatelessWidget {
     this.color,
     this.size,
     this.tooltip,
+    this.showsTooltipOnLongPress = true,
     this.constraints,
     this.padding,
     this.enabled = true,
     this.useSourceColors = false,
-  });
+  }) : _isInRail = false;
 
-  /// Creates an icon button for a tool panel that may be [compact]: no
-  /// minimum size and thin padding when compact, small padding otherwise.
+  /// Creates an icon button for a tool panel that may be [compact]: two of them
+  /// then fit side by side in the narrow rail.
   AppButtonIcon.toolOption({
     super.key,
     required this.icon,
@@ -245,36 +282,51 @@ class AppButtonIcon extends StatelessWidget {
     this.tooltip,
     this.enabled = true,
     this.useSourceColors = false,
-  }) : constraints = compact ? const BoxConstraints() : null,
-       padding = EdgeInsets.all(compact ? AppSpacing.thin : AppSpacing.small);
-
+  }) : constraints = null,
+       showsTooltipOnLongPress = true,
+       padding = EdgeInsets.all(compact ? AppSpacing.thin : AppSpacing.small),
+       _isInRail = compact;
+  final bool _isInRail;
   final Color? color;
+
+  /// The size limits of the button; at least the active control size's touch
+  /// target when omitted.
   final BoxConstraints? constraints;
   final bool enabled;
   final AppIcon icon;
   final bool isSelected;
   final VoidCallback onPressed;
   final EdgeInsetsGeometry? padding;
+
+  /// See [AppButton.showsTooltipOnLongPress].
+  final bool showsTooltipOnLongPress;
   final double? size;
   final String? tooltip;
   final bool useSourceColors;
-
   @override
   Widget build(BuildContext context) {
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+    final Size targetSize = _isInRail ? profile.railButtonSize : Size.square(profile.iconButtonSize);
+
     return AppButton(
       onPressed: enabled ? onPressed : null,
       tooltip: enabled ? tooltip : null,
-      constraints: constraints,
+      showsTooltipOnLongPress: showsTooltipOnLongPress,
+      constraints: constraints ?? BoxConstraints(minWidth: targetSize.width, minHeight: targetSize.height),
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       padding: padding,
-      child: Opacity(
-        opacity: enabled ? AppVisual.full : AppVisual.disabled,
-        child: AppSvgIcon(
-          icon: icon,
-          isSelected: isSelected,
-          color: color,
-          size: size,
-          useSourceColors: useSourceColors,
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Opacity(
+          opacity: enabled ? AppVisual.full : AppVisual.disabled,
+          child: AppSvgIcon(
+            icon: icon,
+            isSelected: isSelected,
+            color: color,
+            size: size,
+            useSourceColors: useSourceColors,
+          ),
         ),
       ),
     );
@@ -294,6 +346,7 @@ class AppButton extends StatefulWidget {
     this.onPressed,
     this.tooltip,
     this.tooltipKey,
+    this.showsTooltipOnLongPress = true,
     this.constraints,
     this.cursor = SystemMouseCursors.click,
     this.padding,
@@ -353,6 +406,11 @@ class AppButton extends StatefulWidget {
 
   /// Scale factor applied while pressed.
   final double pressedScale;
+
+  /// Whether holding the button with a finger or a pen shows its [tooltip].
+  /// Turn it off where holding drags what the button is part of; a button that
+  /// drags itself never does.
+  final bool showsTooltipOnLongPress;
 
   final String? tooltip;
 
@@ -422,6 +480,8 @@ class _AppButtonState extends State<AppButton> with _MinimumPressDurationStateMi
     );
 
     Widget button = GestureDetector(
+      // The whole target answers, not only the pixels the icon covers.
+      behavior: HitTestBehavior.opaque,
       onTapDown: widget.onPressed == null ? null : (TapDownDetails _) => _setPressed(true),
       onTapUp: widget.onPressed == null ? null : (TapUpDetails _) => _releasePressedWithMinimumDuration(),
       onTapCancel: widget.onPressed == null ? null : _releasePressedWithMinimumDuration,
@@ -438,10 +498,22 @@ class _AppButtonState extends State<AppButton> with _MinimumPressDurationStateMi
       ),
     );
 
+    button = Listener(
+      onPointerDown: _handlePointerDown,
+      onPointerUp: (PointerUpEvent _) => _releasePressedWithMinimumDuration(),
+      onPointerCancel: (PointerCancelEvent _) => _releasePressedWithMinimumDuration(),
+      child: button,
+    );
+    button = Semantics(
+      button: widget.onPressed != null,
+      label: widget.tooltip,
+      child: button,
+    );
     if (widget.tooltip != null) {
       button = AppTooltip(
         key: widget.tooltipKey,
         message: widget.tooltip!,
+        showsOnLongPress: widget.showsTooltipOnLongPress && widget.onPanStart == null,
         child: button,
       );
     }
@@ -462,6 +534,15 @@ class _AppButtonState extends State<AppButton> with _MinimumPressDurationStateMi
   void _handlePanStart(DragStartDetails details) {
     _setPressed(true);
     widget.onPanStart?.call(details);
+  }
+
+  /// Shows the press at once: with a tooltip to hold for, the tap itself is only
+  /// recognized a moment later. In a scrolling list it waits for that, since the
+  /// touch may be the start of a scroll.
+  void _handlePointerDown(PointerDownEvent event) {
+    if (widget.onPressed != null && event.buttons == kPrimaryButton && Scrollable.maybeOf(context) == null) {
+      _setPressed(true);
+    }
   }
 
   double get _opacity => _isPressed ? widget.pressedOpacity : AppVisual.full;

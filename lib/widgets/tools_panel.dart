@@ -15,6 +15,7 @@ import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
+import 'package:fpaint/widgets/collapsible_tool_option.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/color_selector.dart';
@@ -198,8 +199,9 @@ class ToolsPanel extends StatelessWidget {
       listenable: Listenable.merge(<Listenable>[layers.topColorsListenable, layers.recentColors]),
       builder: (BuildContext _, Widget? _) {
         final List<ColorUsage> paletteColors = layers.recentColors.prioritizeTopColors(layers.topColors);
-        return _CollapsibleTopColors(
+        return CollapsibleToolOption(
           compact: minimal,
+          toggleKey: Keys.toolPanelTopColorsToggle,
           name: l10n.topColors(paletteColors.length),
           child: TopColors(
             colorUsages: paletteColors,
@@ -293,8 +295,8 @@ class ToolsPanel extends StatelessWidget {
 
       case ToolKind.text:
         widgets.add(
-          const TextAttributesWidget(
-            minimal: false,
+          TextAttributesWidget(
+            minimal: minimal,
           ),
         );
         break;
@@ -494,6 +496,7 @@ class ToolsPanel extends StatelessWidget {
       ToolAttributeWidget(
         compact: minimal,
         name: l10n.gradientColors,
+        showsName: true,
         childLeft: minimal
             ? colorPreviewWithTransparentPaper(
                 key: Keys.toolPanelFillColor,
@@ -580,6 +583,7 @@ class ToolsPanel extends StatelessWidget {
       ToolAttributeWidget(
         compact: minimal,
         name: name,
+        showsName: true,
         childLeft: Column(
           children: <Widget>[
             colorPreviewWithTransparentPaper(
@@ -598,6 +602,7 @@ class ToolsPanel extends StatelessWidget {
             if (!minimal)
               AppButtonIcon(
                 icon: AppIcon.eyedropper,
+                tooltip: context.l10n.pickColorFromCanvas,
                 isSelected: isPickFromCanvasActive,
                 onPressed: onPickFromCanvas,
               ),
@@ -648,43 +653,6 @@ class ToolsPanel extends StatelessWidget {
       key: Keys.toolSymmetryTool,
       model: appProvider.symmetryModel,
       compact: minimal,
-    );
-  }
-}
-
-/// Wraps the top colors grid in a collapsible tool attribute, collapsed by default.
-class _CollapsibleTopColors extends StatefulWidget {
-  const _CollapsibleTopColors({
-    required this.name,
-    required this.compact,
-    required this.child,
-  });
-
-  /// The top colors grid revealed when expanded.
-  final Widget child;
-
-  /// Whether the tool panel is in minimal mode.
-  final bool compact;
-
-  /// The label shown on the expand/collapse toggle.
-  final String name;
-
-  @override
-  State<_CollapsibleTopColors> createState() => _CollapsibleTopColorsState();
-}
-
-class _CollapsibleTopColorsState extends State<_CollapsibleTopColors> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolAttributeWidget(
-      compact: widget.compact,
-      name: widget.name,
-      enabled: _expanded,
-      enabledToggleKey: Keys.toolPanelTopColorsToggle,
-      onEnabledChanged: (bool value) => setState(() => _expanded = value),
-      childRight: widget.child,
     );
   }
 }

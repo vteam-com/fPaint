@@ -78,7 +78,7 @@ void main() {
     await _pumpControls(tester, appProvider: appProvider);
 
     expect(find.byKey(Keys.effectIntensitySlider), findsOneWidget);
-    expect(find.byKey(Keys.effectSizeSlider), findsOneWidget);
+    expect(find.byKey(Keys.effectSizeDialogSlider), findsOneWidget);
   });
 
   testWidgets('shows size slider for noise preview', (WidgetTester tester) async {
@@ -97,7 +97,7 @@ void main() {
     await _pumpControls(tester, appProvider: appProvider);
 
     expect(find.byKey(Keys.effectIntensitySlider), findsOneWidget);
-    expect(find.byKey(Keys.effectSizeSlider), findsOneWidget);
+    expect(find.byKey(Keys.effectSizeDialogSlider), findsOneWidget);
   });
 
   testWidgets('hides size slider for blur preview', (WidgetTester tester) async {
@@ -116,6 +116,6 @@ void main() {
     await _pumpControls(tester, appProvider: appProvider);
 
     expect(find.byKey(Keys.effectIntensitySlider), findsOneWidget);
-    expect(find.byKey(Keys.effectSizeSlider), findsNothing);
+    expect(find.byKey(Keys.effectSizeDialogSlider), findsNothing);
   });
 }

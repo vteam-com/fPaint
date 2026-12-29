@@ -7,9 +7,8 @@ import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/widgets/color_chip_button.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
-import 'package:fpaint/widgets/color_preview.dart';
-import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
 
 /// The compact layout's always-visible strip over the canvas: the layers, the
@@ -59,11 +58,12 @@ class _CompactToolStripState extends State<CompactToolStrip> {
         final InteractionLayoutProfile profile = widget.shellProvider.interactionLayoutProfile;
         final _ToolColor? toolColor = _ToolColor.of(appProvider, l10n);
 
-        return buildOverlayControlSurface(
+        return buildToolbarSurface(
+          interactionProfile: profile,
           child: Row(
             key: Keys.compactToolStrip,
             mainAxisSize: MainAxisSize.min,
-            spacing: profile.buttonSpacing,
+            spacing: profile.toolbarSpacing(profile.buttonSpacing),
             children: <Widget>[
               buildToolbarIconButton(
                 key: Keys.compactToolStripLayers,
@@ -80,9 +80,10 @@ class _CompactToolStripState extends State<CompactToolStrip> {
                 onPressed: () => widget.shellProvider.openCompactPanel(CompactPanelSection.tools),
               ),
               if (toolColor != null)
-                colorPreviewWithTransparentPaper(
+                ColorChipButton(
                   key: Keys.compactToolStripColor,
-                  minimal: true,
+                  size: profile.toolbarButtonSize,
+                  tooltip: toolColor.title,
                   color: toolColor.color,
                   onPressed: () => showColorPicker(
                     context: context,

@@ -179,7 +179,7 @@ void main() {
       expect(find.byType(ColorSelector), findsOneWidget);
       expect(find.byType(ColorWheelSelector), findsNothing);
 
-      await tester.tap(find.byKey(Keys.colorPickerModeToggle));
+      await tester.tap(find.byKey(Keys.colorPickerModeWheelButton));
       await tester.pumpAndSettle();
 
       expect(find.byType(ColorWheelSelector), findsOneWidget);

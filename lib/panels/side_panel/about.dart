@@ -44,7 +44,7 @@ void showAboutBox(BuildContext context, {bool checkForUpdates = false}) {
         titleIcon: const AppLogoImage(size: AppLayout.appIconSize),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.medium,
           children: <Widget>[
             AppText(l10n.aboutVersion(packageVersion, packageBuildNumber)),

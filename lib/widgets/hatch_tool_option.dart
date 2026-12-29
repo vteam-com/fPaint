@@ -9,9 +9,9 @@ import 'package:fpaint/widgets/hatch_settings_picker.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
 
 /// Builds the **Hatching** option row shared by the hatch brush styles and the
-/// hatch paint-bucket pattern: an icon button that opens the full settings
-/// sheet ([showHatchSettingsPicker]) and, when not [compact], the spacing
-/// slider inline — spacing being the knob artists reach for most.
+/// hatch paint-bucket pattern: a button that opens the full settings
+/// ([showHatchSettingsPicker]) and, when not [compact], the spacing slider
+/// inline — spacing being the knob artists reach for most.
 ///
 /// Pass [enabled] / [onEnabledChanged] / [enabledToggleKey] to make the row a
 /// toggleable pattern (the fill); leave them null for an always-on row (a
@@ -46,8 +46,11 @@ Widget buildHatchToolOption({
         context: context,
         pattern: pattern,
         onChanged: onChanged,
+        enabled: enabled,
+        onEnabledChanged: onEnabledChanged,
       );
     },
+    hasMoreOptions: true,
     inlineControl: buildHatchSpacingSlider(
       key: sliderKey,
       l10n: l10n,
@@ -57,8 +60,8 @@ Widget buildHatchToolOption({
   );
 }
 
-/// Builds the **Hatch marks** option row for the tapered-marks brush style: an
-/// icon button that opens [showHatchMarksPicker] and, when not [compact], the
+/// Builds the **Hatch marks** option row for the tapered-marks brush style: a
+/// button that opens [showHatchMarksPicker] and, when not [compact], the
 /// mark length slider inline. Taper and angle live in the sheet.
 Widget buildHatchMarksToolOption({
   required BuildContext context,
@@ -83,6 +86,7 @@ Widget buildHatchMarksToolOption({
         onChanged: onChanged,
       );
     },
+    hasMoreOptions: true,
     inlineControl: buildHatchMarksLengthSlider(
       key: sliderKey,
       l10n: l10n,

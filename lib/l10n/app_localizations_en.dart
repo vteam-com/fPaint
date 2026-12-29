@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availablePlatforms => 'Available Platforms';
 
   @override
+  String get back => 'Back';
+
+  @override
   String get blendModeColorBurnDescription =>
       'Darkens the destination by increasing contrast based on the source color.';
 
@@ -141,6 +144,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blendModeSoftLightLabel => 'Soft Light';
+
+  @override
+  String get bold => 'Bold';
 
   @override
   String get browseFiles => 'Browse Files...';
@@ -398,6 +404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportLabel => 'Export...';
 
   @override
+  String get exportTitle => 'Export';
+
+  @override
   String get exportTooltip => 'Export...';
 
   @override
@@ -525,6 +534,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidImageSizeDimensionsMustBeNumbers => 'Invalid image size: Dimensions must be numbers.';
 
   @override
+  String get italic => 'Italic';
+
+  @override
+  String get keepProportions => 'Keep proportions';
+
+  @override
   String get keepSaveBackupsSubtitle =>
       'Before overwriting a saved file, keep up to 3 timestamped backups of the previous version.';
 
@@ -638,6 +653,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileApp => 'Mobile app.';
 
   @override
+  String get moreOptions => 'More options';
+
+  @override
   String get newCanvasSize => 'New Canvas Size';
 
   @override
@@ -671,6 +689,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pickColorFromCanvas => 'Pick color from canvas';
+
+  @override
   String pixelsValue(Object value) {
     return '$value px';
   }
@@ -696,6 +717,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentFilesLabel => 'Recent';
+
+  @override
+  String get refreshTopColors => 'Refresh colors';
 
   @override
   String get resetViewRotation => 'Reset Rotation';
@@ -746,11 +770,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectionIsHidden => 'Selection is hidden.';
-
-  @override
-  String selectValue(Object value) {
-    return 'Select $value';
-  }
 
   @override
   String get settings => 'Settings...';
@@ -933,6 +952,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textColor => 'Text Color';
+
+  @override
+  String get textStyle => 'Text Style';
 
   @override
   String get toggleShell => 'Toggle Shell';

@@ -16,7 +16,6 @@ import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
@@ -238,22 +237,6 @@ Future<void> setBrushIntensityViaSlider(WidgetTester tester, double intensity) a
   final AppSlider widget = tester.widget<AppSlider>(slider.first);
   widget.onChanged?.call(intensity);
   await tester.pump();
-}
-
-/// Sets the smudge / blur-brush intensity through the picker dialog opened by
-/// the intensity row's button, then closes the dialog.
-Future<void> setBrushIntensityViaPicker(WidgetTester tester, double intensity) async {
-  await tapByKey(tester, Keys.toolBrushIntensityButton);
-  final Finder picker = find.byType(BrushIntensityPicker);
-  await pumpUntilIdle(tester, () => picker.evaluate().isNotEmpty);
-  await pumpForDialogTransition(tester);
-  final Finder slider = find.descendant(of: picker, matching: find.byType(AppSlider));
-  InteractionTracker.recordTap(tester.getCenter(slider.first));
-  tester.widget<AppSlider>(slider.first).onChanged?.call(intensity);
-  await tester.pump();
-  await captureShowcaseFrame(tester);
-  Navigator.of(tester.element(picker)).pop();
-  await pumpForDialogTransition(tester);
 }
 
 /// Opens the colour picker behind [previewKey], types [color] as hex, and

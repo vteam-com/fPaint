@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/l10n/app_localizations.dart';
-import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/widgets/base_picker.dart';
 import 'package:fpaint/widgets/slider_picker_state.dart';
 
@@ -15,6 +13,8 @@ class BrushSizePicker extends BasePicker<double> {
     required super.onChanged,
     required double min,
     required double max,
+    super.isDialog,
+    super.titleIcon,
   }) : super(min: min, max: max, divisions: (max * AppMath.baseTen).toInt());
 
   @override
@@ -39,19 +39,16 @@ void showBrushSizePicker({
   required ValueChanged<double> onChanged,
   Widget? titleIcon,
 }) {
-  final AppLocalizations l10n = context.l10n;
-  showPickerDialog(
+  showPicker<double>(
     context: context,
-    title: l10n.selectValue(title),
-    titleIcon: titleIcon,
-    child: BrushSizePicker(
+    picker: BrushSizePicker(
+      isDialog: true,
       title: title,
+      titleIcon: titleIcon,
       value: value,
       min: min,
       max: max,
-      onChanged: (double newValue) {
-        onChanged(newValue);
-      },
+      onChanged: onChanged,
     ),
   );
 }

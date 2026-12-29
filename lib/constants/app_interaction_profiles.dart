@@ -1,3 +1,6 @@
+import 'dart:ui' show Size;
+
+import 'package:fpaint/constants/app_font_size.dart';
 import 'package:fpaint/constants/app_interaction.dart';
 import 'package:fpaint/constants/app_layout.dart';
 import 'package:fpaint/constants/control_size.dart';
@@ -16,7 +19,14 @@ class AppInteractionProfiles {
     imagePlacementHandleSize: AppInteraction.imagePlacementHandleSize,
     floatingButtonSize: AppLayout.toolbarButtonSize,
     iconSize: AppLayout.iconSizeDense,
+    iconButtonSize: _mouseIconButtonSize,
+    railButtonSize: _mouseRailButtonSize,
+    fontSize: AppFontSize.control,
+    captionFontSize: AppFontSize.small,
   );
+
+  static const double _mouseIconButtonSize = 28.0;
+  static const Size _mouseRailButtonSize = Size.square(22.0);
 
   static const double _touchButtonSize = 48.0;
   static const double _touchDragHandleSize = 28.0;
@@ -25,6 +35,11 @@ class AppInteractionProfiles {
   static const double _touchFloatingButtonSize = 60.0;
   static const double _touchButtonSpacing = 12.0;
   static const double _touchIconSize = 24.0;
+
+  /// The smallest target a finger hits reliably, per Apple's and Google's
+  /// guidelines.
+  static const double _touchIconButtonSize = 44.0;
+  static const Size _touchRailButtonSize = Size(40.0, 30.0);
 
   /// Touch and pen density: finger-sized targets. A pen shares it, so lifting
   /// the pen to pinch-zoom with two fingers never resizes the controls.
@@ -36,6 +51,10 @@ class AppInteractionProfiles {
     imagePlacementHandleSize: _touchImageHandleSize,
     floatingButtonSize: _touchFloatingButtonSize,
     iconSize: _touchIconSize,
+    iconButtonSize: _touchIconButtonSize,
+    railButtonSize: _touchRailButtonSize,
+    fontSize: AppFontSize.controlLarge,
+    captionFontSize: AppFontSize.captionLarge,
   );
 
   /// Returns the interaction layout profile that matches [modality].

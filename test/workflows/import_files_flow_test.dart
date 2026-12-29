@@ -133,7 +133,7 @@ void main() {
       host.layers.markAllChanged();
 
       final Future<void> done = await startReal(tester, () => onFileNew(host.context));
-      await tester.tap(find.text(l10n.no));
+      await tester.tap(find.text(l10n.cancel));
       await awaitReal(tester, done);
 
       expect(find.text(l10n.newCanvasSize), findsNothing);
@@ -200,7 +200,7 @@ void main() {
       host.layers.markAllChanged();
 
       final Future<void> done = await startReal(tester, () => onFileOpen(host.context));
-      await tester.tap(find.text(l10nOf(host).no));
+      await tester.tap(find.text(l10nOf(host).cancel));
       await awaitReal(tester, done);
 
       expect(picker.pickCount, 0);

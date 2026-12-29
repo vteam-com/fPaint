@@ -132,7 +132,7 @@ how strokes are laid down and gates no tool.
 - **Where it lives:** one editor-wide setting (`RulerModel`, session state,
   never persisted), shown as the **Ruler** row beside the Symmetry row under
   every tool it applies to and under an armed effect's controls; the row's
-  sheet adds an exact angle and **Center the ruler**.
+  dialog adds an exact angle and **Center the ruler**.
 - **How it records:** nothing new. The canvas gesture handler projects the
   pointer onto the locked edge (`RulerStrokeLock`) before any gesture sees it,
   so every tool lays down ordinary points; symmetry, selection clipping, undo
@@ -152,8 +152,9 @@ path.
 To filter an entire layer or selection at once (rather than brushing it), use
 the **on-canvas selection overlay**: make a selection, then pick the effect from
 the overlay popup. That opens a live-preview flow with Apply/Cancel
-(`startEffectPreview` / `EffectIntensityControls`, presented in a bottom sheet on
-compact layouts). The left-panel Brush section deliberately does **not** carry a
+(`startEffectPreview` / `EffectIntensityControls`, in a dialog low over the
+canvas; see [Dialogs](UX.md#4-dialogs)). Leaving that dialog by tapping outside
+applies the effect on show; Cancel and Escape give it up. The left-panel Brush section deliberately does **not** carry a
 whole-region "Apply" button — in the panel, effects are brushes you paint.
 
 ---
@@ -183,9 +184,9 @@ Brush styles are picked visually, Procreate-style, never from a text list:
 - **Inline swatch** (tools panel): the current style drawn as a sample stroke
   plus its name (`BrushStyleSwatch`). Tapping it, or the option's button, opens
   the library.
-- **Library sheet** (`BrushLibrary`): every `BrushStyle` as a tile with a live
+- **Library dialog** (`BrushLibrary`): every `BrushStyle` as a tile with a live
   stroke preview, grouped by `BrushStyleCategory` (Lines / Sketching / Inking).
-  Tapping a tile selects it and the sheet stays open, so styles can be compared.
+  Tapping a tile selects it and the dialog stays open, so styles can be compared.
 - Previews call the real `drawPathWithBrushStyle`, so a tile always matches
   what the brush lays down. A new `BrushStyle` must get a category in
   `BrushStyle.category`; the exhaustive `switch` makes the compiler enforce it.
@@ -207,9 +208,9 @@ The geometry — **angle**, **spacing**, **line weight** — is one shared setti
 (`AppProvider.hatchPattern`, a `HatchPattern`) so brushed and filled hatching
 line up. Whether the lines are *crossed* is **not** part of that geometry: for
 brushes it is the style (`hatch` vs `crossHatch`), for the fill it is
-`FillModel.hatchCrossed`. The **Hatching** row shows spacing inline and opens a
-bottom sheet with all controls plus the cross-hatch switch, which flips the
-brush style or the fill flag depending on where it was opened.
+`FillModel.hatchCrossed`. The **Hatching** row shows spacing inline, and its
+settings button opens a dialog with all controls plus the cross-hatch switch,
+which flips the brush style or the fill flag depending on where it was opened.
 
 Each committed action captures its own copy (`MyBrush.hatch`,
 `RegionAction.hatchPattern`), so editing the settings later never changes what
@@ -230,7 +231,7 @@ its thick end (the brush size) on the path and its tip `length` pixels away.
 `curvePercent` bends it. This is the pencil / comic-book feathering look where
 each mark reads as its own stroke. Settings live in `HatchMarks`
 (`AppProvider.hatchMarks`, captured per stroke as `MyBrush.marks`) and are edited
-from the **Hatch marks** row (length inline, everything else in its sheet).
+from the **Hatch marks** row (length inline, everything else in its dialog).
 Rendering (`drawPathHatchMarks`) is one filled, gradient-shaded polygon per mark
 around a quadratic spine — synchronous, no tiles — and export bounds outset by
 the mark length. It is a brush style only; the paint bucket keeps the pattern.
@@ -370,9 +371,9 @@ change.
 | Hatch geometry value type | [lib/models/hatch_pattern.dart](lib/models/hatch_pattern.dart) |
 | Hatch tile cache + canvas-space shader | [lib/models/brush_hatch.dart](lib/models/brush_hatch.dart) |
 | Hatch marks geometry + tapered-mark renderer | [lib/models/hatch_marks.dart](lib/models/hatch_marks.dart), [lib/models/hatch_marks_renderer.dart](lib/models/hatch_marks_renderer.dart) |
-| Hatch marks settings sheet | [lib/widgets/hatch_marks_picker.dart](lib/widgets/hatch_marks_picker.dart) |
+| Hatch marks settings dialog | [lib/widgets/hatch_marks_picker.dart](lib/widgets/hatch_marks_picker.dart) |
 | Hatch rendering (`drawPathWithBrushStyle`, `applyHatchPaint`, `renderRegion`) | [lib/models/render_helper.dart](lib/models/render_helper.dart) |
-| Hatching settings sheet + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
+| Hatching settings dialog + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
 | Effect display labels | [lib/models/effect_labels.dart](lib/models/effect_labels.dart) |
 | Armed effect-brush state | [lib/models/effect_brush_model.dart](lib/models/effect_brush_model.dart) |
 | Gesture actions | [lib/models/user_action_drawing.dart](lib/models/user_action_drawing.dart) |
@@ -385,11 +386,11 @@ change.
 | Gradient fill on-canvas handles + Apply/Cancel overlay | [lib/widgets/fill_widget.dart](lib/widgets/fill_widget.dart) |
 | Symmetry settings, copies and guide geometry | [lib/models/symmetry_model.dart](lib/models/symmetry_model.dart), [lib/models/stroke_symmetry.dart](lib/models/stroke_symmetry.dart) |
 | Which strokes mirror (`isSymmetryActive`, `activeStrokeSymmetry`) | [lib/providers/app_provider_symmetry.dart](lib/providers/app_provider_symmetry.dart) |
-| Symmetry row, controls and sheet | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
+| Symmetry row, controls and dialog | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
 | On-canvas symmetry guide + handles | [lib/widgets/symmetry_guide_overlay.dart](lib/widgets/symmetry_guide_overlay.dart) |
 | Ruler placement, angle, grips and stroke snapping | [lib/models/ruler_model.dart](lib/models/ruler_model.dart), [lib/models/ruler_stroke_lock.dart](lib/models/ruler_stroke_lock.dart) |
 | Which strokes follow the ruler (`isRulerActive`, `rulerStrokeLockAt`) | [lib/providers/app_provider_ruler.dart](lib/providers/app_provider_ruler.dart) |
 | Projecting a locked stroke onto the ruler edge | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) (`_startGesture`, `_followRuler`) |
-| Ruler row, controls and sheet | [lib/widgets/ruler_tool_option.dart](lib/widgets/ruler_tool_option.dart), [lib/widgets/ruler_controls.dart](lib/widgets/ruler_controls.dart) |
+| Ruler row, controls and dialog | [lib/widgets/ruler_tool_option.dart](lib/widgets/ruler_tool_option.dart), [lib/widgets/ruler_controls.dart](lib/widgets/ruler_controls.dart) |
 | On-canvas ruler + grips | [lib/widgets/ruler_guide_overlay.dart](lib/widgets/ruler_guide_overlay.dart), [lib/widgets/ruler_painter.dart](lib/widgets/ruler_painter.dart) |
 | The on/off row both modifiers share | [lib/widgets/stroke_modifier_tool_option.dart](lib/widgets/stroke_modifier_tool_option.dart), [lib/models/stroke_modifier_toggle.dart](lib/models/stroke_modifier_toggle.dart) |

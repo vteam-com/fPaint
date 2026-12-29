@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -13,26 +15,29 @@ const int _effectPreviewBottomSheetWaitFrameCount = 120;
 const Duration _effectPreviewBottomSheetWaitFrameDuration = Duration(milliseconds: 16);
 
 /// Shows effect intensity controls for a live effect preview.
-void showEffectPreviewBottomSheet(
+///
+/// Leaving the dialog without pressing a button keeps the effect on show: with
+/// its controls gone, a preview left behind could be neither applied nor
+/// cancelled.
+Future<void> showEffectPreviewBottomSheet(
   BuildContext context, {
   required AppProvider appProvider,
   required AppLocalizations l10n,
-}) {
-  showAppBottomSheet<void>(
+}) async {
+  await showAppAdjustment<void>(
     context: context,
-    barrierColor: AppColors.transparent,
-    builder: (BuildContext sheetCtx) => AppBottomSheetContent(
-      padding: AppSpacing.small,
-      child: EffectIntensityControls(
-        appProvider: appProvider,
-        l10n: l10n,
-        sliderKey: Keys.effectIntensityDialogSlider,
-        applyButtonKey: Keys.effectIntensityApplyButton,
-        cancelButtonKey: Keys.effectIntensityCancelButton,
-        onDismiss: () => Navigator.of(sheetCtx).pop(),
-      ),
+    builder: (BuildContext dialogContext) => EffectIntensityControls(
+      appProvider: appProvider,
+      l10n: l10n,
+      sliderKey: Keys.effectIntensityDialogSlider,
+      applyButtonKey: Keys.effectIntensityApplyButton,
+      cancelButtonKey: Keys.effectIntensityCancelButton,
+      onDismiss: () => Navigator.of(dialogContext).pop(),
     ),
   );
+  if (appProvider.effectPreviewModel.isVisible) {
+    await appProvider.confirmEffectPreview();
+  }
 }
 
 /// Starts a selection-effect preview and opens the controls as soon as preview
@@ -51,11 +56,7 @@ Future<void> startEffectPreviewWithBottomSheet(
     }
 
     if (appProvider.effectPreviewModel.isVisible && appProvider.effectPreviewModel.effect == effect) {
-      showEffectPreviewBottomSheet(
-        context,
-        appProvider: appProvider,
-        l10n: l10n,
-      );
+      unawaited(showEffectPreviewBottomSheet(context, appProvider: appProvider, l10n: l10n));
       break;
     }
 

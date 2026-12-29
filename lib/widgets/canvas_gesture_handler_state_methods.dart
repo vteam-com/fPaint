@@ -561,11 +561,10 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
   /// as a drawing action on the currently selected layer.
   void _showTextDialog(AppProvider appProvider, Offset position) {
     final AppLocalizations l10n = context.l10n;
-    showAppBottomSheet<void>(
+    showAppAdjustment<void>(
       context: context,
-      barrierColor: AppColors.transparent,
-      // [showAppBottomSheet] re-provides the editor's controller scopes around
-      // the sheet, so a color picker opened from the text editor still
+      // [showAppAdjustment] re-provides the editor's controller scopes around
+      // the dialog, so a color picker opened from the text editor still
       // resolves [LayersProvider.of].
       builder: (BuildContext _) {
         return TextEditorDialog(

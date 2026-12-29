@@ -125,8 +125,8 @@ AppSlider buildHatchMarksLengthSlider({
   );
 }
 
-/// Shows the hatch-marks settings ([HatchMarksControls]) in a bottom sheet
-/// that leaves the canvas visible.
+/// Shows the hatch-marks settings ([HatchMarksControls]), leaving the canvas
+/// visible.
 void showHatchMarksPicker({
   required BuildContext context,
   required HatchMarks marks,

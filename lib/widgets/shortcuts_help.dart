@@ -153,7 +153,7 @@ class ShortcutsHelpDialog extends StatelessWidget {
         },
       ),
       actions: <Widget>[
-        AppRowSecondaryButton(
+        AppRowPrimaryButton(
           onPressed: () => Navigator.of(context).pop(),
           text: l10n.close,
         ),

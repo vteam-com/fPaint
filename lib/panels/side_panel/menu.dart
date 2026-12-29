@@ -97,12 +97,14 @@ class MainMenu extends StatelessWidget {
           icon: AppIcon.settings,
           startsGroup: true,
         ),
-        buildMenuItem(
-          value: MainMenuCommand.keyboardShortcuts,
-          text: l10n.keyboardShortcuts,
-          icon: AppIcon.keyboard,
-          shortcut: _shortcutHint(singleKeyShortcut(ShortcutKeys.f1)),
-        ),
+        // A phone has no keyboard to speak of; with one attached, F1 opens it.
+        if (isDesktopPlatform || shellProvider.windowSizeClass != WindowSizeClass.compact)
+          buildMenuItem(
+            value: MainMenuCommand.keyboardShortcuts,
+            text: l10n.keyboardShortcuts,
+            icon: AppIcon.keyboard,
+            shortcut: _shortcutHint(singleKeyShortcut(ShortcutKeys.f1)),
+          ),
         buildMenuItem(
           value: MainMenuCommand.about,
           text: l10n.about,

@@ -53,6 +53,7 @@ class StrokeStabilizerToolOption extends StatelessWidget {
             min: AppDrawingAssist.streamLineMin,
             max: AppDrawingAssist.streamLineMax,
             divisions: AppLimits.sliderDivisions,
+            label: l10n.strokeStabilizer,
             valueLabel: formatFractionPercent(l10n, amount),
             onChanged: preferences.setStreamLine,
           ),

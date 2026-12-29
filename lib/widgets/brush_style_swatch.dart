@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
+import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/brush_style.dart';
+import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/brush_stroke_preview.dart';
 import 'package:fpaint/widgets/brush_style_labels.dart';
 import 'package:fpaint/widgets/material_free.dart';
@@ -41,6 +43,7 @@ class BrushStyleSwatch extends StatelessWidget {
           Flexible(
             child: AppText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
+          const AppSvgIcon(icon: AppIcon.arrowDropDown),
         ],
       ),
     );

@@ -3,8 +3,9 @@ import 'package:fpaint/constants/constants.dart';
 
 /// A simple scaffold replacement using only widgets-layer APIs.
 ///
-/// Provides a dark background with an optional body, replacing the Material
-/// [Scaffold] widget.
+/// Provides a dark background and the default text style, replacing the Material
+/// [Scaffold] widget. The text style is set here rather than taken from above:
+/// a host app may have none, or its own.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
@@ -21,7 +22,7 @@ class AppScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: backgroundColor,
-      child: body,
+      child: DefaultTextStyle(style: AppTextStyle.body, child: body),
     );
   }
 }

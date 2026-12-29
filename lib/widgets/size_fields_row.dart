@@ -21,6 +21,7 @@ class SizeFieldsRow extends StatefulWidget {
     this.widthFieldKey,
     this.heightFieldKey,
     this.lockButtonKey,
+    this.onSubmitted,
   });
 
   /// Backing controller for the height field.
@@ -38,6 +39,9 @@ class SizeFieldsRow extends StatefulWidget {
   /// Called when the user toggles the lock; the owner holds the lock state.
   final ValueChanged<bool> onLockAspectRatioChanged;
 
+  /// Called when Enter is pressed in either field.
+  final VoidCallback? onSubmitted;
+
   /// Backing controller for the width field.
   final TextEditingController widthController;
 
@@ -54,7 +58,6 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
   /// Guards the two onChanged handlers from re-triggering each other while
   /// one of them programmatically updates the other field.
   bool _isSyncing = false;
-
   @override
   void initState() {
     super.initState();
@@ -64,15 +67,18 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.small,
       children: <Widget>[
         _buildField(
+          context.l10n.width,
           AppTextField(
             key: widget.widthFieldKey,
-            hintText: context.l10n.width,
             keyboardType: TextInputType.number,
             controller: widget.widthController,
             selectAllOnFocus: true,
+            onSubmitted: _submit,
             onChanged: (String value) => _syncOther(
               widget.heightController,
               value,
@@ -83,15 +89,17 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
         AppButtonIcon(
           key: widget.lockButtonKey,
           icon: widget.lockAspectRatio ? AppIcon.link : AppIcon.linkOff,
+          tooltip: context.l10n.keepProportions,
           onPressed: _toggleLock,
         ),
         _buildField(
+          context.l10n.height,
           AppTextField(
             key: widget.heightFieldKey,
-            hintText: context.l10n.height,
             keyboardType: TextInputType.number,
             controller: widget.heightController,
             selectAllOnFocus: true,
+            onSubmitted: _submit,
             onChanged: (String value) => _syncOther(
               widget.widthController,
               value,
@@ -103,13 +111,18 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
     );
   }
 
-  /// Sizes [field], which shrinks where both don't fit side by side (a small
-  /// phone, or a third of a tablet's screen).
-  Widget _buildField(Widget field) {
-    return Flexible(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppLayout.inputFieldWidth),
-        child: field,
+  /// Half the row: [field] under its [label], which says what a bare number
+  /// cannot.
+  Widget _buildField(String label, Widget field) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.small,
+        children: <Widget>[
+          AppText(label, variant: AppTextVariant.subtitle),
+          field,
+        ],
       ),
     );
   }
@@ -121,6 +134,8 @@ class _SizeFieldsRowState extends State<SizeFieldsRow> {
       _aspectRatio = width / height;
     }
   }
+
+  void _submit(String _) => widget.onSubmitted?.call();
 
   /// Rewrites [other] from the freshly typed [value] through [derive] while
   /// the lock is on, skipping unparsable input and re-entrant updates.
@@ -176,13 +191,13 @@ typedef SizeSheetExtraBuilder = Widget Function(BuildContext context, StateSette
 /// aspect-ratio [lockAspectRatio] state.
 typedef SizeSheetApply = void Function(Size size, bool lockAspectRatio);
 
-/// Shows the shared width / height bottom sheet used by the canvas-size and
+/// Shows the shared width / height dialog used by the canvas-size and
 /// image-size commands.
 ///
-/// The sheet owns (and disposes) its field controllers, seeded from
-/// [initialSize]. On Apply, valid positive dimensions close the sheet and are
+/// The dialog owns (and disposes) its field controllers, seeded from
+/// [initialSize]. On Apply, valid positive dimensions close the dialog and are
 /// handed to [onApply]; invalid input reports [mustBePositiveMessage] (or the
-/// not-a-number message) and keeps the sheet open.
+/// not-a-number message) and keeps the dialog open.
 Future<void> showSizeSheet({
   required BuildContext context,
   required String title,
@@ -205,42 +220,34 @@ Future<void> showSizeSheet({
   );
   bool lockAspectRatio = initialLockAspectRatio;
 
-  return showAppBottomSheet<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (BuildContext context) {
       final AppLocalizations l10n = context.l10n;
+
+      void apply() {
+        final Size? newSize = parsePositiveSize(
+          context,
+          widthText: widthController.text,
+          heightText: heightController.text,
+          mustBePositiveMessage: mustBePositiveMessage,
+        );
+        if (newSize == null) {
+          return;
+        }
+        // Close first: applying may be async and take a moment on a large
+        // canvas; the dialog has nothing further to show.
+        Navigator.pop(context);
+        onApply(newSize, lockAspectRatio);
+      }
+
       return StatefulBuilder(
         builder: (BuildContext context, StateSetter setSheetState) {
-          final Widget applyButton = AppRowPrimaryButton(
-            key: applyButtonKey,
-            onPressed: () {
-              final Size? newSize = parsePositiveSize(
-                context,
-                widthText: widthController.text,
-                heightText: heightController.text,
-                mustBePositiveMessage: mustBePositiveMessage,
-              );
-              if (newSize == null) {
-                return;
-              }
-              // Close first: applying may be async and take a moment on a large
-              // canvas; the sheet has nothing further to show.
-              Navigator.pop(context);
-              onApply(newSize, lockAspectRatio);
-            },
-            text: l10n.apply,
-          );
-          // On a phone on its side, the keyboard leaves room for little more
-          // than the title and the fields, so Apply joins the title.
-          final bool isShort = MediaQuery.sizeOf(context).height < AppLayout.compactHeightBreakpoint;
-
-          return AppBottomSheetContent(
+          return AppDialog(
             title: title,
-            titleTrailing: isShort ? applyButton : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            content: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.medium,
+              spacing: AppSpacing.large,
               children: <Widget>[
                 if (hint != null) AppText(hint, variant: AppTextVariant.subtitle),
                 SizeFieldsRow(
@@ -253,11 +260,22 @@ Future<void> showSizeSheet({
                   widthFieldKey: widthFieldKey,
                   heightFieldKey: heightFieldKey,
                   lockButtonKey: lockButtonKey,
+                  onSubmitted: apply,
                 ),
                 if (extraBuilder != null) extraBuilder(context, setSheetState),
-                if (!isShort) AppButtonRow(actions: <Widget>[applyButton]),
               ],
             ),
+            actions: <Widget>[
+              AppRowSecondaryButton(
+                onPressed: () => Navigator.pop(context),
+                text: l10n.cancel,
+              ),
+              AppRowPrimaryButton(
+                key: applyButtonKey,
+                onPressed: apply,
+                text: l10n.apply,
+              ),
+            ],
           );
         },
       );

@@ -176,7 +176,7 @@ void main() {
       final BuildContext context = tester.element(find.byType(ImportDialog));
       final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-      expect(find.byType(AppBottomSheetContent), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
       expect(find.text(l10n.browseFiles), findsOneWidget);
       expect(find.text(l10n.recentFilesLabel), findsOneWidget);
       expect(find.text('non_existing_image_a.png'), findsOneWidget);

@@ -66,7 +66,6 @@ void main() {
                   onTap: () async {
                     selectedMode = await showBlendModeMenu(
                       context: context,
-                      position: const Offset(100, 100),
                       selectedBlendMode: BlendMode.srcOver,
                     );
                   },
@@ -110,7 +109,6 @@ void main() {
                   onTap: () async {
                     selectedMode = await showBlendModeMenu(
                       context: context,
-                      position: const Offset(100, 100),
                     );
                     menuClosed = true;
                   },

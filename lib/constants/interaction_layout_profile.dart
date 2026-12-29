@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 /// Resolved sizing profile for interactive controls.
 class InteractionLayoutProfile {
   const InteractionLayoutProfile({
@@ -8,6 +10,10 @@ class InteractionLayoutProfile {
     required this.imagePlacementHandleSize,
     required this.floatingButtonSize,
     required this.iconSize,
+    required this.iconButtonSize,
+    required this.railButtonSize,
+    required this.fontSize,
+    required this.captionFontSize,
   });
 
   final double buttonSize;
@@ -17,4 +23,18 @@ class InteractionLayoutProfile {
   final double imagePlacementHandleSize;
   final double floatingButtonSize;
   final double iconSize;
+
+  /// The side of the square an icon button answers in, whatever its icon.
+  final double iconButtonSize;
+
+  /// The same in the narrow rail, where two of them share the width and every
+  /// tool has to fit above its options.
+  final Size railButtonSize;
+
+  /// The text size of everything pressed or typed in: buttons, fields, menu
+  /// items and list rows.
+  final double fontSize;
+
+  /// The text size of the smaller explanations below those.
+  final double captionFontSize;
 }

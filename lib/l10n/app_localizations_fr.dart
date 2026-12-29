@@ -30,6 +30,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get availablePlatforms => 'Plateformes disponibles';
 
   @override
+  String get back => 'Retour';
+
+  @override
   String get blendModeColorBurnDescription =>
       'Assombrit la destination en augmentant le contraste basé sur la couleur source.';
 
@@ -142,6 +145,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get blendModeSoftLightLabel => 'Lumière tamisée';
+
+  @override
+  String get bold => 'Gras';
 
   @override
   String get browseFiles => 'Parcourir...';
@@ -399,6 +405,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportLabel => 'Exporter...';
 
   @override
+  String get exportTitle => 'Exporter';
+
+  @override
   String get exportTooltip => 'Exporter...';
 
   @override
@@ -527,6 +536,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Taille d\'image invalide: les dimensions doivent etre des nombres.';
 
   @override
+  String get italic => 'Italique';
+
+  @override
+  String get keepProportions => 'Conserver les proportions';
+
+  @override
   String get keepSaveBackupsSubtitle =>
       'Avant d\'ecraser un fichier enregistre, conservez jusqu\'a 3 sauvegardes horodatees de la version precedente.';
 
@@ -640,6 +655,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mobileApp => 'Application mobile.';
 
   @override
+  String get moreOptions => 'Plus d\'options';
+
+  @override
   String get newCanvasSize => 'Nouvelle taille de toile';
 
   @override
@@ -674,6 +692,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get pickColorFromCanvas => 'Prélever une couleur sur la toile';
+
+  @override
   String pixelsValue(Object value) {
     return '$value pixels';
   }
@@ -699,6 +720,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recentFilesLabel => 'Récents';
+
+  @override
+  String get refreshTopColors => 'Actualiser les couleurs';
 
   @override
   String get resetViewRotation => 'Réinitialiser la rotation';
@@ -750,11 +774,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selectionIsHidden => 'La selection est masquee.';
-
-  @override
-  String selectValue(Object value) {
-    return 'Selectionner $value';
-  }
 
   @override
   String get settings => 'Parametres...';
@@ -938,6 +957,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textColor => 'Couleur du texte';
+
+  @override
+  String get textStyle => 'Style du texte';
 
   @override
   String get toggleShell => 'Afficher ou masquer l\'interface';

@@ -8,11 +8,13 @@ import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/providers/tool_rail_port.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_divider.dart';
 import 'package:fpaint/widgets/app_slider.dart';
 import 'package:fpaint/widgets/side_panel_header.dart';
+import 'package:fpaint/widgets/toolbar_icon_button.dart';
 import 'package:fpaint/widgets/welcome_tool_spotlight.dart';
 
 /// Brush-size range of a painted effect brush.
@@ -145,14 +147,18 @@ class ToolFamilyRail extends StatelessWidget {
 
   /// A wrapped grid of tool buttons for one section.
   Widget _toolGrid(
+    BuildContext context,
     AppLocalizations l10n,
     ToolRailPort rail,
     List<ToolDescriptor> descriptors,
     SelectionEffect? armedEffect,
   ) {
+    // A finger-sized button brings its own space around the icon.
+    final double spacing = minimal ? AppSpacing.thin : InteractionDensity.of(context).toolbarSpacing(AppSpacing.small);
+
     return Wrap(
-      spacing: minimal ? AppSpacing.thin : AppSpacing.small,
-      runSpacing: minimal ? AppSpacing.thin : AppSpacing.small,
+      spacing: spacing,
+      runSpacing: spacing,
       alignment: WrapAlignment.center,
       children: <Widget>[
         for (final ToolDescriptor descriptor in descriptors) _toolButton(l10n, rail, descriptor, armedEffect),
@@ -183,7 +189,7 @@ class ToolFamilyRail extends StatelessWidget {
           // params show here.
           SidePanelHeader(title: l10n.toolSectionBrush, padding: EdgeInsets.zero),
           const SizedBox(height: AppSpacing.small),
-          _toolGrid(l10n, rail, brushSectionTools(), armedEffect),
+          _toolGrid(context, l10n, rail, brushSectionTools(), armedEffect),
           if (armedEffect != null) ...<Widget>[
             _effectControls(l10n, rail, armedEffect),
             ?effectParams,
@@ -197,7 +203,7 @@ class ToolFamilyRail extends StatelessWidget {
           // owns these, so params only show for a selected element tool.
           SidePanelHeader(title: l10n.toolSectionElements, padding: EdgeInsets.zero),
           const SizedBox(height: AppSpacing.small),
-          _toolGrid(l10n, rail, elementSectionTools(), armedEffect),
+          _toolGrid(context, l10n, rail, elementSectionTools(), armedEffect),
           if (armedEffect == null && kElementToolOrder.contains(selectedTool) && gestureParams != null) gestureParams!,
         ],
       ),

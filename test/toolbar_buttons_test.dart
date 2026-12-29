@@ -20,9 +20,13 @@ import 'helpers/widget_test_harness.dart';
 
 const int _testImageDimension = 12;
 const double _narrowToolbarWidth = 170.0;
-const double _wideToolbarWidth = 720.0;
+const double _wideToolbarWidth = 800.0;
 const double _selectionOverflowToolbarWidth = 627.0;
-const double _wideToolbarDistributedGapLowerBound = AppLayout.toolbarButtonSize + AppSpacing.large;
+
+/// How far apart the centers of two neighboring buttons are when their groups
+/// sit together instead of sharing the room.
+final double _packedGroupsDistance =
+    AppInteractionProfiles.touch.iconButtonSize + AppInteractionProfiles.touch.buttonSpacing;
 const double _wideToolbarPrimaryGroupGapLowerBound = AppSpacing.large;
 const double _wideToolbarHistorySelectorGroupGapLowerBound = AppSpacing.large;
 const double _roomyToolbarWidth = 1400.0;
@@ -750,7 +754,7 @@ void main() {
 
       expect(flipVerticalIconFinder, findsOneWidget);
       expect(rotateIconFinder, findsOneWidget);
-      expect(undoX - flipVerticalX, greaterThan(_wideToolbarDistributedGapLowerBound));
+      expect(undoX - flipVerticalX, greaterThan(_packedGroupsDistance));
       expect(pasteX, greaterThan(exportX));
       expect(rotateX, greaterThan(pasteX));
       expect(rotateX - exportX, greaterThan(_wideToolbarPrimaryGroupGapLowerBound));
@@ -1038,8 +1042,7 @@ void main() {
       );
       await tester.pump();
 
-      // With tooltip, the widget is wrapped in AppTooltip
-      expect(find.byType(GestureDetector), findsOneWidget);
+      expect(find.byType(AppTooltip), findsOneWidget);
     });
 
     testWidgets('has circular decoration', (WidgetTester tester) async {

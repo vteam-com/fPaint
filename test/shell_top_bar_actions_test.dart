@@ -9,7 +9,7 @@ import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/views/shell_top_bar.dart';
-import 'package:fpaint/widgets/app_bottom_sheet.dart';
+import 'package:fpaint/widgets/app_dialog.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,7 +90,7 @@ void main() {
     await tester.tap(find.byKey(Keys.sidePanelExportButton));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppBottomSheetContent), findsOneWidget);
+    expect(find.byType(AppDialog), findsOneWidget);
   });
 
   testWidgets('Paste with an empty clipboard leaves the canvas untouched', (WidgetTester tester) async {

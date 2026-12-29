@@ -471,6 +471,10 @@ Future<void> onFileDropped({
           content: AppText(l10n.dropFilePrompt),
           actions: <Widget>[
             AppRowSecondaryButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              text: l10n.cancel,
+            ),
+            AppRowSecondaryButton(
               onPressed: () => Navigator.pop(dialogContext, DropFileAction.addLayer),
               text: l10n.dropFileAddLayer,
             ),

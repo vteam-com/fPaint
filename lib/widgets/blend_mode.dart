@@ -54,29 +54,21 @@ extension AppBlendModeText on AppBlendMode {
 
 /// Displays a popup menu for selecting blend modes.
 ///
-/// Shows all supported blend modes in a contextual menu, allowing users to
+/// Shows all supported blend modes in a menu below [context]'s widget, allowing users to
 /// select how layers should be composited together. Each menu item displays
 /// the blend mode name and a description of its effect.
 ///
-/// [context] The build context for displaying the menu.
-/// [position] The screen position where the menu should appear.
+/// [context] The build context of the control the menu belongs to.
 /// [selectedBlendMode] The currently selected blend mode (for highlighting).
 /// Returns the selected BlendMode, or `null` when the menu is dismissed
 /// without a choice so callers can leave the current mode untouched.
 Future<BlendMode?> showBlendModeMenu({
   required BuildContext context,
-  Offset position = Offset.zero,
   BlendMode? selectedBlendMode,
 }) async {
   final AppLocalizations l10n = context.l10n;
-  return showAppMenu<BlendMode>(
+  return showAppMenuBelow<BlendMode>(
     context: context,
-    position: RelativeRect.fromLTRB(
-      position.dx,
-      position.dy,
-      position.dx + 1,
-      position.dy + 1,
-    ),
     items: AppBlendMode.values.map((AppBlendMode mode) {
       return AppPopupMenuItem<BlendMode>(
         value: mode.blendMode,

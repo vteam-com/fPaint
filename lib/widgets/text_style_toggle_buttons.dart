@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/text_tool_state.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
@@ -23,6 +24,7 @@ class TextStyleToggleButtons extends StatelessWidget {
         AppButtonIcon(
           key: Keys.textEditorBoldButton,
           icon: AppIcon.formatBold,
+          tooltip: context.l10n.bold,
           color: value.fontWeight == FontWeight.bold ? AppColors.primary : AppColors.textSecondary,
           onPressed: () {
             onChanged(
@@ -35,6 +37,7 @@ class TextStyleToggleButtons extends StatelessWidget {
         AppButtonIcon(
           key: Keys.textEditorItalicButton,
           icon: AppIcon.formatItalic,
+          tooltip: context.l10n.italic,
           color: value.fontStyle == FontStyle.italic ? AppColors.primary : AppColors.textSecondary,
           onPressed: () {
             onChanged(
