@@ -12,6 +12,8 @@ import 'package:fpaint/providers/layers_provider.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/layer_pixel_test_helpers.dart';
+
 const String _sampleSketchBookTiffPath = 'test.tif';
 const ui.Size _sampleSketchBookCanvasSize = ui.Size(4112, 2440);
 const List<String> _expectedSketchBookLayerNames = <String>['Layer3', 'Layer2', 'Layer1'];
@@ -223,6 +225,10 @@ void main() {
       expect(background.parentGroupName, isEmpty);
       expect(background.preserveAlpha, isFalse);
       expect(background.isClippedToBelow, isFalse);
+    });
+
+    test('keeps the look of a translucent layer on every save', () async {
+      await expectTranslucentLayerSurvivesSaving(save: convertLayersToTiff, open: readTiffFileFromBytes);
     });
 
     test('defaults selection to first layer for TIFFs without a selected marker', () async {

@@ -14,6 +14,8 @@ import 'package:fpaint/providers/layers_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xml/xml.dart';
 
+import '../helpers/layer_pixel_test_helpers.dart';
+
 const double _smallCanvasSide = 4;
 const String _looseLayerName = 'Loose';
 const String _groupedLayerName = 'Grouped';
@@ -634,6 +636,39 @@ void _oraRoundTripRegressionTests() {
     await readOraFileFromBytes(reimported, Uint8List.fromList(await createOraArchive(layers, includePreviews: false)));
     expect(reimported.list.map((LayerProvider layer) => layer.preserveAlpha), everyElement(isFalse));
     expect(reimported.list.map((LayerProvider layer) => layer.isClippedToBelow), everyElement(isFalse));
+  });
+
+  test('createOraArchive keeps the look of a translucent layer on every save', () async {
+    await expectTranslucentLayerSurvivesSaving(
+      save: (LayersProvider layers) async => Uint8List.fromList(await createOraArchive(layers, includePreviews: false)),
+      open: readOraFileFromBytes,
+    );
+  });
+
+  test('decodeOraStack hides every layer inside a hidden group', () async {
+    const String input = '''<?xml version="1.0" encoding="UTF-8"?>
+          <image version="0.0.1" w="4" h="4">
+            <stack>
+              <stack name="Hidden group" visibility="hidden">
+                <layer name="Inside" visibility="visible"/>
+                <stack name="Nested group" visibility="visible">
+                  <layer name="Deep inside"/>
+                </stack>
+              </stack>
+              <stack name="Shown group" visibility="visible">
+                <layer name="Shown"/>
+                <layer name="Off" visibility="hidden"/>
+              </stack>
+              <layer name="Loose"/>
+            </stack>
+          </image>''';
+
+    final List<DecodedRasterLayer> decoded = (await decodeOraStack(Archive(), XmlDocument.parse(input))).layers;
+
+    expect(
+      <String, bool>{for (final DecodedRasterLayer layer in decoded) layer.name: layer.visible},
+      <String, bool>{'Inside': false, 'Deep inside': false, 'Shown': true, 'Off': false, 'Loose': true},
+    );
   });
 
   // Earlier versions wrote alpha-preserve="true" on every layer without ever

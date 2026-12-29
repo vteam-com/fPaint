@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../example/main.dart';
 
 const Size _desktopViewSize = Size(1600, 900);
+const Size _documentSize = Size(8, 6);
+const String _documentName = 'artwork.ora';
 
 /// Guards the package's embedding contract: the pub.dev example, which uses
 /// only `package:fpaint/fpaint.dart`, mounts a working editor in a host app.
@@ -31,5 +33,18 @@ void main() {
     // Let debounced thumbnail rebuilds run out before the host disposes the
     // editor's controllers.
     await tester.pump(AppDefaults.thumbnailDebounceDuration);
+  });
+
+  test('a host app opens a file of any format through the public library', () async {
+    final LayersProvider source = LayersProvider()..size = _documentSize;
+    final LayersProvider opened = LayersProvider();
+    addTearDown(source.dispose);
+    addTearDown(opened.dispose);
+
+    final ImportFileFormat? format = ImportFileFormat.fromFileName(_documentName);
+    await format!.read(opened, await prepareOraBytes(source), _documentName);
+
+    expect(opened.size, _documentSize);
+    expect(ImportFileFormat.fromFileName('notes.txt'), isNull);
   });
 }
