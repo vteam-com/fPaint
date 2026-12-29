@@ -429,7 +429,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fileNotFound => 'Archivo no encontrado';
 
   @override
+  String get fillCloseGaps => 'Cerrar huecos';
+
+  @override
   String get fillColor => 'Color de relleno';
+
+  @override
+  String get fillExpand => 'Extender bajo las líneas';
 
   @override
   String get fingerTapGesturesSubtitle =>

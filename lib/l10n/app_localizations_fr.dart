@@ -433,7 +433,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fileNotFound => 'Fichier non trouvé';
 
   @override
+  String get fillCloseGaps => 'Combler les ouvertures';
+
+  @override
   String get fillColor => 'Couleur de remplissage';
+
+  @override
+  String get fillExpand => 'Étendre sous les traits';
 
   @override
   String get fingerTapGesturesSubtitle =>

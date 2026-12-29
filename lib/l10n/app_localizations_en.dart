@@ -431,7 +431,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileNotFound => 'File not found';
 
   @override
+  String get fillCloseGaps => 'Close gaps';
+
+  @override
   String get fillColor => 'Fill Color';
+
+  @override
+  String get fillExpand => 'Expand under lines';
 
   @override
   String get fingerTapGesturesSubtitle =>

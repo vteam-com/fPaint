@@ -857,11 +857,23 @@ abstract class AppLocalizations {
   /// **'File not found'**
   String get fileNotFound;
 
+  /// No description provided for @fillCloseGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Close gaps'**
+  String get fillCloseGaps;
+
   /// No description provided for @fillColor.
   ///
   /// In en, this message translates to:
   /// **'Fill Color'**
   String get fillColor;
+
+  /// No description provided for @fillExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand under lines'**
+  String get fillExpand;
 
   /// No description provided for @fingerTapGesturesSubtitle.
   ///

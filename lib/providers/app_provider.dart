@@ -21,6 +21,7 @@ import 'package:fpaint/models/color_palette.dart';
 import 'package:fpaint/models/effect_brush_model.dart';
 import 'package:fpaint/models/effect_preview_model.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/image_placement_layer_restore_state.dart';
@@ -395,7 +396,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
       // just drops any lingering fill config.
       release: () => isGradientPreviewActive ? applyGradientPreview() : fillModel.clear(),
       // Start the GPU readback before the first canvas tap.
-      enter: () => unawaited(getSelectedLayerFillImageData(sampleAllLayers: false)),
+      enter: () => unawaited(getSelectedLayerFillImageData(sampleAllLayers: selectorModel.allLayers)),
     ),
     ToolScope(
       tools: const <ToolKind>{ToolKind.smudge, ToolKind.blurBrush},

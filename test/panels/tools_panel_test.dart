@@ -3,6 +3,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
@@ -318,6 +319,36 @@ void main() {
         find.descendant(of: sheet, matching: find.byType(HalftoneSizePicker)),
         findsNothing,
       );
+    });
+  });
+
+  group('ToolsPanel fill line-art options', () {
+    testWidgets('the sliders set how the fill treats the lines around it', (WidgetTester tester) async {
+      await pumpToolsPanel(tester);
+      expect(appProvider.fillRegionOptions, const FillRegionOptions());
+
+      tester.widget<AppSlider>(find.byKey(Keys.toolFillCloseGapSlider)).onChanged!(12);
+      await tester.pumpAndSettle();
+      tester.widget<AppSlider>(find.byKey(Keys.toolFillExpandSlider)).onChanged!(3);
+      await tester.pumpAndSettle();
+
+      expect(appProvider.fillRegionOptions, const FillRegionOptions(closeGap: 12, expand: 3));
+      expect(tester.widget<AppSlider>(find.byKey(Keys.toolFillCloseGapSlider)).value, 12);
+    });
+
+    testWidgets('on the rail each option opens in a dialog', (WidgetTester tester) async {
+      await pumpToolsPanel(tester, minimal: true);
+      expect(find.byKey(Keys.toolFillExpandSlider), findsNothing);
+
+      await tester.ensureVisible(find.byKey(Keys.toolFillExpandButton));
+      await tester.tap(find.byKey(Keys.toolFillExpandButton));
+      await tester.pumpAndSettle();
+      final Finder slider = find.descendant(of: find.byType(AppDialog), matching: find.byType(AppSlider));
+      tester.widget<AppSlider>(slider).onChanged!(4);
+      await tester.pumpAndSettle();
+
+      expect(appProvider.fillRegionOptions, const FillRegionOptions(expand: 4));
+      expect(find.text('4 px'), findsOneWidget);
     });
   });
 

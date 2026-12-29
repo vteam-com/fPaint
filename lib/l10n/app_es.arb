@@ -185,7 +185,9 @@
     }
   },
   "fileNotFound": "Archivo no encontrado",
+  "fillCloseGaps": "Cerrar huecos",
   "fillColor": "Color de relleno",
+  "fillExpand": "Extender bajo las líneas",
   "fingerTapGesturesSubtitle": "En una pantalla táctil, toque con dos dedos para deshacer y con tres dedos para rehacer. Mantener pulsado abre el menú rápido.",
   "fingerTapGesturesTitle": "Gestos de toque con los dedos",
   "flipHorizontalTooltip": "Voltear horizontalmente",

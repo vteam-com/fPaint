@@ -149,7 +149,9 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.exportedLabel, isNotEmpty);
   expect(l10n.exportingLabel, isNotEmpty);
   expect(l10n.fileNotFound, isNotEmpty);
+  expect(l10n.fillCloseGaps, isNotEmpty);
   expect(l10n.fillColor, isNotEmpty);
+  expect(l10n.fillExpand, isNotEmpty);
   expect(l10n.fingerTapGesturesSubtitle, isNotEmpty);
   expect(l10n.fingerTapGesturesTitle, isNotEmpty);
   expect(l10n.flipHorizontalTooltip, isNotEmpty);

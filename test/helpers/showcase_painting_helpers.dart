@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -10,6 +11,7 @@ import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
 import 'package:fpaint/models/selection_effect.dart';
@@ -374,6 +376,23 @@ Future<void> setFillHalftoneViaUi(
   }
 }
 
+/// Sets how the paint bucket treats the lines around the area it fills with its
+/// Close gaps and Expand sliders. The paint bucket must be the active tool.
+Future<void> setFillLineArtViaUi(WidgetTester tester, {required int closeGap, required int expand}) async {
+  for (final (Key key, int value) in <(Key, int)>[
+    (Keys.toolFillCloseGapSlider, closeGap),
+    (Keys.toolFillExpandSlider, expand),
+  ]) {
+    final Finder slider = find.byKey(key);
+    await tester.ensureVisible(slider);
+    await tester.pump();
+    InteractionTracker.recordTap(tester.getCenter(slider));
+    tester.widget<AppSlider>(slider).onChanged?.call(value.toDouble());
+    await tester.pump();
+  }
+  expect(appProviderFromTester(tester).fillRegionOptions, FillRegionOptions(closeGap: closeGap, expand: expand));
+}
+
 /// Sets the Text tool's font size through its font-size slider.
 Future<void> setTextSizeViaUi(WidgetTester tester, double size) async {
   final String label = _l10n(tester).fontSizeLabel;
@@ -662,9 +681,11 @@ Future<void> gradientFillViaUi(
   expect(isOnTarget(appProvider.fillModel.gradientPoints.last, end), isTrue, reason: 'Gradient end handle placed');
   // Each handle move re-resolves the preview asynchronously and only the
   // newest request may land; resolve once more for the settled handles so
-  // Apply commits exactly what the overlay ends on.
-  await tester.runAsync(appProvider.updateGradientPreview);
-  await tester.pump();
+  // Apply commits exactly what the overlay ends on. It waits its turn behind the
+  // ones before it, which need frames to finish, so pump instead of awaiting it.
+  bool isResolved = false;
+  unawaited(appProvider.updateGradientPreview().whenComplete(() => isResolved = true));
+  expect(await pumpUntilIdle(tester, () => isResolved), isTrue, reason: 'The settled preview should resolve');
   await captureShowcaseFrame(tester);
 
   await tapByKey(tester, Keys.fillApply);

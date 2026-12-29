@@ -5,6 +5,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -25,6 +26,7 @@ import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/palette_shelf.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
+import 'package:fpaint/widgets/pixels_tool_option.dart';
 import 'package:fpaint/widgets/ruler_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
 import 'package:fpaint/widgets/symmetry_tool_option.dart';
@@ -300,6 +302,7 @@ class ToolsPanel extends StatelessWidget {
           _addHalftoneSlider(widgets, appProvider, context);
         }
         widgets.add(addToolOptionTolerance(context, appProvider));
+        _addFillLineArtOptions(widgets, appProvider, context);
         break;
 
       case ToolKind.text:
@@ -492,6 +495,40 @@ class ToolsPanel extends StatelessWidget {
         enabledToggleKey: Keys.toolFillHatchToggle,
       ),
     );
+  }
+
+  /// Adds how the fill treats the lines around it: the gaps it closes and how
+  /// far it reaches under them.
+  void _addFillLineArtOptions(
+    List<Widget> widgets,
+    AppProvider appProvider,
+    BuildContext context,
+  ) {
+    final AppLocalizations l10n = context.l10n;
+    final FillRegionOptions options = appProvider.fillRegionOptions;
+    widgets.addAll(<Widget>[
+      PixelsToolOption(
+        compact: minimal,
+        name: l10n.fillCloseGaps,
+        icon: AppIcon.fillCloseGap,
+        value: options.closeGap,
+        max: AppFloodFill.closeGapMax,
+        onChanged: (int value) =>
+            appProvider.fillRegionOptions = appProvider.fillRegionOptions.copyWith(closeGap: value),
+        buttonKey: Keys.toolFillCloseGapButton,
+        sliderKey: Keys.toolFillCloseGapSlider,
+      ),
+      PixelsToolOption(
+        compact: minimal,
+        name: l10n.fillExpand,
+        icon: AppIcon.fillExpand,
+        value: options.expand,
+        max: AppFloodFill.expandMax,
+        onChanged: (int value) => appProvider.fillRegionOptions = appProvider.fillRegionOptions.copyWith(expand: value),
+        buttonKey: Keys.toolFillExpandButton,
+        sliderKey: Keys.toolFillExpandSlider,
+      ),
+    ]);
   }
 
   /// Adds the gradient color list editor for linear/radial fill modes.

@@ -8,6 +8,7 @@ import 'package:fpaint/helpers/json_values.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/models/brush_style.dart';
 import 'package:fpaint/models/color_palette.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/saved_brush.dart';
@@ -48,6 +49,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   static const String keyBrushStyle = 'keyBrushStyle';
   static const String keyHatchPattern = 'keyHatchPattern';
   static const String keyHatchMarks = 'keyHatchMarks';
+  static const String keyFillRegionOptions = 'keyFillRegionOptions';
   static const String keySavedBrushes = 'keySavedBrushes';
   static const String keyColorPalettes = 'keyColorPalettes';
   static const String keySelectedPalette = 'keySelectedPalette';
@@ -95,6 +97,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   BrushStyle _brushStyle = BrushStyle.solid;
   HatchPattern _hatchPattern = const HatchPattern();
   HatchMarks _hatchMarks = const HatchMarks();
+  FillRegionOptions _fillRegionOptions = const FillRegionOptions();
   List<SavedBrush> _savedBrushes = <SavedBrush>[];
   List<ColorPalette> _colorPalettes = <ColorPalette>[];
   int _selectedPaletteIndex = AppMath.zero;
@@ -143,6 +146,9 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Gets the mark geometry of the hatch-marks brush.
   HatchMarks get hatchMarks => _hatchMarks;
+
+  /// Gets how the paint bucket treats the lines around the area it fills.
+  FillRegionOptions get fillRegionOptions => _fillRegionOptions;
 
   /// Gets the brushes saved by the user, oldest first.
   List<SavedBrush> get savedBrushes => List<SavedBrush>.unmodifiable(_savedBrushes);
@@ -291,6 +297,13 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   Future<void> setHatchMarks(HatchMarks value) => _change(
     () => _hatchMarks = value,
     (SharedPreferences prefs) => prefs.setString(keyHatchMarks, jsonEncode(value.toJson())),
+    notifies: false,
+  );
+
+  /// Sets how the paint bucket treats the lines around the area it fills.
+  Future<void> setFillRegionOptions(FillRegionOptions value) => _change(
+    () => _fillRegionOptions = value,
+    (SharedPreferences prefs) => prefs.setString(keyFillRegionOptions, jsonEncode(value.toJson())),
     notifies: false,
   );
 
@@ -652,8 +665,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     );
   }
 
-  /// Loads each tool's size, the brush style and hatch settings, and the saved
-  /// brushes. A saved brush that cannot be read is left out.
+  /// Loads each tool's size, the brush style, hatch and fill settings, and the
+  /// saved brushes. A saved brush that cannot be read is left out.
   void _loadBrushSettings(SharedPreferences prefs) {
     final Map<String, Object?> sizes = decodeJsonObject(prefs.getString(keyToolBrushSizes));
     _toolBrushSizes = <String, double>{
@@ -662,6 +675,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _brushStyle = BrushStyle.values.asNameMap()[prefs.getString(keyBrushStyle)] ?? BrushStyle.solid;
     _hatchPattern = HatchPattern.fromJson(decodeJsonObject(prefs.getString(keyHatchPattern)));
     _hatchMarks = HatchMarks.fromJson(decodeJsonObject(prefs.getString(keyHatchMarks)));
+    _fillRegionOptions = FillRegionOptions.fromJson(decodeJsonObject(prefs.getString(keyFillRegionOptions)));
     _savedBrushes = <SavedBrush>[
       for (final String text in prefs.getStringList(keySavedBrushes) ?? const <String>[]) ?SavedBrush.decode(text),
     ];

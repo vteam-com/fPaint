@@ -317,6 +317,26 @@ key perf fix. A monotonic version token drops stale async resolves.
 - The session also finalizes implicitly: switching tools or undo/redo **applies**
   it; **Escape** cancels it.
 
+**Filling line art.** Two distances in canvas pixels, off at zero, sit under the
+tolerance for every fill mode. They are one setting (`FillRegionOptions`), kept
+between sessions. They belong to the paint bucket only: the Edge Detection wand
+selects exactly what matches.
+
+- **Close gaps** (`FillGapCloser`) keeps the fill from leaking through a break in
+  the lines up to that wide. A passage counts as a gap only when it is narrow
+  beside the areas on **both** sides of it, so a shape that merely gets thinner
+  still fills to the end, corners included.
+- **Expand under lines** (`FillExpander`) grows the fill beneath the soft edge of
+  the lines, so no pale rim is left. It stops at the core of a line and never
+  comes out on the other side, however far it is set to grow.
+- **All layers**, the toggle in the Layers panel header, makes the bucket follow
+  everything that shows, as it does the wand; Ctrl/Cmd does so for one tap. Ink
+  on one layer, then color on a layer under it: that is where expanding pays
+  off, since on the ink's own layer the fill covers the edge of the line.
+
+Regions are resolved one at a time (`FillPreviewSession.holdLatest`): a tolerance
+drag drops the requests it has already overtaken instead of running them all.
+
 This replaced two earlier models: `undoProvider.undo()`-per-edit (corrupted the
 shared undo stack — the original flakiness), then baking the preview into the
 layer per step (a full-canvas readback + re-composite each step — far too slow at
@@ -463,6 +483,7 @@ change.
 | Paint commit, overlay preview flow, selection clipping | [lib/providers/app_provider_selection_effects.dart](lib/providers/app_provider_selection_effects.dart) |
 | Fill preview builders (solid tolerance-drag + gradient) | [lib/providers/app_provider_tools.dart](lib/providers/app_provider_tools.dart) |
 | Fill preview lifecycle (`commitFillPreview` / apply / cancel) | [lib/providers/app_provider.dart](lib/providers/app_provider.dart) |
+| Closing gaps and expanding under lines | [lib/providers/fill_gap_closer.dart](lib/providers/fill_gap_closer.dart), [lib/providers/fill_expander.dart](lib/providers/fill_expander.dart) |
 | Tap-to-fill + drag-to-adjust-tolerance gesture (shared with wand) | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) |
 | Gradient fill on-canvas handles + Apply/Cancel overlay | [lib/widgets/fill_widget.dart](lib/widgets/fill_widget.dart) |
 | Symmetry settings, copies and guide geometry | [lib/models/symmetry_model.dart](lib/models/symmetry_model.dart), [lib/models/stroke_symmetry.dart](lib/models/stroke_symmetry.dart) |

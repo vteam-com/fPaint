@@ -10,6 +10,7 @@ This document lists the features currently available in fPaint.
 - On touchscreens: two-finger tap to undo, three-finger tap to redo
 - Add and style text on the canvas
 - Fill areas with solid, linear gradient, or radial gradient colors
+- Color line art: the fill closes gaps in the lines and reaches under their soft edges
 - Use rectangle, circle, lasso, and magic wand selections
 - Duplicate a selected region quickly without overwriting existing clipboard contents
 - Scale, rotate, and transform selected content
@@ -123,6 +124,12 @@ finger. Distances are measured on screen, so they feel the same at any zoom.
 - Solid fill with a single color
 - Linear gradient fill with 2 or more color stops
 - Radial gradient fill with 2 or more color stops
+- **Close gaps**: the fill does not leak through breaks in the lines up to the
+  width you set, up to 50 px
+- **Expand under lines**: the fill reaches under the soft edge of the lines, up
+  to 20 px, without ever coming out on the other side
+- With **All layers** on, the fill follows the lines of every visible layer, so
+  the color can go on a layer of its own under the ink
 - Side-panel gradient color list editor: add, remove (minimum 2), and reorder color stops
 - Long-press on a canvas gradient handle to change its color directly on the canvas
 - Color picker workflows, including eyedropper support

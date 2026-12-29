@@ -401,7 +401,11 @@ extension AppProviderTools on AppProvider {
       return;
     }
 
-    final UserActionDrawing? action = await _buildSolidFillAction(position, sampleAllLayers: sampleAllLayers);
+    final UserActionDrawing? action = await _buildSolidFillAction(
+      position,
+      sampleAllLayers: sampleAllLayers,
+      regionPathOverride: _selectionRegionFloodFillOverridePath,
+    );
     if (action == null) {
       return;
     }
@@ -413,13 +417,15 @@ extension AppProviderTools on AppProvider {
   /// skip the full-canvas readback. Honours fill color, halftone / hatch
   /// pattern, and any selection clip. Returns null when the resolved region is
   /// empty.
+  ///
+  /// [regionPathOverride] is the [_selectionRegionFloodFillOverridePath] of the
+  /// moment the fill was asked for: the origin modifier and the selection are
+  /// the user's intent then, not whatever is held when the pixels arrive.
   Future<UserActionDrawing?> _buildSolidFillAction(
     Offset position, {
     required bool sampleAllLayers,
+    required ui.Path? regionPathOverride,
   }) async {
-    // Resolved before the await: the origin modifier and selection are the
-    // user's intent at tap time, not whatever is held when the pixels arrive.
-    final ui.Path? regionPathOverride = _selectionRegionFloodFillOverridePath;
     final FillImageData? imageData = await getSelectedLayerFillImageData(sampleAllLayers: sampleAllLayers);
     if (imageData == null) {
       return null;
@@ -432,6 +438,7 @@ extension AppProviderTools on AppProvider {
       halftoneMaxDotSizeFactor: fillModel.halftoneMaxDotSizeFactor,
       hatchPattern: fillModel.hatchEnabled ? hatchPattern.copyWith(crossed: fillModel.hatchCrossed) : null,
       tolerance: tolerance,
+      regionOptions: fillRegionOptions,
       clipPath: selectorModel.activeClipPath,
       regionPathOverride: regionPathOverride,
     );
@@ -440,11 +447,12 @@ extension AppProviderTools on AppProvider {
 
   /// Builds a gradient flood-fill action from [fillModel], resolving the region
   /// from the **cached** layer pixels (+ isolate). Returns null when the gradient
-  /// config or resolved region is unusable (an empty, path-less action).
-  Future<UserActionDrawing?> _buildGradientFillAction(FillModel fillModel) async {
-    // Resolved before the await: the origin modifier and selection are the
-    // user's intent at tap time, not whatever is held when the pixels arrive.
-    final ui.Path? regionPathOverride = _selectionRegionFloodFillOverridePath;
+  /// config or resolved region is unusable (an empty, path-less action). See
+  /// [_buildSolidFillAction] for [regionPathOverride].
+  Future<UserActionDrawing?> _buildGradientFillAction(
+    FillModel fillModel, {
+    required ui.Path? regionPathOverride,
+  }) async {
     final FillImageData? imageData = await getSelectedLayerFillImageData(sampleAllLayers: fillModel.sampleAllLayers);
     if (imageData == null) {
       return null;
@@ -453,6 +461,7 @@ extension AppProviderTools on AppProvider {
       imageData: imageData,
       fillModel: fillModel,
       tolerance: tolerance,
+      regionOptions: fillRegionOptions,
       clipPath: selectorModel.activeClipPath,
       toCanvas: toCanvas,
       regionPathOverride: regionPathOverride,
@@ -470,8 +479,9 @@ extension AppProviderTools on AppProvider {
   /// Rebuilds the live solid-fill preview at [position] as a **held** action the
   /// canvas overlay paints — never appended to the layer, so re-previewing while
   /// dragging the tolerance costs O(region path), not a full-canvas re-composite.
-  /// The region resolve is cached + isolate-run; a version token drops stale
-  /// async results. Committed on pointer-up via [AppProvider.commitFillPreview].
+  /// The region resolve is cached + isolate-run, one at a time; see
+  /// [FillPreviewSession.holdLatest]. Committed on pointer-up via
+  /// [AppProvider.commitFillPreview].
   Future<void> updateSolidFillPreview(
     Offset position, {
     required bool sampleAllLayers,
@@ -479,13 +489,27 @@ extension AppProviderTools on AppProvider {
     if (isSelectedLayerLocked) {
       return;
     }
-    final int request = fillPreviewSession.regionRequests.begin();
-    final UserActionDrawing? action = await _buildSolidFillAction(position, sampleAllLayers: sampleAllLayers);
-    if (!fillPreviewSession.regionRequests.isCurrent(request)) {
-      return;
+    final ui.Path? regionPathOverride = _selectionRegionFloodFillOverridePath;
+    final bool isHeld = await fillPreviewSession.holdLatest(
+      () => _buildSolidFillAction(
+        position,
+        sampleAllLayers: sampleAllLayers,
+        regionPathOverride: regionPathOverride,
+      ),
+    );
+    if (isHeld) {
+      repaintMainView();
     }
-    fillPreviewSession.heldAction = action;
-    repaintMainView();
+  }
+
+  /// How the paint bucket treats the lines around the area it fills: the gaps it
+  /// closes and how far it reaches under them. Selecting by color ignores both.
+  FillRegionOptions get fillRegionOptions => preferences.fillRegionOptions;
+
+  /// Sets [fillRegionOptions], within the [AppFloodFill] bounds.
+  set fillRegionOptions(FillRegionOptions value) {
+    preferences.setFillRegionOptions(value.clamped());
+    updateWithFillOptions();
   }
 
   /// Rebuilds the tool options after a fill setting (tolerance, mode, halftone
@@ -504,20 +528,24 @@ extension AppProviderTools on AppProvider {
 
   /// Rebuilds the live gradient-fill preview as a **held** action the canvas
   /// overlay paints — never appended to the layer. Re-resolves the region from
-  /// the current handles (cached + isolate) and repaints the overlay; a version
-  /// token drops stale async results. Finalized via
+  /// the current handles (cached + isolate) and repaints the overlay; see
+  /// [FillPreviewSession.holdLatest]. Finalized via
   /// [AppProvider.applyGradientPreview] / [AppProvider.cancelGradientPreview].
   Future<void> updateGradientPreview() async {
     repaintToolOptions();
     if (!fillModel.isVisible || isSelectedLayerLocked) {
       return;
     }
-    final int request = fillPreviewSession.regionRequests.begin();
-    final UserActionDrawing? action = await _buildGradientFillAction(fillModel);
-    if (!fillPreviewSession.regionRequests.isCurrent(request) || !fillModel.isVisible) {
-      return;
+    final ui.Path? regionPathOverride = _selectionRegionFloodFillOverridePath;
+    final bool isHeld = await fillPreviewSession.holdLatest(() async {
+      final UserActionDrawing? action = await _buildGradientFillAction(
+        fillModel,
+        regionPathOverride: regionPathOverride,
+      );
+      return fillModel.isVisible ? action : null;
+    });
+    if (isHeld) {
+      repaintMainView();
     }
-    fillPreviewSession.heldAction = action;
-    repaintMainView();
   }
 }

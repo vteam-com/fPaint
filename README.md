@@ -41,7 +41,8 @@ any host app, so both run the same editor.
   own palettes, made by hand or from any picture. Float a reference picture
   beside your canvas and pick colors straight from it.
 - **Fills, shapes and text:** solid, linear and radial gradient fills, lines,
-  rectangles, circles and text.
+  rectangles, circles and text. Fills close the gaps in your line art and reach
+  under its soft edges.
 - **Touch, mouse and pen:** pinch, pan and rotate the view, tap two fingers to
   undo, and open a quick menu with a long press or a right-click.
 - **Fits any screen:** the layout follows the space it has, from a phone in

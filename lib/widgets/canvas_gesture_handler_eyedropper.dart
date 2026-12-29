@@ -60,13 +60,16 @@ extension _CanvasGestureHandlerStateEyedropperMethods on _CanvasGestureHandlerSt
   /// gesture as the Edge Detection wand: the region is previewed live as the
   /// tolerance changes. Solid fill commits on pointer-up; gradient fill leaves
   /// its handle session open on release (finalized via Apply/Cancel).
+  ///
+  /// With "All layers" on, or its modifier held, the region follows everything
+  /// that shows, so color can go on a layer of its own under the line art.
   Future<void> _handleFillPointerStart(
     AppProvider appProvider,
     ui.Offset screenPosition,
     ui.Offset adjustedPosition, {
     required int pointer,
   }) async {
-    final bool sampleAllLayers = _isSampleAllLayersModifierPressed();
+    final bool sampleAllLayers = appProvider.selectorModel.allLayers || _isSampleAllLayersModifierPressed();
 
     if (await appProvider.prepareFloodFillSelection(
       adjustedPosition,

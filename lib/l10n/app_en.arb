@@ -206,7 +206,9 @@
     }
   },
   "fileNotFound": "File not found",
+  "fillCloseGaps": "Close gaps",
   "fillColor": "Fill Color",
+  "fillExpand": "Expand under lines",
   "fingerTapGesturesSubtitle": "On a touchscreen, tap with two fingers to undo and with three fingers to redo. Touch and hold opens the quick menu.",
   "fingerTapGesturesTitle": "Finger tap gestures",
   "flipHorizontalTooltip": "Flip Horizontal",

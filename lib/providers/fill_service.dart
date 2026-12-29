@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/halftone_fill.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
@@ -70,6 +71,7 @@ class FillService {
     double? halftoneMaxDotSizeFactor,
     HatchPattern? hatchPattern,
     required int tolerance,
+    FillRegionOptions regionOptions = const FillRegionOptions(),
     required Path? clipPath,
     Path? regionPathOverride,
   }) async {
@@ -78,6 +80,7 @@ class FillService {
       imageData: imageData,
       position: position,
       tolerance: tolerance,
+      regionOptions: regionOptions,
       regionPathOverride: regionPathOverride,
     );
 
@@ -140,6 +143,7 @@ class FillService {
   Future<UserActionDrawing> createFloodFillGradientAction({
     required FillModel fillModel,
     required int tolerance,
+    FillRegionOptions regionOptions = const FillRegionOptions(),
     required Path? clipPath,
     required Offset Function(Offset) toCanvas,
     ui.Image? sourceImage,
@@ -155,6 +159,7 @@ class FillService {
       imageData: imageData,
       position: gradientFloodFillStartPoint(fillModel, toCanvas),
       tolerance: tolerance,
+      regionOptions: regionOptions,
       regionPathOverride: regionPathOverride,
     );
 
@@ -220,6 +225,7 @@ class FillService {
     FillImageData? imageData,
     required Offset position,
     required int tolerance,
+    required FillRegionOptions regionOptions,
     required Path? regionPathOverride,
   }) async {
     if (regionPathOverride != null) {
@@ -231,6 +237,7 @@ class FillService {
       imageData: imageData,
       position: position,
       tolerance: tolerance,
+      options: regionOptions,
     );
 
     return region.path.shift(region.offset);
@@ -288,11 +295,13 @@ class FillService {
     );
   }
 
-  /// Gets the region path from a layer image.
+  /// Gets the region path from a layer image. [options] says how the region
+  /// treats the lines around it, in canvas pixels.
   Future<FillRegion> getRegionPathFromImage({
     ui.Image? image,
     required ui.Offset position,
     required int tolerance,
+    FillRegionOptions options = const FillRegionOptions(),
     FillImageData? imageData,
   }) async {
     // Guard against NaN or infinite coordinates
@@ -321,6 +330,10 @@ class FillService {
       x: x,
       y: y,
       tolerance: tolerance,
+      // Rounded up: on a reduced raster, a distance that is on must not become
+      // zero, and the gap to close must not be missed by a fraction.
+      closeGap: (options.closeGap * source.canvasScaleX).ceil(),
+      expand: (options.expand * source.canvasScaleX).ceil(),
     );
     if (source.canvasScaleX == AppVisual.full && source.canvasScaleY == AppVisual.full) {
       return FillRegion(path: region.path, offset: region.offset);

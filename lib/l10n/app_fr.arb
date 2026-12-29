@@ -184,7 +184,9 @@
     }
   },
   "fileNotFound": "Fichier non trouvé",
+  "fillCloseGaps": "Combler les ouvertures",
   "fillColor": "Couleur de remplissage",
+  "fillExpand": "Étendre sous les traits",
   "fingerTapGesturesSubtitle": "Sur un écran tactile, touchez avec deux doigts pour annuler et avec trois doigts pour rétablir. Un appui prolongé ouvre le menu rapide.",
   "fingerTapGesturesTitle": "Gestes de toucher des doigts",
   "flipHorizontalTooltip": "Retourner horizontalement",

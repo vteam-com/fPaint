@@ -44,6 +44,8 @@ enum AppIcon {
   eraser('assets/icons/eraser.svg'),
   fileDownload('assets/icons/file_download.svg'),
   fileSheet('assets/icons/file_sheet.svg'),
+  fillCloseGap('assets/icons/fill_close_gap.svg'),
+  fillExpand('assets/icons/fill_expand.svg'),
   fillLinear('assets/icons/fill_linear.svg'),
   fillSolid('assets/icons/fill_solid.svg'),
   fillRadial('assets/icons/fill_radial.svg'),
