@@ -50,6 +50,10 @@ class AppColors {
   static const Color panelBackground = surfaceVariant; // Side panel background
   static const Color divider = grey800; // Divider color
 
+  /// The empty part of a slider and the track of a switch that is off, light
+  /// enough to show on every panel and dialog background.
+  static const Color controlTrack = grey700;
+
   // Shell chrome colors (main frame + split dividers)
   static const Color shellChromeBackground = background;
   static const Color shellChromeDivider = divider;
@@ -80,6 +84,7 @@ class AppColors {
   static const Color buttonEnable = textPrimary;
   static const Color buttonDisable = grey400;
   static const Color buttonDanger = red;
+  static const Color dangerFill = Color(0xFFD32F2F); // Dark enough for white text
 
   // Transform handle colors
   static const Color transformCornerHandle = orange;

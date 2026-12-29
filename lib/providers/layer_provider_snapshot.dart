@@ -10,7 +10,7 @@ part of 'layer_provider.dart';
 extension LayerSnapshot on LayerProvider {
   /// A cheap fingerprint of everything that affects this layer's rendered
   /// pixels: its identity, content (both stacks and the newest action) and
-  /// compositing (visibility, opacity, blend mode, background fill).
+  /// compositing (visibility, opacity, blend mode, clipping, background fill).
   ///
   /// It deliberately ignores render caches, so it stays stable across
   /// `clearCache`. The single source for source-cache invalidation (wand
@@ -23,6 +23,7 @@ extension LayerSnapshot on LayerProvider {
     isVisible,
     opacity,
     blendMode,
+    isClippedToBelow,
     backgroundColor,
   );
 

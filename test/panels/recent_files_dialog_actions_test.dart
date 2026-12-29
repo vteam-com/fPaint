@@ -146,7 +146,7 @@ void main() {
     final AppLocalizations l10n = await openSheet(tester, host);
     await tester.tap(find.text(_pngName));
     await settleRealAsync(tester);
-    await tester.tap(find.text(l10n.no));
+    await tester.tap(find.text(l10n.cancel));
     await settleRealAsync(tester);
 
     expect(host.shell.loadedFileName, isNot(pngPath));
@@ -226,7 +226,7 @@ void main() {
     await addRecent(tester, host, <String>[missingPath]);
     final Completer<ui.Image?> lateThumbnail = Completer<ui.Image?>();
 
-    showAppBottomSheet<void>(
+    showAppDialog<void>(
       context: host.context,
       builder: (BuildContext _) => ImportDialog(
         parentContext: host.context,
@@ -265,7 +265,7 @@ void main() {
         preview = await recorder.endRecording().toImage(_clipboardSide, _clipboardSide);
       });
       addTearDown(preview.dispose);
-      showAppBottomSheet<void>(
+      showAppDialog<void>(
         context: host.context,
         builder: (BuildContext _) => ImportDialog(
           parentContext: host.context,

@@ -5,6 +5,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/tool_kind.dart';
@@ -15,6 +16,7 @@ import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
+import 'package:fpaint/widgets/collapsible_tool_option.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/color_selector.dart';
@@ -22,7 +24,9 @@ import 'package:fpaint/widgets/gradient_color_list_editor.dart';
 import 'package:fpaint/widgets/halftone_size_picker.dart';
 import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/palette_shelf.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
+import 'package:fpaint/widgets/pixels_tool_option.dart';
 import 'package:fpaint/widgets/ruler_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
 import 'package:fpaint/widgets/symmetry_tool_option.dart';
@@ -87,7 +91,7 @@ class ToolsPanel extends StatelessWidget {
               },
             ),
           ),
-          // Top colors palette: pinned at the bottom, after the Elements
+          // Top colors and the artist's palettes: pinned at the bottom, after the Elements
           // section, for every tool that supports it.
           ListenableBuilder(
             listenable: Listenable.merge(<Listenable>[
@@ -104,13 +108,21 @@ class ToolsPanel extends StatelessWidget {
                 return const SizedBox.shrink();
               }
 
+              final AppLocalizations l10n = context.l10n;
               return Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.medium),
-                child: buildToolOptionTopColors(
-                  LayersProvider.of(context),
-                  appProvider,
-                  minimal,
-                  context.l10n,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: minimal ? AppSpacing.small : AppSpacing.thin,
+                  children: <Widget>[
+                    buildToolOptionTopColors(LayersProvider.of(context), appProvider, minimal, l10n),
+                    CollapsibleToolOption(
+                      compact: minimal,
+                      toggleKey: Keys.toolPanelPalettesToggle,
+                      name: l10n.palettes,
+                      child: PaletteShelf(appProvider: appProvider, compact: minimal),
+                    ),
+                  ],
                 ),
               );
             },
@@ -198,8 +210,9 @@ class ToolsPanel extends StatelessWidget {
       listenable: Listenable.merge(<Listenable>[layers.topColorsListenable, layers.recentColors]),
       builder: (BuildContext _, Widget? _) {
         final List<ColorUsage> paletteColors = layers.recentColors.prioritizeTopColors(layers.topColors);
-        return _CollapsibleTopColors(
+        return CollapsibleToolOption(
           compact: minimal,
+          toggleKey: Keys.toolPanelTopColorsToggle,
           name: l10n.topColors(paletteColors.length),
           child: TopColors(
             colorUsages: paletteColors,
@@ -289,12 +302,13 @@ class ToolsPanel extends StatelessWidget {
           _addHalftoneSlider(widgets, appProvider, context);
         }
         widgets.add(addToolOptionTolerance(context, appProvider));
+        _addFillLineArtOptions(widgets, appProvider, context);
         break;
 
       case ToolKind.text:
         widgets.add(
-          const TextAttributesWidget(
-            minimal: false,
+          TextAttributesWidget(
+            minimal: minimal,
           ),
         );
         break;
@@ -483,6 +497,40 @@ class ToolsPanel extends StatelessWidget {
     );
   }
 
+  /// Adds how the fill treats the lines around it: the gaps it closes and how
+  /// far it reaches under them.
+  void _addFillLineArtOptions(
+    List<Widget> widgets,
+    AppProvider appProvider,
+    BuildContext context,
+  ) {
+    final AppLocalizations l10n = context.l10n;
+    final FillRegionOptions options = appProvider.fillRegionOptions;
+    widgets.addAll(<Widget>[
+      PixelsToolOption(
+        compact: minimal,
+        name: l10n.fillCloseGaps,
+        icon: AppIcon.fillCloseGap,
+        value: options.closeGap,
+        max: AppFloodFill.closeGapMax,
+        onChanged: (int value) =>
+            appProvider.fillRegionOptions = appProvider.fillRegionOptions.copyWith(closeGap: value),
+        buttonKey: Keys.toolFillCloseGapButton,
+        sliderKey: Keys.toolFillCloseGapSlider,
+      ),
+      PixelsToolOption(
+        compact: minimal,
+        name: l10n.fillExpand,
+        icon: AppIcon.fillExpand,
+        value: options.expand,
+        max: AppFloodFill.expandMax,
+        onChanged: (int value) => appProvider.fillRegionOptions = appProvider.fillRegionOptions.copyWith(expand: value),
+        buttonKey: Keys.toolFillExpandButton,
+        sliderKey: Keys.toolFillExpandSlider,
+      ),
+    ]);
+  }
+
   /// Adds the gradient color list editor for linear/radial fill modes.
   void _addGradientColorEditor(
     List<Widget> widgets,
@@ -494,6 +542,7 @@ class ToolsPanel extends StatelessWidget {
       ToolAttributeWidget(
         compact: minimal,
         name: l10n.gradientColors,
+        showsName: true,
         childLeft: minimal
             ? colorPreviewWithTransparentPaper(
                 key: Keys.toolPanelFillColor,
@@ -580,6 +629,7 @@ class ToolsPanel extends StatelessWidget {
       ToolAttributeWidget(
         compact: minimal,
         name: name,
+        showsName: true,
         childLeft: Column(
           children: <Widget>[
             colorPreviewWithTransparentPaper(
@@ -598,6 +648,7 @@ class ToolsPanel extends StatelessWidget {
             if (!minimal)
               AppButtonIcon(
                 icon: AppIcon.eyedropper,
+                tooltip: context.l10n.pickColorFromCanvas,
                 isSelected: isPickFromCanvasActive,
                 onPressed: onPickFromCanvas,
               ),
@@ -623,12 +674,14 @@ class ToolsPanel extends StatelessWidget {
     }
   }
 
-  /// Opens the visual brush library bound to the provider's brush style.
+  /// Opens the visual brush library bound to the provider's brush style and
+  /// saved brushes.
   void _openBrushLibrary(BuildContext context, AppProvider appProvider) {
     showBrushStylePicker(
       context,
       appProvider.brushStyle,
       (BrushStyle selectedBrushStyle) => appProvider.brushStyle = selectedBrushStyle,
+      savedBrushesOf: appProvider,
     );
   }
 
@@ -648,43 +701,6 @@ class ToolsPanel extends StatelessWidget {
       key: Keys.toolSymmetryTool,
       model: appProvider.symmetryModel,
       compact: minimal,
-    );
-  }
-}
-
-/// Wraps the top colors grid in a collapsible tool attribute, collapsed by default.
-class _CollapsibleTopColors extends StatefulWidget {
-  const _CollapsibleTopColors({
-    required this.name,
-    required this.compact,
-    required this.child,
-  });
-
-  /// The top colors grid revealed when expanded.
-  final Widget child;
-
-  /// Whether the tool panel is in minimal mode.
-  final bool compact;
-
-  /// The label shown on the expand/collapse toggle.
-  final String name;
-
-  @override
-  State<_CollapsibleTopColors> createState() => _CollapsibleTopColorsState();
-}
-
-class _CollapsibleTopColorsState extends State<_CollapsibleTopColors> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolAttributeWidget(
-      compact: widget.compact,
-      name: widget.name,
-      enabled: _expanded,
-      enabledToggleKey: Keys.toolPanelTopColorsToggle,
-      onEnabledChanged: (bool value) => setState(() => _expanded = value),
-      childRight: widget.child,
     );
   }
 }

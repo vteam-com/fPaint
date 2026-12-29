@@ -109,7 +109,7 @@ Future<void> _runSharePanelExportAction({
   );
 }
 
-/// Displays a modal bottom sheet with options to share the canvas.
+/// Displays a dialog with options to share the canvas.
 ///
 /// This function presents a list of options to the user, including:
 /// - Copy to clipboard
@@ -123,15 +123,17 @@ Future<void> sharePanel(
   bool dismissOnAction = true,
 }) {
   final LayersProvider layers = LayersProvider.of(context);
-  return showAppBottomSheet<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (BuildContext context) {
       final AppLocalizations l10n = context.l10n;
       final AppPreferences preferences = AppPreferences.of(context);
       final String loadedFilePath = ShellProvider.of(context).loadedFileName.trim();
 
-      return AppBottomSheetContent(
-        child: Column(
+      return AppDialog(
+        title: l10n.exportTitle,
+        titleIcon: const AppSvgIcon(icon: AppIcon.iosShare),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (canSaveInPlace(loadedFilePath)) ...<Widget>[
@@ -195,6 +197,12 @@ Future<void> sharePanel(
               ),
           ],
         ),
+        actions: <Widget>[
+          AppRowSecondaryButton(
+            text: l10n.cancel,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
     },
   );

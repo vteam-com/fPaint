@@ -85,7 +85,7 @@ void main() {
       await openExportPanel(tester);
 
       final AppLocalizations panelL10n = AppLocalizations.of(tester.element(find.byType(MainMenu)))!;
-      final Finder bottomSheet = find.byType(AppBottomSheetContent);
+      final Finder bottomSheet = find.byType(AppDialog);
       expect(bottomSheet, findsOneWidget);
       expect(
         find.descendant(of: bottomSheet, matching: find.text(_loadedImagePath)),
@@ -115,7 +115,7 @@ void main() {
       await openExportPanel(tester);
 
       final AppLocalizations panelL10n = AppLocalizations.of(tester.element(find.byType(MainMenu)))!;
-      final Finder bottomSheet = find.byType(AppBottomSheetContent);
+      final Finder bottomSheet = find.byType(AppDialog);
       expect(
         find.descendant(of: bottomSheet, matching: find.text(_unsupportedSavePath)),
         findsOneWidget,
@@ -141,7 +141,7 @@ void main() {
 
       await openExportPanel(tester);
 
-      final Finder bottomSheet = find.byType(AppBottomSheetContent);
+      final Finder bottomSheet = find.byType(AppDialog);
       expect(bottomSheet, findsOneWidget);
       expect(
         find.descendant(of: bottomSheet, matching: find.text(_loadedImagePath)),
@@ -204,11 +204,11 @@ void main() {
     Future<AppLocalizations> openSharePanel(WidgetTester tester, FileFlowHost host) async {
       sharePanel(host.context);
       await pumpExportPanelTransition(tester);
-      expect(find.byType(AppBottomSheetContent), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
       return AppLocalizations.of(host.context)!;
     }
 
-    bool sheetClosed() => find.byType(AppBottomSheetContent).evaluate().isEmpty;
+    bool sheetClosed() => find.byType(AppDialog).evaluate().isEmpty;
 
     testWidgets('Save writes over the loaded file and closes the sheet', (WidgetTester tester) async {
       final FileFlowHost host = await pumpFileFlowHost(tester);

@@ -12,6 +12,7 @@ class StrokeAction extends UserActionDrawing {
     this.pressures,
     this.symmetry,
     super.clipPath,
+    super.alphaLocked,
   });
 
   @override
@@ -42,7 +43,7 @@ class StrokeAction extends UserActionDrawing {
   }
 
   @override
-  StrokeAction copyWith({
+  StrokeAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,

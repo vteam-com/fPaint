@@ -22,10 +22,42 @@ class FillPreviewSession {
   /// Invalidates stale async fill-region resolves.
   final StaleRequestGuard regionRequests = StaleRequestGuard();
 
+  /// Completes when the region being resolved is done; null when none is.
+  Completer<void>? _resolving;
+
   /// Whether a live gradient-fill preview session is active. Only
   /// [FillModel.isVisible] gradient sessions set this; solid fills preview
   /// only during the pointer press and commit on release.
   bool get isGradientPreviewActive => fillModel.isVisible;
+
+  /// Holds the action [build] resolves, and returns whether it did: a later
+  /// request, or an invalidation, makes this one stale.
+  ///
+  /// Regions are resolved one at a time. A tolerance drag asks for them faster
+  /// than a large canvas can deliver, so the requests that were overtaken while
+  /// they waited are dropped before they cost anything.
+  Future<bool> holdLatest(Future<UserActionDrawing?> Function() build) async {
+    final int request = regionRequests.begin();
+    for (Completer<void>? running = _resolving; running != null; running = _resolving) {
+      await running.future;
+      if (!regionRequests.isCurrent(request)) {
+        return false;
+      }
+    }
+    final Completer<void> resolving = _resolving = Completer<void>();
+    final UserActionDrawing? action;
+    try {
+      action = await build();
+    } finally {
+      _resolving = null;
+      resolving.complete();
+    }
+    if (!regionRequests.isCurrent(request)) {
+      return false;
+    }
+    heldAction = action;
+    return true;
+  }
 
   /// Invalidates any in-flight region resolve and returns the held preview
   /// action (clearing it), or null when nothing has been previewed yet.

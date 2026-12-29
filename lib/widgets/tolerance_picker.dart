@@ -1,7 +1,6 @@
 // ignore: fcheck_one_class_per_file
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
@@ -16,6 +15,8 @@ class TolerancePicker extends BasePicker<int> {
     required super.title,
     required super.value,
     required super.onChanged,
+    super.isDialog,
+    super.titleIcon,
   }) : super(min: 1, max: AppLimits.percentMax, divisions: AppLimits.sliderDivisions);
 
   @override
@@ -36,17 +37,14 @@ void showTolerancePicker(
   int value,
   ValueChanged<int> onChanged,
 ) {
-  final AppLocalizations l10n = context.l10n;
-  showPickerDialog(
+  showPicker<int>(
     context: context,
-    title: l10n.colorTolerance,
-    titleIcon: const AppSvgIcon(icon: AppIcon.support),
-    child: TolerancePicker(
-      title: l10n.tolerance,
-      value: value.toInt(),
-      onChanged: (int newValue) {
-        onChanged(newValue);
-      },
+    picker: TolerancePicker(
+      isDialog: true,
+      title: context.l10n.colorTolerance,
+      titleIcon: const AppSvgIcon(icon: AppIcon.support),
+      value: value,
+      onChanged: onChanged,
     ),
   );
 }

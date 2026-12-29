@@ -1,13 +1,14 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpaint/constants/app_interaction.dart';
-import 'package:fpaint/constants/app_limits.dart';
+import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/platform_modifiers.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
@@ -851,6 +852,7 @@ void main() {
         () => appProvider.setFillHalftoneMaxDotSizePercent(appProvider.fillModel.halftoneMaxDotSizePercent + 1),
         () => appProvider.setFillHatchEnabled(true),
         () => appProvider.setFillHatchCrossed(true),
+        () => appProvider.fillRegionOptions = const FillRegionOptions(closeGap: 4, expand: 2),
       ];
       startLinearSession();
 
@@ -951,6 +953,42 @@ void main() {
       expect(appProvider.undoProvider.canUndo, isTrue);
       appProvider.undoAction();
       expect(appProvider.undoProvider.canUndo, isFalse);
+    });
+
+    test('a preview overtaken while it waits its turn is never resolved', () async {
+      final FillPreviewSession session = FillPreviewSession();
+      final List<String> resolved = <String>[];
+      final Completer<void> slow = Completer<void>();
+      Future<bool> request(String name, [Completer<void>? gate]) => session.holdLatest(() async {
+        resolved.add(name);
+        await gate?.future;
+        return NonRenderingAction(action: ActionType.fill);
+      });
+
+      final Future<bool> first = request('first', slow);
+      final Future<bool> second = request('second');
+      final Future<bool> third = request('third');
+      slow.complete();
+
+      expect(await Future.wait(<Future<bool>>[first, second, third]), <bool>[false, false, true]);
+      expect(resolved, <String>['first', 'third']);
+      expect(session.heldAction, isNotNull);
+    });
+
+    test('a preview that fails does not hold up the next one', () async {
+      final FillPreviewSession session = FillPreviewSession();
+      await expectLater(session.holdLatest(() async => throw StateError('no pixels')), throwsStateError);
+      expect(await session.holdLatest(() async => NonRenderingAction(action: ActionType.fill)), isTrue);
+    });
+
+    test('the line-art options stay within their bounds and are kept in the preferences', () async {
+      appProvider.fillRegionOptions = const FillRegionOptions(closeGap: 9999, expand: 3);
+      const FillRegionOptions expected = FillRegionOptions(closeGap: AppFloodFill.closeGapMax, expand: 3);
+      expect(appProvider.fillRegionOptions, expected);
+
+      final AppPreferences reloaded = AppPreferences();
+      await reloaded.getPref();
+      expect(reloaded.fillRegionOptions, expected);
     });
 
     test('committing with no rendered preview records nothing', () {

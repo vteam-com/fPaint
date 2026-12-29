@@ -1,13 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_scaffold.dart';
 import 'package:fpaint/widgets/app_text.dart';
 
 /// A full-screen page: a header bar with a back button and [title], above a
-/// centred, scrollable [child] column of fixed [contentWidth].
+/// scrollable [child] column no wider than [contentWidth].
 ///
+/// The bar and the content keep clear of the notch and the home indicator.
 /// Shared by the settings and platforms pages.
 class AppPageScaffold extends StatelessWidget {
   /// Creates an [AppPageScaffold].
@@ -21,7 +23,7 @@ class AppPageScaffold extends StatelessWidget {
   /// Scrollable page content.
   final Widget child;
 
-  /// Width of the centred content column.
+  /// Greatest width of the content column.
   final double contentWidth;
 
   /// Page title shown in the header bar.
@@ -32,30 +34,42 @@ class AppPageScaffold extends StatelessWidget {
     return AppScaffold(
       body: Column(
         children: <Widget>[
-          DecoratedBox(
-            decoration: const BoxDecoration(color: AppColors.surface),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small, vertical: AppSpacing.small),
-              child: Row(
-                children: <Widget>[
-                  AppButtonIcon(
-                    icon: AppIcon.arrowLeft,
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: AppSpacing.small),
-                  AppText(
-                    title,
-                    variant: AppTextVariant.title,
-                  ),
-                ],
+          ColoredBox(
+            color: AppColors.surface,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.small),
+                child: Row(
+                  spacing: AppSpacing.small,
+                  children: <Widget>[
+                    AppButtonIcon(
+                      icon: AppIcon.arrowLeft,
+                      tooltip: context.l10n.back,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    Expanded(
+                      child: AppText(
+                        title,
+                        variant: AppTextVariant.title,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           Expanded(
-            child: Center(
-              child: SizedBox(
-                width: contentWidth,
-                child: SingleChildScrollView(child: child),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: contentWidth),
+                    child: child,
+                  ),
+                ),
               ),
             ),
           ),

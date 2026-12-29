@@ -6,6 +6,9 @@ import 'package:fpaint/constants/constants.dart';
 /// Angle of the first ring slot: straight up, so the ring reads like a clock.
 const double _firstSlotAngle = -math.pi / AppMath.pair;
 
+/// Angle between neighboring slots of an outer sub-ring.
+const double _submenuStep = AppLayout.quickMenuSubmenuSpacing / AppLayout.quickMenuOuterRingRadius;
+
 /// Distance from the centre beyond which a still-pressed pointer points at a
 /// ring slot. Inside it (puck and color swatches) nothing is highlighted, so a
 /// hold-and-release without moving leaves the menu open for taps.
@@ -33,9 +36,10 @@ Offset quickMenuSubmenuSlotCenter({
   required int index,
   required int count,
 }) {
-  const double step = AppLayout.quickMenuSubmenuSpacing / AppLayout.quickMenuOuterRingRadius;
-  final double parentAngle = _firstSlotAngle + parentIndex * _slotSweep(parentCount);
-  final double angle = parentAngle + (index - (count - AppMath.one) / AppMath.pair) * step;
+  final double angle =
+      _firstSlotAngle +
+      parentIndex * _slotSweep(parentCount) +
+      (index - (count - AppMath.one) / AppMath.pair) * _submenuStep;
   return center + Offset(math.cos(angle), math.sin(angle)) * AppLayout.quickMenuOuterRingRadius;
 }
 
@@ -60,6 +64,29 @@ int? quickMenuSlotAt({
   // Dart's % is non-negative for a positive divisor, so this wraps into [0, 2π).
   final double normalized = angleFromFirst % AppMath.radiansPerFullTurn;
   return normalized ~/ sweep % count;
+}
+
+/// The outer sub-ring slot [point] points at from [center], or null while
+/// [point] is still nearer the inner ring, or to one side of the fan.
+///
+/// The slots are laid out as [quickMenuSubmenuSlotCenter] places them.
+int? quickMenuSubmenuSlotAt({
+  required Offset center,
+  required Offset point,
+  required int parentIndex,
+  required int parentCount,
+  required int count,
+}) {
+  const double nearestRadius = (AppLayout.quickMenuRingRadius + AppLayout.quickMenuOuterRingRadius) / AppMath.pair;
+  final Offset delta = point - center;
+  if (count <= AppMath.zero || delta.distance < nearestRadius) {
+    return null;
+  }
+  final double parentAngle = _firstSlotAngle + parentIndex * _slotSweep(parentCount);
+  // Measured from the start of the first slot's wedge, wrapped into [0, 2π).
+  final double angle = math.atan2(delta.dy, delta.dx) - parentAngle + count * _submenuStep / AppMath.pair;
+  final int slot = angle % AppMath.radiansPerFullTurn ~/ _submenuStep;
+  return slot < count ? slot : null;
 }
 
 /// Moves [anchor] just far enough that the whole menu, including an expanded

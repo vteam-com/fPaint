@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/text_object.dart';
@@ -48,12 +47,11 @@ class _TextEditorState extends State<TextEditor> {
   /// Displays the text editing dialog for the currently selected text object.
   void _showEditTextDialog() {
     final AppLocalizations l10n = context.l10n;
-    // [showAppBottomSheet] re-provides the editor's controller scopes around
-    // the sheet subtree, so the dialog (and any color picker opened from
+    // [showAppAdjustment] re-provides the editor's controller scopes around
+    // the dialog, so the dialog (and any color picker opened from
     // within it) resolves [LayersProvider.of] itself.
-    showAppBottomSheet<void>(
+    showAppAdjustment<void>(
       context: context,
-      barrierColor: AppColors.transparent,
       builder: (BuildContext _) {
         return TextEditorDialog(
           title: l10n.editText,

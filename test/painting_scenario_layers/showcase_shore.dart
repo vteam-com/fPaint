@@ -57,6 +57,18 @@ const double _rockRimStartAngle = -math.pi * 0.7;
 const double _rockRimSweep = math.pi * 0.55;
 const int _rockRimSamples = 6;
 
+/// A boulder in the shallows, inked in one go. The ends of the outline do not
+/// quite meet, so the paint bucket has to close the gap to stay off the lake.
+const List<Offset> _boulderOutline = <Offset>[
+  Offset(412, 721), Offset(415, 712), Offset(425, 704), Offset(439, 701), Offset(453, 705), Offset(463, 713), //
+  Offset(467, 722), Offset(455, 725), Offset(436, 726), Offset(418, 725),
+];
+const double _boulderInkSize = 2;
+const Offset _boulderTap = Offset(440, 714);
+const int _boulderCloseGap = 10;
+const int _boulderExpand = 1;
+const List<Offset> _boulderRim = <Offset>[Offset(438, 703), Offset(452, 707), Offset(461, 714), Offset(464, 720)];
+
 /// Reeds along the west bank's waterline.
 const int _reedCount = 16;
 const double _reedMinHeight = 26;
@@ -66,6 +78,11 @@ const Color _reedColor = Color(0xFF14160E);
 const double _reedSize = 1.4;
 const double _reedHeadSize = 4;
 const double _reedHeadLength = 6;
+
+/// Evening light washing over the banks, wider than they are: the locked
+/// transparency keeps it off the water.
+const Color _shoreGlowColor = Color(0x66D9784A);
+const double _shoreGlowSize = 88;
 
 /// Earthy texture: low-alpha Grain-brush passes over the banks. (Grain is a
 /// fixed-seed, canvas-locked tile; the Noise effect is randomized per apply,
@@ -99,9 +116,18 @@ Future<void> paintShowcaseShore(PaintingScenarioSession session) async {
   }
   await clearSelectionViaUi(tester);
 
-  // Rim light along the water-facing edges.
+  // Evening light: with the transparency locked, broad strokes along the edges
+  // recolor the banks and nothing spills over the water.
+  await setLayerAlphaLockViaUi(tester, locked: true);
   await selectBrushTool(tester);
   await selectBrushStyleViaUi(tester, BrushStyle.soft);
+  appProviderFromTester(tester).brushColor = _shoreGlowColor;
+  await setBrushSizeViaSlider(tester, _shoreGlowSize);
+  await paintCanvasStroke(tester, _shoreWestEdge());
+  await paintCanvasStroke(tester, _shoreEastEdge());
+  await setLayerAlphaLockViaUi(tester, locked: false);
+
+  // Rim light along the water-facing edges.
   appProviderFromTester(tester).brushColor = _shoreRimColor;
   await setBrushSizeViaSlider(tester, _shoreRimSize);
   await paintCanvasStroke(tester, _shoreWestEdge());
@@ -133,9 +159,11 @@ Future<void> paintShowcaseShore(PaintingScenarioSession session) async {
   for (final (Offset center, double radius) in _rocks) {
     await dragCanvasShape(tester, from: center - Offset(radius, 0), to: center + Offset(radius, 0));
   }
+  await _paintBoulder(tester);
   await selectPencilTool(tester);
   appProviderFromTester(tester).brushColor = _rockRimColor;
   await setBrushSizeViaSlider(tester, _rockRimSize);
+  await paintCanvasStroke(tester, _boulderRim);
   for (final (Offset center, double radius) in _rocks) {
     await paintCanvasStroke(tester, <Offset>[
       for (int sample = 0; sample <= _rockRimSamples; sample++)
@@ -179,6 +207,21 @@ Future<void> paintShowcaseShore(PaintingScenarioSession session) async {
   for (final List<Offset> stroke in _shoreGrainStrokes) {
     await paintCanvasStroke(tester, stroke);
   }
+}
+
+/// Inks the boulder's outline and fills it, gap and all.
+Future<void> _paintBoulder(WidgetTester tester) async {
+  await selectPencilTool(tester);
+  appProviderFromTester(tester).brushColor = _rockColor;
+  await setBrushSizeViaSlider(tester, _boulderInkSize);
+  await paintCanvasStroke(tester, _boulderOutline);
+
+  await selectToolByKey(tester, Keys.toolFill);
+  await setFillLineArtViaUi(tester, closeGap: _boulderCloseGap, expand: _boulderExpand);
+  await solidFillViaUi(tester, canvasPoint: _boulderTap, color: _rockColor);
+  final Rect filled = appProviderFromTester(tester).layers.selectedLayer.actionStack.last.path!.getBounds();
+  expect(filled.width, lessThan(_boulderOutline[6].dx - _boulderOutline.first.dx + _boulderInkSize));
+  await setFillLineArtViaUi(tester, closeGap: 0, expand: 0);
 }
 
 /// Rocks' rim highlight sits just inside the silhouette.

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
+import 'package:fpaint/widgets/app_modal_scope.dart';
 
 const String _previewTextDelete = 'Delete';
 const String _previewTextCancel = 'Cancel';
@@ -33,18 +34,27 @@ enum AppButtonRowSlot {
   primary,
 }
 
-/// Standardized dialog action layout with left, center, and right groups.
+/// The buttons of a dialog, in the one order used everywhere: destructive,
+/// then Cancel, then the action itself on the far right.
+///
+/// In a sheet they share the full width, big enough for a thumb. In a card, and
+/// in the side panel, they keep their own width in left, center and right
+/// groups. Labels too long to sit side by side stack instead, in the same order.
 class AppButtonRow extends StatelessWidget {
   const AppButtonRow({
     super.key,
     required this.actions,
   });
 
+  /// Buttons for any of the [AppButtonRowSlot]s, in any order.
   final List<Widget> actions;
-
   @override
   Widget build(BuildContext context) {
     final _AppButtonRowGroups groups = _AppButtonRowGroups.fromActions(actions);
+    if (AppModalScope.isSheet(context) && groups.icon.isEmpty) {
+      return _AppButtonFullWidthRow(actions: inOrder(actions));
+    }
+
     final List<Widget> trailingActions = <Widget>[
       ...groups.secondary,
       ...groups.primary,
@@ -60,7 +70,7 @@ class AppButtonRow extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: _AppButtonRowGroup(
                 actions: groups.danger,
-                verticalAlignment: CrossAxisAlignment.start,
+                stackAlignment: OverflowBarAlignment.start,
               ),
             ),
           if (groups.icon.isNotEmpty)
@@ -68,7 +78,7 @@ class AppButtonRow extends StatelessWidget {
               alignment: Alignment.center,
               child: _AppButtonRowGroup(
                 actions: groups.icon,
-                verticalAlignment: CrossAxisAlignment.center,
+                stackAlignment: OverflowBarAlignment.center,
               ),
             ),
           if (trailingActions.isNotEmpty)
@@ -76,18 +86,27 @@ class AppButtonRow extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: _AppButtonRowGroup(
                 actions: trailingActions,
-                verticalAlignment: CrossAxisAlignment.end,
+                stackAlignment: OverflowBarAlignment.end,
               ),
             ),
         ],
       ),
     );
   }
+
+  /// [actions] in the order they are shown, from left to right.
+  static List<Widget> inOrder(List<Widget> actions) {
+    final _AppButtonRowGroups groups = _AppButtonRowGroups.fromActions(actions);
+    return <Widget>[...groups.danger, ...groups.icon, ...groups.secondary, ...groups.primary];
+  }
 }
 
 /// Base contract for widgets that declare an explicit dialog action slot.
 abstract class AppButtonRowWidget extends StatelessWidget {
   const AppButtonRowWidget({super.key});
+
+  /// The text on the button, or null for one without.
+  String? get label => null;
 
   /// Placement slot used by [AppButtonRow] when grouping this action.
   AppButtonRowSlot get slot;
@@ -103,6 +122,9 @@ class AppRowDangerButton extends AppButtonRowWidget {
 
   final VoidCallback onPressed;
   final String text;
+
+  @override
+  String get label => text;
 
   @override
   AppButtonRowSlot get slot => AppButtonRowSlot.danger;
@@ -169,6 +191,9 @@ class AppRowSecondaryButton extends AppButtonRowWidget {
   final String text;
 
   @override
+  String get label => text;
+
+  @override
   AppButtonRowSlot get slot => AppButtonRowSlot.secondary;
 
   @override
@@ -186,10 +211,18 @@ class AppRowPrimaryButton extends AppButtonRowWidget {
     super.key,
     required this.onPressed,
     required this.text,
+    this.isDestructive = false,
   });
+
+  /// Whether the action the dialog asks about throws work away, which the
+  /// button then says in red.
+  final bool isDestructive;
 
   final VoidCallback onPressed;
   final String text;
+
+  @override
+  String get label => text;
 
   @override
   AppButtonRowSlot get slot => AppButtonRowSlot.primary;
@@ -199,60 +232,64 @@ class AppRowPrimaryButton extends AppButtonRowWidget {
     return AppButtonPrimary(
       onPressed: onPressed,
       text: text,
+      isDestructive: isDestructive,
     );
   }
 }
 
-class _AppButtonRowGroup extends StatelessWidget {
-  const _AppButtonRowGroup({
-    required this.actions,
-    required this.verticalAlignment,
-  });
+/// [actions] side by side at one width, or below each other when a label needs
+/// more than its share.
+class _AppButtonFullWidthRow extends StatelessWidget {
+  const _AppButtonFullWidthRow({required this.actions});
   final List<Widget> actions;
-  final CrossAxisAlignment verticalAlignment;
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints constraints) {
-        if (_shouldStackVertically(constraints.maxWidth)) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: verticalAlignment,
-            spacing: AppSpacing.medium,
-            children: actions,
-          );
-        }
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double share =
+            (constraints.maxWidth - AppSpacing.medium * (actions.length - AppMath.one)) / actions.length;
+        final bool fits = actions
+            .map(_labelOf)
+            .nonNulls
+            .every((String label) => labelButtonWidth(context, label) <= share);
 
-        return Row(
+        return Flex(
+          direction: fits ? Axis.horizontal : Axis.vertical,
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: fits ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
           spacing: AppSpacing.medium,
-          children: actions,
+          children: fits ? <Widget>[for (final Widget action in actions) Expanded(child: action)] : actions,
         );
       },
     );
   }
 
-  /// Returns a coarse width estimate for [action] so narrow containers can stack safely.
-  double _estimatedActionWidth(Widget action) {
-    return _describeAppButtonRowAction(action).estimatedWidth;
-  }
+  static String? _labelOf(Widget action) => switch (action) {
+    AppButtonRowWidget(:final String? label) => label,
+    AppButtonDanger(:final String text) ||
+    AppButtonPrimary(:final String text) ||
+    AppButtonText(:final String text) => text,
+    _ => null,
+  };
+}
 
-  /// Estimated minimum width needed to keep all actions on one horizontal line.
-  double get _estimatedHorizontalWidth {
-    if (actions.isEmpty) {
-      return 0.0;
-    }
+class _AppButtonRowGroup extends StatelessWidget {
+  const _AppButtonRowGroup({
+    required this.actions,
+    required this.stackAlignment,
+  });
+  final List<Widget> actions;
 
-    final double contentWidth = actions.fold<double>(
-      0.0,
-      (double total, Widget action) => total + _estimatedActionWidth(action),
+  /// How the buttons line up when they stack.
+  final OverflowBarAlignment stackAlignment;
+  @override
+  Widget build(BuildContext context) {
+    return OverflowBar(
+      spacing: AppSpacing.medium,
+      overflowSpacing: AppSpacing.medium,
+      overflowAlignment: stackAlignment,
+      children: actions,
     );
-    final int gaps = actions.length - 1;
-    return contentWidth + (gaps * AppSpacing.medium);
-  }
-
-  bool _shouldStackVertically(double maxWidth) {
-    return maxWidth.isFinite && maxWidth < _estimatedHorizontalWidth;
   }
 }
 
@@ -264,7 +301,7 @@ class _AppButtonRowGroups {
     final List<Widget> primary = <Widget>[];
 
     for (final Widget action in actions) {
-      switch (_describeAppButtonRowAction(action).slot) {
+      switch (_slotOf(action)) {
         case AppButtonRowSlot.danger:
           danger.add(action);
         case AppButtonRowSlot.icon:
@@ -296,58 +333,14 @@ class _AppButtonRowGroups {
   final List<Widget> secondary;
 }
 
-/// Maps each supported action widget to the semantic button-row slot metadata
-/// used by both grouping and width estimation.
-_AppButtonRowActionDescription _describeAppButtonRowAction(Widget action) {
-  if (action is AppButtonRowWidget) {
-    return _actionDescriptionForButtonRowSlot(action.slot);
-  }
-  if (action is AppButtonDanger) {
-    return _actionDescriptionForButtonRowSlot(AppButtonRowSlot.danger);
-  }
-  if (action is AppButtonPrimary) {
-    return _actionDescriptionForButtonRowSlot(AppButtonRowSlot.primary);
-  }
-  if (action is AppButtonIcon) {
-    return _actionDescriptionForButtonRowSlot(AppButtonRowSlot.icon);
-  }
-  return _actionDescriptionForButtonRowSlot(AppButtonRowSlot.secondary);
-}
-
-/// Returns the shared layout metadata for a semantic button-row slot so all
-/// row calculations stay aligned on a single source of truth.
-_AppButtonRowActionDescription _actionDescriptionForButtonRowSlot(
-  AppButtonRowSlot slot,
-) {
-  return switch (slot) {
-    AppButtonRowSlot.icon => const _AppButtonRowActionDescription(
-      slot: AppButtonRowSlot.icon,
-      estimatedWidth: AppLayout.toolbarButtonSize,
-    ),
-    AppButtonRowSlot.danger => const _AppButtonRowActionDescription(
-      slot: AppButtonRowSlot.danger,
-      estimatedWidth: AppLayout.toolbarButtonWidth + AppSpacing.large,
-    ),
-    AppButtonRowSlot.secondary => const _AppButtonRowActionDescription(
-      slot: AppButtonRowSlot.secondary,
-      estimatedWidth: AppLayout.toolbarButtonWidth + AppSpacing.large,
-    ),
-    AppButtonRowSlot.primary => const _AppButtonRowActionDescription(
-      slot: AppButtonRowSlot.primary,
-      estimatedWidth: AppLayout.toolbarButtonWidth + AppSpacing.large,
-    ),
-  };
-}
-
-class _AppButtonRowActionDescription {
-  const _AppButtonRowActionDescription({
-    required this.slot,
-    required this.estimatedWidth,
-  });
-
-  final double estimatedWidth;
-  final AppButtonRowSlot slot;
-}
+/// The slot of [action]; a plain button gets the one that suits its look.
+AppButtonRowSlot _slotOf(Widget action) => switch (action) {
+  AppButtonRowWidget(:final AppButtonRowSlot slot) => slot,
+  AppButtonDanger() => AppButtonRowSlot.danger,
+  AppButtonPrimary() => AppButtonRowSlot.primary,
+  AppButtonIcon() => AppButtonRowSlot.icon,
+  _ => AppButtonRowSlot.secondary,
+};
 
 /// Wraps button-row previews with directionality and a constrained width.
 Widget _buildButtonRowPreviewContainer({

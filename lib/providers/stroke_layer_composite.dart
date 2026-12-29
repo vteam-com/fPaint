@@ -5,7 +5,7 @@ import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 
 /// The compositing state of one layer, compared to detect a stale composite.
-typedef _LayerCompositeKey = ({bool isVisible, double opacity, ui.BlendMode blendMode});
+typedef _LayerCompositeKey = ({bool isVisible, double opacity, ui.BlendMode blendMode, bool isClippedToBelow});
 
 /// Display-resolution flattenings of the layers above and below the layer
 /// being painted, valid for the duration of one single-layer stroke.
@@ -20,6 +20,9 @@ typedef _LayerCompositeKey = ({bool isVisible, double opacity, ui.BlendMode blen
 /// flattened group composites exactly like its layers drawn one by one. Any
 /// other blend mode, or a text layer (which never has a display cache), leaves
 /// that side on the normal per-layer path.
+///
+/// The painted layer's clip group is never split: the layers it is clipped to,
+/// or that are clipped to it, belong to neither side and are drawn live too.
 class StrokeLayerComposite {
   /// Snapshots [layers] (top-first) for staleness checks; takes ownership of
   /// the two group images.
@@ -45,8 +48,12 @@ class StrokeLayerComposite {
   final Set<LayerProvider> _aboveLayers;
   final Set<LayerProvider> _belowLayers;
 
-  static _LayerCompositeKey _keyOf(LayerProvider layer) =>
-      (isVisible: layer.isVisible, opacity: layer.opacity, blendMode: layer.blendMode);
+  static _LayerCompositeKey _keyOf(LayerProvider layer) => (
+    isVisible: layer.isVisible,
+    opacity: layer.opacity,
+    blendMode: layer.blendMode,
+    isClippedToBelow: layer.isClippedToBelow,
+  );
 
   /// Whether this composite still describes [layers] painted on [active].
   bool matches(List<LayerProvider> layers, LayerProvider active) {

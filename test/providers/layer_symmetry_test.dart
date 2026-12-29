@@ -97,6 +97,7 @@ void main() {
 
   test('copyWith keeps the symmetry', () {
     final StrokeAction stroke = _mirroredStroke();
-    expect(stroke.copyWith(positions: const <Offset>[Offset.zero]).symmetry, same(stroke.symmetry));
+    final UserActionDrawing copy = stroke.copyWith(positions: const <Offset>[Offset.zero]);
+    expect((copy as StrokeAction).symmetry, same(stroke.symmetry));
   });
 }

@@ -8,6 +8,7 @@ import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/base_picker.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/switched_picker_dialog.dart';
 
 /// Live controls for a [HatchPattern]: the cross-hatch switch plus angle,
 /// spacing and line-weight sliders. Every change is reported through
@@ -48,16 +49,11 @@ class _HatchSettingsControlsState extends State<HatchSettingsControls> {
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.small,
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            AppText(l10n.hatchCrossed),
-            AppSwitch(
-              key: Keys.hatchCrossedToggle,
-              value: _pattern.crossed,
-              onChanged: (bool value) => _update(_pattern.copyWith(crossed: value)),
-            ),
-          ],
+        buildLabeledSwitch(
+          key: Keys.hatchCrossedToggle,
+          label: l10n.hatchCrossed,
+          value: _pattern.crossed,
+          onChanged: (bool value) => _update(_pattern.copyWith(crossed: value)),
         ),
         buildIntSlider(
           key: Keys.hatchAngleSlider,
@@ -117,20 +113,41 @@ AppSlider buildHatchSpacingSlider({
   );
 }
 
-/// Shows the hatch settings ([HatchSettingsControls]) in a bottom sheet that
-/// leaves the canvas visible, so the pattern can be tuned against the artwork.
+/// Shows the hatch settings ([HatchSettingsControls]) with the canvas in view,
+/// so the pattern can be tuned against the artwork.
+///
+/// Hatching that can be off, a fill's, passes [enabled] and [onEnabledChanged]
+/// and gets its switch beside the title.
 void showHatchSettingsPicker({
   required BuildContext context,
   required HatchPattern pattern,
   required ValueChanged<HatchPattern> onChanged,
+  bool? enabled,
+  ValueChanged<bool>? onEnabledChanged,
 }) {
-  showPickerDialog(
+  final String title = context.l10n.toolHatching;
+  const AppSvgIcon titleIcon = AppSvgIcon(icon: AppIcon.hatch);
+  HatchPattern currentPattern = pattern;
+
+  Widget buildControls(BuildContext _) => HatchSettingsControls(
+    pattern: currentPattern,
+    onChanged: (HatchPattern next) {
+      currentPattern = next;
+      onChanged(next);
+    },
+  );
+
+  if (enabled == null || onEnabledChanged == null) {
+    showPickerDialog(context: context, title: title, titleIcon: titleIcon, child: buildControls(context));
+    return;
+  }
+  showSwitchedPickerDialog(
     context: context,
-    title: context.l10n.toolHatching,
-    titleIcon: const AppSvgIcon(icon: AppIcon.hatch),
-    child: HatchSettingsControls(
-      pattern: pattern,
-      onChanged: onChanged,
-    ),
+    title: title,
+    titleIcon: titleIcon,
+    switchKey: Keys.hatchEnabledSwitch,
+    enabled: enabled,
+    onEnabledChanged: onEnabledChanged,
+    childBuilder: buildControls,
   );
 }

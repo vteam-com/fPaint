@@ -190,12 +190,13 @@ class CompactLayout extends StatelessWidget {
         child: GestureDetector(
           onTap: () {},
           child: ColoredBox(
-            color: AppColors.shellChromeBackground,
+            color: AppColors.surface,
             child: SafeArea(
               top: false,
               right: false,
               child: Column(
                 children: <Widget>[
+                  const SizedBox(height: AppSpacing.medium),
                   CompactPanelTabs(shellProvider: shellProvider),
                   Expanded(child: _buildSidePanel()),
                 ],

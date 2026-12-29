@@ -45,11 +45,11 @@ Future<Uint8List?> resolveRecentFileThumbnailBytes({
   return format == null ? fileBytes : format.previewBytes(fileBytes);
 }
 
-/// Opens the unified [ImportDialog] as a bottom sheet anchored to [context].
+/// Opens the unified [ImportDialog] over the editor in [context].
 ///
-/// Shared by the top toolbar and the main menu so both open the same sheet.
+/// Shared by the top toolbar and the main menu so both open the same dialog.
 Future<void> showImportSheet(BuildContext context) {
-  return showAppBottomSheet<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (BuildContext _) => ImportDialog(parentContext: context),
   );
@@ -90,16 +90,12 @@ class _ImportDialogState extends State<ImportDialog> {
     final AppLocalizations l10n = context.l10n;
     final List<String> recentFiles = prefs.recentFiles.take(AppLimits.recentFilesDisplayCount).toList();
 
-    return AppBottomSheetContent(
-      child: Column(
+    return AppDialog(
+      title: l10n.openTitle,
+      content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AppText(
-            l10n.openTitle,
-            variant: AppTextVariant.title,
-          ),
-          const SizedBox(height: AppSpacing.large),
           AppSwitchListTile(
             title: AppText(l10n.addAsNewLayer),
             value: _addAsLayer,
@@ -146,28 +142,25 @@ class _ImportDialogState extends State<ImportDialog> {
                 },
               ),
           ],
-          const SizedBox(height: AppSpacing.large),
-          AppButtonRow(
-            actions: <Widget>[
-              AppRowSecondaryButton(
-                onPressed: () => Navigator.pop(context),
-                text: l10n.cancel,
-              ),
-              AppRowPrimaryButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  if (_addAsLayer) {
-                    _browseAndAddAsLayer(widget.parentContext);
-                  } else {
-                    onFileOpen(widget.parentContext);
-                  }
-                },
-                text: l10n.browseFiles,
-              ),
-            ],
-          ),
         ],
       ),
+      actions: <Widget>[
+        AppRowSecondaryButton(
+          onPressed: () => Navigator.pop(context),
+          text: l10n.cancel,
+        ),
+        AppRowPrimaryButton(
+          onPressed: () {
+            Navigator.pop(context);
+            if (_addAsLayer) {
+              _browseAndAddAsLayer(widget.parentContext);
+            } else {
+              onFileOpen(widget.parentContext);
+            }
+          },
+          text: l10n.browseFiles,
+        ),
+      ],
     );
   }
 

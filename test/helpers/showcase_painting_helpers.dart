@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -10,19 +11,21 @@ import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_marks.dart';
+import 'package:fpaint/models/quick_menu_slot.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/brush_intensity_picker.dart';
 import 'package:fpaint/widgets/brush_size_picker.dart';
 import 'package:fpaint/widgets/brush_style_picker.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/hatch_settings_picker.dart';
 import 'package:fpaint/widgets/layer_thumbnail.dart';
+import 'package:fpaint/widgets/main_view.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -193,6 +196,47 @@ Future<void> selectBrushStyleViaUi(WidgetTester tester, BrushStyle style, {bool 
   await pumpForDialogTransition(tester);
 }
 
+/// Saves the current brush settings as [name] in the brush library.
+Future<void> saveBrushViaUi(WidgetTester tester, String name) async {
+  await _settleToolPanel(tester);
+  await tapByKey(tester, Keys.toolBrushStyleSwatch);
+  await pumpForDialogTransition(tester);
+  await tapByKey(tester, Keys.savedBrushSaveButton);
+  await pumpForDialogTransition(tester);
+  await tester.enterText(find.byKey(Keys.nameDialogTextField), name);
+  await tapByKey(tester, Keys.nameDialogApplyButton);
+  await pumpForDialogTransition(tester);
+  await captureShowcaseFrame(tester);
+
+  Navigator.of(tester.element(find.byType(BrushLibrary))).pop();
+  await pumpForDialogTransition(tester);
+}
+
+/// Takes up the saved brush [name] from the on-canvas quick menu, the way a
+/// painter does without looking away from the stroke: right-click, My brushes,
+/// the brush.
+Future<void> takeSavedBrushFromQuickMenuViaUi(WidgetTester tester, String name, {required Offset canvasPoint}) async {
+  final AppProvider appProvider = appProviderFromTester(tester);
+  final Offset position = tester.getTopLeft(find.byType(MainView)) + appProvider.fromCanvas(canvasPoint);
+  await captureShowcaseFrame(tester);
+  InteractionTracker.recordTap(position);
+  final TestGesture click = await tester.startGesture(
+    position,
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryButton,
+  );
+  await click.up();
+  await captureShowcaseFrame(tester);
+
+  final int parent = appProvider.quickMenuParentSlot(QuickMenuSubmenu.savedBrushes);
+  await tapByKey(tester, ValueKey<String>('${Keys.quickMenuSlotKeyPrefixText}$parent'));
+  final int index = appProvider
+      .quickMenuSubmenuSlots(QuickMenuSubmenu.savedBrushes)
+      .indexWhere((QuickMenuSlot slot) => slot.savedBrush?.name == name);
+  await tapByKey(tester, ValueKey<String>('${Keys.quickMenuSubmenuKeyPrefixText}$index'));
+  expect(appProvider.quickMenuModel.isOpen, isFalse);
+}
+
 /// Sets the brush size through the tool panel's size slider.
 Future<void> setBrushSizeViaSlider(WidgetTester tester, double size) async {
   final Finder slider = find.byKey(Keys.toolBrushSizeSlider);
@@ -238,22 +282,6 @@ Future<void> setBrushIntensityViaSlider(WidgetTester tester, double intensity) a
   final AppSlider widget = tester.widget<AppSlider>(slider.first);
   widget.onChanged?.call(intensity);
   await tester.pump();
-}
-
-/// Sets the smudge / blur-brush intensity through the picker dialog opened by
-/// the intensity row's button, then closes the dialog.
-Future<void> setBrushIntensityViaPicker(WidgetTester tester, double intensity) async {
-  await tapByKey(tester, Keys.toolBrushIntensityButton);
-  final Finder picker = find.byType(BrushIntensityPicker);
-  await pumpUntilIdle(tester, () => picker.evaluate().isNotEmpty);
-  await pumpForDialogTransition(tester);
-  final Finder slider = find.descendant(of: picker, matching: find.byType(AppSlider));
-  InteractionTracker.recordTap(tester.getCenter(slider.first));
-  tester.widget<AppSlider>(slider.first).onChanged?.call(intensity);
-  await tester.pump();
-  await captureShowcaseFrame(tester);
-  Navigator.of(tester.element(picker)).pop();
-  await pumpForDialogTransition(tester);
 }
 
 /// Opens the colour picker behind [previewKey], types [color] as hex, and
@@ -346,6 +374,23 @@ Future<void> setFillHalftoneViaUi(
     await tester.pump();
     expect(appProvider.fillModel.halftoneMaxDotSizePercent, dotSizePercent);
   }
+}
+
+/// Sets how the paint bucket treats the lines around the area it fills with its
+/// Close gaps and Expand sliders. The paint bucket must be the active tool.
+Future<void> setFillLineArtViaUi(WidgetTester tester, {required int closeGap, required int expand}) async {
+  for (final (Key key, int value) in <(Key, int)>[
+    (Keys.toolFillCloseGapSlider, closeGap),
+    (Keys.toolFillExpandSlider, expand),
+  ]) {
+    final Finder slider = find.byKey(key);
+    await tester.ensureVisible(slider);
+    await tester.pump();
+    InteractionTracker.recordTap(tester.getCenter(slider));
+    tester.widget<AppSlider>(slider).onChanged?.call(value.toDouble());
+    await tester.pump();
+  }
+  expect(appProviderFromTester(tester).fillRegionOptions, FillRegionOptions(closeGap: closeGap, expand: expand));
 }
 
 /// Sets the Text tool's font size through its font-size slider.
@@ -636,9 +681,11 @@ Future<void> gradientFillViaUi(
   expect(isOnTarget(appProvider.fillModel.gradientPoints.last, end), isTrue, reason: 'Gradient end handle placed');
   // Each handle move re-resolves the preview asynchronously and only the
   // newest request may land; resolve once more for the settled handles so
-  // Apply commits exactly what the overlay ends on.
-  await tester.runAsync(appProvider.updateGradientPreview);
-  await tester.pump();
+  // Apply commits exactly what the overlay ends on. It waits its turn behind the
+  // ones before it, which need frames to finish, so pump instead of awaiting it.
+  bool isResolved = false;
+  unawaited(appProvider.updateGradientPreview().whenComplete(() => isResolved = true));
+  expect(await pumpUntilIdle(tester, () => isResolved), isTrue, reason: 'The settled preview should resolve');
   await captureShowcaseFrame(tester);
 
   await tapByKey(tester, Keys.fillApply);
@@ -795,11 +842,11 @@ Future<void> renameSelectedLayerViaUi(WidgetTester tester, String name) async {
   await tester.longPress(nameText.first);
   await pumpForDialogTransition(tester);
 
-  final Finder field = find.byKey(Keys.layerRenameTextField);
+  final Finder field = find.byKey(Keys.nameDialogTextField);
   expect(field, findsOneWidget, reason: 'Rename dialog should open');
   await tester.enterText(field, name);
   await tester.pump();
-  await tapByKey(tester, Keys.layerRenameApplyButton);
+  await tapByKey(tester, Keys.nameDialogApplyButton);
   await pumpForDialogTransition(tester);
   tester.binding.focusManager.primaryFocus?.unfocus();
   await tester.pump();
@@ -930,6 +977,23 @@ Future<void> setLayerOpacityViaUi(
   await pumpForUnitTestUiSettle(tester);
   await captureShowcaseFrame(tester);
   expect(layer.opacity, closeTo(opacity, AppMath.tinyPercentage * AppMath.pair));
+}
+
+/// Locks or unlocks the selected layer's transparency with its row button.
+Future<void> setLayerAlphaLockViaUi(WidgetTester tester, {required bool locked}) =>
+    _toggleLayerViaUi(tester, Keys.layerAlphaLockButton, (LayerProvider layer) => layer.preserveAlpha == locked);
+
+/// Clips the selected layer to the one below with its row button.
+Future<void> clipLayerToBelowViaUi(WidgetTester tester) =>
+    _toggleLayerViaUi(tester, Keys.layerClipToBelowButton, (LayerProvider layer) => layer.isClippedToBelow);
+
+/// Taps the selected layer's [button] and waits until the layer [isToggled]: the
+/// row holds a tap back until it cannot become a double-tap.
+Future<void> _toggleLayerViaUi(WidgetTester tester, Key button, bool Function(LayerProvider layer) isToggled) async {
+  final LayerProvider layer = layersProviderFromTester(tester).selectedLayer;
+  await tapByKey(tester, button);
+  expect(await pumpUntilIdle(tester, () => isToggled(layer)), isTrue, reason: 'The layer button should take effect');
+  await captureShowcaseFrame(tester);
 }
 
 /// Merges the selected layer into the one below with the layer row's

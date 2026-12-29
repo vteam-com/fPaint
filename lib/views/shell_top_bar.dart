@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -16,7 +18,6 @@ import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/canvas_view_commands.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/material_free.dart';
-import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/shell_selection_sub_toolbar.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
 import 'package:fpaint/widgets/update_button.dart';
@@ -35,7 +36,8 @@ const double _shellTopBarPreviewWidth = AppLayout.sidePanelExpandedMin;
 
 /// Estimated width of one icon action at [profile]'s icon size, so the
 /// responsive toolbar keeps more actions at denser (mouse) sizing.
-double _iconActionWidth(InteractionLayoutProfile profile) => profile.iconSize + AppSpacing.medium + AppSpacing.medium;
+double _iconActionWidth(InteractionLayoutProfile profile) =>
+    math.max(profile.iconSize + AppSpacing.medium + AppSpacing.medium, profile.toolbarButtonSize);
 
 enum _ToolbarActionImportance {
   critical,
@@ -96,13 +98,13 @@ class ShellTopBar extends StatelessWidget {
     final double groupSpacing = isNarrow ? AppSpacing.small : interactionProfile.buttonSpacing;
     final Widget controls = Row(
       children: <Widget>[
-        if (leadingToolbarButton != null) _onSurface(leadingToolbarButton, isFloating: isFloating),
+        if (leadingToolbarButton != null) _onSurface(leadingToolbarButton, interactionProfile, isFloating: isFloating),
         Expanded(
           child: Padding(
             // A thin vertical inset keeps the grouped surfaces off the bar
             // edges, like native desktop toolbars.
             padding: EdgeInsets.symmetric(
-              horizontal: groupSpacing,
+              horizontal: isNarrow ? AppMath.zero.toDouble() : groupSpacing,
               vertical: AppSpacing.thin,
             ),
             child: _buildResponsiveToolbarActions(
@@ -112,6 +114,8 @@ class ShellTopBar extends StatelessWidget {
               interactionProfile,
               groupSpacing: groupSpacing,
               hasSelectionBar: hasSelectionBar,
+              isSpreadOut: isNarrow,
+              hasLeadingButton: leadingToolbarButton != null,
             ),
           ),
         ),
@@ -122,15 +126,16 @@ class ShellTopBar extends StatelessWidget {
             context: context,
           ),
         ),
-        _onSurface(const MainMenu(), isFloating: isFloating),
+        _onSurface(const MainMenu(), interactionProfile, isFloating: isFloating),
       ],
     );
 
     if (isFloating) {
-      // Clear of the notch, the Dynamic Island and the rounded screen corners.
+      // Clear of the notch, the Dynamic Island and the rounded screen corners,
+      // and in line with the controls along the bottom.
       return SafeArea(
         bottom: false,
-        minimum: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+        minimum: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
         child: controls,
       );
     }
@@ -180,8 +185,8 @@ class ShellTopBar extends StatelessWidget {
 
   /// Gives a lone [button] the surface the grouped ones have when it floats
   /// over the artwork.
-  Widget _onSurface(Widget button, {required bool isFloating}) =>
-      isFloating ? buildOverlayControlSurface(child: button) : button;
+  Widget _onSurface(Widget button, InteractionLayoutProfile interactionProfile, {required bool isFloating}) =>
+      isFloating ? buildToolbarSurface(interactionProfile: interactionProfile, child: button) : button;
 }
 
 /// Builds the desktop shell control that cycles expanded, narrow, and hidden states.
@@ -228,6 +233,10 @@ void _cycleDesktopShellState(ShellProvider shellProvider) {
 }
 
 /// Builds the responsive middle strip for the top toolbar.
+///
+/// With [isSpreadOut] the groups share the whole strip with even gaps, the ones
+/// before the menu and after a leading button included, instead of sitting
+/// together in its middle.
 Widget _buildResponsiveToolbarActions(
   BuildContext context,
   ShellProvider shellProvider,
@@ -235,7 +244,12 @@ Widget _buildResponsiveToolbarActions(
   InteractionLayoutProfile interactionProfile, {
   required double groupSpacing,
   required bool hasSelectionBar,
+  required bool isSpreadOut,
+  required bool hasLeadingButton,
 }) {
+  final bool hasLeadingGap = isSpreadOut && hasLeadingButton;
+  final int endGapCount = isSpreadOut ? (hasLeadingGap ? AppMath.pair : AppMath.one) : AppMath.zero;
+
   return ListenableBuilder(
     listenable: appProvider.toolbarActionsListenable,
     builder: (BuildContext _, Widget? _) {
@@ -256,15 +270,17 @@ Widget _buildResponsiveToolbarActions(
               primaryActions: primaryActions,
               selectionLayout: hasSelectionBar ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.fixed,
             );
-            final double fullToolbarWidth =
-                _estimateToolbarActionWidth(
-                  wideGroups.expand((_ToolbarActionGroup group) => group.actions).toList(),
-                  interactionProfile.buttonSpacing,
-                ) +
-                AppSpacing.large;
+            final double fullToolbarWidth = _estimateToolbarGroupsWidth(
+              groups: wideGroups,
+              visibleActionsByGroup: <List<_ToolbarActionEntry>>[
+                for (final _ToolbarActionGroup group in wideGroups) group.actions,
+              ],
+              interactionProfile: interactionProfile,
+              groupSpacing: groupSpacing,
+            );
 
             if (constraints.maxWidth >= fullToolbarWidth) {
-              return _buildWideToolbarRow(wideGroups);
+              return _buildWideToolbarRow(wideGroups, interactionProfile);
             }
           }
 
@@ -280,7 +296,8 @@ Widget _buildResponsiveToolbarActions(
               ),
               selectionLayout: hasSelectionBar ? _SelectionGroupLayout.toggleOnly : _SelectionGroupLayout.scrollable,
             ),
-            maxWidth: constraints.maxWidth,
+            interactionProfile: interactionProfile,
+            maxWidth: constraints.maxWidth - groupSpacing * endGapCount,
             groupSpacing: groupSpacing,
           );
 
@@ -292,13 +309,14 @@ Widget _buildResponsiveToolbarActions(
             alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: isSpreadOut ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
               spacing: groupSpacing,
-              children: visibleGroups
-                  .map<Widget>(
-                    (_ToolbarActionGroup group) => _buildResponsiveToolbarGroupWidget(group),
-                  )
-                  .toList(),
+              children: <Widget>[
+                if (hasLeadingGap) const SizedBox.shrink(),
+                for (final _ToolbarActionGroup group in visibleGroups)
+                  _buildResponsiveToolbarGroupWidget(group, interactionProfile),
+                if (isSpreadOut) const SizedBox.shrink(),
+              ],
             ),
           );
         },
@@ -309,8 +327,11 @@ Widget _buildResponsiveToolbarActions(
 
 /// Builds one responsive toolbar domain, allowing configured domains to scroll
 /// horizontally instead of overflowing the overall toolbar row.
-Widget _buildResponsiveToolbarGroupWidget(_ToolbarActionGroup group) {
-  final Widget groupWidget = _buildToolbarGroupSurface(group);
+Widget _buildResponsiveToolbarGroupWidget(
+  _ToolbarActionGroup group,
+  InteractionLayoutProfile interactionProfile,
+) {
+  final Widget groupWidget = _buildToolbarGroupSurface(group, interactionProfile);
 
   if (group.isHorizontallyScrollable == false) {
     return groupWidget;
@@ -435,10 +456,12 @@ List<_ToolbarActionEntry> _buildPrimaryToolbarActionEntries(
 }
 
 /// Builds the wide desktop toolbar with every group spread across the strip.
-Widget _buildWideToolbarRow(List<_ToolbarActionGroup> groups) {
+Widget _buildWideToolbarRow(List<_ToolbarActionGroup> groups, InteractionLayoutProfile interactionProfile) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: groups.map<Widget>(_buildToolbarGroupSurface).toList(),
+    children: <Widget>[
+      for (final _ToolbarActionGroup group in groups) _buildToolbarGroupSurface(group, interactionProfile),
+    ],
   );
 }
 
@@ -489,13 +512,14 @@ int _indexOfLeastImportantAction(List<_ToolbarActionEntry> actions) {
 }
 
 /// Wraps one toolbar group in its shared surface, unless it brings its own.
-Widget _buildToolbarGroupSurface(_ToolbarActionGroup group) {
+Widget _buildToolbarGroupSurface(_ToolbarActionGroup group, InteractionLayoutProfile interactionProfile) {
   if (group.usesCustomSurface) {
     return group.actions.single.child;
   }
 
   return _buildToolbarButtonGroup(
     children: group.actions.map((_ToolbarActionEntry entry) => entry.child).toList(),
+    interactionProfile: interactionProfile,
     spacing: group.spacing,
   );
 }
@@ -503,13 +527,15 @@ Widget _buildToolbarGroupSurface(_ToolbarActionGroup group) {
 /// Builds a toolbar button group, collapsing empty groups out of the layout.
 Widget _buildToolbarButtonGroup({
   required List<Widget> children,
+  required InteractionLayoutProfile interactionProfile,
   required double spacing,
 }) {
   if (children.isEmpty) {
     return const SizedBox.shrink();
   }
 
-  return buildOverlayControlSurface(
+  return buildToolbarSurface(
+    interactionProfile: interactionProfile,
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: spacing,
@@ -611,6 +637,7 @@ Widget _buildCenterAndDimensionButton(
   AppLocalizations l10n,
   ShellProvider shellProvider,
   AppProvider appProvider,
+  InteractionLayoutProfile interactionProfile,
 ) {
   final String zoomPercentage = (appProvider.layers.scale * AppLimits.percentMax).toInt().toString();
   final String canvasWidth = appProvider.layers.size.width.toInt().toString();
@@ -629,7 +656,14 @@ Widget _buildCenterAndDimensionButton(
         shellProvider.requestCanvasFitAndRepaint(appProvider.viewCommands.repaintViewport);
       });
     },
+    // As high as the icon buttons, so its surface matches theirs.
+    constraints: BoxConstraints(
+      minWidth: interactionProfile.toolbarButtonSize,
+      minHeight: interactionProfile.toolbarButtonSize,
+    ),
     child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
       child: AppText(
         _canvasZoomFormat.replaceFirst(_placeholderZoom, zoomPercentage),
         textAlign: TextAlign.center,

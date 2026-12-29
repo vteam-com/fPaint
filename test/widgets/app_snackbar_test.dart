@@ -182,7 +182,7 @@ void main() {
       final TextStyle subtitleStyle = paintedStyle(find.text('image.ora'));
 
       expect(titleStyle.color, AppColors.white);
-      expect(subtitleStyle.fontSize, AppFontSize.medium);
+      expect(subtitleStyle.fontSize, AppFontSize.captionLarge);
       // The reason the wrapper exists. Without an enclosing [DefaultTextStyle]
       // these labels fall back to [WidgetsApp.textStyle], which MaterialApp
       // sets to a "consider putting your text in a Material" style drawn with

@@ -108,7 +108,7 @@ void main() {
     await seedClipboardImage(tester);
     await pumpHost(tester, hasChanges: true);
 
-    final bool created = await runGuarded(tester, answer: 'No');
+    final bool created = await runGuarded(tester, answer: 'Cancel');
 
     expect(created, isFalse);
     expect(layers.size, _initialCanvasSize);

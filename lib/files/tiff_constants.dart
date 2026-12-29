@@ -268,8 +268,15 @@ class TiffConstants {
   /// JSON key for the layer's group name in the ImageDescription payload.
   static const String metaKeyParentGroupName = 'parentGroupName';
 
-  /// JSON key for the layer's preserve-alpha flag in the ImageDescription payload.
-  static const String metaKeyPreserveAlpha = 'preserveAlpha';
+  /// JSON key for the layer's alpha lock in the ImageDescription payload.
+  ///
+  /// Older files carry a `preserveAlpha` key instead, true on every layer and
+  /// never honored, so it is not read.
+  static const String metaKeyAlphaLock = 'alphaLock';
+
+  /// JSON key marking a layer clipped to the one below in the ImageDescription
+  /// payload.
+  static const String metaKeyClipToBelow = 'clipToBelow';
 
   /// JSON key declaring the stored channel order in the ImageDescription payload.
   static const String metaKeyChannelOrder = 'channelOrder';

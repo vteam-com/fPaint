@@ -35,7 +35,12 @@ const String _oraAttributeSrc = 'src';
 const String _oraAttributeX = 'x';
 const String _oraAttributeY = 'y';
 const String _oraAttributeCompositeOp = 'composite-op';
-const String _oraAttributeAlphaPreserve = 'alpha-preserve';
+
+// OpenRaster has no attribute for these two, so they are fPaint's own. The
+// lock is not read from `alpha-preserve`: fPaint used to write that as true on
+// every layer without honoring it, so older documents would open all locked.
+const String _oraAttributeAlphaLock = 'alpha-lock';
+const String _oraAttributeClipToBelow = 'clip-to-below';
 const String _oraAttributeEditLocked = 'edit-locked';
 const String _oraAttributeSelected = 'selected';
 const String _oraVisibilityVisible = 'visible';
@@ -209,8 +214,8 @@ Future<DecodedRasterLayer> _decodeLayer(
           double.parse(xmlLayer.getAttribute(_oraAttributeY) ?? '0'),
         );
 
-  // Blend mode and alpha preservation are only stored on layers with pixels;
-  // an empty layer keeps the defaults.
+  // The blend mode is only stored on layers with pixels; an empty layer keeps
+  // the default.
   return DecodedRasterLayer(
     pixels: src == null ? null : await _decodeLayerPixels(archive, src),
     name: xmlLayer.getAttribute(_oraAttributeName) ?? AppDefaults.layerName,
@@ -223,20 +228,9 @@ Future<DecodedRasterLayer> _decodeLayer(
     locked: xmlLayer.getAttribute(_oraAttributeEditLocked) == _booleanTextTrue,
     selected: xmlLayer.getAttribute(_oraAttributeSelected) == _booleanTextTrue,
     parentGroupName: stackName,
-    preserveAlpha: _readOraAlphaPreserve(xmlLayer.getAttribute(_oraAttributeAlphaPreserve), hasPixels: src != null),
+    preserveAlpha: xmlLayer.getAttribute(_oraAttributeAlphaLock) == _booleanTextTrue,
+    clippedToBelow: xmlLayer.getAttribute(_oraAttributeClipToBelow) == _booleanTextTrue,
   );
-}
-
-/// Resolves a layer's alpha-preserve flag from its ORA attribute text.
-///
-/// An explicit attribute always wins. Without one, a layer with pixels takes
-/// the OpenRaster default (off) and an empty layer keeps fPaint's default
-/// (on), matching documents written before fPaint stored the flag.
-bool _readOraAlphaPreserve(String? attributeText, {required bool hasPixels}) {
-  if (attributeText != null) {
-    return attributeText == _booleanTextTrue;
-  }
-  return !hasPixels;
 }
 
 /// Converts ORA visibility text into a layer-visible flag.
@@ -377,7 +371,8 @@ Future<Uint8List> createOraArchive(
       _oraAttributeCompositeOp: _getOraCompositeOpFromBlendMode(layer.blendMode),
       _oraAttributeEditLocked: layer.isLocked,
       _oraAttributeSelected: i == layers.selectedLayerIndex,
-      _oraAttributeAlphaPreserve: layer.preserveAlpha,
+      _oraAttributeAlphaLock: layer.preserveAlpha,
+      _oraAttributeClipToBelow: layer.isClippedToBelow,
     };
 
     if (_isOraLayerImageEmpty(layer)) {
@@ -613,7 +608,6 @@ void buildLayers(
     final String? compositeOp = layerData[_oraAttributeCompositeOp] as String?;
     final bool isLocked = layerData[_oraAttributeEditLocked] as bool? ?? false;
     final bool isSelected = layerData[_oraAttributeSelected] as bool? ?? false;
-    final bool? preserveAlpha = layerData[_oraAttributeAlphaPreserve] as bool?;
 
     builder.element(
       _oraElementLayer,
@@ -630,8 +624,10 @@ void buildLayers(
         if (isSelected) {
           builder.attribute(_oraAttributeSelected, _booleanTextTrue);
         }
-        if (preserveAlpha != null) {
-          builder.attribute(_oraAttributeAlphaPreserve, preserveAlpha ? _booleanTextTrue : _booleanTextFalse);
+        for (final String flag in const <String>[_oraAttributeAlphaLock, _oraAttributeClipToBelow]) {
+          if (layerData[flag] as bool? ?? false) {
+            builder.attribute(flag, _booleanTextTrue);
+          }
         }
         builder.attribute(_oraAttributeSrc, layerData[_oraAttributeSrc]);
         builder.attribute(_oraAttributeX, layerData[_oraAttributeX]);

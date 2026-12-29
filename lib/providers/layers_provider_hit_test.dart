@@ -6,7 +6,7 @@ part of 'layers_provider.dart';
 /// Kept as a part-file extension, like [LayersProviderCanvasGeometry], so the
 /// stack owner stays under fCheck's per-class LOC limit.
 extension LayersProviderHitTest on LayersProvider {
-  /// Renders [layersBottomFirst] over [region] (canvas coordinates) into a
+  /// Renders [layersTopFirst] over [region] (canvas coordinates) into a
   /// region-sized image.
   ///
   /// The canvas is clipped to [region] and the region is passed as each
@@ -15,27 +15,35 @@ extension LayersProviderHitTest on LayersProvider {
   /// (always the case once the display-res projection replaces the full-res
   /// cache) opens a *full-canvas* `saveLayer` — hundreds of MB per layer on a
   /// large document even when only one pixel is read back.
-  Future<ui.Image> _renderLayersInRegion(ui.Rect region, Iterable<LayerProvider> layersBottomFirst) {
+  Future<ui.Image> _renderLayersInRegion(ui.Rect region, List<LayerProvider> layersTopFirst) {
     return renderCanvasImage(
       width: region.width.toInt(),
       height: region.height.toInt(),
       draw: (ui.Canvas canvas) {
         canvas.translate(-region.left, -region.top);
         canvas.clipRect(region);
-        for (final LayerProvider layer in layersBottomFirst) {
-          layer.renderLayer(canvas, compositeBounds: region);
-        }
+        this._compositeLayers(canvas, layersTopFirst, region);
       },
     );
   }
 
-  /// Composites every visible layer below [index] (exclusive) over [region] and
-  /// returns the resulting pixel, or null when it cannot be read.
-  ///
-  /// The stack is ordered top-first, so "below [index]" is indices after it.
-  /// Passing [length] composites nothing and yields the empty pixel.
-  Future<Color?> _compositePixelBelow(int index, ui.Rect region) async {
-    final ui.Image sample = await this._renderLayersInRegion(region, this._visibleLayersBottomFirst(from: index));
+  /// Composites the visible ones of [layersTopFirst] onto [canvas] within
+  /// [bounds], each group of clipped layers as one.
+  void _compositeLayers(ui.Canvas canvas, List<LayerProvider> layersTopFirst, ui.Rect bounds) {
+    for (final LayerClipGroup group in LayerClipGroup.of(layersTopFirst)) {
+      group.paint(
+        canvas,
+        bounds: bounds,
+        paintLayer: (LayerProvider layer, ui.Paint paint) =>
+            layer.renderLayer(canvas, compositeBounds: bounds, paint: paint),
+      );
+    }
+  }
+
+  /// Composites every visible layer over [region] and returns the resulting
+  /// pixel, or null when it cannot be read.
+  Future<Color?> _compositePixel(ui.Rect region) async {
+    final ui.Image sample = await this._renderLayersInRegion(region, _list);
     try {
       final ByteData? byteData = await sample.toByteData(format: ui.ImageByteFormat.rawRgba);
       return byteData == null ? null : _colorAtPixelIndex(byteData, 0);
@@ -53,22 +61,10 @@ extension LayersProviderHitTest on LayersProvider {
     );
   }
 
-  /// Composites every visible layer onto [canvas] bottom-first, passing
-  /// [compositeBounds] through to [LayerProvider.renderLayer].
-  void renderVisibleLayers(ui.Canvas canvas, {ui.Rect? compositeBounds}) {
-    for (final LayerProvider layer in this._visibleLayersBottomFirst()) {
-      layer.renderLayer(canvas, compositeBounds: compositeBounds);
-    }
-  }
-
-  /// The visible layers at [from] and below it, bottom-first (compositing
-  /// order). [from] defaults to the top of the stack, i.e. every visible layer.
-  List<LayerProvider> _visibleLayersBottomFirst({int from = AppMath.zero}) {
-    return <LayerProvider>[
-      for (int i = length - 1; i >= from; i--)
-        if (get(i).isVisible) get(i),
-    ];
-  }
+  /// Composites every visible layer onto [canvas], bottom-first, within
+  /// [compositeBounds] (the whole canvas by default).
+  void renderVisibleLayers(ui.Canvas canvas, {ui.Rect? compositeBounds}) =>
+      this._compositeLayers(canvas, _list, compositeBounds ?? ui.Offset.zero & size);
 
   /// The one-pixel canvas rect containing canvas [offset].
   ui.Rect _pixelRectAt(Offset offset) {
@@ -84,17 +80,24 @@ extension LayersProviderHitTest on LayersProvider {
   /// single render and a single readback.
   ///
   /// Each visible layer's contribution at [pixel] is recorded once as a
-  /// picture. Column `c` of a `(visible + 1)`-pixel strip then composites the
-  /// bottom `c` of those pictures, so column 0 is the empty canvas and the last
-  /// column is the full composite. The topmost layer whose column differs from
+  /// picture; a clipped layer's holds its whole clip group up to itself, and so
+  /// replaces the pictures of the layers it is clipped with. Column `c` of a
+  /// `(visible + 1)`-pixel strip then composites the bottom `c` layers, so
+  /// column 0 is the empty canvas and the last column is the full composite. The topmost layer whose column differs from
   /// the one before it owns the pixel. Rendering and reading back one composite
   /// per layer instead cost a GPU round trip each, which kept the picker loupe
   /// from appearing for seconds on many-layer documents.
   Future<LayerPixelPick> _pickPixelInOnePass(ui.Rect pixel) async {
-    final List<LayerProvider> layersBottomFirst = this._visibleLayersBottomFirst();
-    final List<ui.Picture> contributions = <ui.Picture>[
-      for (final LayerProvider layer in layersBottomFirst) _recordLayerAtPixel(layer, pixel),
-    ];
+    final List<({LayerProvider layer, ui.Picture picture, bool endsGroup})> contributions =
+        <({LayerProvider layer, ui.Picture picture, bool endsGroup})>[
+          for (final LayerClipGroup group in LayerClipGroup.of(_list))
+            for (final (int index, LayerProvider layer) in group.visibleLayers.indexed)
+              (
+                layer: layer,
+                picture: _recordAtPixel(group.visibleLayers.sublist(AppMath.zero, index + AppMath.one), pixel),
+                endsGroup: index == group.visibleLayers.length - AppMath.one,
+              ),
+        ];
     try {
       final ui.Image strip = await renderCanvasImage(
         width: contributions.length + AppMath.one,
@@ -105,7 +108,9 @@ extension LayersProviderHitTest on LayersProvider {
             canvas.translate(column.toDouble(), AppMath.zero.toDouble());
             canvas.clipRect(ui.Offset.zero & pixel.size);
             for (int below = AppMath.zero; below < column; below++) {
-              canvas.drawPicture(contributions[below]);
+              if (contributions[below].endsGroup || below == column - AppMath.one) {
+                canvas.drawPicture(contributions[below].picture);
+              }
             }
             canvas.restore();
           }
@@ -126,26 +131,26 @@ extension LayersProviderHitTest on LayersProvider {
       for (int column = AppMath.one; column <= contributions.length; column++) {
         final Color current = _colorAtPixelIndex(bytes, column * AppMath.bytesPerPixel);
         if (current != previous) {
-          owningLayer = layersBottomFirst[column - AppMath.one];
+          owningLayer = contributions[column - AppMath.one].layer;
         }
         previous = current;
       }
       return (owningLayer: owningLayer, color: previous);
     } finally {
-      for (final ui.Picture contribution in contributions) {
-        contribution.dispose();
+      for (final ({LayerProvider layer, ui.Picture picture, bool endsGroup}) contribution in contributions) {
+        contribution.picture.dispose();
       }
     }
   }
 
-  /// Records [layer] (with its blend mode and opacity) clipped to [pixel],
-  /// shifted so the pixel lands at the origin.
-  ui.Picture _recordLayerAtPixel(LayerProvider layer, ui.Rect pixel) {
+  /// Records the composite of [clipGroupLayers] (bottom-first, all of one clip
+  /// group) at [pixel], shifted so the pixel lands at the origin.
+  ui.Picture _recordAtPixel(List<LayerProvider> clipGroupLayers, ui.Rect pixel) {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder);
     canvas.translate(-pixel.left, -pixel.top);
     canvas.clipRect(pixel);
-    layer.renderLayer(canvas, compositeBounds: pixel);
+    this._compositeLayers(canvas, clipGroupLayers.reversed.toList(), pixel);
     return recorder.endRecording();
   }
 }

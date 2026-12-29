@@ -98,7 +98,7 @@ void main() {
     for (final String path in <String>['', _exportOnlyFileName]) {
       shellProvider.loadedFileName = path;
       await select(tester, MainMenuCommand.save);
-      expect(find.byType(AppBottomSheetContent), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
       await popTopRoute(tester);
     }
   });
@@ -107,7 +107,7 @@ void main() {
     await pumpHarness(tester);
 
     await select(tester, MainMenuCommand.export);
-    expect(find.byType(AppBottomSheetContent), findsOneWidget);
+    expect(find.byType(AppDialog), findsOneWidget);
     await popTopRoute(tester);
 
     await select(tester, MainMenuCommand.canvasSize);

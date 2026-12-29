@@ -13,6 +13,7 @@ import 'package:fpaint/widgets/layer_actions.dart';
 import 'package:fpaint/widgets/layer_thumbnail.dart';
 import 'package:fpaint/widgets/locked_layer_guard.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/name_dialog.dart';
 import 'package:fpaint/widgets/truncated_text.dart';
 
 /// A widget that displays a layer in the layer selector panel.
@@ -50,7 +51,9 @@ class LayerSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(minimal ? AppSpacing.thin : AppSpacing.small),
+      margin: EdgeInsets.all(
+        minimal ? AppSpacing.thin : AppSpacing.small,
+      ).copyWith(left: layer.isClippedToBelow && !minimal ? AppSpacing.large : null),
       padding: EdgeInsets.all(minimal ? AppSpacing.thin : AppSpacing.small),
       decoration: BoxDecoration(
         color: layer.isVisible ? null : AppColors.grey600,
@@ -81,6 +84,8 @@ class LayerSelector extends StatelessWidget {
       layer.name,
       if (!layer.isVisible) l10n.layerHidden,
       if (layer.isLocked) l10n.layerEditsLocked,
+      if (layer.preserveAlpha) l10n.layerTransparencyLocked,
+      if (layer.isClippedToBelow) l10n.layerClippedToBelow,
       '${l10n.layerOpacity}${layer.opacity.toStringAsFixed(0)}',
       '${l10n.layerBlend}${blendModeToText(layer.blendMode, l10n)}',
     ];
@@ -89,41 +94,17 @@ class LayerSelector extends StatelessWidget {
 
   /// Renames the layer.
   Future<void> renameLayer() async {
-    final AppLocalizations l10n = context.l10n;
-    final TextEditingController controller = TextEditingController(text: layer.name);
-
-    final String? newName = await showAppDialog<String>(
+    final String? newName = await showNameDialog(
       context: context,
-      builder: (BuildContext dialogContext) => AppDialog(
-        title: l10n.layerNameTitle,
-        content: AppTextField(
-          key: Keys.layerRenameTextField,
-          controller: controller,
-          autofocus: true,
-          selectAllOnFocus: true,
-          hintText: l10n.layerNameTitle,
-        ),
-        actions: <Widget>[
-          AppRowSecondaryButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            text: l10n.cancel,
-          ),
-          AppRowPrimaryButton(
-            key: Keys.layerRenameApplyButton,
-            onPressed: () {
-              Navigator.pop(dialogContext, controller.text);
-              layers.update();
-            },
-            text: l10n.apply,
-          ),
-        ],
-      ),
+      title: context.l10n.layerNameTitle,
+      initialName: layer.name,
     );
 
-    if (newName == null || newName.isEmpty) {
+    if (newName == null) {
       return;
     }
     layer.name = newName;
+    layers.update();
   }
 
   /// Builds the inline button for [action], labelled with [tooltip] (the
@@ -136,12 +117,16 @@ class LayerSelector extends StatelessWidget {
     String? tooltip,
     Color? defaultColor,
   }) {
-    return AppButtonIcon(
-      key: key,
-      tooltip: tooltip ?? action.label(context.l10n, layer),
-      icon: action.icon(layer),
-      color: action.iconColor(layer) ?? defaultColor,
-      onPressed: () => _performAction(action, layers),
+    return Builder(
+      builder: (BuildContext buttonContext) => AppButtonIcon(
+        key: key,
+        tooltip: tooltip ?? action.label(buttonContext.l10n, layer),
+        // Holding the row picks it up to reorder it.
+        showsTooltipOnLongPress: false,
+        icon: action.icon(layer),
+        color: action.iconColor(layer) ?? defaultColor,
+        onPressed: () => _performAction(action, layers, menuAnchor: buttonContext),
+      ),
     );
   }
 
@@ -236,6 +221,9 @@ class LayerSelector extends StatelessWidget {
               },
             ),
           ),
+        _buildActionButton(LayerAction.alphaLock, layers, key: Keys.layerAlphaLockButton),
+        if (_isOffered(LayerAction.clipToBelow))
+          _buildActionButton(LayerAction.clipToBelow, layers, key: Keys.layerClipToBelowButton),
         _buildActionButton(LayerAction.modify, layers, key: Keys.layerModifyButton),
       ],
     );
@@ -250,6 +238,9 @@ class LayerSelector extends StatelessWidget {
         return Row(
           mainAxisSize: hasBoundedWidth ? MainAxisSize.max : MainAxisSize.min,
           children: <Widget>[
+            // The selected layer shows both states on its own buttons.
+            if (layer.isClippedToBelow && !isSelected) _buildStateIcon(LayerAction.clipToBelow),
+            if (layer.preserveAlpha && !isSelected) _buildStateIcon(LayerAction.alphaLock),
             if (layer.parentGroupName.isNotEmpty)
               Opacity(
                 opacity: AppVisual.half,
@@ -279,10 +270,12 @@ class LayerSelector extends StatelessWidget {
               layers,
               tooltip: l10n.layerToggleVisibility,
             ),
-            AppPopupMenuButton<LayerAction>(
-              itemBuilder: (BuildContext _) => _buildPopupMenuItems(),
-              onSelected: (LayerAction action) => _performAction(action, layers),
-              child: const AppSvgIcon(icon: AppIcon.moreVert),
+            Builder(
+              builder: (BuildContext buttonContext) => AppPopupMenuButton<LayerAction>(
+                itemBuilder: (BuildContext _) => _buildPopupMenuItems(),
+                onSelected: (LayerAction action) => _performAction(action, layers, menuAnchor: buttonContext),
+                child: const AppSvgIcon(icon: AppIcon.moreVert),
+              ),
             ),
           ],
         );
@@ -295,7 +288,7 @@ class LayerSelector extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     return <AppPopupMenuItem<LayerAction>>[
       for (final LayerAction action in LayerAction.values)
-        if (allowRemoveLayer || !action.requiresRemovableLayer)
+        if (_isOffered(action))
           buildMenuItem<LayerAction>(
             value: action,
             text: action.label(l10n, layer),
@@ -304,6 +297,9 @@ class LayerSelector extends StatelessWidget {
           ),
     ];
   }
+
+  /// Builds the icon that shows the state [action] toggles.
+  Widget _buildStateIcon(LayerAction action) => AppSvgIcon(icon: action.icon(layer), color: action.iconColor(layer));
 
   /// Builds the thumbnail preview widget.
   Widget _buildThumbnailPreview(
@@ -338,38 +334,40 @@ class LayerSelector extends StatelessWidget {
     LayersProvider layers,
     LayerProvider layer,
   ) {
-    return GestureDetector(
-      onLongPress: () {
-        showAppMenu<LayerAction>(
-          context: context,
-          position: const RelativeRect.fromLTRB(0, 0, 0, 0),
-          items: _buildPopupMenuItems(),
-        ).then((LayerAction? action) {
-          if (action != null) {
-            _performAction(action, layers);
+    return Builder(
+      builder: (BuildContext thumbnailContext) => GestureDetector(
+        onLongPress: () async {
+          final LayerAction? action = await showAppMenuBelow<LayerAction>(
+            context: thumbnailContext,
+            items: _buildPopupMenuItems(),
+          );
+          if (action != null && thumbnailContext.mounted) {
+            await _performAction(action, layers, menuAnchor: thumbnailContext);
           }
-        });
-      },
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: <Widget>[
-          _buildThumbnailPreview(layers, layer),
-          if (minimal && (layer.isLocked || !layer.isVisible))
-            Positioned(
-              top: AppSpacing.thin,
-              right: AppSpacing.thin,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  for (final LayerAction badge in <LayerAction>[
-                    if (layer.isLocked) LayerAction.lock,
-                    if (!layer.isVisible) LayerAction.visibility,
-                  ])
-                    AppSvgIcon(icon: badge.icon(layer), color: badge.iconColor(layer)),
-                ],
+        },
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: <Widget>[
+            _buildThumbnailPreview(layers, layer),
+            if (minimal)
+              Positioned(
+                top: AppSpacing.thin,
+                right: AppSpacing.thin,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (final LayerAction badge in <LayerAction>[
+                      if (layer.isClippedToBelow) LayerAction.clipToBelow,
+                      if (layer.preserveAlpha) LayerAction.alphaLock,
+                      if (layer.isLocked) LayerAction.lock,
+                      if (!layer.isVisible) LayerAction.visibility,
+                    ])
+                      _buildStateIcon(badge),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -381,6 +379,15 @@ class LayerSelector extends StatelessWidget {
       fit: hasBoundedWidth ? FlexFit.tight : FlexFit.loose,
       child: child,
     );
+  }
+
+  /// Whether [action] makes sense on this layer now. The bottom layer has
+  /// nothing to be clipped to, but one that already is can be released.
+  bool _isOffered(LayerAction action) {
+    if (action == LayerAction.clipToBelow) {
+      return layer.isClippedToBelow || layer != layers.list.last;
+    }
+    return allowRemoveLayer || !action.requiresRemovableLayer;
   }
 
   /// Inserts a new layer above the currently selected one (undoable).
@@ -401,10 +408,12 @@ class LayerSelector extends StatelessWidget {
   }
 
   /// Performs [action] on this layer, from either its button or its menu.
+  /// [menuAnchor] is that control, which a further menu opens beside.
   Future<void> _performAction(
     LayerAction action,
-    LayersProvider layers,
-  ) async {
+    LayersProvider layers, {
+    required BuildContext menuAnchor,
+  }) async {
     switch (action) {
       case LayerAction.rename:
         await renameLayer();
@@ -421,7 +430,11 @@ class LayerSelector extends StatelessWidget {
           layers.mergeLayers(layers.selectedLayerIndex, layers.selectedLayerIndex + 1);
         }
       case LayerAction.blendMode:
-        await _pickBlendMode(context, layer);
+        await _pickBlendMode(menuAnchor, layer);
+      case LayerAction.alphaLock:
+        layers.layersToggleAlphaLock(layer);
+      case LayerAction.clipToBelow:
+        layers.layersToggleClipToBelow(layer);
       case LayerAction.lock:
         layers.layersToggleLock(layer);
       case LayerAction.visibility:

@@ -1,5 +1,6 @@
 /// App icon identifiers, backed by SVG assets.
 enum AppIcon {
+  alphaLock('assets/icons/alpha_lock.svg'),
   arrowDown('assets/icons/arrow_down.svg'),
   arrowDownLeft('assets/icons/arrow_down_left.svg'),
   arrowDownRight('assets/icons/arrow_down_right.svg'),
@@ -16,6 +17,7 @@ enum AppIcon {
   check('assets/icons/check.svg'),
   checkCircle('assets/icons/check_circle.svg'),
   circle('assets/icons/circle.svg'),
+  clipToBelow('assets/icons/clip_to_below.svg'),
   close('assets/icons/close.svg'),
   colorLens('assets/icons/color_lens.svg'),
   eyedropper('assets/icons/eyedropper.svg'),
@@ -42,6 +44,8 @@ enum AppIcon {
   eraser('assets/icons/eraser.svg'),
   fileDownload('assets/icons/file_download.svg'),
   fileSheet('assets/icons/file_sheet.svg'),
+  fillCloseGap('assets/icons/fill_close_gap.svg'),
+  fillExpand('assets/icons/fill_expand.svg'),
   fillLinear('assets/icons/fill_linear.svg'),
   fillSolid('assets/icons/fill_solid.svg'),
   fillRadial('assets/icons/fill_radial.svg'),
@@ -78,6 +82,7 @@ enum AppIcon {
   playlistRemove('assets/icons/playlist_remove.svg'),
   powerSettingsNew('assets/icons/power_settings_new.svg'),
   redo('assets/icons/redo.svg'),
+  referencePicture('assets/icons/reference_picture.svg'),
   refresh('assets/icons/refresh.svg'),
   rotate90DegreesCw('assets/icons/rotate_90_degrees_cw.svg'),
   rotateRight('assets/icons/rotate_right.svg'),
@@ -99,6 +104,7 @@ enum AppIcon {
 
   smudge('assets/icons/smudge.svg'),
   stabilizer('assets/icons/stabilizer.svg'),
+  star('assets/icons/star.svg'),
   square('assets/icons/square.svg'),
   support('assets/icons/support.svg'),
   symmetry('assets/icons/symmetry.svg'),

@@ -68,12 +68,13 @@ Built by `CompactLayout` (`lib/widgets/compact_layout.dart`).
   own `SafeArea` or app bar already consumes.
 - **Editing controls.** The move, scale and rotate buttons of a selection or a
   transform stay on screen, and shrink to fit across (`OverlayControlFit`).
-- **Color picker.** Cancel and Apply stay in view while the rest scrolls. In a
-  short editor the wheel and the palettes sit side by side.
-- **Size sheets.** The width and height fields shrink to fit side by side. In a
-  short editor Apply sits beside the title, in view above the keyboard.
-
-In every layout, sheets and dialogs rise above the on-screen keyboard.
+- **Even toolbar.** In an editor narrower than 600 the toolbar's groups share
+  the width with even gaps, in line with the strip and the slider at the bottom.
+  All of them have the same surface and the same height.
+- **Dialogs** are sheets; see [Dialogs](#4-dialogs). In a short editor the color
+  wheel and the palettes sit side by side.
+- **Notifications** sit under the toolbar, because the strip, the sheets and the
+  keyboard all come from the bottom. In the other classes they sit at the bottom.
 
 ### Medium and expanded layouts on a phone or tablet screen
 
@@ -101,10 +102,21 @@ bar across the top and the canvas lies beside the panel.
 In the compact and medium classes (`WindowSizeClass.hasSelectionBar`) the
 selection options get their own bar along the bottom of the canvas
 (`SelectionBar`, `lib/widgets/selection_bar.dart`), and the toolbar keeps only
-their toggle. In the medium class a fitted image that would reach under the bar
-ends above it while selecting, so its bottom handles stay in reach. An expanded
-editor's toolbar holds them all, and drops less important buttons before any of
-them scrolls out of view.
+their toggle. The buttons narrow, down to 34 pt, to all stay in view, and scroll
+at full size where even that is too wide. In the medium class a fitted image that
+would reach under the bar ends above it while selecting, so its bottom handles
+stay in reach. An expanded editor's toolbar holds them all, and drops less
+important buttons before any of them scrolls out of view.
+
+### Reference window
+
+The reference picture floats over the canvas in every class
+(`ReferenceWindow`, `lib/widgets/reference_window.dart`). It opens in the top
+right corner, small enough to leave most of the canvas free, and stays inside the part of the
+canvas that the panel, the strip and the insets leave free. When that part
+shrinks the window moves and shrinks with it, and goes back where the artist put
+it once there is room again. Its title bar, buttons and resize corner follow the
+control size, so it moves and resizes with a finger as with a mouse.
 
 ### Side panel
 
@@ -165,10 +177,16 @@ Top shell toolbar controls are organized into stable domains rather than a flat 
 
 Two profiles in `AppInteractionProfiles` size every control:
 
-- **Compact** (`mouse`): 18 pt icons and 36 pt buttons, like native desktop
-  toolbars.
-- **Large** (`touch`): 24 pt icons and 48 pt buttons, finger-sized. A pen uses
-  it too, so lifting the pen to pinch-zoom with two fingers resizes nothing.
+| | **Compact** (`mouse`) | **Large** (`touch`) |
+| --- | --- | --- |
+| Icons | 18 pt | 24 pt |
+| Buttons with a label | 36 pt high | 48 pt high |
+| Icon buttons, fields, menu and list rows, switches | at least 28 pt | at least 44 pt |
+| Icon buttons on the side panel's rail | 22 pt | 40 pt wide, 30 pt high |
+| Text of a control, of its explanation | 14, 10 | 16, 13 |
+
+Compact matches native desktop toolbars; large fits a finger. A pen uses large
+too, so lifting the pen to pinch-zoom with two fingers resizes nothing.
 
 The input switches only when a contact completes anywhere in the editor
 (`InputContactListener`): a lifted finger, pen or mouse button. Hovering,
@@ -188,6 +206,57 @@ draws, and fingers pan, zoom, rotate and tap to undo. A notice says so and
 offers Undo. This happens once per install. If the user turns pen-only
 drawing off, it stays off.
 
+## 4. Dialogs
+
+Every dialog is an `AppDialog` (`lib/widgets/app_dialog.dart`), opened by one of
+two functions. Which one depends on what the dialog is for, never on the device:
+
+| | **Form**: `showAppDialog` | **Adjustment**: `showAppAdjustment` |
+| --- | --- | --- |
+| For | Asking before something happens: a name, a size, a file, a confirmation | Changing what the canvas shows, or how the next stroke looks: a color, a size, a pattern, an effect |
+| Behind it | The canvas, dimmed | The canvas, undimmed |
+| Compact | A sheet from the bottom | A sheet from the bottom |
+| Medium and expanded | A card in the middle | A card low over the canvas |
+| Left without a button | Changes nothing | Keeps what the user sees |
+
+- **Leaving.** Tapping outside, dragging a sheet down by its handle or title, and
+  the system's back gesture all do the same. Cancel, where there is one, and the
+  Escape key always give the changes up.
+- **Buttons.** Destructive, then Cancel, then the button that finishes, which is
+  the only filled one and is named after what it does. The ✕ and ✓ over the
+  canvas follow the same order. On a sheet the buttons share the full width; in a
+  short editor they join the title row. Labels too long to sit side by side
+  stack, in the same order.
+- **Title.** Every dialog says what it is for. The switch or the value of the
+  whole feature sits at the end of the title row, and no control repeats the
+  title.
+- **Room.** Content scrolls between the title and the buttons, which stay in
+  view, and the whole dialog rises above the on-screen keyboard.
+- **One step.** What fits in a panel row is edited in the row. A row gets a
+  settings button, which opens a dialog, only when there is more than fits. The
+  rail has room for a button only, so there it opens the dialog.
+
+A full page (`AppPageScaffold`) is for the settings and what belongs to the app,
+not the drawing.
+
+## 5. Components
+
+One widget for each job, so a control looks and behaves the same everywhere:
+
+| Job | Widget |
+| --- | --- |
+| Turn one thing on or off | `AppSwitch`; the name beside it toggles it too |
+| Choose between two or three things | `AppSegmentedControl`: a switch would hide what its other side means |
+| Choose from a longer list | `AppDropdown` in a form, `showAppMenuBelow` from a button |
+| Set an amount | `AppSlider`: drag along it, or tap a point on it |
+| An action with an icon only | `AppButtonIcon`, always with a tooltip. A mouse shows it on hover, a finger by holding (not in a layer row, where holding drags the layer), and screen readers read it |
+| Show and change a color among icon buttons | `ColorChipButton` |
+| Buttons floating over the canvas | `buildToolbarSurface` with `buildToolbarIconButton` |
+| Say what happened | `AppNotificationOverlay` |
+
+Corners are `AppRadius.large` on surfaces (sheets, cards, toolbars) and
+`AppRadius.medium` on what sits inside them (buttons, fields, menus, rows).
+
 ## Embedding
 
 All three axes live in package code. A host that provides the editor scopes
@@ -204,6 +273,8 @@ calls `AppPreferences.setControlSize` or
   `Platform`, `defaultTargetPlatform` or the screen size from `MediaQuery`.
 - Size controls from the interaction profile
   (`ShellProvider.interactionLayoutProfile` or `InteractionDensity.of`).
+- Open dialogs with `showAppDialog` or `showAppAdjustment` and build them with
+  `AppDialog`; they pick the sheet or the card.
 - Don't add a mode toggle, and don't make a capability reachable in only one
   size class.
 - An on-canvas control that repeats a panel option shows only while

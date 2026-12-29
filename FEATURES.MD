@@ -5,14 +5,17 @@ This document lists the features currently available in fPaint.
 ## User Features (Quick List)
 
 - Draw with freehand, line, rectangle, and circle tools
+- Save your own brushes by name, and keep a separate size for every tool
 - Smooth shaky strokes with the Stabilizer, and hold at the end of a stroke to snap it into a clean shape
 - On touchscreens: two-finger tap to undo, three-finger tap to redo
 - Add and style text on the canvas
 - Fill areas with solid, linear gradient, or radial gradient colors
+- Color line art: the fill closes gaps in the lines and reaches under their soft edges
 - Use rectangle, circle, lasso, and magic wand selections
 - Duplicate a selected region quickly without overwriting existing clipboard contents
 - Scale, rotate, and transform selected content
 - Work with multiple layers, including visibility, opacity, rename, and merge
+- Lock a layer's transparency to recolor it without going over its edges, or clip a layer to the one below to shade it
 - Resize/crop the canvas with anchor positioning
 - Save and export artwork as ORA, PNG, JPEG, TIFF, WEBP, and HEIC (macOS)
 - Import images in PNG, JPEG, TIFF, WEBP, HEIC, ORA, and PSD (Photoshop) formats
@@ -76,6 +79,11 @@ slider where the sign chooses the direction (e.g. darken ↔ brighten).
 ## Drawing and Painting Tools
 
 - Freehand painting workflow with adjustable brush settings
+- Every tool and effect keeps its own brush size; the sizes, the brush style and
+  the hatch settings are remembered between sessions
+- **My brushes**: save the current size, style, stabilizer and hatch settings
+  under a name, from the top of the brush library. Pick them again there or from
+  the quick menu; rename or delete them from their menu
 - On-canvas brush size slider on the left or right edge (a setting), shown
   whenever the side panel's own size slider is out of view
 - Smudge tool (paint-driven)
@@ -116,10 +124,33 @@ finger. Distances are measured on screen, so they feel the same at any zoom.
 - Solid fill with a single color
 - Linear gradient fill with 2 or more color stops
 - Radial gradient fill with 2 or more color stops
+- **Close gaps**: the fill does not leak through breaks in the lines up to the
+  width you set, up to 50 px
+- **Expand under lines**: the fill reaches under the soft edge of the lines, up
+  to 20 px, without ever coming out on the other side
+- With **All layers** on, the fill follows the lines of every visible layer, so
+  the color can go on a layer of its own under the ink
 - Side-panel gradient color list editor: add, remove (minimum 2), and reorder color stops
 - Long-press on a canvas gradient handle to change its color directly on the canvas
 - Color picker workflows, including eyedropper support
 - Palette/color panel workflows for brush, fill, and text colors
+- **My palettes**: named palettes under the tools, kept between sessions. Add
+  the current color, tap a swatch to use it, and hold or right-click one to
+  remove it. The palette in use also shows in the color picker
+- **Make a palette** from the artwork, from a picture file or from the reference
+  picture: up to 12 colors that sum it up, small accents included
+
+## Reference Picture
+
+- Keep a picture beside your canvas (**Reference picture** in the main menu, the
+  View menu on macOS, or drop a file and choose **Use as Reference**). Any format
+  fPaint opens works, layered files included
+- It floats over the canvas and is never part of the artwork, the saved file or
+  an export. Drag its title bar to move it and its corner to resize it
+- Tap to pick a color from it, or press and drag to look for one: a bubble shows
+  the color, and lifting takes it
+- Pinch, scroll or use a trackpad to zoom in; one button shows it whole again
+- It stays while you open other files, until you close fPaint
 
 ## Selection and Editing
 
@@ -150,6 +181,9 @@ finger. Distances are measured on screen, so they feel the same at any zoom.
 - Merge layers
 - Layer visibility control
 - Layer opacity control
+- Lock transparency: painting only recolors what the layer already holds, with every brush, effect, shape, fill and text
+- Clip to layer below: the layer shows only where the one under it has pixels, and releasing it brings everything back. Several layers can share one base
+- Both are saved in ORA and TIFF files, and opened from Photoshop PSD files
 
 ## Canvas Management
 

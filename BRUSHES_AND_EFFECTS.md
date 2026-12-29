@@ -51,6 +51,11 @@ Hue · Noise · Pixelate · Shadow · Vignette.
 | Options shown | that tool's params | brush **size** and **strength** |
 | How it applies | paint / place | paint the stroke |
 
+Every tool and every effect **keeps its own brush size**, so sizing the eraser
+never resizes the brush (`AppPreferences.brushSizeFor`). The eraser end of a pen
+erases at the eraser's size. The brush style and the hatch settings are shared by
+the tools that use them, and all of these survive a restart.
+
 Exactly **one tool is active at a time across both sections**: arming an effect
 deselects the gesture tool (and swaps in the effect's controls); picking any
 gesture tool disarms the effect. The active tool's controls render beneath
@@ -132,11 +137,46 @@ how strokes are laid down and gates no tool.
 - **Where it lives:** one editor-wide setting (`RulerModel`, session state,
   never persisted), shown as the **Ruler** row beside the Symmetry row under
   every tool it applies to and under an armed effect's controls; the row's
-  sheet adds an exact angle and **Center the ruler**.
+  dialog adds an exact angle and **Center the ruler**.
 - **How it records:** nothing new. The canvas gesture handler projects the
   pointer onto the locked edge (`RulerStrokeLock`) before any gesture sees it,
   so every tool lays down ordinary points; symmetry, selection clipping, undo
   and export all work unchanged.
+
+---
+
+## Alpha lock and clipping are layer modifiers
+
+Both belong to a **layer**, not to a tool. They are toggled on its row in the
+Layers panel and in its menu, are saved with the document (ORA and TIFF), and
+gate no tool.
+
+**Alpha lock** keeps a layer's transparency as it is, so painting only recolors
+what the layer already holds.
+
+- **What follows it:** everything that paints: strokes, shapes, fills, text,
+  smudge, blur and effects. The fill preview is cut to the layer too.
+- **What does not:** commands that move or remove pixels, which are deleting or
+  cutting a selection, pasting, transforming, and flipping or rotating.
+- **The eraser** would do nothing on a locked layer, so it says so instead. With
+  "All layers" on, it skips the locked ones.
+- **How it records:** each action keeps whether it was painted under the lock
+  (`UserActionDrawing.alphaLocked`), so turning the lock on or off later never
+  changes earlier paint. Path strokes, fills and text are composited with
+  `srcATop`. Smudge, blur and effects put back the original alpha in the patch
+  they commit.
+
+**Clip to the layer below** shows a layer only where the layer under it has
+pixels. Shade a shape on its own layer, without staying inside the lines.
+
+- **Several layers in a row** can be clipped: they all share the first unclipped
+  layer below them, their *base*. The base's opacity, blend mode and visibility
+  apply to the whole group.
+- **Nothing is cut away.** The clip is applied when the layers are composited
+  (`LayerClipGroup`), so releasing it brings back everything that was painted.
+- **Merging** a clipped layer into its base keeps the picture as it was.
+- Everything that composites layers must go through `LayerClipGroup.of`: the
+  canvas, the stroke cache, export, color picking and the layer picker.
 
 ---
 
@@ -152,8 +192,9 @@ path.
 To filter an entire layer or selection at once (rather than brushing it), use
 the **on-canvas selection overlay**: make a selection, then pick the effect from
 the overlay popup. That opens a live-preview flow with Apply/Cancel
-(`startEffectPreview` / `EffectIntensityControls`, presented in a bottom sheet on
-compact layouts). The left-panel Brush section deliberately does **not** carry a
+(`startEffectPreview` / `EffectIntensityControls`, in a dialog low over the
+canvas; see [Dialogs](UX.md#4-dialogs)). Leaving that dialog by tapping outside
+applies the effect on show; Cancel and Escape give it up. The left-panel Brush section deliberately does **not** carry a
 whole-region "Apply" button — in the panel, effects are brushes you paint.
 
 ---
@@ -183,9 +224,15 @@ Brush styles are picked visually, Procreate-style, never from a text list:
 - **Inline swatch** (tools panel): the current style drawn as a sample stroke
   plus its name (`BrushStyleSwatch`). Tapping it, or the option's button, opens
   the library.
-- **Library sheet** (`BrushLibrary`): every `BrushStyle` as a tile with a live
+- **Library dialog** (`BrushLibrary`): every `BrushStyle` as a tile with a live
   stroke preview, grouped by `BrushStyleCategory` (Lines / Sketching / Inking).
-  Tapping a tile selects it and the sheet stays open, so styles can be compared.
+  Tapping a tile selects it and the dialog stays open, so styles can be compared.
+- **My brushes** (`SavedBrushShelf`), at the top of the library: the artist's own
+  brushes. **Save this brush** keeps the current size, style, stabilizer and
+  hatch settings under a name (`SavedBrush`); a tile's menu renames or deletes
+  it. The color is not part of a brush, so switching brushes never changes it. A
+  saved brush is not a tool: Brush, Line, Rectangle and Circle take it as they
+  are, and any other active tool gives way to Brush.
 - Previews call the real `drawPathWithBrushStyle`, so a tile always matches
   what the brush lays down. A new `BrushStyle` must get a category in
   `BrushStyle.category`; the exhaustive `switch` makes the compiler enforce it.
@@ -207,9 +254,9 @@ The geometry — **angle**, **spacing**, **line weight** — is one shared setti
 (`AppProvider.hatchPattern`, a `HatchPattern`) so brushed and filled hatching
 line up. Whether the lines are *crossed* is **not** part of that geometry: for
 brushes it is the style (`hatch` vs `crossHatch`), for the fill it is
-`FillModel.hatchCrossed`. The **Hatching** row shows spacing inline and opens a
-bottom sheet with all controls plus the cross-hatch switch, which flips the
-brush style or the fill flag depending on where it was opened.
+`FillModel.hatchCrossed`. The **Hatching** row shows spacing inline, and its
+settings button opens a dialog with all controls plus the cross-hatch switch,
+which flips the brush style or the fill flag depending on where it was opened.
 
 Each committed action captures its own copy (`MyBrush.hatch`,
 `RegionAction.hatchPattern`), so editing the settings later never changes what
@@ -230,7 +277,7 @@ its thick end (the brush size) on the path and its tip `length` pixels away.
 `curvePercent` bends it. This is the pencil / comic-book feathering look where
 each mark reads as its own stroke. Settings live in `HatchMarks`
 (`AppProvider.hatchMarks`, captured per stroke as `MyBrush.marks`) and are edited
-from the **Hatch marks** row (length inline, everything else in its sheet).
+from the **Hatch marks** row (length inline, everything else in its dialog).
 Rendering (`drawPathHatchMarks`) is one filled, gradient-shaded polygon per mark
 around a quadratic spine — synchronous, no tiles — and export bounds outset by
 the mark length. It is a brush style only; the paint bucket keeps the pattern.
@@ -270,6 +317,26 @@ key perf fix. A monotonic version token drops stale async resolves.
 - The session also finalizes implicitly: switching tools or undo/redo **applies**
   it; **Escape** cancels it.
 
+**Filling line art.** Two distances in canvas pixels, off at zero, sit under the
+tolerance for every fill mode. They are one setting (`FillRegionOptions`), kept
+between sessions. They belong to the paint bucket only: the Edge Detection wand
+selects exactly what matches.
+
+- **Close gaps** (`FillGapCloser`) keeps the fill from leaking through a break in
+  the lines up to that wide. A passage counts as a gap only when it is narrow
+  beside the areas on **both** sides of it, so a shape that merely gets thinner
+  still fills to the end, corners included.
+- **Expand under lines** (`FillExpander`) grows the fill beneath the soft edge of
+  the lines, so no pale rim is left. It stops at the core of a line and never
+  comes out on the other side, however far it is set to grow.
+- **All layers**, the toggle in the Layers panel header, makes the bucket follow
+  everything that shows, as it does the wand; Ctrl/Cmd does so for one tap. Ink
+  on one layer, then color on a layer under it: that is where expanding pays
+  off, since on the ink's own layer the fill covers the edge of the line.
+
+Regions are resolved one at a time (`FillPreviewSession.holdLatest`): a tolerance
+drag drops the requests it has already overtaken instead of running them all.
+
 This replaced two earlier models: `undoProvider.undo()`-per-edit (corrupted the
 shared undo stack — the original flakiness), then baking the preview into the
 layer per step (a full-canvas readback + re-composite each step — far too slow at
@@ -278,17 +345,40 @@ capture an un-applied preview — commit or Apply first.
 
 ---
 
+## Colors: palettes and the reference picture
+
+Both set the active tool's color and are not tools: picking a color never changes
+the active tool.
+
+- **My palettes** (`PaletteShelf`) sits under **Top colors** in the tools panel,
+  for every tool that has a color. Top colors are read from the artwork; a
+  palette (`ColorPalette`) is the artist's own, stored in `AppPreferences`. One
+  is in use at a time, and the color picker shows it too. Deleting one offers an
+  undo instead of asking first.
+- **A palette from a picture** (`extractPaletteFromImage`) works on a small copy.
+  It picks colors that are common, saturated and different from each other: the
+  most common ones alone would be a dozen shades of the same sky.
+- **The reference picture** (`ReferenceWindow`, state in `ReferenceWindowModel`)
+  floats over the canvas. It is no layer and no part of the document: never
+  painted on, saved, exported or undone. It lasts for the session, across
+  documents. Its own touches never reach the canvas, and every touch beside it
+  does.
+
+---
+
 ## Quick menu (accelerator, not a section)
 
 Right-click, a pen barrel-button press, or a touch-and-hold on the canvas opens
 a radial **quick menu** at the pointer: the six most recently used rail tools
-plus **Select** and **Undo** on the ring, recent colors on an inner arc, and a
-centre puck that scrubs brush size (and, with an effect armed, strength — drag
+plus **My brushes** (once one is saved), **Select** and **Undo** on the ring,
+recent colors on an inner arc, and a centre puck that scrubs brush size (and, with an effect armed, strength — drag
 up / down). A pen or finger that opened it can flick toward a slot and lift to
 pick it.
 
-Select and Undo each fan out an **outer sub-ring** beside themselves rather
-than acting alone: Select shows the selection modes (picking one arms the
+My brushes, Select and Undo each fan out an **outer sub-ring** beside themselves
+rather than acting alone. My brushes shows the latest saved brushes, and opens as
+soon as a pressed pen or finger points at it: slide on out to a brush and lift to
+take it, all in one gesture. Select shows the selection modes (picking one arms the
 selector in that mode) followed by **Add / Remove** (toggles that keep the ring
 open so a mode can be picked next), **Invert**, and **Cancel selection** — the
 same calls the on-canvas selection sub-toolbar makes. Undo steps back once and
@@ -353,7 +443,12 @@ change.
    cannot draw a straight edge (rectangle, circle) or a tap tool must not list
    it.
 
-10. **Localize and constant-ize.** New tool/effect labels go through
+10. **Alpha lock follows the action, not the tool.** Anything new that paints
+    goes through `recordExecuteDrawingActionToSelectedLayer`, which stamps the
+    layer's lock on it. A tool that commits a finished patch must restore the
+    original alpha itself (`restoreAlphaInPlace`).
+
+11. **Localize and constant-ize.** New tool/effect labels go through
    `AppLocalizations`; no inline strings or magic numbers (see
    [RULES.md](RULES.md) / [AGENTS.md](AGENTS.md)).
 
@@ -367,13 +462,20 @@ change.
 | Section orders + builders (`kBrushToolOrder`, `kElementToolOrder`, `brushSectionTools`, `elementSectionTools`) | [lib/models/tool_descriptor.dart](lib/models/tool_descriptor.dart) |
 | Gesture tool labels | [lib/models/tool_family.dart](lib/models/tool_family.dart) |
 | Effect definitions, polarity, `apply()` | [lib/models/selection_effect.dart](lib/models/selection_effect.dart) |
+| Saved brushes: value type, actions | [lib/models/saved_brush.dart](lib/models/saved_brush.dart), [lib/providers/app_provider_saved_brushes.dart](lib/providers/app_provider_saved_brushes.dart) |
+| My brushes shelf in the library | [lib/widgets/saved_brush_shelf.dart](lib/widgets/saved_brush_shelf.dart) |
+| Palettes: value type, actions | [lib/models/color_palette.dart](lib/models/color_palette.dart), [lib/providers/app_provider_palettes.dart](lib/providers/app_provider_palettes.dart) |
+| My palettes in the tools panel, making one from a picture | [lib/widgets/palette_shelf.dart](lib/widgets/palette_shelf.dart), [lib/widgets/palette_maker.dart](lib/widgets/palette_maker.dart), [lib/helpers/palette_extraction.dart](lib/helpers/palette_extraction.dart) |
+| Reference picture: state, window, gestures on the picture | [lib/models/reference_window_model.dart](lib/models/reference_window_model.dart), [lib/widgets/reference_window.dart](lib/widgets/reference_window.dart), [lib/widgets/reference_picture_view.dart](lib/widgets/reference_picture_view.dart) |
 | Hatch geometry value type | [lib/models/hatch_pattern.dart](lib/models/hatch_pattern.dart) |
 | Hatch tile cache + canvas-space shader | [lib/models/brush_hatch.dart](lib/models/brush_hatch.dart) |
 | Hatch marks geometry + tapered-mark renderer | [lib/models/hatch_marks.dart](lib/models/hatch_marks.dart), [lib/models/hatch_marks_renderer.dart](lib/models/hatch_marks_renderer.dart) |
-| Hatch marks settings sheet | [lib/widgets/hatch_marks_picker.dart](lib/widgets/hatch_marks_picker.dart) |
+| Hatch marks settings dialog | [lib/widgets/hatch_marks_picker.dart](lib/widgets/hatch_marks_picker.dart) |
 | Hatch rendering (`drawPathWithBrushStyle`, `applyHatchPaint`, `renderRegion`) | [lib/models/render_helper.dart](lib/models/render_helper.dart) |
-| Hatching settings sheet + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
+| Hatching settings dialog + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
 | Effect display labels | [lib/models/effect_labels.dart](lib/models/effect_labels.dart) |
+| Alpha lock when rendering actions, and in pixel patches | [lib/providers/layer_provider_action_render.dart](lib/providers/layer_provider_action_render.dart), [lib/helpers/alpha_lock_pixels.dart](lib/helpers/alpha_lock_pixels.dart) |
+| Clipped layers: which belong together, and drawing them | [lib/providers/layer_clip_group.dart](lib/providers/layer_clip_group.dart) |
 | Armed effect-brush state | [lib/models/effect_brush_model.dart](lib/models/effect_brush_model.dart) |
 | Gesture actions | [lib/models/user_action_drawing.dart](lib/models/user_action_drawing.dart) |
 | Shared tool activation (`activeTool`, `activateTool`) + quick menu actions | [lib/providers/app_provider_quick_menu.dart](lib/providers/app_provider_quick_menu.dart) |
@@ -381,15 +483,16 @@ change.
 | Paint commit, overlay preview flow, selection clipping | [lib/providers/app_provider_selection_effects.dart](lib/providers/app_provider_selection_effects.dart) |
 | Fill preview builders (solid tolerance-drag + gradient) | [lib/providers/app_provider_tools.dart](lib/providers/app_provider_tools.dart) |
 | Fill preview lifecycle (`commitFillPreview` / apply / cancel) | [lib/providers/app_provider.dart](lib/providers/app_provider.dart) |
+| Closing gaps and expanding under lines | [lib/providers/fill_gap_closer.dart](lib/providers/fill_gap_closer.dart), [lib/providers/fill_expander.dart](lib/providers/fill_expander.dart) |
 | Tap-to-fill + drag-to-adjust-tolerance gesture (shared with wand) | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) |
 | Gradient fill on-canvas handles + Apply/Cancel overlay | [lib/widgets/fill_widget.dart](lib/widgets/fill_widget.dart) |
 | Symmetry settings, copies and guide geometry | [lib/models/symmetry_model.dart](lib/models/symmetry_model.dart), [lib/models/stroke_symmetry.dart](lib/models/stroke_symmetry.dart) |
 | Which strokes mirror (`isSymmetryActive`, `activeStrokeSymmetry`) | [lib/providers/app_provider_symmetry.dart](lib/providers/app_provider_symmetry.dart) |
-| Symmetry row, controls and sheet | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
+| Symmetry row, controls and dialog | [lib/widgets/symmetry_tool_option.dart](lib/widgets/symmetry_tool_option.dart), [lib/widgets/symmetry_controls.dart](lib/widgets/symmetry_controls.dart) |
 | On-canvas symmetry guide + handles | [lib/widgets/symmetry_guide_overlay.dart](lib/widgets/symmetry_guide_overlay.dart) |
 | Ruler placement, angle, grips and stroke snapping | [lib/models/ruler_model.dart](lib/models/ruler_model.dart), [lib/models/ruler_stroke_lock.dart](lib/models/ruler_stroke_lock.dart) |
 | Which strokes follow the ruler (`isRulerActive`, `rulerStrokeLockAt`) | [lib/providers/app_provider_ruler.dart](lib/providers/app_provider_ruler.dart) |
 | Projecting a locked stroke onto the ruler edge | [lib/widgets/canvas_gesture_handler_state_methods.dart](lib/widgets/canvas_gesture_handler_state_methods.dart) (`_startGesture`, `_followRuler`) |
-| Ruler row, controls and sheet | [lib/widgets/ruler_tool_option.dart](lib/widgets/ruler_tool_option.dart), [lib/widgets/ruler_controls.dart](lib/widgets/ruler_controls.dart) |
+| Ruler row, controls and dialog | [lib/widgets/ruler_tool_option.dart](lib/widgets/ruler_tool_option.dart), [lib/widgets/ruler_controls.dart](lib/widgets/ruler_controls.dart) |
 | On-canvas ruler + grips | [lib/widgets/ruler_guide_overlay.dart](lib/widgets/ruler_guide_overlay.dart), [lib/widgets/ruler_painter.dart](lib/widgets/ruler_painter.dart) |
 | The on/off row both modifiers share | [lib/widgets/stroke_modifier_tool_option.dart](lib/widgets/stroke_modifier_tool_option.dart), [lib/models/stroke_modifier_toggle.dart](lib/models/stroke_modifier_toggle.dart) |

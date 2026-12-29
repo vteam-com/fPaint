@@ -1,11 +1,15 @@
 // ignore: fcheck_one_class_per_file
 import 'dart:collection';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/worker_isolate.dart';
+import 'package:fpaint/providers/fill_expander.dart';
+import 'package:fpaint/providers/fill_gap_closer.dart';
+import 'package:fpaint/providers/fill_mask.dart';
 
 /// Represents a region in an image, defined by its bounding box and a path.
 class Region {
@@ -38,6 +42,8 @@ class _FloodFillTaskInput {
     required this.width,
     required this.height,
     required this.tolerance,
+    required this.closeGap,
+    required this.expand,
     required this.pixelData,
   });
 
@@ -46,6 +52,10 @@ class _FloodFillTaskInput {
   final int width;
   final int height;
   final int tolerance;
+
+  /// Widest gap to close and distance to grow, in pixels of the raster.
+  final int closeGap;
+  final int expand;
   final TransferableBytes pixelData;
 }
 
@@ -283,6 +293,8 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
 
   int minX = width;
   int minY = height;
+  int maxX = AppMath.zero;
+  int maxY = AppMath.zero;
   bool hasRegion = false;
 
   scan.spanStack.push(x, y);
@@ -313,6 +325,12 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     if (left < minX) {
       minX = left;
     }
+    if (py > maxY) {
+      maxY = py;
+    }
+    if (right > maxX) {
+      maxX = right;
+    }
     hasRegion = true;
     runBuffer.add(py, left, right);
 
@@ -335,6 +353,57 @@ _FloodFillTaskOutput _runFloodFillTask(_FloodFillTaskInput input) {
     );
   }
 
+  if (input.closeGap == AppMath.zero && input.expand == AppMath.zero) {
+    return _FloodFillTaskOutput(
+      runs: runBuffer.toTrimmedList(),
+      left: minX,
+      top: minY,
+      hasRegion: true,
+    );
+  }
+
+  final FillMask mask = FillMask(
+    cells: scan.visited,
+    width: width,
+    height: height,
+    left: minX,
+    top: minY,
+    right: maxX,
+    bottom: maxY,
+  );
+  if (input.closeGap > AppMath.zero) {
+    FillGapCloser(mask, gap: input.closeGap).close(seedX: x, seedY: y);
+  }
+  if (input.expand > AppMath.zero) {
+    FillExpander(mask, pixels, seedKey: y * width + x).expand(input.expand);
+  }
+  return _outputFromMask(mask);
+}
+
+/// Reads the horizontal runs of [mask] back, with the tight corner they need:
+/// closing a gap can shrink the fill to a small part of its box.
+_FloodFillTaskOutput _outputFromMask(FillMask mask) {
+  final _RunBuffer runBuffer = _RunBuffer();
+  int minX = mask.right;
+  int minY = mask.bottom;
+  for (int y = mask.top; y <= mask.bottom; y += AppMath.one) {
+    final int rowBase = y * mask.width;
+    int x = mask.left;
+    while (x <= mask.right) {
+      if (!mask.isInside(rowBase + x)) {
+        x += AppMath.one;
+        continue;
+      }
+      final int start = x;
+      while (x < mask.right && mask.isInside(rowBase + x + AppMath.one)) {
+        x += AppMath.one;
+      }
+      runBuffer.add(y, start, x);
+      minX = min(minX, start);
+      minY = min(minY, y);
+      x += AppMath.one;
+    }
+  }
   return _FloodFillTaskOutput(
     runs: runBuffer.toTrimmedList(),
     left: minX,
@@ -723,6 +792,10 @@ int? _findNextUnusedSegment({
 }
 
 /// Extracts a region from raw RGBA [pixels] using scan line flood fill.
+///
+/// The fill does not leak through a gap in the lines up to [closeGap] pixels
+/// wide (see [FillGapCloser]), and reaches [expand] pixels under them (see
+/// [FillExpander]).
 Future<Region> extractRegionByColorEdgeAndOffsetFromPixels({
   required Uint8List pixels,
   required int width,
@@ -730,6 +803,8 @@ Future<Region> extractRegionByColorEdgeAndOffsetFromPixels({
   required int x,
   required int y,
   required int tolerance,
+  int closeGap = AppMath.zero,
+  int expand = AppMath.zero,
 }) async {
   final Region region = Region();
 
@@ -743,6 +818,8 @@ Future<Region> extractRegionByColorEdgeAndOffsetFromPixels({
     width: width,
     height: height,
     tolerance: tolerance,
+    closeGap: closeGap,
+    expand: expand,
     pixelData: TransferableBytes(pixels),
   );
 

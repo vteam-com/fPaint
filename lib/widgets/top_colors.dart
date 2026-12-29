@@ -124,22 +124,25 @@ class _TopColorsState extends State<TopColors> {
               if (!widget.minimal) AppText(l10n.topColors(widget.colorUsages.length)),
               AppButtonIcon(
                 icon: AppIcon.refresh,
+                tooltip: l10n.refreshTopColors,
                 onPressed: widget.onRefresh,
               ),
             ],
           ),
-        IntrinsicHeight(
-          child: transparentPaperContainer(
-            Padding(
-              padding: EdgeInsets.all(widget.minimal ? 0 : AppSpacing.small),
-              child: Wrap(
-                spacing: 1,
-                runSpacing: 1,
-                children: colorPreviews,
+        // A blank image has no colors, and an empty strip would say nothing.
+        if (colorPreviews.isNotEmpty)
+          IntrinsicHeight(
+            child: transparentPaperContainer(
+              Padding(
+                padding: EdgeInsets.all(widget.minimal ? 0 : AppSpacing.small),
+                child: Wrap(
+                  spacing: 1,
+                  runSpacing: 1,
+                  children: colorPreviews,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

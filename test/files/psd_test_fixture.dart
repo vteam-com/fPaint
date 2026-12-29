@@ -43,6 +43,8 @@ class TestPsdLayer {
     this.blendMode = img.PsdBlendMode.normal,
     this.visible = true,
     this.sectionType = PsdSectionType.normal,
+    this.clipped = false,
+    this.transparencyProtected = false,
   });
 
   final String name;
@@ -62,6 +64,12 @@ class TestPsdLayer {
 
   /// Whether this record is a pixel layer or a group folder/divider.
   final PsdSectionType sectionType;
+
+  /// Whether the layer is clipped to the one below it.
+  final bool clipped;
+
+  /// Whether the layer's transparent pixels are locked.
+  final bool transparencyProtected;
 }
 
 const int _psdSignature = 0x38425053; // '8BPS'
@@ -71,6 +79,7 @@ const int _psdChannelCount = 3;
 const int _psdDepth = 8;
 const int _psdColorModeRgb = 3;
 const int _psdCompressionNone = 0;
+const int _psdTransparencyProtectedFlag = 1;
 const int _psdHiddenFlag = 2;
 const String _psdSectionDividerTag = 'lsct';
 
@@ -192,8 +201,8 @@ Uint8List _buildLayerRecord(TestPsdLayer layer) {
     ..uint32(_psdResourceSignature)
     ..uint32(layer.blendMode)
     ..byte(layer.opacity)
-    ..byte(0) // clipping
-    ..byte(layer.visible ? 0 : _psdHiddenFlag)
+    ..byte(layer.clipped ? 1 : 0)
+    ..byte((layer.transparencyProtected ? _psdTransparencyProtectedFlag : 0) | (layer.visible ? 0 : _psdHiddenFlag))
     ..byte(0); // filler
 
   final Uint8List extra = _buildLayerExtraData(layer);

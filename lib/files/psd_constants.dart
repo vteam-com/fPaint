@@ -14,6 +14,9 @@ class PsdConstants {
   /// `lsct` section type for a collapsed group folder.
   static const int layerTypeClosedFolder = 2;
 
+  /// Clipping byte of a layer clipped to the one below it.
+  static const int clippingNonBase = 1;
+
   /// `lsct` section type for the hidden divider that bounds a group.
   ///
   /// PSD stores layers bottom-up, so this divider *opens* a group while

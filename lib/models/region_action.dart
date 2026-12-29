@@ -13,6 +13,7 @@ class RegionAction extends UserActionDrawing {
     this.halftoneFill,
     this.hatchPattern,
     super.clipPath,
+    super.alphaLocked,
   }) : super(action: ActionType.region);
 
   @override
@@ -31,7 +32,7 @@ class RegionAction extends UserActionDrawing {
   final HatchPattern? hatchPattern;
 
   @override
-  RegionAction copyWith({
+  RegionAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 
 /// Shared tappable menu item styling for dropdowns and popup menus.
 class AppOverlayMenuItem extends StatelessWidget {
@@ -14,18 +15,26 @@ class AppOverlayMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: Padding(
+        child: Container(
+          constraints: BoxConstraints(minHeight: profile.iconButtonSize),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.large,
             vertical: AppSpacing.medium,
           ),
           child: DefaultTextStyle(
-            style: AppTextStyle.body,
-            child: child,
+            style: AppTextStyle.body.copyWith(fontSize: profile.fontSize),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: child,
+            ),
           ),
         ),
       ),

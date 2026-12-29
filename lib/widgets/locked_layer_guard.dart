@@ -17,3 +17,16 @@ bool guardSelectedLayerUnlocked(BuildContext context, AppProvider appProvider) {
   );
   return false;
 }
+
+/// Returns whether the selected layer of [appProvider] may be erased.
+///
+/// Erasing under the alpha lock would do nothing at all, so say why instead:
+/// shows a localized snackbar on [context] and returns `false`.
+bool guardSelectedLayerErasable(BuildContext context, AppProvider appProvider) {
+  final LayerProvider layer = appProvider.layers.selectedLayer;
+  if (!layer.preserveAlpha) {
+    return true;
+  }
+  context.showSnackBarMessage(context.l10n.layerTransparencyLockedForErasing(layer.name));
+  return false;
+}

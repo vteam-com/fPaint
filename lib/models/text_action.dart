@@ -6,13 +6,14 @@ class TextAction extends UserActionDrawing {
     required super.positions,
     required this.textObject,
     super.clipPath,
+    super.alphaLocked,
   }) : super(action: ActionType.text);
 
   @override
   final TextObject textObject;
 
   @override
-  TextAction copyWith({
+  TextAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,

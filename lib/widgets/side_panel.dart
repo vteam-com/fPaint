@@ -84,19 +84,20 @@ class _SidePanelState extends State<SidePanel> {
           return _buildModifyModePanel(context, appProvider);
         }
 
-        return DecoratedBox(
-          decoration: const BoxDecoration(color: AppColors.shellChromeBackground),
-          child: switch (widget.section) {
-            CompactPanelSection.tools => ToolsPanel(minimal: widget.minimal),
-            CompactPanelSection.layers => const TopMenuAndLayersPanel(),
-            null => ShellSplitViewTheme(
+        return switch (widget.section) {
+          // One section shows on the compact layout's own surface.
+          CompactPanelSection.tools => ToolsPanel(minimal: widget.minimal),
+          CompactPanelSection.layers => const TopMenuAndLayersPanel(),
+          null => ColoredBox(
+            color: AppColors.shellChromeBackground,
+            child: ShellSplitViewTheme(
               child: MultiSplitView(
                 controller: _splitController,
                 axis: Axis.vertical,
               ),
             ),
-          },
-        );
+          ),
+        };
       },
     );
   }

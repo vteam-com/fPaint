@@ -51,7 +51,8 @@ String _encodeLayerMetadata(
     TiffConstants.metaKeyLocked: layer.isLocked,
     TiffConstants.metaKeySelected: selected,
     TiffConstants.metaKeyParentGroupName: layer.parentGroupName,
-    TiffConstants.metaKeyPreserveAlpha: layer.preserveAlpha,
+    TiffConstants.metaKeyAlphaLock: layer.preserveAlpha,
+    TiffConstants.metaKeyClipToBelow: layer.isClippedToBelow,
     TiffConstants.metaKeyChannelOrder: TiffConstants.channelOrderBgra,
   });
 }
@@ -590,7 +591,8 @@ DecodedRasterLayer? _tryParseJsonMeta(String description, int frameIndex) {
       locked: locked,
       selected: selected,
       parentGroupName: (map[TiffConstants.metaKeyParentGroupName] as String?) ?? '',
-      preserveAlpha: (map[TiffConstants.metaKeyPreserveAlpha] as bool?) ?? true,
+      preserveAlpha: (map[TiffConstants.metaKeyAlphaLock] as bool?) ?? false,
+      clippedToBelow: (map[TiffConstants.metaKeyClipToBelow] as bool?) ?? false,
     );
   } on FormatException {
     return null;

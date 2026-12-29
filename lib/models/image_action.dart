@@ -12,6 +12,7 @@ class ImageAction extends UserActionDrawing {
     this.brush,
     this.fillColor,
     super.clipPath,
+    super.alphaLocked,
   });
 
   /// Places [image] over [bounds] with the transparent brush/fill every
@@ -67,7 +68,7 @@ class ImageAction extends UserActionDrawing {
   final Color? fillColor;
 
   @override
-  ImageAction copyWith({
+  ImageAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,
@@ -75,9 +76,9 @@ class ImageAction extends UserActionDrawing {
     TextObject? textObject,
   }) {
     return ImageAction(
-      action: action,
-      positions: positions ?? this.positions,
       image: image ?? this.image,
+      positions: positions ?? this.positions,
+      action: action,
       brush: brush,
       fillColor: fillColor,
       clipPath: clipPath ?? this.clipPath,

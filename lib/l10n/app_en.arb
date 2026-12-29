@@ -12,6 +12,7 @@
   "addText": "Add Text",
   "apply": "Apply",
   "availablePlatforms": "Available Platforms",
+  "back": "Back",
   "blendModeColorBurnDescription": "Darkens the destination by increasing contrast based on the source color.",
   "blendModeColorBurnLabel": "Color Burn",
   "blendModeColorDescription": "Uses the source's hue and saturation, but keeps the destination's luminance.",
@@ -58,6 +59,7 @@
   "blendModeScreenLabel": "Screen",
   "blendModeSoftLightDescription": "Softens the contrast by darkening or lightening the destination depending on the source.",
   "blendModeSoftLightLabel": "Soft Light",
+  "bold": "Bold",
   "browseFiles": "Browse Files...",
   "brushCategoryInking": "Inking",
   "brushCategoryLines": "Lines",
@@ -142,7 +144,8 @@
   },
   "dropFileAddLayer": "Add as New Layer",
   "dropFileOpen": "Open File",
-  "dropFilePrompt": "Would you like to add this as a new layer or open the file?",
+  "dropFilePrompt": "Open the file, add it as a new layer, or keep it beside the canvas as a reference?",
+  "dropFileReference": "Use as Reference",
   "dropFileTitle": "File Dropped",
   "duplicate": "Duplicate",
   "duplicatedOnLayer": "Duplicated on {layerName}",
@@ -182,6 +185,7 @@
   "exportedLabel": "Exported",
   "exportingLabel": "Exporting...",
   "exportLabel": "Export...",
+  "exportTitle": "Export",
   "exportTooltip": "Export...",
   "failedToLoadImage": "Failed to load image: {error}",
   "@failedToLoadImage": {
@@ -202,7 +206,9 @@
     }
   },
   "fileNotFound": "File not found",
+  "fillCloseGaps": "Close gaps",
   "fillColor": "Fill Color",
+  "fillExpand": "Expand under lines",
   "fingerTapGesturesSubtitle": "On a touchscreen, tap with two fingers to undo and with three fingers to redo. Touch and hold opens the quick menu.",
   "fingerTapGesturesTitle": "Finger tap gestures",
   "flipHorizontalTooltip": "Flip Horizontal",
@@ -237,6 +243,8 @@
   "importLabel": "Open...",
   "importTooltip": "Open...",
   "invalidImageSizeDimensionsMustBeNumbers": "Invalid image size: Dimensions must be numbers.",
+  "italic": "Italic",
+  "keepProportions": "Keep proportions",
   "keepSaveBackupsSubtitle": "Before overwriting a saved file, keep up to 3 timestamped backups of the previous version.",
   "keepSaveBackupsTitle": "Keep Save Backups",
   "keyboardShortcuts": "Keyboard Shortcuts",
@@ -252,6 +260,8 @@
   "layerBlend": "Blend: ",
   "layerBlendMode": "Blend Mode",
   "layerChangeBlendMode": "Change Blend Mode",
+  "layerClippedToBelow": "Clipped to the layer below",
+  "layerClipToBelow": "Clip to the layer below",
   "layerDelete": "Delete this layer",
   "layerEditsLocked": "Edits locked",
   "layerHidden": "Hidden",
@@ -264,6 +274,7 @@
     }
   },
   "layerLockEdits": "Lock layer edits",
+  "layerLockTransparency": "Lock transparency",
   "layerMergeBelow": "Merge to below layer",
   "layerModify": "Modify",
   "layerNameTitle": "Layer Name",
@@ -276,13 +287,23 @@
     }
   },
   "layerPickerTooltip": "Pick layer and color from canvas",
+  "layerReleaseClip": "Stop clipping to the layer below",
   "layerRename": "Rename layer",
   "layerShow": "Show layer",
   "layerShowAll": "Show all layers",
   "layerToggleVisibility": "Hide/Show this layer",
+  "layerTransparencyLocked": "Transparency locked",
+  "layerTransparencyLockedForErasing": "The transparency of {layerName} is locked. Unlock it to erase.",
+  "@layerTransparencyLockedForErasing": {
+    "placeholders": {
+      "layerName": {}
+    }
+  },
   "layerUnlockEdits": "Unlock layer edits",
+  "layerUnlockTransparency": "Unlock transparency",
   "menuTooltip": "Menu",
   "mobileApp": "Mobile app.",
+  "moreOptions": "More options",
   "newCanvasSize": "New Canvas Size",
   "newFromClipboard": "New from Clipboard",
   "no": "No",
@@ -290,6 +311,36 @@
     "description": "REVIEWED"
   },
   "openTitle": "Open",
+  "paletteAddColor": "Add the current color",
+  "paletteDefaultName": "Palette {number}",
+  "@paletteDefaultName": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "paletteDelete": "Delete this palette",
+  "paletteDeleted": "Palette {name} deleted",
+  "@paletteDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "paletteEmpty": "Keep the colors you use together here.",
+  "paletteFromArtwork": "New from this artwork",
+  "paletteFromPicture": "New from a picture",
+  "paletteName": "Palette name",
+  "paletteNoColors": "This picture has no colors to keep.",
+  "paletteNoneYet": "New palette",
+  "paletteOptions": "Choose or make a palette",
+  "paletteRemoveColor": "Remove this color",
+  "paletteRename": "Rename this palette",
+  "palettes": "My palettes",
+  "paletteSaved": "Saved {name} to My palettes",
+  "@paletteSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "paste": "Paste",
   "pencilSize": "Pencil Size",
   "penOnlyDrawingAutoEnabled": "Pen detected: only the pen draws now, and touch moves the view.",
@@ -301,6 +352,7 @@
       "value": {}
     }
   },
+  "pickColorFromCanvas": "Pick color from canvas",
   "pixelsValue": "{value} px",
   "@pixelsValue": {
     "placeholders": {
@@ -314,6 +366,14 @@
   "quickShapeTitle": "Snap shapes on hold",
   "quitWithoutSaving": "Quit Without Saving",
   "recentFilesLabel": "Recent",
+  "referenceChoose": "Choose another picture",
+  "referenceClose": "Close the reference picture",
+  "referenceFit": "Show the whole picture",
+  "referenceMakePalette": "Make a palette from this picture",
+  "referencePickHint": "Tap to pick a color. Pinch or scroll to zoom.",
+  "referencePicture": "Reference picture",
+  "referenceResize": "Resize the reference picture",
+  "refreshTopColors": "Refresh colors",
   "resetViewRotation": "Reset Rotation",
   "resizeRotate": "Resize / Rotate",
   "rotateCanvasTooltip": "Rotate Canvas 90° CW",
@@ -329,18 +389,30 @@
       "fileName": {}
     }
   },
+  "savedBrushDefaultName": "{style} {size} px",
+  "@savedBrushDefaultName": {
+    "placeholders": {
+      "style": {},
+      "size": {}
+    }
+  },
+  "savedBrushDeleted": "Deleted {name}",
+  "@savedBrushDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "savedBrushes": "My brushes",
+  "savedBrushName": "Brush name",
+  "savedBrushOptions": "Brush options",
+  "savedBrushRename": "Rename brush",
+  "savedBrushSave": "Save this brush",
   "savedLabel": "Saved",
   "saveLabel": "Save",
   "savingLabel": "Saving...",
   "scale": "Scale",
   "selectionAllLayers": "All layers",
   "selectionIsHidden": "Selection is hidden.",
-  "selectValue": "Select {value}",
-  "@selectValue": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "settings": "Settings...",
   "settingsTitle": "Settings",
   "shapeArc": "Arc",
@@ -408,6 +480,7 @@
   "textAlignLeft": "Left",
   "textAlignRight": "Right",
   "textColor": "Text Color",
+  "textStyle": "Text Style",
   "toggleShell": "Toggle Shell",
   "tolerance": "Tolerance",
   "toolAdd": "Add",

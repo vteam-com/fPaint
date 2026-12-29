@@ -34,6 +34,7 @@ class Keys {
   static const Key compactToolStripColor = Key('compact-tool-strip-color');
   static const Key compactToolStripLayers = Key('compact-tool-strip-layers');
   static const Key compactPanelOverlay = Key('compact-panel-overlay');
+  static const Key appSheetHandle = Key('app-sheet-handle');
   static const Key compactPanelHandle = Key('compact-panel-handle');
   static const Key compactPanelToolsTab = Key('compact-panel-tools-tab');
   static const Key compactPanelLayersTab = Key('compact-panel-layers-tab');
@@ -50,10 +51,29 @@ class Keys {
   static const Key layerAddAboveButton = Key('layer-add-above-button');
   static const Key layersAllLayersToggleButton = Key('layers-all-layers-toggle');
   static const Key layerPickerToggleButton = Key('layer-picker-toggle-button');
+  static const Key layerAlphaLockButton = Key('layer-alpha-lock-button');
+  static const Key layerClipToBelowButton = Key('layer-clip-to-below-button');
   static const Key layerModifyButton = Key('layer-modify-button');
   static const Key layerToggleLockButton = Key('layer-toggle-lock-button');
-  static const Key layerRenameTextField = Key('layer-rename-text-field');
-  static const Key layerRenameApplyButton = Key('layer-rename-apply-button');
+  static const Key nameDialogTextField = Key('name-dialog-text-field');
+  static const Key nameDialogApplyButton = Key('name-dialog-apply-button');
+  static const Key savedBrushSaveButton = Key('saved-brush-save-button');
+  static const Key paletteMenuButton = Key('palette-menu-button');
+  static const Key paletteAddColorButton = Key('palette-add-color-button');
+  static const Key toolPanelPalettesToggle = Key('tool-panel-palettes-toggle');
+  static const String paletteSwatchKeyPrefixText = 'palette-swatch-';
+  static const Key mainMenuReferencePicture = Key('main-menu-reference-picture');
+  static const Key referenceWindow = Key('reference-window');
+  static const Key referenceWindowTitleBar = Key('reference-window-title-bar');
+  static const Key referenceWindowPicture = Key('reference-window-picture');
+  static const Key referenceWindowPaletteButton = Key('reference-window-palette-button');
+  static const Key referenceWindowChooseButton = Key('reference-window-choose-button');
+  static const Key referenceWindowFitButton = Key('reference-window-fit-button');
+  static const Key referenceWindowCloseButton = Key('reference-window-close-button');
+  static const Key referenceWindowResizeCorner = Key('reference-window-resize-corner');
+  static const Key referenceWindowPickBubble = Key('reference-window-pick-bubble');
+  static const String savedBrushTileKeyPrefixText = 'saved-brush-tile-';
+  static const String savedBrushMenuKeyPrefixText = 'saved-brush-menu-';
   static const Key canvasSettingsWidthField = Key('canvas-settings-width-field');
   static const Key canvasSettingsHeightField = Key('canvas-settings-height-field');
   static const Key canvasSettingsAspectRatioToggleButton = Key('canvas-settings-aspect-ratio-toggle-button');
@@ -64,8 +84,8 @@ class Keys {
   static const Key imageSizeApplyButton = Key('image-size-apply-button');
   static const Key textEditorBoldButton = Key('text-editor-bold-button');
   static const Key textEditorItalicButton = Key('text-editor-italic-button');
+  static const Key textEditorColorButton = Key('text-editor-color-button');
   static const Key textEditorAlignmentDropdown = Key('text-editor-alignment-dropdown');
-  static const Key colorPickerModeToggle = Key('color-picker-mode-toggle');
   static const Key colorPickerModeSlidersButton = Key('color-picker-mode-sliders-button');
   static const Key colorPickerModeWheelButton = Key('color-picker-mode-wheel-button');
   static const Key colorPickerWheelSelector = Key('color-picker-wheel-selector');
@@ -79,6 +99,10 @@ class Keys {
   static const Key toolFillModeSolid = Key('tool-fill-mode-solid');
   static const Key toolFillModeLinear = Key('tool-fill-mode-linear');
   static const Key toolFillModeRadial = Key('tool-fill-mode-radial');
+  static const Key toolFillCloseGapButton = Key('tool-fill-close-gap-button');
+  static const Key toolFillCloseGapSlider = Key('tool-fill-close-gap-slider');
+  static const Key toolFillExpandButton = Key('tool-fill-expand-button');
+  static const Key toolFillExpandSlider = Key('tool-fill-expand-slider');
   static const Key toolFillHalftoneToggle = Key('tool-fill-halftone-toggle');
   static const Key toolFillHalftoneSlider = Key('tool-fill-halftone-slider');
   static const Key toolFillHatchToggle = Key('tool-fill-hatch-toggle');
@@ -100,6 +124,7 @@ class Keys {
   static const Key toolSelectorCut = Key('tool-selector-cut');
 
   static const Key toolPanelTopColorsToggle = Key('tool-panel-top-colors-toggle');
+  static const Key toolPanelTextStyleButton = Key('tool-panel-text-style-button');
   static const Key toolPanelFillColor = Key('toolPanelFillColor');
   static const Key toolPanelHalftoneDotColor = Key('toolPanelHalftoneDotColor');
   static const Key toolPanelBrushColor1 = Key('toolPanelBrushColor1');
@@ -115,7 +140,6 @@ class Keys {
   static const Key effectIntensityCancelButton = Key('effect-intensity-cancel-button');
   static const Key effectIntensitySlider = Key('effect-intensity-slider');
   static const Key effectIntensityDialogSlider = Key('effect-intensity-dialog-slider');
-  static const Key effectSizeSlider = Key('effect-size-slider');
   static const Key effectSizeDialogSlider = Key('effect-size-dialog-slider');
   static const Key effectPaintStrengthSlider = Key('effect-paint-strength-slider');
   static const Key effectPaintSizeSlider = Key('effect-paint-size-slider');
@@ -162,6 +186,7 @@ class Keys {
   static const Key hatchAngleSlider = Key('hatch-angle-slider');
   static const Key hatchSpacingSlider = Key('hatch-spacing-slider');
   static const Key hatchLineWidthSlider = Key('hatch-line-width-slider');
+  static const Key hatchEnabledSwitch = Key('hatch-enabled-switch');
   static const Key hatchCrossedToggle = Key('hatch-crossed-toggle');
   static const Key toolBrushHatchMarksButton = Key('tool-brush-hatch-marks-button');
   static const Key toolBrushHatchMarksSlider = Key('tool-brush-hatch-marks-slider');

@@ -20,6 +20,7 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/editor_page_route.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/reference_picture_actions.dart';
 import 'package:fpaint/widgets/shortcuts.dart';
 import 'package:fpaint/workflows/import_files.dart';
 import 'package:fpaint/workflows/save.dart';
@@ -92,17 +93,25 @@ class MainMenu extends StatelessWidget {
           key: Keys.mainMenuImageSize,
         ),
         buildMenuItem(
+          value: MainMenuCommand.referencePicture,
+          text: l10n.referencePicture,
+          icon: AppIcon.referencePicture,
+          key: Keys.mainMenuReferencePicture,
+        ),
+        buildMenuItem(
           value: MainMenuCommand.settings,
           text: l10n.settings,
           icon: AppIcon.settings,
           startsGroup: true,
         ),
-        buildMenuItem(
-          value: MainMenuCommand.keyboardShortcuts,
-          text: l10n.keyboardShortcuts,
-          icon: AppIcon.keyboard,
-          shortcut: _shortcutHint(singleKeyShortcut(ShortcutKeys.f1)),
-        ),
+        // A phone has no keyboard to speak of; with one attached, F1 opens it.
+        if (isDesktopPlatform || shellProvider.windowSizeClass != WindowSizeClass.compact)
+          buildMenuItem(
+            value: MainMenuCommand.keyboardShortcuts,
+            text: l10n.keyboardShortcuts,
+            icon: AppIcon.keyboard,
+            shortcut: _shortcutHint(singleKeyShortcut(ShortcutKeys.f1)),
+          ),
         buildMenuItem(
           value: MainMenuCommand.about,
           text: l10n.about,
@@ -137,6 +146,8 @@ Future<void> runMainMenuCommand(BuildContext context, MainMenuCommand command) a
       showCanvasSettings(context);
     case MainMenuCommand.imageSize:
       showImageSizeSettings(context);
+    case MainMenuCommand.referencePicture:
+      await toggleReferencePicture(context, AppProvider.of(context));
     case MainMenuCommand.settings:
       await pushEditorPage(context, const SettingsPage());
     case MainMenuCommand.keyboardShortcuts:

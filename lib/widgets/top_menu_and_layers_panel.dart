@@ -250,9 +250,9 @@ class _LayersHeaderActions extends StatelessWidget {
   }
 }
 
-/// Sticky "All layers" scope toggle: when on, the wand samples the merged
-/// composite, transform/cut/copy act on every visible, unlocked layer, and
-/// the eraser erases them all.
+/// Sticky "All layers" scope toggle: when on, the wand and the paint bucket
+/// sample the merged composite, transform/cut/copy act on every visible,
+/// unlocked layer, and the eraser erases them all.
 class _AllLayersToggle extends StatelessWidget {
   const _AllLayersToggle();
 

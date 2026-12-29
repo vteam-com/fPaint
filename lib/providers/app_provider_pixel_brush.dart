@@ -120,6 +120,7 @@ extension AppProviderPixelBrush on AppProvider {
       radius: resolvePixelBrushRadius(strokeBrushSize),
       clipPath: session.clipPath,
       canvasSize: layers.size,
+      alphaLocked: layers.get(layerRestoreState.layerIndex).preserveAlpha,
     );
 
     // Region each copy processes: its footprint inflated by one radius (so
@@ -166,7 +167,11 @@ extension AppProviderPixelBrush on AppProvider {
     // actions; the live canvas never needs it.
     final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
     for (final PixelBrushLayerPatch patch in patches) {
-      await targetLayer.updateDisplayCacheWithPatch(patchImage: patch.image, patchBounds: patch.bounds);
+      await targetLayer.updateDisplayCacheWithPatch(
+        patchImage: patch.image,
+        patchBounds: patch.bounds,
+        alphaLocked: render.alphaLocked,
+      );
       if (generation != session.generation) {
         _abandonPixelBrushPatches(patches);
         return;
@@ -177,6 +182,7 @@ extension AppProviderPixelBrush on AppProvider {
       mode: render.mode,
       layerRestoreState: layerRestoreState,
       committedPatches: patches,
+      alphaLocked: render.alphaLocked,
     );
 
     // The source cache was kept current copy by copy; record the post-commit
@@ -273,6 +279,7 @@ extension AppProviderPixelBrush on AppProvider {
       width: cropWidth,
       height: cropHeight,
     );
+    final Uint8List? originalBytes = render.alphaLocked ? Uint8List.fromList(regionBytes) : null;
     final ui.Path? clipPath = render.clipPath;
     final Uint8List? clipMask = clipPath == null
         ? null
@@ -303,6 +310,9 @@ extension AppProviderPixelBrush on AppProvider {
     if (result == null || footprintRect == null || render.generation != session.generation) {
       return null;
     }
+    if (originalBytes != null) {
+      restoreAlphaInPlace(result.pixels, originalBytes);
+    }
 
     // Keep the region cache current: the selected layer now equals the
     // smudged region, so blit it back in (region-local coords, CPU, no
@@ -315,16 +325,20 @@ extension AppProviderPixelBrush on AppProvider {
       destTop: cropTop - regionTop,
     );
 
+    final Uint8List footprintBytes = copyRgbaRect(
+      pixels: result.pixels,
+      imageWidth: cropWidth,
+      left: footprintRect.left.toInt() - cropLeft,
+      top: footprintRect.top.toInt() - cropTop,
+      width: footprintRect.width.toInt(),
+      height: footprintRect.height.toInt(),
+    );
+    if (render.alphaLocked) {
+      makeVisiblePixelsOpaqueInPlace(footprintBytes);
+    }
     final ui.Image patchImage = await _pixelBrushPatchImage(
       render,
-      copyRgbaRect(
-        pixels: result.pixels,
-        imageWidth: cropWidth,
-        left: footprintRect.left.toInt() - cropLeft,
-        top: footprintRect.top.toInt() - cropTop,
-        width: footprintRect.width.toInt(),
-        height: footprintRect.height.toInt(),
-      ),
+      footprintBytes,
       footprintRect.width.toInt(),
       footprintRect.height.toInt(),
     );
@@ -415,6 +429,7 @@ extension AppProviderPixelBrush on AppProvider {
     required PixelBrushMode mode,
     required ImagePlacementLayerRestoreState layerRestoreState,
     required List<PixelBrushLayerPatch> committedPatches,
+    required bool alphaLocked,
   }) {
     // Textures this record can resurrect: the committed patch plus every image
     // its restore-state snapshots reintroduce on undo/redo. Listing them lets
@@ -442,6 +457,7 @@ extension AppProviderPixelBrush on AppProvider {
           mirroredPatches: committedPatches.sublist(AppMath.one),
           mode: mode,
           retainCache: true,
+          alphaLocked: alphaLocked,
         );
         // Full-res is now stale but the live display isn't served from it; drop
         // it so any on-demand full-res consumer replays the appended action.
@@ -487,4 +503,5 @@ typedef _PixelBrushRender = ({
   double radius,
   ui.Path? clipPath,
   ui.Size canvasSize,
+  bool alphaLocked,
 });

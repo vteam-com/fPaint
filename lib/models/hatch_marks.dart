@@ -1,4 +1,5 @@
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/json_values.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 
 /// The geometry of **hatch marks**: tapered strokes emitted every [spacing]
@@ -17,6 +18,21 @@ class HatchMarks {
     this.taperPercent = AppHatchMarks.defaultTaperPercent,
     this.curvePercent = AppHatchMarks.defaultCurvePercent,
   });
+
+  /// Reads the geometry written by [toJson], within the [AppHatchMarks] bounds.
+  factory HatchMarks.fromJson(Map<String, Object?> json) => HatchMarks(
+    angleDegrees: jsonInt(json, _keyAngle, AppHatchMarks.defaultAngleDegrees),
+    spacing: jsonInt(json, _keySpacing, AppHatchMarks.defaultSpacing),
+    length: jsonInt(json, _keyLength, AppHatchMarks.defaultLength),
+    taperPercent: jsonInt(json, _keyTaper, AppHatchMarks.defaultTaperPercent),
+    curvePercent: jsonInt(json, _keyCurve, AppHatchMarks.defaultCurvePercent),
+  ).clamped();
+
+  static const String _keyAngle = 'angle';
+  static const String _keySpacing = 'spacing';
+  static const String _keyLength = 'length';
+  static const String _keyTaper = 'taper';
+  static const String _keyCurve = 'curve';
 
   /// Mark direction relative to the stroke heading, in degrees; 90 is
   /// perpendicular. Direction matters because the mark tapers toward its tip.
@@ -72,6 +88,15 @@ class HatchMarks {
       curvePercent: curvePercent.clamp(AppHatchMarks.minCurvePercent, AppHatchMarks.maxCurvePercent),
     );
   }
+
+  /// The geometry as JSON.
+  Map<String, Object> toJson() => <String, Object>{
+    _keyAngle: angleDegrees,
+    _keySpacing: spacing,
+    _keyLength: length,
+    _keyTaper: taperPercent,
+    _keyCurve: curvePercent,
+  };
 
   @override
   bool operator ==(Object other) {

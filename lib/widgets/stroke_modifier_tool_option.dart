@@ -7,7 +7,7 @@ import 'package:fpaint/widgets/picker_slider_tool_option.dart';
 
 /// The tool-options row of a stroke modifier (symmetry, the ruler): an on/off
 /// toggle, the modifier's live controls inline, and a button opening every
-/// control in a sheet.
+/// control in a dialog.
 ///
 /// A modifier is one editor-wide setting, so the same row appears under every
 /// tool it applies to and always shows the same state. It rebuilds on its own
@@ -67,6 +67,7 @@ class StrokeModifierToolOption extends StatelessWidget {
           enabled: modifier.enabled,
           onEnabledChanged: modifier.setEnabled,
           onOpenPicker: () => onOpenPicker(context),
+          hasMoreOptions: true,
           inlineControl: inlineControl,
         );
       },

@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'Available Platforms'**
   String get availablePlatforms;
 
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
   /// No description provided for @blendModeColorBurnDescription.
   ///
   /// In en, this message translates to:
@@ -328,6 +334,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soft Light'**
   String get blendModeSoftLightLabel;
+
+  /// No description provided for @bold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get bold;
 
   /// No description provided for @browseFiles.
   ///
@@ -656,8 +668,14 @@ abstract class AppLocalizations {
   /// No description provided for @dropFilePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Would you like to add this as a new layer or open the file?'**
+  /// **'Open the file, add it as a new layer, or keep it beside the canvas as a reference?'**
   String get dropFilePrompt;
+
+  /// No description provided for @dropFileReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as Reference'**
+  String get dropFileReference;
 
   /// No description provided for @dropFileTitle.
   ///
@@ -803,6 +821,12 @@ abstract class AppLocalizations {
   /// **'Export...'**
   String get exportLabel;
 
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
   /// No description provided for @exportTooltip.
   ///
   /// In en, this message translates to:
@@ -833,11 +857,23 @@ abstract class AppLocalizations {
   /// **'File not found'**
   String get fileNotFound;
 
+  /// No description provided for @fillCloseGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Close gaps'**
+  String get fillCloseGaps;
+
   /// No description provided for @fillColor.
   ///
   /// In en, this message translates to:
   /// **'Fill Color'**
   String get fillColor;
+
+  /// No description provided for @fillExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand under lines'**
+  String get fillExpand;
 
   /// No description provided for @fingerTapGesturesSubtitle.
   ///
@@ -1043,6 +1079,18 @@ abstract class AppLocalizations {
   /// **'Invalid image size: Dimensions must be numbers.'**
   String get invalidImageSizeDimensionsMustBeNumbers;
 
+  /// No description provided for @italic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get italic;
+
+  /// No description provided for @keepProportions.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep proportions'**
+  String get keepProportions;
+
   /// No description provided for @keepSaveBackupsSubtitle.
   ///
   /// In en, this message translates to:
@@ -1133,6 +1181,18 @@ abstract class AppLocalizations {
   /// **'Change Blend Mode'**
   String get layerChangeBlendMode;
 
+  /// No description provided for @layerClippedToBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipped to the layer below'**
+  String get layerClippedToBelow;
+
+  /// No description provided for @layerClipToBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip to the layer below'**
+  String get layerClipToBelow;
+
   /// No description provided for @layerDelete.
   ///
   /// In en, this message translates to:
@@ -1174,6 +1234,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lock layer edits'**
   String get layerLockEdits;
+
+  /// No description provided for @layerLockTransparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock transparency'**
+  String get layerLockTransparency;
 
   /// No description provided for @layerMergeBelow.
   ///
@@ -1217,6 +1283,12 @@ abstract class AppLocalizations {
   /// **'Pick layer and color from canvas'**
   String get layerPickerTooltip;
 
+  /// No description provided for @layerReleaseClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop clipping to the layer below'**
+  String get layerReleaseClip;
+
   /// No description provided for @layerRename.
   ///
   /// In en, this message translates to:
@@ -1241,11 +1313,29 @@ abstract class AppLocalizations {
   /// **'Hide/Show this layer'**
   String get layerToggleVisibility;
 
+  /// No description provided for @layerTransparencyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparency locked'**
+  String get layerTransparencyLocked;
+
+  /// No description provided for @layerTransparencyLockedForErasing.
+  ///
+  /// In en, this message translates to:
+  /// **'The transparency of {layerName} is locked. Unlock it to erase.'**
+  String layerTransparencyLockedForErasing(Object layerName);
+
   /// No description provided for @layerUnlockEdits.
   ///
   /// In en, this message translates to:
   /// **'Unlock layer edits'**
   String get layerUnlockEdits;
+
+  /// No description provided for @layerUnlockTransparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock transparency'**
+  String get layerUnlockTransparency;
 
   /// No description provided for @menuTooltip.
   ///
@@ -1258,6 +1348,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile app.'**
   String get mobileApp;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
 
   /// No description provided for @newCanvasSize.
   ///
@@ -1282,6 +1378,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get openTitle;
+
+  /// No description provided for @paletteAddColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the current color'**
+  String get paletteAddColor;
+
+  /// No description provided for @paletteDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette {number}'**
+  String paletteDefaultName(Object number);
+
+  /// No description provided for @paletteDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this palette'**
+  String get paletteDelete;
+
+  /// No description provided for @paletteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette {name} deleted'**
+  String paletteDeleted(Object name);
+
+  /// No description provided for @paletteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the colors you use together here.'**
+  String get paletteEmpty;
+
+  /// No description provided for @paletteFromArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'New from this artwork'**
+  String get paletteFromArtwork;
+
+  /// No description provided for @paletteFromPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'New from a picture'**
+  String get paletteFromPicture;
+
+  /// No description provided for @paletteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette name'**
+  String get paletteName;
+
+  /// No description provided for @paletteNoColors.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture has no colors to keep.'**
+  String get paletteNoColors;
+
+  /// No description provided for @paletteNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'New palette'**
+  String get paletteNoneYet;
+
+  /// No description provided for @paletteOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose or make a palette'**
+  String get paletteOptions;
+
+  /// No description provided for @paletteRemoveColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this color'**
+  String get paletteRemoveColor;
+
+  /// No description provided for @paletteRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this palette'**
+  String get paletteRename;
+
+  /// No description provided for @palettes.
+  ///
+  /// In en, this message translates to:
+  /// **'My palettes'**
+  String get palettes;
+
+  /// No description provided for @paletteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name} to My palettes'**
+  String paletteSaved(Object name);
 
   /// No description provided for @paste.
   ///
@@ -1318,6 +1504,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}%'**
   String percentageValue(Object value);
+
+  /// No description provided for @pickColorFromCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick color from canvas'**
+  String get pickColorFromCanvas;
 
   /// No description provided for @pixelsValue.
   ///
@@ -1366,6 +1558,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent'**
   String get recentFilesLabel;
+
+  /// No description provided for @referenceChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another picture'**
+  String get referenceChoose;
+
+  /// No description provided for @referenceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the reference picture'**
+  String get referenceClose;
+
+  /// No description provided for @referenceFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole picture'**
+  String get referenceFit;
+
+  /// No description provided for @referenceMakePalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a palette from this picture'**
+  String get referenceMakePalette;
+
+  /// No description provided for @referencePickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to pick a color. Pinch or scroll to zoom.'**
+  String get referencePickHint;
+
+  /// No description provided for @referencePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference picture'**
+  String get referencePicture;
+
+  /// No description provided for @referenceResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize the reference picture'**
+  String get referenceResize;
+
+  /// No description provided for @refreshTopColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh colors'**
+  String get refreshTopColors;
 
   /// No description provided for @resetViewRotation.
   ///
@@ -1427,6 +1667,48 @@ abstract class AppLocalizations {
   /// **'Save as {fileName}'**
   String saveAsFile(Object fileName);
 
+  /// No description provided for @savedBrushDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'{style} {size} px'**
+  String savedBrushDefaultName(Object style, Object size);
+
+  /// No description provided for @savedBrushDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}'**
+  String savedBrushDeleted(Object name);
+
+  /// No description provided for @savedBrushes.
+  ///
+  /// In en, this message translates to:
+  /// **'My brushes'**
+  String get savedBrushes;
+
+  /// No description provided for @savedBrushName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush name'**
+  String get savedBrushName;
+
+  /// No description provided for @savedBrushOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush options'**
+  String get savedBrushOptions;
+
+  /// No description provided for @savedBrushRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename brush'**
+  String get savedBrushRename;
+
+  /// No description provided for @savedBrushSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this brush'**
+  String get savedBrushSave;
+
   /// No description provided for @savedLabel.
   ///
   /// In en, this message translates to:
@@ -1462,12 +1744,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selection is hidden.'**
   String get selectionIsHidden;
-
-  /// No description provided for @selectValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Select {value}'**
-  String selectValue(Object value);
 
   /// No description provided for @settings.
   ///
@@ -1828,6 +2104,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text Color'**
   String get textColor;
+
+  /// No description provided for @textStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Style'**
+  String get textStyle;
 
   /// No description provided for @toggleShell.
   ///

@@ -133,7 +133,7 @@ void main() {
       host.layers.markAllChanged();
 
       final Future<void> done = await startReal(tester, () => onFileNew(host.context));
-      await tester.tap(find.text(l10n.no));
+      await tester.tap(find.text(l10n.cancel));
       await awaitReal(tester, done);
 
       expect(find.text(l10n.newCanvasSize), findsNothing);
@@ -200,7 +200,7 @@ void main() {
       host.layers.markAllChanged();
 
       final Future<void> done = await startReal(tester, () => onFileOpen(host.context));
-      await tester.tap(find.text(l10nOf(host).no));
+      await tester.tap(find.text(l10nOf(host).cancel));
       await awaitReal(tester, done);
 
       expect(picker.pickCount, 0);
@@ -338,6 +338,22 @@ void main() {
       expect(host.layers.length, layerCount + 1);
       expect(host.layers.get(0).name, _pngName);
       expect(host.preferences.recentFiles, isEmpty);
+      await drainFileFlowTimers(tester);
+    });
+
+    testWidgets('keeps the file beside the canvas when Reference is chosen', (WidgetTester tester) async {
+      final String path = await writePng(tester);
+      final FileFlowHost host = await pumpFileFlowHost(tester);
+      await addContent(tester, host);
+      final int layerCount = host.layers.length;
+
+      final Future<void> done = await startReal(tester, () => onFileDropped(context: host.context, path: path));
+      await tester.tap(find.text(l10nOf(host).dropFileReference));
+      await awaitReal(tester, done);
+
+      expect(host.app.referenceWindow.isOpen, isTrue);
+      expect(host.layers.length, layerCount);
+      expect(host.shell.loadedFileName, isEmpty);
       await drainFileFlowTimers(tester);
     });
 

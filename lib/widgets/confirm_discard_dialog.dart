@@ -6,10 +6,9 @@ import 'package:fpaint/widgets/material_free.dart';
 
 /// Asks the user to confirm an action that throws work away.
 ///
-/// Shows [title] (and [message], when given) with a destructive [confirmLabel]
-/// button and a cancel button labelled [cancelLabel] (the localized "Cancel"
-/// when omitted). Returns `true` only when the user chose [confirmLabel];
-/// dismissing the dialog counts as cancelling.
+/// Shows [title] (and [message], when given) with a Cancel button and a
+/// destructive [confirmLabel] one. Returns `true` only when the user chose
+/// [confirmLabel]; dismissing the dialog counts as cancelling.
 ///
 /// Every discard, quit and replace-document prompt goes through here, so they
 /// share one layout and one dismissal rule.
@@ -18,9 +17,7 @@ Future<bool> confirmDestructiveAction({
   required String title,
   required String confirmLabel,
   String? message,
-  String? cancelLabel,
 }) async {
-  final String resolvedCancelLabel = cancelLabel ?? context.l10n.cancel;
   final bool? confirmed = await showAppDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
@@ -30,11 +27,12 @@ Future<bool> confirmDestructiveAction({
         actions: <Widget>[
           AppRowSecondaryButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            text: resolvedCancelLabel,
+            text: dialogContext.l10n.cancel,
           ),
-          AppRowDangerButton(
+          AppRowPrimaryButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             text: confirmLabel,
+            isDestructive: true,
           ),
         ],
       );
@@ -56,7 +54,6 @@ Future<bool> confirmDiscardCurrentWork(BuildContext context) {
     context: context,
     title: l10n.discardCurrentDocumentQuestion,
     confirmLabel: l10n.discard,
-    cancelLabel: l10n.no,
   );
 }
 

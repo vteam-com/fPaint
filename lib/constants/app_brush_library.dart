@@ -16,6 +16,10 @@ class AppBrushLibrary {
   /// Brush size used to draw the sample stroke in a library tile.
   static const double previewBrushSize = 6.0;
 
+  /// Widest sample stroke in a saved brush's preview, as a fraction of the
+  /// preview's shorter side. A thinner brush is drawn at its own size.
+  static const double savedPreviewBrushSizeFraction = 0.25;
+
   /// Brush size used to draw the sample stroke in the inline swatch.
   static const double swatchBrushSize = 4.0;
 

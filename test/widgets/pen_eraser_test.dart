@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/l10n/app_localizations_en.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
@@ -9,6 +10,12 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 
 import '../helpers/widget_test_harness.dart';
+
+/// Long enough for a message to leave the screen.
+const Duration _snackBarLifetime = Duration(seconds: 5);
+
+/// The eraser's own size, unlike the armed brush's.
+const double _eraserSize = 42;
 
 /// Performs a pointer stroke across the canvas with the given [kind]/[buttons].
 ///
@@ -54,6 +61,8 @@ void main() {
     WidgetTester tester,
   ) async {
     // Arm a brush (not the eraser) so the pen eraser must override it.
+    appProvider.selectedTool = ToolKind.eraser;
+    appProvider.brushSize = _eraserSize;
     appProvider.selectedTool = ToolKind.brush;
     final Offset start = await canvasStart(tester);
 
@@ -70,6 +79,31 @@ void main() {
 
     expect(appProvider.layers.selectedLayer.lastUserAction?.action, ActionType.eraser);
     expect(appProvider.selectedTool, ToolKind.brush, reason: 'The armed tool must be left untouched.');
+    expect(appProvider.layers.selectedLayer.lastUserAction?.brush?.size, _eraserSize);
+  });
+
+  testWidgets('erasing on a layer with locked transparency explains why nothing happens', (WidgetTester tester) async {
+    final LayerProvider layer = appProvider.layers.selectedLayer..preserveAlpha = true;
+    final String message = AppLocalizationsEn().layerTransparencyLockedForErasing(layer.name);
+    appProvider.selectedTool = ToolKind.brush;
+    final Offset start = await canvasStart(tester);
+    final int initialActionCount = layer.actionStack.length;
+
+    await _stroke(tester, start, PointerDeviceKind.invertedStylus, kStylusContact | kSecondaryStylusButton);
+    expect(layer.actionStack.length, initialActionCount);
+    expect(find.text(message), findsOneWidget);
+
+    appProvider.selectedTool = ToolKind.eraser;
+    await _stroke(tester, start, PointerDeviceKind.mouse, kPrimaryButton);
+    expect(layer.actionStack.length, initialActionCount);
+
+    // Painting is what the lock is for, so a brush still works.
+    appProvider.selectedTool = ToolKind.brush;
+    await _stroke(tester, start, PointerDeviceKind.mouse, kPrimaryButton);
+    expect(layer.lastUserAction?.action, ActionType.brush);
+
+    await tester.pump(_snackBarLifetime);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a selected brush still draws a brush with a normal mouse stroke', (

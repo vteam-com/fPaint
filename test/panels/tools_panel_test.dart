@@ -3,6 +3,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/models/fill_region_options.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/selector_model.dart';
@@ -11,8 +12,8 @@ import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
-import 'package:fpaint/widgets/app_bottom_sheet.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
+import 'package:fpaint/widgets/app_dialog.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_slider.dart';
 import 'package:fpaint/widgets/halftone_size_picker.dart';
@@ -131,10 +132,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(appProvider.hatchPattern.spacing, 16);
 
-      // Editing through the sheet sets the fill's crossed flag, not the brush style.
+      // Editing through the dialog sets the fill's crossed flag, not the brush style.
       final BrushStyle styleBefore = appProvider.brushStyle;
       await tester.tap(
-        find.byWidgetPredicate((Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.hatch),
+        find.byWidgetPredicate((Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.settings),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Keys.hatchCrossedToggle));
@@ -161,9 +162,16 @@ void main() {
       expect(find.byKey(Keys.toolFillHalftoneSlider), findsNothing);
       expect(
         find.byWidgetPredicate(
-          (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.halftone,
+          (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.halftone,
         ),
         findsOneWidget,
+      );
+      // Its one setting is the slider beside it, so there is nothing to open.
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.halftone,
+        ),
+        findsNothing,
       );
 
       appProvider.setFillMode(FillMode.linear);
@@ -258,10 +266,10 @@ void main() {
       await tester.tap(find.byKey(Keys.toolBrushSizeButton));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AppBottomSheetContent), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(AppBottomSheetContent),
+          of: find.byType(AppDialog),
           matching: find.byWidgetPredicate(
             (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.lineWeight,
           ),
@@ -282,7 +290,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final Finder sheet = find.byType(AppBottomSheetContent);
+      final Finder sheet = find.byType(AppDialog);
       final Finder sheetToggle = find.descendant(
         of: sheet,
         matching: find.byKey(Keys.toolFillHalftoneToggle),
@@ -314,8 +322,38 @@ void main() {
     });
   });
 
+  group('ToolsPanel fill line-art options', () {
+    testWidgets('the sliders set how the fill treats the lines around it', (WidgetTester tester) async {
+      await pumpToolsPanel(tester);
+      expect(appProvider.fillRegionOptions, const FillRegionOptions());
+
+      tester.widget<AppSlider>(find.byKey(Keys.toolFillCloseGapSlider)).onChanged!(12);
+      await tester.pumpAndSettle();
+      tester.widget<AppSlider>(find.byKey(Keys.toolFillExpandSlider)).onChanged!(3);
+      await tester.pumpAndSettle();
+
+      expect(appProvider.fillRegionOptions, const FillRegionOptions(closeGap: 12, expand: 3));
+      expect(tester.widget<AppSlider>(find.byKey(Keys.toolFillCloseGapSlider)).value, 12);
+    });
+
+    testWidgets('on the rail each option opens in a dialog', (WidgetTester tester) async {
+      await pumpToolsPanel(tester, minimal: true);
+      expect(find.byKey(Keys.toolFillExpandSlider), findsNothing);
+
+      await tester.ensureVisible(find.byKey(Keys.toolFillExpandButton));
+      await tester.tap(find.byKey(Keys.toolFillExpandButton));
+      await tester.pumpAndSettle();
+      final Finder slider = find.descendant(of: find.byType(AppDialog), matching: find.byType(AppSlider));
+      tester.widget<AppSlider>(slider).onChanged!(4);
+      await tester.pumpAndSettle();
+
+      expect(appProvider.fillRegionOptions, const FillRegionOptions(expand: 4));
+      expect(find.text('4 px'), findsOneWidget);
+    });
+  });
+
   group('ToolsPanel stabilizer', () {
-    testWidgets('freehand tools show the Stabilizer; the slider and sheet set StreamLine', (
+    testWidgets('freehand tools show the Stabilizer, whose slider sets StreamLine', (
       WidgetTester tester,
     ) async {
       appProvider.selectedTool = ToolKind.smudge;
@@ -335,10 +373,21 @@ void main() {
         tester.widget<AppSlider>(find.byKey(Keys.toolStrokeStabilizerSlider)).value,
         AppDrawingAssist.streamLineMax,
       );
+      expect(find.text('Stabilizer'), findsOneWidget);
+    });
 
+    testWidgets('in the rail, a button opens the Stabilizer slider', (WidgetTester tester) async {
+      appProvider.selectedTool = ToolKind.pencil;
+      await pumpToolsPanel(tester, minimal: true);
       await tester.tap(find.byKey(Keys.toolStrokeStabilizerButton));
       await tester.pumpAndSettle();
-      expect(find.text('Stabilizer'), findsWidgets);
+
+      final Finder dialog = find.byType(AppDialog);
+      expect(find.descendant(of: dialog, matching: find.text('Stabilizer')), findsOneWidget);
+      tester.widget<AppSlider>(find.descendant(of: dialog, matching: find.byType(AppSlider))).onChanged!(
+        AppEffects.maxIntensity,
+      );
+      expect(appProvider.preferences.streamLine, AppDrawingAssist.streamLineMax);
     });
   });
 
@@ -408,7 +457,7 @@ void main() {
 
       expect(appProvider.selectedTool, ToolKind.smudge);
       expect(find.byKey(Keys.toolBrushSizeTool), findsOneWidget);
-      expect(find.byKey(Keys.toolBrushSizeButton), findsOneWidget);
+      expect(find.byKey(Keys.toolBrushSizeSlider), findsOneWidget);
       expect(find.byKey(Keys.toolBrushIntensityTool), findsOneWidget);
       expect(find.byKey(Keys.toolBrushIntensitySlider), findsOneWidget);
     });

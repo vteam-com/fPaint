@@ -23,7 +23,8 @@ class DecodedRasterLayer {
     this.locked = false,
     this.selected = false,
     this.parentGroupName = '',
-    this.preserveAlpha = true,
+    this.preserveAlpha = false,
+    this.clippedToBelow = false,
   });
 
   /// The layer's own pixels, sized to its bounds (not the canvas), or null
@@ -57,6 +58,9 @@ class DecodedRasterLayer {
   /// Whether painting on the layer keeps its existing alpha.
   final bool preserveAlpha;
 
+  /// Whether the layer shows only where the layer below it has pixels.
+  final bool clippedToBelow;
+
   /// Returns this layer's metadata carried onto [pixels] placed at [offset].
   ///
   /// Readers that parse metadata before decoding the raster build a
@@ -73,6 +77,7 @@ class DecodedRasterLayer {
       selected: selected,
       parentGroupName: parentGroupName,
       preserveAlpha: preserveAlpha,
+      clippedToBelow: clippedToBelow,
     );
   }
 }

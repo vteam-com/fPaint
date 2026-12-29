@@ -10,7 +10,7 @@ class NonRenderingAction extends UserActionDrawing {
     : super(positions: positions ?? <ui.Offset>[]);
 
   @override
-  NonRenderingAction copyWith({
+  NonRenderingAction _rebuild({
     List<ui.Offset>? positions,
     ui.Path? path,
     ui.Image? image,

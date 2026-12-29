@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/widgets/app_sheet_handle.dart';
 
-/// A sheet over the bottom of the canvas that holds the compact layout's panel.
+/// A sheet over the bottom of the canvas that holds the compact layout's panel,
+/// with the look of every other sheet (see `AppDialog`).
 ///
 /// It opens at half height. Its handle and [header] drag it up to nearly full
 /// height, back down, or closed.
@@ -46,8 +48,11 @@ class _CompactPanelSheetState extends State<CompactPanelSheet> {
             height: constraints.maxHeight * _heightFactor,
             clipBehavior: Clip.antiAlias,
             decoration: const BoxDecoration(
-              color: AppColors.shellChromeBackground,
+              color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
+              border: Border(
+                top: BorderSide(color: AppColors.overlayBorder, width: AppStroke.thin),
+              ),
             ),
             child: SafeArea(
               top: false,
@@ -81,19 +86,7 @@ class _CompactPanelSheetState extends State<CompactPanelSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpacing.medium),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.textSecondary,
-                borderRadius: BorderRadius.all(Radius.circular(AppLayout.compactSheetHandleHeight)),
-              ),
-              child: SizedBox(
-                width: AppLayout.compactSheetHandleWidth,
-                height: AppLayout.compactSheetHandleHeight,
-              ),
-            ),
-          ),
+          const AppSheetHandle(),
           widget.header,
         ],
       ),

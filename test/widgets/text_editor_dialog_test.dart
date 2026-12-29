@@ -152,7 +152,7 @@ void main() {
       slider.onChanged!.call(48);
       await tester.pump();
       final EditableText editableText = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editableText.style.fontSize, AppTextStyle.input.fontSize);
+      expect(editableText.style.fontSize, AppInteractionProfiles.touch.fontSize);
       await tester.enterText(find.byType(AppTextField), 'Large');
       await tester.pump();
       await tester.tap(find.widgetWithText(AppButtonPrimary, 'Add Text'));

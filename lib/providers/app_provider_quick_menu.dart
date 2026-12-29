@@ -35,6 +35,9 @@ extension AppProviderQuickMenu on AppProvider {
   /// menu, Alt eyedropper and layer picker — so they always agree.
   bool get activeToolPaintsWithFillColor => selectedTool.isSupported(ActionOptions.colorFill);
 
+  /// The color the active tool paints with, which [applyColorToActiveSlot] sets.
+  Color get activeSlotColor => activeToolPaintsWithFillColor ? fillColor : brushColor;
+
   /// Applies a picked [color] to whichever color the active tool paints with
   /// (see [activeToolPaintsWithFillColor]).
   void applyColorToActiveSlot(Color color) {
@@ -49,10 +52,12 @@ extension AppProviderQuickMenu on AppProvider {
   /// the fill color for shapes and the paint bucket, else the brush color.
   void applyPaletteColor(Color color) => applyColorToActiveSlot(color);
 
-  /// The inner ring slots, clockwise from the top: the recent tools, then
-  /// Select and Undo (each of which expands an outer sub-ring).
+  /// The inner ring slots, clockwise from the top: the recent tools, then My
+  /// brushes (once one is saved), Select and Undo, each of which expands an
+  /// outer sub-ring.
   List<QuickMenuSlot> get quickMenuSlots => <QuickMenuSlot>[
     for (final ToolDescriptor tool in quickMenuModel.recentTools) QuickMenuSlot.tool(tool),
+    if (preferences.savedBrushes.isNotEmpty) const QuickMenuSlot.command(QuickMenuCommand.savedBrushes),
     const QuickMenuSlot.command(QuickMenuCommand.selection),
     const QuickMenuSlot.command(QuickMenuCommand.undo),
   ];
@@ -62,6 +67,9 @@ extension AppProviderQuickMenu on AppProvider {
     QuickMenuSubmenu.history => const <QuickMenuSlot>[
       QuickMenuSlot.command(QuickMenuCommand.undo),
       QuickMenuSlot.command(QuickMenuCommand.redo),
+    ],
+    QuickMenuSubmenu.savedBrushes => <QuickMenuSlot>[
+      for (final SavedBrush brush in _quickMenuSavedBrushes) QuickMenuSlot.savedBrush(brush),
     ],
     QuickMenuSubmenu.selection => <QuickMenuSlot>[
       for (final SelectorMode mode in SelectorMode.values) QuickMenuSlot.selectorMode(mode),
@@ -77,6 +85,7 @@ extension AppProviderQuickMenu on AppProvider {
   int quickMenuParentSlot(QuickMenuSubmenu submenu) {
     final QuickMenuCommand parent = switch (submenu) {
       QuickMenuSubmenu.history => QuickMenuCommand.undo,
+      QuickMenuSubmenu.savedBrushes => QuickMenuCommand.savedBrushes,
       QuickMenuSubmenu.selection => QuickMenuCommand.selection,
     };
     return quickMenuSlots.indexWhere((QuickMenuSlot slot) => slot.command == parent);
@@ -94,22 +103,27 @@ extension AppProviderQuickMenu on AppProvider {
       QuickMenuCommand.selectRemove ||
       QuickMenuCommand.invertSelection => selectorModel.isVisible,
       QuickMenuCommand.cancelSelection => isSelecting,
-      QuickMenuCommand.selection || null => true,
+      QuickMenuCommand.savedBrushes || QuickMenuCommand.selection || null => true,
     };
   }
 
-  /// Whether [slot] shows as selected: the active tool or selection mode, or
-  /// the command whose sub-ring is expanded.
+  /// Whether [slot] shows as selected: the active tool, brush or selection
+  /// mode, or the command whose sub-ring is expanded.
   bool isQuickMenuSlotSelected(QuickMenuSlot slot, {required bool inSubmenu}) {
     final ToolDescriptor? tool = slot.tool;
     if (tool != null) {
       return tool == activeTool;
+    }
+    final SavedBrush? brush = slot.savedBrush;
+    if (brush != null) {
+      return isSavedBrushActive(brush);
     }
     final SelectorMode? mode = slot.selectorMode;
     if (mode != null) {
       return selectedTool == ToolKind.selector && selectorModel.mode == mode;
     }
     return switch (slot.command!) {
+      QuickMenuCommand.savedBrushes => quickMenuModel.submenu == QuickMenuSubmenu.savedBrushes,
       QuickMenuCommand.selection =>
         selectedTool == ToolKind.selector || quickMenuModel.submenu == QuickMenuSubmenu.selection,
       QuickMenuCommand.undo => !inSubmenu && quickMenuModel.submenu == QuickMenuSubmenu.history,
@@ -127,8 +141,8 @@ extension AppProviderQuickMenu on AppProvider {
     quickMenuModel.open(screenPosition);
   }
 
-  /// Runs [slot]. A tool or selection mode is applied and closes the menu;
-  /// Select toggles the selection sub-ring; Undo / Redo step the history and
+  /// Runs [slot]. A tool, saved brush or selection mode is applied and closes
+  /// the menu; My brushes and Select toggle their sub-rings; Undo / Redo step the history and
   /// keep the history ring open so the artist can keep stepping. Add / Remove
   /// are toggles that keep the selection ring open (pick a mode next); Invert
   /// and Cancel act on the selection and close the menu.
@@ -140,6 +154,12 @@ extension AppProviderQuickMenu on AppProvider {
       _recordQuickMenuTool(tool);
       return;
     }
+    final SavedBrush? brush = slot.savedBrush;
+    if (brush != null) {
+      quickMenuModel.close();
+      applySavedBrush(brush);
+      return;
+    }
     final SelectorMode? mode = slot.selectorMode;
     if (mode != null) {
       quickMenuModel.close();
@@ -147,6 +167,8 @@ extension AppProviderQuickMenu on AppProvider {
       return;
     }
     switch (slot.command!) {
+      case QuickMenuCommand.savedBrushes:
+        quickMenuModel.toggle(QuickMenuSubmenu.savedBrushes);
       case QuickMenuCommand.selection:
         quickMenuModel.toggle(QuickMenuSubmenu.selection);
       case QuickMenuCommand.undo:
@@ -181,6 +203,12 @@ extension AppProviderQuickMenu on AppProvider {
     }
     final double strength = startStrength - screenDy / AppInteraction.quickMenuStrengthDragPixelsPerUnit;
     setEffectBrushStrength(strength.clamp(effect.minStrength, AppEffects.maxIntensity));
+  }
+
+  /// The latest saved brushes that fit the sub-ring, oldest first.
+  Iterable<SavedBrush> get _quickMenuSavedBrushes {
+    final List<SavedBrush> brushes = preferences.savedBrushes;
+    return brushes.skip(max(AppMath.zero, brushes.length - AppLimits.quickMenuSavedBrushCount));
   }
 
   void _recordQuickMenuTool(ToolDescriptor tool) {

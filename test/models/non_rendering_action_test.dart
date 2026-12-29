@@ -10,14 +10,15 @@ void main() {
         positions: <Offset>[const Offset(1, 2)],
         clipPath: Path(),
       );
-      final NonRenderingAction copy = original.copyWith();
+      final UserActionDrawing copy = original.copyWith();
+      expect(copy, isA<NonRenderingAction>());
       expect(copy.action, original.action);
       expect(copy.positions, original.positions);
       expect(copy.clipPath, original.clipPath);
     });
     test('copyWith takes the values it is given', () {
       final Path clipPath = Path();
-      final NonRenderingAction copy =
+      final UserActionDrawing copy =
           NonRenderingAction(
             action: ActionType.values.first,
             positions: <Offset>[const Offset(1, 2)],

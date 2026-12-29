@@ -1,9 +1,13 @@
 // ignore: fcheck_one_class_per_file
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/providers/interaction_density.dart';
+import 'package:fpaint/widgets/app_modal_scope.dart';
 import 'package:fpaint/widgets/app_switch.dart';
 
 /// A row widget replacing Material [ListTile].
+///
+/// In a dialog, which insets its content already, it lines up with the title.
 class AppListTile extends StatelessWidget {
   const AppListTile({
     super.key,
@@ -20,17 +24,17 @@ class AppListTile extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) {
-    final Widget row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.large,
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+    final Widget row = Container(
+      constraints: BoxConstraints(minHeight: profile.iconButtonSize),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppModalScope.maybeOf(context) == null ? AppSpacing.large : 0,
         vertical: AppSpacing.medium,
       ),
       child: Row(
+        spacing: AppSpacing.large,
         children: <Widget>[
-          if (leading != null) ...<Widget>[
-            leading!,
-            const SizedBox(width: AppSpacing.large),
-          ],
+          ?leading,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,12 +42,12 @@ class AppListTile extends StatelessWidget {
               children: <Widget>[
                 if (title != null)
                   DefaultTextStyle(
-                    style: AppTextStyle.bodyBold,
+                    style: AppTextStyle.body.copyWith(fontSize: profile.fontSize),
                     child: title!,
                   ),
                 if (subtitle != null)
                   DefaultTextStyle(
-                    style: AppTextStyle.subtitle,
+                    style: AppTextStyle.subtitle.copyWith(fontSize: profile.captionFontSize),
                     child: subtitle!,
                   ),
               ],
@@ -56,6 +60,7 @@ class AppListTile extends StatelessWidget {
 
     if (onTap != null) {
       return GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,

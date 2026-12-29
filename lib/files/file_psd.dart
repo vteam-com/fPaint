@@ -88,6 +88,9 @@ DecodedRasterDocument _decodePsdDocument(Uint8List bytes) {
 /// children become ordinary layers. A group's own visibility still has to be
 /// honoured: hiding a group in Photoshop hides everything inside it, so a
 /// hidden group's children are imported hidden. Groups nest, hence the stack.
+///
+/// A layer clipped to a group, or to a layer without pixels, is imported
+/// unclipped: whatever ended up below it here would cut it to the wrong shape.
 List<DecodedRasterLayer> _decodePsdLayers(List<img.PsdLayer> psdLayers) {
   final List<DecodedRasterLayer> decoded = <DecodedRasterLayer>[];
   // Index of each open group's folder record, innermost last. The folder record
@@ -95,24 +98,32 @@ List<DecodedRasterLayer> _decodePsdLayers(List<img.PsdLayer> psdLayers) {
   // groups can only be resolved by looking ahead to them.
   final List<int> openGroupFolderIndices = <int>[];
   final List<int> folderIndexForDivider = _matchGroupFolderRecords(psdLayers);
+  bool hasClipBase = false;
 
   for (int index = 0; index < psdLayers.length; index++) {
     final img.PsdLayer layer = psdLayers[index];
     switch (layer.type()) {
       case PsdConstants.layerTypeBoundingSectionDivider:
         openGroupFolderIndices.add(folderIndexForDivider[index]);
+        hasClipBase = false;
       case PsdConstants.layerTypeOpenFolder:
       case PsdConstants.layerTypeClosedFolder:
         if (openGroupFolderIndices.isNotEmpty) {
           openGroupFolderIndices.removeLast();
         }
+        hasClipBase = false;
       default:
+        final bool isClipped = layer.clipping == PsdConstants.clippingNonBase;
         final DecodedRasterLayer? pixelLayer = _decodePsdPixelLayer(
           layer,
           enclosingGroupsVisible: openGroupFolderIndices.every(
             (int folderIndex) => folderIndex < 0 || psdLayers[folderIndex].isVisible(),
           ),
+          clippedToBelow: isClipped && hasClipBase,
         );
+        if (!isClipped) {
+          hasClipBase = pixelLayer != null;
+        }
         if (pixelLayer != null) {
           decoded.add(pixelLayer);
         }
@@ -156,6 +167,7 @@ List<int> _matchGroupFolderRecords(List<img.PsdLayer> psdLayers) {
 DecodedRasterLayer? _decodePsdPixelLayer(
   img.PsdLayer layer, {
   required bool enclosingGroupsVisible,
+  required bool clippedToBelow,
 }) {
   final img.Image? image = layer.layerImage;
   if (image == null || layer.width <= 0 || layer.height <= 0) {
@@ -169,6 +181,8 @@ DecodedRasterLayer? _decodePsdPixelLayer(
     opacity: layer.opacity / AppLimits.rgbChannelMax,
     blendMode: blendModeFromPsdBlendMode(layer.blendMode),
     visible: enclosingGroupsVisible && layer.isVisible(),
+    preserveAlpha: layer.flags & img.PsdFlag.transparencyProtected != 0,
+    clippedToBelow: clippedToBelow,
   );
 }
 

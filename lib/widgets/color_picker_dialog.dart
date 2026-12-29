@@ -7,13 +7,15 @@ import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
-import 'package:fpaint/providers/layers_provider.dart';
-import 'package:fpaint/providers/shell_provider.dart';
+import 'package:fpaint/models/color_palette.dart';
+import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/color_selector.dart';
 import 'package:fpaint/widgets/color_wheel_selector.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/palette_swatches.dart';
 import 'package:fpaint/widgets/top_colors.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
 import 'package:logging/logging.dart';
@@ -25,7 +27,10 @@ enum _ColorPickerMode {
   wheel,
 }
 
-/// A bottom sheet that allows the user to pick a color.
+/// A dialog that allows the user to pick a color.
+///
+/// Leaving it keeps the color on show, however it is left, except by Cancel or
+/// the Escape key.
 class ColorPickerDialog extends StatefulWidget {
   /// Creates a [ColorPickerDialog].
   const ColorPickerDialog({
@@ -39,10 +44,10 @@ class ColorPickerDialog extends StatefulWidget {
   /// The initial color to display in the picker.
   final Color color;
 
-  /// A callback that is called when the user picks a color.
+  /// Called with the picked color as the dialog closes, unless it is cancelled.
   final ValueChanged<Color> onColorChanged;
 
-  /// The title of the sheet.
+  /// The title of the dialog.
   final String title;
 
   /// Optional icon shown before the title text.
@@ -55,12 +60,9 @@ class ColorPickerDialog extends StatefulWidget {
 class _ColorPickerDialogState extends State<ColorPickerDialog> {
   late Color _currentColor;
   late TextEditingController _hexController;
+  bool _isCancelled = false;
   _ColorPickerMode _pickerMode = _ColorPickerMode.wheel;
   static const String _plainTextMimeType = 'text/plain';
-
-  /// Below this height, a phone on its side, the wheel and the palettes go
-  /// side by side; stacked, only the wheel would be in view.
-  static const double _shortSheetHeight = AppLayout.compactHeightBreakpoint * AppLayout.modalSheetMaxHeightFactor;
   @override
   void initState() {
     super.initState();
@@ -76,60 +78,34 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final LayersProvider layersModel = LayersProvider.of(context);
-    final bool isCompact = ShellProvider.maybeOf(context)?.windowSizeClass == WindowSizeClass.compact;
+    final AppLocalizations l10n = context.l10n;
 
     return PopScope(
-      canPop: true,
       onPopInvokedWithResult: (bool didPop, _) {
-        if (didPop) {
+        if (didPop && !_isCancelled) {
           widget.onColorChanged(_currentColor);
         }
       },
-      child: LayoutBuilder(
-        builder: (BuildContext _, BoxConstraints constraints) {
-          final Widget content = _buildContent(
-            layersModel,
-            isShort: isCompact && constraints.maxHeight < _shortSheetHeight,
-          );
-          final Widget actions = AppButtonRow(actions: _buildActions());
-
-          return AppBottomSheetContent(
-            title: widget.title,
-            titleIcon: widget.titleIcon,
-            // A phone rarely has the height for everything, so the actions stay
-            // in view there while the rest scrolls.
-            footer: isCompact ? actions : null,
-            child: isCompact
-                ? content
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[content, actions],
-                  ),
-          );
-        },
+      child: AppDialog(
+        title: widget.title,
+        titleIcon: widget.titleIcon,
+        onCancel: _cancel,
+        content: _buildContent(
+          LayersProvider.of(context),
+          isShort: AppModalScope.maybeOf(context)?.isShort ?? false,
+        ),
+        actions: <Widget>[
+          AppRowSecondaryButton(
+            onPressed: _cancel,
+            text: l10n.cancel,
+          ),
+          AppRowPrimaryButton(
+            onPressed: () => Navigator.of(context).pop(),
+            text: l10n.apply,
+          ),
+        ],
       ),
     );
-  }
-
-  /// Builds the Cancel / Apply action buttons used by both the dialog and
-  /// the small-device layout.
-  List<Widget> _buildActions() {
-    final AppLocalizations l10n = context.l10n;
-    return <Widget>[
-      AppRowSecondaryButton(
-        onPressed: () => Navigator.of(context).pop(),
-        text: l10n.cancel,
-      ),
-      AppRowPrimaryButton(
-        onPressed: () {
-          widget.onColorChanged(_currentColor);
-          Navigator.of(context).pop();
-        },
-        text: l10n.apply,
-      ),
-    ];
   }
 
   /// Builds the currently selected picker implementation.
@@ -148,7 +124,8 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     }
   }
 
-  /// Builds the content of the dialog, in two columns when it [isShort].
+  /// Builds the content of the dialog. When it [isShort] the wheel and the
+  /// palettes go side by side; stacked, only the wheel would be in view.
   Widget _buildContent(LayersProvider layers, {required bool isShort}) {
     final List<Widget> picker = _buildPicker();
     final List<Widget> palettes = _buildPalettes(layers);
@@ -163,15 +140,16 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
         ],
       );
     }
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.large),
-      child: _buildSections(<Widget>[...picker, ...palettes], spacing: AppSpacing.largest),
-    );
+    return _buildSections(<Widget>[...picker, ...palettes], spacing: AppSpacing.large);
   }
 
-  /// The standard colors, the image's own, and the hex value.
+  /// The standard colors, the image's own, the artist's, and the hex value.
   List<Widget> _buildPalettes(LayersProvider layers) {
     final AppLocalizations l10n = context.l10n;
+    final ColorPalette? palette = InheritedControllerScope.maybeOf<AppProvider>(
+      context,
+      listen: false,
+    )?.selectedPalette;
 
     return <Widget>[
       Wrap(
@@ -218,12 +196,18 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
       ),
 
       //----------------------------
+      // The artist's palette in use
+      if (palette != null && palette.colors.isNotEmpty)
+        PaletteSwatches(colors: palette.colors, selected: _currentColor, onPicked: _setColor),
+
+      //----------------------------
       // Hex value edit copy/paste
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           AppButtonIcon(
             icon: AppIcon.clipboardPaste,
+            tooltip: l10n.paste,
             onPressed: () async {
               final ClipboardData? data = await Clipboard.getData(_plainTextMimeType);
 
@@ -261,6 +245,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
           ),
           AppButtonIcon(
             icon: AppIcon.clipboardCopy,
+            tooltip: l10n.copyToClipboard,
             onPressed: () {
               Clipboard.setData(
                 ClipboardData(
@@ -310,59 +295,23 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     ];
   }
 
-  /// Builds one mode label button in the sliders/wheel toggle row.
-  Widget _buildPickerModeLabel({
-    required Key key,
-    required String label,
-    required bool selected,
-    required VoidCallback onPressed,
-  }) {
-    return AppButton(
-      key: key,
-      onPressed: onPressed,
-      child: SizedBox(
-        width: AppLayout.colorPickerModeLabelMinWidth,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.bodyBold.copyWith(
-            color: selected ? AppColors.primary : AppColors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Builds the control that switches between slider and wheel pickers.
+  /// The choice between the sliders and the wheel.
   Widget _buildPickerModeToggle(AppLocalizations l10n) {
-    final bool wheelSelected = _pickerMode == _ColorPickerMode.wheel;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: AppSpacing.medium,
-      children: <Widget>[
-        _buildPickerModeLabel(
+    return AppSegmentedControl<_ColorPickerMode>(
+      segments: <AppSegment<_ColorPickerMode>>[
+        AppSegment<_ColorPickerMode>(
           key: Keys.colorPickerModeSlidersButton,
+          value: _ColorPickerMode.sliders,
           label: l10n.colorPickerModeSliders,
-          selected: !wheelSelected,
-          onPressed: () => _setPickerMode(_ColorPickerMode.sliders),
         ),
-        AppSwitch(
-          key: Keys.colorPickerModeToggle,
-          value: wheelSelected,
-          onChanged: (bool useWheel) {
-            _setPickerMode(
-              useWheel ? _ColorPickerMode.wheel : _ColorPickerMode.sliders,
-            );
-          },
-        ),
-        _buildPickerModeLabel(
+        AppSegment<_ColorPickerMode>(
           key: Keys.colorPickerModeWheelButton,
+          value: _ColorPickerMode.wheel,
           label: l10n.colorPickerModeWheel,
-          selected: wheelSelected,
-          onPressed: () => _setPickerMode(_ColorPickerMode.wheel),
         ),
       ],
+      selected: _pickerMode,
+      onSelected: _setPickerMode,
     );
   }
 
@@ -373,6 +322,12 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
       spacing: spacing,
       children: sections,
     );
+  }
+
+  /// Closes the dialog leaving the color it was opened with.
+  void _cancel() {
+    _isCancelled = true;
+    Navigator.of(context).pop();
   }
 
   void _setColor(Color color) {
@@ -393,7 +348,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   }
 }
 
-/// Displays a color picker bottom sheet with the given title and initial color.
+/// Displays a color picker with the given title and initial color.
 void showColorPicker({
   required BuildContext context,
   required String title,
@@ -401,19 +356,16 @@ void showColorPicker({
   required ValueChanged<Color> onSelectedColor,
   Widget? titleIcon,
 }) {
-  // [showAppBottomSheet] re-provides the editor's controller scopes around the
-  // sheet subtree, so [ColorPickerDialog] resolves [LayersProvider.of] itself.
-  showAppBottomSheet<void>(
+  // [showAppAdjustment] re-provides the editor's controller scopes around the
+  // dialog, so [ColorPickerDialog] resolves [LayersProvider.of] itself.
+  showAppAdjustment<void>(
     context: context,
-    barrierColor: AppColors.transparent,
     builder: (BuildContext _) {
       return ColorPickerDialog(
         title: title,
         titleIcon: titleIcon ?? AppSvgIcon(icon: AppIcon.waterDrop, color: color),
         color: color,
-        onColorChanged: (Color color) {
-          onSelectedColor(color);
-        },
+        onColorChanged: onSelectedColor,
       );
     },
   );

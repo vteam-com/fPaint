@@ -10,12 +10,14 @@ import 'package:fpaint/helpers/image_helper.dart';
 import 'package:fpaint/helpers/stale_request_guard.dart';
 import 'package:fpaint/helpers/stylus_pressure.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
+import 'package:fpaint/models/action_bounds.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/render_helper.dart';
 import 'package:fpaint/models/stroke_symmetry.dart';
 import 'package:fpaint/models/text_object.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 
+part 'layer_provider_action_render.dart';
 part 'layer_provider_display_cache.dart';
 part 'layer_provider_live_preview.dart';
 part 'layer_provider_snapshot.dart';
@@ -106,8 +108,31 @@ class LayerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether to preserve the alpha channel when rendering the layer.
-  bool preserveAlpha = true;
+  bool _preserveAlpha = false;
+
+  /// Whether painting keeps the layer's transparency (alpha lock): tools then
+  /// color only what the layer already holds, and the eraser does nothing.
+  bool get preserveAlpha => _preserveAlpha;
+
+  /// Turns the alpha lock on or off. What is already painted keeps the lock it
+  /// was painted under (see [UserActionDrawing.alphaLocked]).
+  set preserveAlpha(bool value) {
+    _preserveAlpha = value;
+    notifyListeners();
+  }
+
+  bool _isClippedToBelow = false;
+
+  /// Whether the layer shows only where the layer it is clipped to has pixels:
+  /// the nearest one below that is not clipped itself (see [LayerClipGroup]).
+  bool get isClippedToBelow => _isClippedToBelow;
+
+  /// Clips the layer to the one below, or releases it. A compositing flag, like
+  /// [isVisible]: the layer's own content and caches are untouched.
+  set isClippedToBelow(bool value) {
+    _isClippedToBelow = value;
+    notifyListeners();
+  }
 
   /// The background color of the layer.
   Color? backgroundColor;
@@ -638,12 +663,16 @@ class LayerProvider extends ChangeNotifier {
   ///
   /// Orchestrates the three rendering paths: a fast live-preview composite, the
   /// cached raster, or a full replay of the action stack. The per-action drawing
-  /// lives in [_renderAction] so this method stays a thin dispatcher.
+  /// lives in [LayerActionRender] so this method stays a thin dispatcher.
+  ///
+  /// [paint] composites the layer in place of its own [compositePaint], for a
+  /// clip group (see [LayerClipGroup]).
   void renderLayer(
     Canvas canvas, {
     Rect? compositeBounds,
+    Paint? paint,
   }) {
-    final Paint layerPaint = compositePaint();
+    final Paint layerPaint = paint ?? compositePaint();
 
     // Fast path: when the layer is just its cached raster (not mid-stroke, no
     // live preview), draw it directly with opacity/blend baked into the paint.
@@ -680,13 +709,15 @@ class LayerProvider extends ChangeNotifier {
   /// Renders this layer into a viewport-sized target before applying document
   /// pan and zoom. This keeps Impeller's offscreen allocation bounded by the
   /// window even when the document is zoomed far beyond GPU texture limits.
+  /// [paint] replaces the layer's own [compositePaint], as in [renderLayer].
   void renderLayerInViewport(
     Canvas canvas, {
     required Rect viewportBounds,
     required ViewportTransform viewport,
     required Rect visibleCanvasBounds,
+    Paint? paint,
   }) {
-    canvas.saveLayer(viewportBounds, compositePaint());
+    canvas.saveLayer(viewportBounds, paint ?? compositePaint());
     canvas.transform(viewport.matrix.storage);
     canvas.clipRect(visibleCanvasBounds, doAntiAlias: false);
     _renderLayerContents(canvas);
@@ -772,115 +803,7 @@ class LayerProvider extends ChangeNotifier {
 
     final int count = actionCount ?? actionStack.length;
     for (int index = AppMath.zero; index < count; index++) {
-      _renderAction(canvas, actionStack[index]);
+      this._renderAction(canvas, actionStack[index]);
     }
-  }
-
-  /// Renders a single [userAction] onto [canvas] using the matching draw helper.
-  ///
-  /// Dispatches on the sealed action variant, so each branch reads exactly the
-  /// payload its variant guarantees — no nullable re-checks, and the compiler
-  /// flags any new variant that is not handled here.
-  void _renderAction(Canvas canvas, UserActionDrawing userAction) {
-    switch (userAction) {
-      case StrokeAction():
-        _renderStrokeAction(canvas, userAction, userAction.positions, userAction.pressures);
-
-      case RegionAction():
-        applyAction(
-          canvas,
-          userAction.clipPath,
-          (Canvas theCanvasToUse) => renderRegion(
-            theCanvasToUse,
-            userAction.path,
-            userAction.fillColor,
-            userAction.gradient,
-            userAction.halftoneFill,
-            hatchPattern: userAction.hatchPattern,
-          ),
-        );
-
-      case CutAction():
-        renderRegionErase(canvas, userAction.path);
-
-      case ImageAction():
-        _renderImageAction(canvas, userAction);
-
-      case TextAction():
-        applyAction(
-          canvas,
-          userAction.clipPath,
-          (Canvas theCanvasToUse) => renderText(theCanvasToUse, userAction.textObject),
-        );
-
-      case NonRenderingAction():
-        // Paint bucket commits as a RegionAction; the selector renders through
-        // the selection overlay. Nothing to draw here.
-        break;
-    }
-  }
-
-  /// Renders a [StrokeAction] over [points], which is the whole stroke or the
-  /// unrendered tail of one, once per symmetry copy. [pressures] are the
-  /// per-point pressures of [points] for a Brush stroke (null for none).
-  void _renderStrokeAction(Canvas canvas, StrokeAction action, List<Offset> points, [List<double>? pressures]) {
-    final void Function(Canvas)? draw = _strokeDrawer(action, points, pressures);
-    if (draw == null) {
-      return;
-    }
-    // The selection clip stays in canvas space: every copy is clipped by it.
-    applyAction(canvas, action.clipPath, (Canvas target) => paintWithSymmetry(target, action.symmetry, draw));
-  }
-
-  /// The draw call that renders [action] over [points], or null for record
-  /// types that are not stroke-rendered (they arrive as their own variants).
-  void Function(Canvas)? _strokeDrawer(StrokeAction action, List<Offset> points, List<double>? pressures) {
-    final MyBrush brush = action.brush;
-    // Shape strokes are always constructed with a fill; falling back to the
-    // brush color keeps a malformed action from crashing a whole-stack replay.
-    final Color fillColor = action.fillColor ?? brush.color;
-    return switch (action.action) {
-      ActionType.pencil => (Canvas target) => renderPencilStroke(target, points, brush),
-      ActionType.eraser => (Canvas target) => renderPencilEraserStroke(target, points, brush),
-      ActionType.brush => (Canvas target) => renderPath(target, points, brush, pressures: pressures),
-      ActionType.line => (Canvas target) => renderLine(target, points.first, points.last, brush),
-      ActionType.circle => (Canvas target) => renderCircle(target, points.first, points.last, brush, fillColor),
-      ActionType.rectangle => (Canvas target) => renderRectangle(target, points.first, points.last, brush, fillColor),
-      ActionType.smudge ||
-      ActionType.blurBrush ||
-      ActionType.fill ||
-      ActionType.region ||
-      ActionType.cut ||
-      ActionType.image ||
-      ActionType.text => null,
-    };
-  }
-
-  /// Draws an [ImageAction]: a stamped image, or a committed smudge/blur patch.
-  void _renderImageAction(Canvas canvas, ImageAction userAction) {
-    if (userAction.action.isPixelBrush) {
-      applyAction(
-        canvas,
-        userAction.clipPath,
-        // Draw the committed patch with BlendMode.src (replace), not srcOver.
-        // The patch already holds the final content for its region, so it must
-        // REPLACE (including alpha, for smudge that thins transparency) rather
-        // than composite. src also keeps edges opaque at any scale: replaying
-        // this action under the display cache's fractional canvas.scale, a
-        // clear-then-srcOver pair leaves alpha c+(1-c)² < 1 at anti-aliased
-        // edges — the transparent ring that showed as a white rectangle around
-        // the stroke. src gives c·1+(1-c)·1 = 1, so no seam and no separate cut.
-        (Canvas theCanvasToUse) => theCanvasToUse.drawImage(
-          userAction.image,
-          userAction.positions.first,
-          Paint()
-            ..filterQuality = FilterQuality.medium
-            ..blendMode = ui.BlendMode.src,
-        ),
-      );
-      return;
-    }
-
-    renderImage(canvas, userAction.positions.first, userAction.image);
   }
 }

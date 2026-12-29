@@ -38,6 +38,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/painting_test_helpers.dart';
 import 'helpers/showcase_painting_helpers.dart';
+import 'helpers/showcase_reference_helpers.dart';
 import 'helpers/showcase_ruler_helpers.dart';
 import 'helpers/showcase_symmetry_helpers.dart';
 

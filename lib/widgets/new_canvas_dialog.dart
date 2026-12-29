@@ -5,7 +5,8 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/size_fields_row.dart';
 
-/// The New-canvas dialog: width and height fields and a Create button.
+/// The New-canvas dialog: the size fields and a Create button, and a way to
+/// start from the copied image instead.
 ///
 /// Sizes are validated by [parsePositiveSize], the same check the canvas-size
 /// and image-size sheets use, so a zero, negative or non-numeric size is
@@ -36,6 +37,7 @@ class NewCanvasDialog extends StatefulWidget {
 
 class _NewCanvasDialogState extends State<NewCanvasDialog> {
   late final TextEditingController _heightController = TextEditingController(text: widget.initialDimension);
+  bool _lockAspectRatio = false;
   late final TextEditingController _widthController = TextEditingController(text: widget.initialDimension);
   @override
   void dispose() {
@@ -53,31 +55,27 @@ class _NewCanvasDialogState extends State<NewCanvasDialog> {
       title: l10n.newCanvasSize,
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.large,
         children: <Widget>[
-          AppTextField(
-            controller: _widthController,
-            keyboardType: TextInputType.number,
-            hintText: l10n.width,
-            selectAllOnFocus: true,
+          SizeFieldsRow(
+            widthController: _widthController,
+            heightController: _heightController,
+            lockAspectRatio: _lockAspectRatio,
+            onLockAspectRatioChanged: (bool lock) => setState(() => _lockAspectRatio = lock),
+            onSubmitted: _create,
           ),
-          AppTextField(
-            controller: _heightController,
-            keyboardType: TextInputType.number,
-            hintText: l10n.height,
-            selectAllOnFocus: true,
-          ),
+          if (onNewFromClipboard != null)
+            AppButtonText(
+              onPressed: () {
+                onNewFromClipboard();
+                Navigator.of(context).pop();
+              },
+              text: l10n.newFromClipboard,
+            ),
         ],
       ),
       actions: <Widget>[
-        if (onNewFromClipboard != null)
-          AppRowSecondaryButton(
-            onPressed: () {
-              onNewFromClipboard();
-              Navigator.of(context).pop();
-            },
-            text: l10n.newFromClipboard,
-          ),
         AppRowSecondaryButton(
           onPressed: () => Navigator.of(context).pop(),
           text: l10n.cancel,

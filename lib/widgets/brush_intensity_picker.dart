@@ -14,6 +14,8 @@ class BrushIntensityPicker extends BasePicker<double> {
     required super.title,
     required super.value,
     required super.onChanged,
+    super.isDialog,
+    super.titleIcon,
   }) : super(
          min: AppEffects.minIntensity,
          max: AppEffects.maxIntensity,
@@ -46,6 +48,7 @@ AppSlider buildBrushIntensitySlider({
     min: AppEffects.minIntensity,
     max: AppEffects.maxIntensity,
     divisions: AppLimits.sliderDivisions,
+    label: l10n.effectIntensity,
     valueLabel: formatFractionPercent(l10n, value),
     onChanged: onChanged,
   );
@@ -59,13 +62,12 @@ void showBrushIntensityPicker({
   required ValueChanged<double> onChanged,
   Widget? titleIcon,
 }) {
-  final AppLocalizations l10n = context.l10n;
-  showPickerDialog(
+  showPicker<double>(
     context: context,
-    title: l10n.selectValue(title),
-    titleIcon: titleIcon,
-    child: BrushIntensityPicker(
+    picker: BrushIntensityPicker(
+      isDialog: true,
       title: title,
+      titleIcon: titleIcon,
       value: value,
       onChanged: onChanged,
     ),

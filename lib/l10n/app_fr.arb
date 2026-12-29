@@ -6,6 +6,7 @@
   "addText": "Ajouter du texte",
   "apply": "Appliquer",
   "availablePlatforms": "Plateformes disponibles",
+  "back": "Retour",
   "blendModeColorBurnDescription": "Assombrit la destination en augmentant le contraste basé sur la couleur source.",
   "blendModeColorBurnLabel": "Densité couleur +",
   "blendModeColorDescription": "Utilise la teinte et la saturation de la source, mais conserve la luminance de la destination.",
@@ -40,6 +41,7 @@
   "blendModeScreenLabel": "Superposition",
   "blendModeSoftLightDescription": "Adoucit le contraste en assombrissant ou éclaircissant la destination selon la source.",
   "blendModeSoftLightLabel": "Lumière tamisée",
+  "bold": "Gras",
   "browseFiles": "Parcourir...",
   "brushCategoryInking": "Encrage",
   "brushCategoryLines": "Lignes",
@@ -120,7 +122,8 @@
   },
   "dropFileAddLayer": "Ajouter comme nouveau calque",
   "dropFileOpen": "Ouvrir le fichier",
-  "dropFilePrompt": "Voulez-vous ajouter ceci comme nouveau calque ou ouvrir le fichier ?",
+  "dropFilePrompt": "Ouvrir le fichier, l’ajouter comme nouveau calque ou le garder à côté du canevas comme référence ?",
+  "dropFileReference": "Utiliser comme référence",
   "dropFileTitle": "Fichier déposé",
   "duplicate": "Dupliquer",
   "duplicatedOnLayer": "Duplique sur {layerName}",
@@ -160,6 +163,7 @@
   "exportedLabel": "Exporté",
   "exportingLabel": "Exportation...",
   "exportLabel": "Exporter...",
+  "exportTitle": "Exporter",
   "exportTooltip": "Exporter...",
   "failedToLoadImage": "Echec du chargement de l'image : {error}",
   "@failedToLoadImage": {
@@ -180,7 +184,9 @@
     }
   },
   "fileNotFound": "Fichier non trouvé",
+  "fillCloseGaps": "Combler les ouvertures",
   "fillColor": "Couleur de remplissage",
+  "fillExpand": "Étendre sous les traits",
   "fingerTapGesturesSubtitle": "Sur un écran tactile, touchez avec deux doigts pour annuler et avec trois doigts pour rétablir. Un appui prolongé ouvre le menu rapide.",
   "fingerTapGesturesTitle": "Gestes de toucher des doigts",
   "flipHorizontalTooltip": "Retourner horizontalement",
@@ -218,6 +224,8 @@
   "importLabel": "Ouvrir...",
   "importTooltip": "Ouvrir...",
   "invalidImageSizeDimensionsMustBeNumbers": "Taille d'image invalide: les dimensions doivent etre des nombres.",
+  "italic": "Italique",
+  "keepProportions": "Conserver les proportions",
   "keepSaveBackupsSubtitle": "Avant d'ecraser un fichier enregistre, conservez jusqu'a 3 sauvegardes horodatees de la version precedente.",
   "keepSaveBackupsTitle": "Conserver des sauvegardes a l'enregistrement",
   "keyboardShortcuts": "Raccourcis clavier",
@@ -233,6 +241,8 @@
   "layerBlend": "Fusion : ",
   "layerBlendMode": "Mode de fusion",
   "layerChangeBlendMode": "Changer le mode de fusion",
+  "layerClippedToBelow": "Écrêté sur le calque inférieur",
+  "layerClipToBelow": "Écrêter sur le calque inférieur",
   "layerDelete": "Supprimer ce calque",
   "layerEditsLocked": "Modification verrouillee",
   "layerHidden": "Masqué",
@@ -245,6 +255,7 @@
     }
   },
   "layerLockEdits": "Verrouiller la modification du calque",
+  "layerLockTransparency": "Verrouiller la transparence",
   "layerMergeBelow": "Fusionner avec le calque inférieur",
   "layerModify": "Modifier",
   "layerNameTitle": "Nom du calque",
@@ -257,17 +268,57 @@
     }
   },
   "layerPickerTooltip": "Choisir le calque et la couleur sur la toile",
+  "layerReleaseClip": "Ne plus écrêter sur le calque inférieur",
   "layerRename": "Renommer le calque",
   "layerShow": "Afficher le calque",
   "layerShowAll": "Afficher tous les calques",
   "layerToggleVisibility": "Masquer/Afficher ce calque",
+  "layerTransparencyLocked": "Transparence verrouillée",
+  "layerTransparencyLockedForErasing": "La transparence de {layerName} est verrouillée. Déverrouillez-la pour gommer.",
+  "@layerTransparencyLockedForErasing": {
+    "placeholders": {
+      "layerName": {}
+    }
+  },
   "layerUnlockEdits": "Deverrouiller la modification du calque",
+  "layerUnlockTransparency": "Déverrouiller la transparence",
   "menuTooltip": "Menu principal",
   "mobileApp": "Application mobile.",
+  "moreOptions": "Plus d'options",
   "newCanvasSize": "Nouvelle taille de toile",
   "newFromClipboard": "Importé du Presse-papiers",
   "no": "Non",
   "openTitle": "Ouvrir",
+  "paletteAddColor": "Ajouter la couleur actuelle",
+  "paletteDefaultName": "Nouvelle palette {number}",
+  "@paletteDefaultName": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "paletteDelete": "Supprimer cette palette",
+  "paletteDeleted": "Palette {name} supprimée",
+  "@paletteDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "paletteEmpty": "Gardez ici les couleurs que vous utilisez ensemble.",
+  "paletteFromArtwork": "Nouvelle à partir de cette œuvre",
+  "paletteFromPicture": "Nouvelle à partir d’une image",
+  "paletteName": "Nom de la palette",
+  "paletteNoColors": "Cette image n’a pas de couleurs à garder.",
+  "paletteNoneYet": "Nouvelle palette",
+  "paletteOptions": "Choisir ou créer une palette",
+  "paletteRemoveColor": "Retirer cette couleur",
+  "paletteRename": "Renommer cette palette",
+  "palettes": "Mes palettes",
+  "paletteSaved": "{name} ajoutée à Mes palettes",
+  "@paletteSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "paste": "Coller",
   "pencilSize": "Taille du crayon",
   "penOnlyDrawingAutoEnabled": "Stylet détecté : désormais seul le stylet dessine, le toucher déplace la vue.",
@@ -279,6 +330,7 @@
       "value": {}
     }
   },
+  "pickColorFromCanvas": "Prélever une couleur sur la toile",
   "pixelsValue": "{value} pixels",
   "@pixelsValue": {
     "placeholders": {
@@ -292,6 +344,14 @@
   "quickShapeTitle": "Formes nettes par maintien",
   "quitWithoutSaving": "Quitter sans enregistrer",
   "recentFilesLabel": "Récents",
+  "referenceChoose": "Choisir une autre image",
+  "referenceClose": "Fermer l’image de référence",
+  "referenceFit": "Afficher l’image entière",
+  "referenceMakePalette": "Créer une palette avec cette image",
+  "referencePickHint": "Touchez pour choisir une couleur. Pincez ou défilez pour zoomer.",
+  "referencePicture": "Image de référence",
+  "referenceResize": "Redimensionner l’image de référence",
+  "refreshTopColors": "Actualiser les couleurs",
   "resetViewRotation": "Réinitialiser la rotation",
   "resizeRotate": "Redimensionner / Pivoter",
   "rotateCanvasTooltip": "Pivoter la toile de 90 degres sens horaire",
@@ -307,18 +367,30 @@
       "fileName": {}
     }
   },
+  "savedBrushDefaultName": "{style} de {size} px",
+  "@savedBrushDefaultName": {
+    "placeholders": {
+      "style": {},
+      "size": {}
+    }
+  },
+  "savedBrushDeleted": "{name} supprimé",
+  "@savedBrushDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "savedBrushes": "Mes pinceaux",
+  "savedBrushName": "Nom du pinceau",
+  "savedBrushOptions": "Options du pinceau",
+  "savedBrushRename": "Renommer le pinceau",
+  "savedBrushSave": "Enregistrer ce pinceau",
   "savedLabel": "Enregistre",
   "saveLabel": "Enregistrer",
   "savingLabel": "Enregistrement...",
   "scale": "Mettre a l'echelle",
   "selectionAllLayers": "Tous les calques",
   "selectionIsHidden": "La selection est masquee.",
-  "selectValue": "Selectionner {value}",
-  "@selectValue": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "settings": "Parametres...",
   "settingsTitle": "Paramètres",
   "shapeArc": "Arc de cercle",
@@ -379,6 +451,7 @@
   "textAlignLeft": "Gauche",
   "textAlignRight": "Droite",
   "textColor": "Couleur du texte",
+  "textStyle": "Style du texte",
   "toggleShell": "Afficher ou masquer l'interface",
   "tolerance": "Tolérance",
   "toolAdd": "Ajouter",

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 
 /// Keyboard cause used for text selection shortcut intents.
 const SelectionChangedCause _kKeyboardSelectionCause = SelectionChangedCause.keyboard;
@@ -106,7 +107,8 @@ class _AppTextFieldState extends State<AppTextField> implements TextSelectionGes
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle effectiveStyle = widget.style ?? AppTextStyle.input;
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+    final TextStyle effectiveStyle = widget.style ?? AppTextStyle.input.copyWith(fontSize: profile.fontSize);
 
     return _gestureBuilder.buildGestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -115,10 +117,11 @@ class _AppTextFieldState extends State<AppTextField> implements TextSelectionGes
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.circular(AppRadius.small),
+            borderRadius: BorderRadius.circular(AppRadius.medium),
             border: Border.all(color: AppColors.divider),
           ),
-          child: Padding(
+          child: Container(
+            constraints: BoxConstraints(minHeight: profile.iconButtonSize),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.medium,
               vertical: AppSpacing.small,

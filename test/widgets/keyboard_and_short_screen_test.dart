@@ -4,9 +4,9 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/widgets/app_bottom_sheet.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/app_dialog.dart';
+import 'package:fpaint/widgets/app_overlay_surface.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/color_wheel_selector.dart';
 import 'package:fpaint/widgets/top_colors.dart';
@@ -46,19 +46,22 @@ void main() {
     final BuildContext context = await pumpHost(tester, _phonePortrait);
     tester.view.padding = const FakeViewPadding(top: _islandInset);
     tester.view.viewInsets = const FakeViewPadding(bottom: _keyboardHeight);
-    showAppBottomSheet<void>(
+    showAppDialog<void>(
       context: context,
-      builder: (BuildContext _) => AppBottomSheetContent(
-        child: SizedBox(key: _contentKey, height: _phonePortrait.height),
+      builder: (BuildContext _) => AppDialog(
+        content: SizedBox(key: _contentKey, height: _phonePortrait.height),
       ),
     );
     await tester.pumpAndSettle();
 
-    final Rect sheet = tester.getRect(find.byType(AppBottomSheetContent));
+    final Rect sheet = tester.getRect(find.byType(AppOverlaySurface));
     expect(sheet.bottom, _phonePortrait.height - _keyboardHeight);
     expect(sheet.top, greaterThanOrEqualTo(_islandInset));
-    // No empty notch-sized band inside the sheet.
-    expect(tester.getRect(find.byKey(_contentKey)).top, sheet.top + AppSpacing.large);
+    // Only the handle above the content: no empty notch-sized band.
+    expect(
+      tester.getRect(find.byKey(_contentKey)).top,
+      tester.getRect(find.byKey(Keys.appSheetHandle)).bottom,
+    );
   });
 
   testWidgets('a dialog rises above the keyboard and keeps a margin', (WidgetTester tester) async {

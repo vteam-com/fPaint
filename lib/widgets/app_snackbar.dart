@@ -1,30 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
-import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/notification_action.dart';
-import 'package:fpaint/widgets/app_buttons.dart';
-import 'package:fpaint/widgets/app_progress.dart';
+import 'package:fpaint/providers/editor_scopes.dart';
+import 'package:fpaint/widgets/app_notification_card.dart';
 import 'package:logging/logging.dart';
 
 final Logger _log = Logger(logNameAppSnackbar);
 
 final GlobalKey<NavigatorState> appSnackBarNavigatorKey = GlobalKey<NavigatorState>();
 final RegExp _pathSeparatorPattern = RegExp(r'[\\/]');
-final TextStyle _snackBarBodyStyle = AppTextStyle.body.copyWith(
-  color: AppColors.white,
-);
-final TextStyle _snackBarTitleStyle = AppTextStyle.bodyBold.copyWith(
-  color: AppColors.white,
-);
-final TextStyle _snackBarSubtitleStyle = AppTextStyle.subtitle.copyWith(
-  fontSize: AppFontSize.medium,
-);
-
 String _fileNameFromPath(String path) {
   final List<String> parts = path.split(_pathSeparatorPattern);
   return parts.isEmpty ? path : parts.last;
@@ -36,41 +23,6 @@ OverlayState? _resolveSnackBarOverlayState(BuildContext context) {
 
 BuildContext? _resolveGlobalSnackBarContext() {
   return appSnackBarNavigatorKey.currentContext;
-}
-
-/// Builds the text block shown inside snackbar notifications.
-Widget _buildSnackBarTextContent(
-  String message, {
-  String? subtitle,
-}) {
-  if (subtitle == null) {
-    // Wrapped, not merely styled: this renders inside an overlay entry, where
-    // a [Text] falls back to [WidgetsApp.textStyle] — MaterialApp's "consider
-    // putting your text in a Material" style, drawn with doubled yellow
-    // underlines — for want of a [DefaultTextStyle] ancestor. A style on the
-    // [Text] alone left that fallback's decoration in place. Every label below
-    // is wrapped the same way.
-    return DefaultTextStyle(
-      style: _snackBarBodyStyle,
-      child: Text(message),
-    );
-  }
-
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      DefaultTextStyle(
-        style: _snackBarTitleStyle,
-        child: Text(message),
-      ),
-      const SizedBox(height: AppSpacing.small),
-      DefaultTextStyle(
-        style: _snackBarSubtitleStyle,
-        child: Text(subtitle),
-      ),
-    ],
-  );
 }
 
 /// A notification overlay replacing Material [SnackBar] + [ScaffoldMessenger].
@@ -85,7 +37,7 @@ class AppNotificationOverlay {
   /// Duration before auto-dismissal.
   static const Duration _defaultDuration = Duration(seconds: 4);
 
-  /// Shows a text notification at the bottom of the screen.
+  /// Shows a text notification in an [AppNotificationCard].
   ///
   /// When [copyable] is true (e.g. for errors), a copy button appears on the far
   /// right that copies the full message (and [subtitle]) to the clipboard.
@@ -109,110 +61,31 @@ class AppNotificationOverlay {
       return;
     }
 
+    // The overlay can sit above the editor's scopes, which size the buttons.
+    final Widget notification = reprovideEditorControllerScopes(
+      context,
+      AppNotificationCard(
+        message: message,
+        subtitle: subtitle,
+        isProgress: isProgress,
+        copyable: copyable,
+        action: action,
+        onAction: action == null
+            ? null
+            : () {
+                _dismiss();
+                action.onPressed();
+              },
+      ),
+    );
     _activeEntry = OverlayEntry(
-      builder: (BuildContext _) {
-        return Positioned(
-          bottom: AppSpacing.large,
-          left: AppSpacing.large,
-          right: AppSpacing.large,
-          child: Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.large,
-                  vertical: AppSpacing.big,
-                ),
-                child: isProgress
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                        children: <Widget>[
-                          const SizedBox.square(
-                            dimension: AppLayout.iconSize,
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: SizedBox.square(
-                                dimension: AppLayout.loaderRadius,
-                                child: AppProgressIndicator(),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.big),
-                          Flexible(
-                            child: _buildSnackBarTextContent(
-                              message,
-                              subtitle: subtitle,
-                            ),
-                          ),
-                        ],
-                      )
-                    : copyable
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Flexible(
-                            child: _buildSnackBarTextContent(
-                              message,
-                              subtitle: subtitle,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.big),
-                          AppButtonIcon(
-                            icon: AppIcon.copy,
-                            tooltip: context.l10n.copyToClipboard,
-                            color: AppColors.white,
-                            onPressed: () => _copyToClipboard(message, subtitle),
-                          ),
-                        ],
-                      )
-                    : action != null
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Flexible(
-                            child: _buildSnackBarTextContent(
-                              message,
-                              subtitle: subtitle,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.big),
-                          AppButtonText(
-                            key: Keys.notificationAction,
-                            text: action.label,
-                            onPressed: () {
-                              _dismiss();
-                              action.onPressed();
-                            },
-                          ),
-                        ],
-                      )
-                    : _buildSnackBarTextContent(
-                        message,
-                        subtitle: subtitle,
-                      ),
-              ),
-            ),
-          ),
-        );
-      },
+      builder: (BuildContext _) => Positioned.fill(child: notification),
     );
 
     overlayState.insert(_activeEntry!);
     if (isProgress == false) {
       _timer = Timer(duration ?? _defaultDuration, _dismiss);
     }
-  }
-
-  /// Copies the notification's [message] (and [subtitle], when present) to the
-  /// system clipboard.
-  static void _copyToClipboard(String message, String? subtitle) {
-    final String text = subtitle == null ? message : '$message\n$subtitle';
-    unawaited(Clipboard.setData(ClipboardData(text: text)));
   }
 
   /// Dismisses the active notification overlay, if any.

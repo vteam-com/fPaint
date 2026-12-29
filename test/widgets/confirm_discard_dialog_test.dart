@@ -65,7 +65,7 @@ void main() {
   });
 
   group('confirmDiscardCurrentWork', () {
-    testWidgets('shows dialog with discard and no buttons', (WidgetTester tester) async {
+    testWidgets('shows dialog with discard and cancel buttons', (WidgetTester tester) async {
       late BuildContext savedContext;
 
       await tester.pumpWidget(
@@ -87,12 +87,10 @@ void main() {
       final Future<bool> resultFuture = confirmDiscardCurrentWork(savedContext);
       await tester.pumpAndSettle();
 
-      // Should show both Discard and No buttons
       expect(find.text('Discard'), findsOneWidget);
-      expect(find.text('No'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
 
-      // Tap No
-      await tester.tap(find.text('No'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       final bool result = await resultFuture;

@@ -15,6 +15,7 @@ import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/undo_record_kind.dart';
 import 'package:fpaint/models/user_action_drawing.dart';
 import 'package:fpaint/providers/inherited_provider.dart';
+import 'package:fpaint/providers/layer_clip_group.dart';
 import 'package:fpaint/providers/layer_provider.dart';
 import 'package:fpaint/providers/recent_colors.dart';
 import 'package:fpaint/providers/stroke_composite_controller.dart';
@@ -608,6 +609,10 @@ class LayersProvider extends ChangeNotifier {
   LayerProvider insertAt(int index, [String? name]) {
     name ??= AppDefaults.numberedLayerName(this.length + 1);
     final LayerProvider layer = newLayer(name);
+    // Between clipped layers and their base, a new layer joins them; an
+    // ordinary one would become the base and hide everything above it.
+    final int above = index - 1;
+    layer.isClippedToBelow = isIndexInRange(above) && _list[above].isClippedToBelow;
     this.insert(index, layer);
     this.selectedLayerIndex = this.getLayerIndex(layer);
     update();
@@ -671,7 +676,8 @@ class LayersProvider extends ChangeNotifier {
     }
 
     return layer.actionStack.any(
-      (UserActionDrawing action) => action.action == ActionType.cut || action.action == ActionType.eraser,
+      (UserActionDrawing action) =>
+          action.alphaLocked || action.action == ActionType.cut || action.action == ActionType.eraser,
     );
   }
 
@@ -682,7 +688,7 @@ class LayersProvider extends ChangeNotifier {
   ///
   /// This handles both simple layers that can be merged directly and complex layers
   /// that require rasterization due to special blend modes, opacity, background color,
-  /// or certain action types like cut or eraser.
+  /// or actions that depend on the layer's own pixels (cut, eraser, alpha-locked paint).
   List<UserActionDrawing> _buildMergedActionsForSourceLayer(LayerProvider layer) {
     if (!_sourceLayerRequiresRasterizedMerge(layer)) {
       return List<UserActionDrawing>.from(layer.actionStack);
@@ -691,7 +697,8 @@ class LayersProvider extends ChangeNotifier {
     return <UserActionDrawing>[layer.flattenToImageAction(size)];
   }
 
-  /// Merges two layers together.
+  /// Merges two layers together. Merging a layer into the one it is clipped to
+  /// keeps it inside that layer's pixels.
   void mergeLayers(int indexFrom, int indexTo) {
     if (indexFrom == indexTo) {
       // nothing to merge
@@ -703,7 +710,9 @@ class LayersProvider extends ChangeNotifier {
 
     final LayerProvider layerTo = this.get(indexTo);
 
-    final List<UserActionDrawing> actionsToAppend = _buildMergedActionsForSourceLayer(layerFrom);
+    final List<UserActionDrawing> actionsToAppend = LayerClipGroup.baseOf(layerFrom, _list) == layerTo
+        ? <UserActionDrawing>[layerFrom.flattenToImageAction(size)..alphaLocked = true]
+        : _buildMergedActionsForSourceLayer(layerFrom);
 
     final int numberOfActionAdded = actionsToAppend.length;
 
@@ -857,7 +866,7 @@ class LayersProvider extends ChangeNotifier {
       offset.dy.clamp(AppMath.zero.toDouble(), size.height - AppMath.one),
     );
     try {
-      return await this._compositePixelBelow(AppMath.zero, this._pixelRectAt(clamped));
+      return await this._compositePixel(this._pixelRectAt(clamped));
     } catch (e, stackTrace) {
       _log.warning('Failed to read pixel color', e, stackTrace);
       return null;
@@ -869,6 +878,6 @@ class LayersProvider extends ChangeNotifier {
   /// on-canvas loupes magnify: a few pixels around the crosshair, never a
   /// full-canvas composite.
   Future<ui.Image> captureCompositeRegion(ui.Rect region) {
-    return this._renderLayersInRegion(region, this._visibleLayersBottomFirst());
+    return this._renderLayersInRegion(region, _list);
   }
 }

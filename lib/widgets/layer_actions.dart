@@ -28,6 +28,12 @@ enum LayerAction {
   /// Picks the layer's blend mode.
   blendMode,
 
+  /// Toggles the layer's alpha lock: painting only recolors its pixels.
+  alphaLock,
+
+  /// Clips the layer to the pixels of the one below, or releases it.
+  clipToBelow,
+
   /// Toggles the layer's edit lock.
   lock,
 
@@ -55,6 +61,8 @@ enum LayerAction {
       LayerAction.delete => AppIcon.playlistRemove,
       LayerAction.mergeBelow => AppIcon.layers,
       LayerAction.blendMode => AppIcon.blender,
+      LayerAction.alphaLock => AppIcon.alphaLock,
+      LayerAction.clipToBelow => AppIcon.clipToBelow,
       LayerAction.lock => layer.isLocked ? AppIcon.lock : AppIcon.lockOpen,
       LayerAction.visibility => layer.isVisible ? AppIcon.visibility : AppIcon.visibilityOff,
       LayerAction.hideOthers => AppIcon.visibilityOff,
@@ -66,6 +74,8 @@ enum LayerAction {
   /// surface default.
   Color? iconColor(LayerProvider layer) {
     return switch (this) {
+      LayerAction.alphaLock => layer.preserveAlpha ? AppColors.layerHiddenWarning : null,
+      LayerAction.clipToBelow => layer.isClippedToBelow ? AppColors.primary : null,
       LayerAction.lock => layer.isLocked ? AppColors.layerHiddenWarning : null,
       LayerAction.visibility => layer.isVisible ? AppColors.primary : AppColors.layerHiddenWarning,
       _ => null,
@@ -81,6 +91,8 @@ enum LayerAction {
       LayerAction.delete => l10n.layerDelete,
       LayerAction.mergeBelow => l10n.layerMergeBelow,
       LayerAction.blendMode => l10n.layerChangeBlendMode,
+      LayerAction.alphaLock => layer.preserveAlpha ? l10n.layerUnlockTransparency : l10n.layerLockTransparency,
+      LayerAction.clipToBelow => layer.isClippedToBelow ? l10n.layerReleaseClip : l10n.layerClipToBelow,
       LayerAction.lock => layer.isLocked ? l10n.layerUnlockEdits : l10n.layerLockEdits,
       LayerAction.visibility => layer.isVisible ? l10n.layerHide : l10n.layerShow,
       LayerAction.hideOthers => l10n.layerHideAllOthers,

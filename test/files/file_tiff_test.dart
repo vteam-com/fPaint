@@ -200,7 +200,7 @@ void main() {
       expect(restored.getLayerIndex(restored.selectedLayer), 1);
     });
 
-    test('round-trips layer group and preserve-alpha', () async {
+    test('round-trips layer group, transparency lock and clip', () async {
       final LayersProvider layers = LayersProvider()
         ..clear()
         ..size = _layeredExportCanvasSize;
@@ -208,7 +208,8 @@ void main() {
       layers.addTop(name: 'Grouped')
         ..backgroundColor = Colors.red
         ..parentGroupName = _groupName
-        ..preserveAlpha = false;
+        ..preserveAlpha = true
+        ..isClippedToBelow = true;
 
       final Uint8List bytes = await convertLayersToTiff(layers);
       final LayersProvider restored = LayersProvider()..clear();
@@ -216,10 +217,12 @@ void main() {
 
       final LayerProvider grouped = restored.list.firstWhere((LayerProvider layer) => layer.name == 'Grouped');
       expect(grouped.parentGroupName, _groupName);
-      expect(grouped.preserveAlpha, isFalse);
+      expect(grouped.preserveAlpha, isTrue);
+      expect(grouped.isClippedToBelow, isTrue);
       final LayerProvider background = restored.list.firstWhere((LayerProvider layer) => layer.name == 'Background');
       expect(background.parentGroupName, isEmpty);
-      expect(background.preserveAlpha, isTrue);
+      expect(background.preserveAlpha, isFalse);
+      expect(background.isClippedToBelow, isFalse);
     });
 
     test('defaults selection to first layer for TIFFs without a selected marker', () async {

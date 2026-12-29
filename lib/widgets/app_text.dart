@@ -2,6 +2,7 @@ import 'dart:ui' show Color, TextAlign;
 
 import 'package:flutter/widgets.dart' show StatelessWidget, BuildContext, Text, TextOverflow, TextStyle, Widget;
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 
 /// Semantic text-style variant for [AppText].
 ///
@@ -68,7 +69,9 @@ class AppText extends StatelessWidget {
       AppTextVariant.body => AppTextStyle.body,
       AppTextVariant.bodyBold => AppTextStyle.bodyBold,
       AppTextVariant.label => AppTextStyle.label,
-      AppTextVariant.subtitle => AppTextStyle.subtitle,
+      AppTextVariant.subtitle => AppTextStyle.subtitle.copyWith(
+        fontSize: InteractionDensity.of(context).captionFontSize,
+      ),
       AppTextVariant.button => AppTextStyle.button,
     };
 

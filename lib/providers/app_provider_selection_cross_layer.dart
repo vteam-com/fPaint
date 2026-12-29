@@ -10,6 +10,11 @@ extension AppProviderSelectionCrossLayer on AppProvider {
     return layers.list.where((LayerProvider layer) => layer.isVisible && !layer.isLocked).toList();
   }
 
+  /// Layers a cross-layer eraser stroke erases: the [_crossLayerEditTargets]
+  /// whose transparency is not locked.
+  List<LayerProvider> get _crossLayerEraseTargets =>
+      _crossLayerEditTargets.where((LayerProvider layer) => !layer.preserveAlpha).toList();
+
   /// Sets the sticky "All layers" selection scope and re-warms the wand
   /// source cache so the first sample under the new scope is responsive.
   void setSelectorAllLayers(bool value) {

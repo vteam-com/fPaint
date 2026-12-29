@@ -30,6 +30,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get availablePlatforms => 'Plataformas disponibles';
 
   @override
+  String get back => 'Atrás';
+
+  @override
   String get blendModeColorBurnDescription =>
       'Oscurece el destino aumentando el contraste basado en el color de origen.';
 
@@ -138,6 +141,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blendModeSoftLightLabel => 'Luz suave';
+
+  @override
+  String get bold => 'Negrita';
 
   @override
   String get browseFiles => 'Explorar archivos...';
@@ -314,7 +320,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dropFileOpen => 'Abrir archivo';
 
   @override
-  String get dropFilePrompt => '¿Desea agregar esto como una nueva capa o abrir el archivo?';
+  String get dropFilePrompt =>
+      '¿Abrir el archivo, agregarlo como una nueva capa o dejarlo junto al lienzo como referencia?';
+
+  @override
+  String get dropFileReference => 'Usar como referencia';
 
   @override
   String get dropFileTitle => 'Archivo soltado';
@@ -395,6 +405,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportLabel => 'Exportar...';
 
   @override
+  String get exportTitle => 'Exportar';
+
+  @override
   String get exportTooltip => 'Exportar...';
 
   @override
@@ -416,7 +429,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fileNotFound => 'Archivo no encontrado';
 
   @override
+  String get fillCloseGaps => 'Cerrar huecos';
+
+  @override
   String get fillColor => 'Color de relleno';
+
+  @override
+  String get fillExpand => 'Extender bajo las líneas';
 
   @override
   String get fingerTapGesturesSubtitle =>
@@ -522,6 +541,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invalidImageSizeDimensionsMustBeNumbers => 'Tamano de imagen invalido: las dimensiones deben ser numeros.';
 
   @override
+  String get italic => 'Cursiva';
+
+  @override
+  String get keepProportions => 'Mantener proporciones';
+
+  @override
   String get keepSaveBackupsSubtitle =>
       'Antes de sobrescribir un archivo guardado, conserva hasta 3 copias de seguridad con marca de tiempo de la version anterior.';
 
@@ -568,6 +593,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerChangeBlendMode => 'Cambiar modo de mezcla';
 
   @override
+  String get layerClippedToBelow => 'Recortada con la capa inferior';
+
+  @override
+  String get layerClipToBelow => 'Recortar con la capa inferior';
+
+  @override
   String get layerDelete => 'Eliminar esta capa';
 
   @override
@@ -589,6 +620,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get layerLockEdits => 'Bloquear edición de la capa';
+
+  @override
+  String get layerLockTransparency => 'Bloquear transparencia';
 
   @override
   String get layerMergeBelow => 'Fusionar con la capa inferior';
@@ -614,6 +648,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerPickerTooltip => 'Elegir capa y color del lienzo';
 
   @override
+  String get layerReleaseClip => 'Dejar de recortar con la capa inferior';
+
+  @override
   String get layerRename => 'Renombrar capa';
 
   @override
@@ -626,13 +663,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get layerToggleVisibility => 'Ocultar/Mostrar esta capa';
 
   @override
+  String get layerTransparencyLocked => 'Transparencia bloqueada';
+
+  @override
+  String layerTransparencyLockedForErasing(Object layerName) {
+    return 'La transparencia de $layerName está bloqueada. Desbloquéala para borrar.';
+  }
+
+  @override
   String get layerUnlockEdits => 'Desbloquear edición de la capa';
+
+  @override
+  String get layerUnlockTransparency => 'Desbloquear transparencia';
 
   @override
   String get menuTooltip => 'Menu principal';
 
   @override
   String get mobileApp => 'Aplicacion movil.';
+
+  @override
+  String get moreOptions => 'Más opciones';
 
   @override
   String get newCanvasSize => 'Tamano del nuevo lienzo';
@@ -645,6 +696,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openTitle => 'Abrir';
+
+  @override
+  String get paletteAddColor => 'Añadir el color actual';
+
+  @override
+  String paletteDefaultName(Object number) {
+    return 'Paleta $number';
+  }
+
+  @override
+  String get paletteDelete => 'Eliminar esta paleta';
+
+  @override
+  String paletteDeleted(Object name) {
+    return 'Se eliminó la paleta $name';
+  }
+
+  @override
+  String get paletteEmpty => 'Guarda aquí los colores que usas juntos.';
+
+  @override
+  String get paletteFromArtwork => 'Nueva a partir de esta obra';
+
+  @override
+  String get paletteFromPicture => 'Nueva a partir de una imagen';
+
+  @override
+  String get paletteName => 'Nombre de la paleta';
+
+  @override
+  String get paletteNoColors => 'Esta imagen no tiene colores que guardar.';
+
+  @override
+  String get paletteNoneYet => 'Paleta nueva';
+
+  @override
+  String get paletteOptions => 'Elegir o crear una paleta';
+
+  @override
+  String get paletteRemoveColor => 'Quitar este color';
+
+  @override
+  String get paletteRename => 'Renombrar esta paleta';
+
+  @override
+  String get palettes => 'Mis paletas';
+
+  @override
+  String paletteSaved(Object name) {
+    return 'Se guardó $name en Mis paletas';
+  }
 
   @override
   String get paste => 'Pegar';
@@ -666,6 +768,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String percentageValue(Object value) {
     return '$value %';
   }
+
+  @override
+  String get pickColorFromCanvas => 'Tomar un color del lienzo';
 
   @override
   String pixelsValue(Object value) {
@@ -693,6 +798,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recentFilesLabel => 'Recientes';
+
+  @override
+  String get referenceChoose => 'Elegir otra imagen';
+
+  @override
+  String get referenceClose => 'Cerrar la imagen de referencia';
+
+  @override
+  String get referenceFit => 'Mostrar la imagen completa';
+
+  @override
+  String get referenceMakePalette => 'Crear una paleta con esta imagen';
+
+  @override
+  String get referencePickHint => 'Toca para elegir un color. Pellizca o desplaza para ampliar.';
+
+  @override
+  String get referencePicture => 'Imagen de referencia';
+
+  @override
+  String get referenceResize => 'Cambiar el tamaño de la imagen de referencia';
+
+  @override
+  String get refreshTopColors => 'Actualizar colores';
 
   @override
   String get resetViewRotation => 'Restablecer rotación';
@@ -727,6 +856,31 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String savedBrushDefaultName(Object style, Object size) {
+    return '$style de $size px';
+  }
+
+  @override
+  String savedBrushDeleted(Object name) {
+    return 'Se eliminó $name';
+  }
+
+  @override
+  String get savedBrushes => 'Mis pinceles';
+
+  @override
+  String get savedBrushName => 'Nombre del pincel';
+
+  @override
+  String get savedBrushOptions => 'Opciones del pincel';
+
+  @override
+  String get savedBrushRename => 'Renombrar pincel';
+
+  @override
+  String get savedBrushSave => 'Guardar este pincel';
+
+  @override
   String get savedLabel => 'Guardado';
 
   @override
@@ -743,11 +897,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectionIsHidden => 'La seleccion esta oculta.';
-
-  @override
-  String selectValue(Object value) {
-    return 'Seleccionar $value';
-  }
 
   @override
   String get settings => 'Configuracion...';
@@ -931,6 +1080,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get textColor => 'Color de texto';
+
+  @override
+  String get textStyle => 'Estilo de texto';
 
   @override
   String get toggleShell => 'Alternar interfaz';

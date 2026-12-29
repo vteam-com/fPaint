@@ -92,7 +92,7 @@ void main() {
     testWidgets('preview toggles its title and drags its slider', (WidgetTester tester) async {
       await pumpInApp(tester, Center(child: toolAttributeWidgetPreview()));
 
-      await tester.tap(find.byType(AppButtonText));
+      await tester.tap(find.byType(AppSwitch));
       await tester.pump();
       await tester.drag(find.byType(AppSlider), _sliderDragDelta);
       await tester.pump();
@@ -100,7 +100,7 @@ void main() {
       expect(find.byType(ToolAttributeWidget), findsOneWidget);
     });
 
-    testWidgets('a toggle without a right-hand child shows only the dimmed title toggle', (
+    testWidgets('the name of an option turns it on, like its switch', (
       WidgetTester tester,
     ) async {
       bool? toggledTo;
@@ -120,13 +120,12 @@ void main() {
         ),
       );
 
-      final Opacity opacity = tester.widget<Opacity>(
-        find.ancestor(of: find.byKey(_toggleOnlyKey), matching: find.byType(Opacity)).first,
-      );
-      expect(opacity.opacity, AppVisual.disabled);
-
-      await tester.tap(find.byKey(_toggleOnlyKey));
-      expect(toggledTo, isTrue);
+      expect(tester.widget<AppSwitch>(find.byKey(_toggleOnlyKey)).value, isFalse);
+      for (final Finder target in <Finder>[find.byKey(_toggleOnlyKey), find.text(_toggleOnlyName)]) {
+        toggledTo = null;
+        await tester.tap(target);
+        expect(toggledTo, isTrue);
+      }
     });
   });
 }

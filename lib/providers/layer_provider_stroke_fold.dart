@@ -143,7 +143,7 @@ extension LayerStrokeFold on LayerProvider {
           ? min(lastActionPointLimit, length)
           : length;
       if (start <= AppMath.zero && end == length) {
-        _renderAction(canvas, action);
+        this._renderAction(canvas, action);
       } else if (end > start && action is StrokeAction) {
         _renderPartialStroke(canvas, action, start, end);
       }
@@ -158,12 +158,18 @@ extension LayerStrokeFold on LayerProvider {
     final List<double>? pressureRange = pressures != null && pressures.length == action.positions.length
         ? pressures.sublist(from, end)
         : null;
-    _renderStrokeAction(canvas, action, action.positions.sublist(from, end), pressureRange);
+    this._paintWithinAlphaLock(
+      canvas,
+      action,
+      () => this._renderStrokeAction(canvas, action, action.positions.sublist(from, end), pressureRange),
+    );
   }
 
   /// Whether [action] can be split mid-way without a visible seam.
   ///
-  /// Pencil/eraser segments partition the polyline. A solid, opaque brush is
+  /// Pencil/eraser segments partition the polyline. (Under the alpha lock a
+  /// pencil's pieces are blended rather than replaced, so there it must be
+  /// opaque like the brush.) A solid, opaque brush is
   /// one filled outline whose pieces overlap only inside the shared round cap,
   /// which is invisible when opaque; a translucent or soft (blurred) brush
   /// would double up there, so it only ever folds whole.
@@ -174,7 +180,7 @@ extension LayerStrokeFold on LayerProvider {
     switch (action.action) {
       case ActionType.pencil:
       case ActionType.eraser:
-        return true;
+        return !action.alphaLocked || action.brush.color.a >= AppVisual.full;
       case ActionType.brush:
         final List<double>? pressures = action.pressures;
         return action.brush.style == BrushStyle.solid &&

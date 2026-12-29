@@ -113,6 +113,15 @@ const Color _snowLitColor = Color(0xFFFFEADF);
 const Offset _snowWestTap = Offset(330, 180);
 const Offset _snowEastTap = Offset(850, 226);
 
+/// The last light on the summits: broad sweeps that run past the ridges into the
+/// sky, on a layer clipped to the peaks so only the rock catches them.
+const Color _summitGlowColor = Color(0x59FF8E6B);
+const double _summitGlowSize = 78;
+const List<List<Offset>> _summitGlowStrokes = <List<Offset>>[
+  <Offset>[Offset(214, 250), Offset(272, 192), Offset(330, 150), Offset(384, 200), Offset(440, 268)],
+  <Offset>[Offset(760, 300), Offset(806, 246), Offset(848, 200), Offset(890, 240), Offset(944, 282)],
+];
+
 // --- Rock detail --------------------------------------------------------------
 
 const Color _rockTextureColor = Color(0x66231E3C);
@@ -266,6 +275,16 @@ Future<void> paintShowcaseMountains(PaintingScenarioSession session) async {
     );
   }
   await clearSelectionViaUi(tester);
+
+  // Clipped to the peaks, the scratch layer takes loose, broad strokes.
+  await clipLayerToBelowViaUi(tester);
+  await selectBrushTool(tester);
+  await selectBrushStyleViaUi(tester, BrushStyle.soft);
+  appProviderFromTester(tester).brushColor = _summitGlowColor;
+  await setBrushSizeViaSlider(tester, _summitGlowSize);
+  for (final List<Offset> stroke in _summitGlowStrokes) {
+    await paintCanvasStroke(tester, stroke);
+  }
   await mergeSelectedLayerDownViaUi(tester, mergedName: _peaksLayerName);
 
   // Rock texture with the grain brush, couloirs and ridge light with the pencil.

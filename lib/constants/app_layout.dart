@@ -21,7 +21,16 @@ class AppLayout {
   static const double screenCornerClearance = 16.0;
   static const double sidePanelTopDefault = 200.0;
   static const double modalSheetMaxHeightFactor = 0.9;
-  static const double modalSheetMaxWidth = 800.0;
+
+  /// Width of an adjustment's card (a color, a size, a pattern) docked at the
+  /// bottom of a medium or expanded editor, where it leaves the canvas in view.
+  static const double modalDockedMaxWidth = 440.0;
+
+  /// Dragged down past this share of its height, a phone's sheet closes.
+  static const double modalSheetDismissFactor = 0.25;
+
+  /// Flicked down faster than this (pixels per second), it closes too.
+  static const double modalSheetDismissVelocity = 700.0;
 
   /// Share of the editor's width the compact-layout panel overlay may cover.
   static const double compactPanelWidthFactor = 0.85;
@@ -43,13 +52,10 @@ class AppLayout {
   /// The least the compact panel sheet shrinks to under the finger.
   static const double compactSheetMinFactor = 0.25;
 
-  /// Height of the tabs in the compact panel, a comfortable touch target.
-  static const double compactPanelTabHeight = 44.0;
-
   /// Size of the grab handle on top of the compact panel sheet.
   static const double compactSheetHandleWidth = 36.0;
   static const double compactSheetHandleHeight = 5.0;
-  static const double toolAttributeWidgetHeight = 100;
+  static const double toolAttributeWidgetHeight = 110;
   static const int overlayAlpha = 128;
 
   /// Narrower than this, the editor uses the compact layout: the canvas fills
@@ -71,6 +77,9 @@ class AppLayout {
   static const double loaderStrokeWidth = 4.0;
   static const double layerPreviewSize = 60.0;
   static const double layerPreviewCompactSize = 50.0;
+
+  /// Side of a color swatch in a palette.
+  static const double paletteSwatchSize = 36.0;
   static const double toolbarButtonSize = 50.0;
   static const double toolbarButtonWidth = 60.0;
   static const double iconSize = 24.0;
@@ -110,7 +119,6 @@ class AppLayout {
   static const double colorWheelThumbDiameter = 16.0;
   static const double colorWheelRingThickness = 22.0;
   static const double colorWheelTriangleInset = 8.0;
-  static const double colorPickerModeLabelMinWidth = 72.0;
   static const int textLengthThreshold = 50;
   static const double textMaxWidthCompact = 800.0;
   static const double textMaxWidthNormal = 1000.0;

@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
+import 'package:fpaint/models/color_palette.dart';
+import 'package:fpaint/providers/app_preferences.dart';
+import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/editor_scopes.dart';
-import 'package:fpaint/providers/layers_provider.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/color_preview.dart';
@@ -11,6 +13,8 @@ import 'package:fpaint/widgets/color_selector.dart';
 import 'package:fpaint/widgets/color_wheel_selector.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../helpers/widget_test_harness.dart';
 
 const List<Color> _presetColors = <Color>[
   AppColors.black,
@@ -23,6 +27,8 @@ const List<Color> _presetColors = <Color>[
   AppColors.blue,
   AppColors.purple,
 ];
+
+const Color _paletteColor = Color(0xFF2040C0);
 
 Widget _buildTestWidget({
   required Color initialColor,
@@ -64,6 +70,28 @@ void main() {
       );
 
       expect(presetPreviews, findsNWidgets(_presetColors.length));
+    });
+
+    testWidgets("offers the artist's palette in use", (WidgetTester tester) async {
+      final AppPreferences preferences = await createTestPreferences();
+      final AppProvider app = AppProvider(preferences: preferences)
+        ..addPalette(const ColorPalette(name: 'Dusk', colors: <Color>[_paletteColor]));
+      Color? picked;
+      await tester.pumpWidget(
+        provideEditorControllerScopes(
+          app: app,
+          child: _buildTestWidget(initialColor: Colors.red, onColorChanged: (Color color) => picked = color),
+        ),
+      );
+      await tester.pump();
+
+      final Finder swatch = find.byKey(const ValueKey<String>('${Keys.paletteSwatchKeyPrefixText}0'));
+      await tester.ensureVisible(swatch);
+      await tester.tap(swatch);
+      await tester.pump();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(picked, _paletteColor);
     });
 
     testWidgets('tapping preset color updates state', (WidgetTester tester) async {
@@ -179,7 +207,7 @@ void main() {
       expect(find.byType(ColorSelector), findsOneWidget);
       expect(find.byType(ColorWheelSelector), findsNothing);
 
-      await tester.tap(find.byKey(Keys.colorPickerModeToggle));
+      await tester.tap(find.byKey(Keys.colorPickerModeWheelButton));
       await tester.pumpAndSettle();
 
       expect(find.byType(ColorWheelSelector), findsOneWidget);

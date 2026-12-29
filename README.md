@@ -26,16 +26,23 @@ any host app, so both run the same editor.
 ![Six fPaint features: the brush library, the layer menu, the color wheel, radial symmetry guides, the ruler, and the effects menu on a selection](docs/readme/features.png)
 
 - **Brushes:** pencil, brush, smudge and eraser, with pen pressure and a
-  library of line, sketching and inking styles.
+  library of line, sketching and inking styles. Save your own brushes, and every
+  tool remembers its size.
 - **Effects you paint on:** blur, sharpen, brightness, contrast, saturation,
   hue, noise, pixelate, shadow and vignette. Or apply one to a whole selection.
 - **Drawing assists:** stroke stabilizer, snap-to-shape on hold, symmetry and
   a ruler.
-- **Layers:** blend modes, opacity, lock, hide, rename and merge.
+- **Layers:** blend modes, opacity, lock, hide, rename and merge. Lock a
+  layer's transparency to recolor it, or clip a layer to the one below to shade
+  it.
 - **Selections:** rectangle, circle, lasso and magic wand. Then move, scale,
   rotate, flip, copy or cut.
+- **Colors:** pick them with a wheel, sliders or an eyedropper, and keep your
+  own palettes, made by hand or from any picture. Float a reference picture
+  beside your canvas and pick colors straight from it.
 - **Fills, shapes and text:** solid, linear and radial gradient fills, lines,
-  rectangles, circles and text.
+  rectangles, circles and text. Fills close the gaps in your line art and reach
+  under its soft edges.
 - **Touch, mouse and pen:** pinch, pan and rotate the view, tap two fingers to
   undo, and open a quick menu with a long press or a right-click.
 - **Fits any screen:** the layout follows the space it has, from a phone in

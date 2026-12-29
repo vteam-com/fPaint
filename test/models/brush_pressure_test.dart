@@ -272,8 +272,8 @@ void main() {
 
     test('rotate/flip copies keep the pressure samples', () {
       final StrokeAction stroke = brushStroke(pressures: <double>[0.1, 0.9]);
-      final StrokeAction moved = stroke.copyWith(positions: <Offset>[const Offset(5, 5), const Offset(6, 6)]);
-      expect(moved.pressures, <double>[0.1, 0.9]);
+      final UserActionDrawing moved = stroke.copyWith(positions: <Offset>[const Offset(5, 5), const Offset(6, 6)]);
+      expect((moved as StrokeAction).pressures, <double>[0.1, 0.9]);
     });
   });
 }
