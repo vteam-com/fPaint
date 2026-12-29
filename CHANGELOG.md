@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.1+18] - 2026-12-29
+
+### Change
+
+- Keep a translucent layer's look when saving ORA and TIFF, hide the layers of a hidden ORA group, and export ImportFileFormat (#12)
+
 ## [2.5.0+17] - 2026-12-29
 
 ### Change

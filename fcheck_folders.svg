@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="5927.0" height="15638.0" viewBox="0 0 5927.0 15638.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<svg width="5930.0" height="15638.0" viewBox="0 0 5930.0 15638.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
 <defs>
   <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
@@ -5888,116 +5888,120 @@
   <title>panels/side_panel/share_panel.dart ▶ files/file_heic.dart</title>
 </g>
 <g>
-  <path d="M 750.0 2142.0 H 1687.0 Q 1693.0 2142.0 1693.0 2148.0 V 8917.0 Q 1693.0 8923.0 1687.0 8923.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 7026.0 H 1687.0 Q 1693.0 7026.0 1693.0 7032.0 V 14307.0 Q 1693.0 14313.0 1687.0 14313.0 H 746.0" class="edgeVertical"/>
+  <title>files/file_psd.dart ▶ helpers/log_helper.dart</title>
+</g>
+<g>
+  <path d="M 750.0 222.0 H 1687.0 Q 1693.0 222.0 1693.0 228.0 V 6977.0 Q 1693.0 6983.0 1687.0 6983.0 H 746.0" class="edgeVertical"/>
+  <title>fpaint.dart ▶ files/import_file_format.dart</title>
+</g>
+<g>
+  <path d="M 750.0 2142.0 H 1690.0 Q 1696.0 2142.0 1696.0 2148.0 V 8917.0 Q 1696.0 8923.0 1690.0 8923.0 H 746.0" class="edgeVertical"/>
   <title>widgets/top_menu_and_layers_panel.dart ▶ providers/shell_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1348.0 H 1690.0 Q 1696.0 1348.0 1696.0 1354.0 V 8129.0 Q 1696.0 8135.0 1690.0 8135.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1348.0 H 1693.0 Q 1699.0 1348.0 1699.0 1354.0 V 8129.0 Q 1699.0 8135.0 1693.0 8135.0 H 746.0" class="edgeVertical"/>
   <title>workflows/save.dart ▶ files/file_operation_exception.dart</title>
 </g>
 <g>
-  <path d="M 726.0 864.0 H 1693.0 Q 1699.0 864.0 1699.0 870.0 V 7649.0 Q 1699.0 7655.0 1693.0 7655.0 H 746.0" class="edgeVertical"/>
+  <path d="M 726.0 864.0 H 1696.0 Q 1702.0 864.0 1702.0 870.0 V 7649.0 Q 1702.0 7655.0 1696.0 7655.0 H 746.0" class="edgeVertical"/>
   <title>panels/side_panel/share_panel.dart ▶ files/file_heic_web.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1790.0 H 1696.0 Q 1702.0 1790.0 1702.0 1796.0 V 8597.0 Q 1702.0 8603.0 1696.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1790.0 H 1699.0 Q 1705.0 1790.0 1705.0 1796.0 V 8597.0 Q 1705.0 8603.0 1699.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/quick_menu.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1758.0 H 1699.0 Q 1705.0 1758.0 1705.0 1764.0 V 8597.0 Q 1705.0 8603.0 1699.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1758.0 H 1702.0 Q 1708.0 1758.0 1708.0 1764.0 V 8597.0 Q 1708.0 8603.0 1702.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/canvas_gesture_handler.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1982.0 H 1702.0 Q 1708.0 1982.0 1708.0 1988.0 V 8821.0 Q 1708.0 8827.0 1702.0 8827.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1982.0 H 1705.0 Q 1711.0 1982.0 1711.0 1988.0 V 8821.0 Q 1711.0 8827.0 1705.0 8827.0 H 746.0" class="edgeVertical"/>
   <title>widgets/tool_family_rail.dart ▶ providers/tool_rail_port.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1726.0 H 1705.0 Q 1711.0 1726.0 1711.0 1732.0 V 8597.0 Q 1711.0 8603.0 1705.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1726.0 H 1708.0 Q 1714.0 1726.0 1714.0 1732.0 V 8597.0 Q 1714.0 8603.0 1708.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/main_view.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 222.0 H 1708.0 Q 1714.0 222.0 1714.0 228.0 V 7105.0 Q 1714.0 7111.0 1708.0 7111.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 222.0 H 1711.0 Q 1717.0 222.0 1717.0 228.0 V 7105.0 Q 1717.0 7111.0 1711.0 7111.0 H 746.0" class="edgeVertical"/>
   <title>fpaint.dart ▶ files/export_prepare.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1982.0 H 1711.0 Q 1717.0 1982.0 1717.0 1988.0 V 8885.0 Q 1717.0 8891.0 1711.0 8891.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1982.0 H 1714.0 Q 1720.0 1982.0 1720.0 1988.0 V 8885.0 Q 1720.0 8891.0 1714.0 8891.0 H 746.0" class="edgeVertical"/>
   <title>widgets/tool_family_rail.dart ▶ providers/interaction_density.dart</title>
 </g>
 <g>
-  <path d="M 750.0 4318.0 H 1714.0 Q 1720.0 4318.0 1720.0 4324.0 V 11247.0 Q 1720.0 11253.0 1714.0 11253.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 4318.0 H 1717.0 Q 1723.0 4318.0 1723.0 4324.0 V 11247.0 Q 1723.0 11253.0 1717.0 11253.0 H 746.0" class="edgeVertical"/>
   <title>widgets/brush_stroke_preview.dart ▶ models/render_helper.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1566.0 H 1717.0 Q 1723.0 1566.0 1723.0 1572.0 V 8597.0 Q 1723.0 8603.0 1717.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1566.0 H 1720.0 Q 1726.0 1566.0 1726.0 1572.0 V 8597.0 Q 1726.0 8603.0 1720.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/compact_tool_strip.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1854.0 H 1720.0 Q 1726.0 1854.0 1726.0 1860.0 V 8885.0 Q 1726.0 8891.0 1720.0 8891.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1854.0 H 1723.0 Q 1729.0 1854.0 1729.0 1860.0 V 8885.0 Q 1729.0 8891.0 1723.0 8891.0 H 746.0" class="edgeVertical"/>
   <title>widgets/reference_window.dart ▶ providers/interaction_density.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1918.0 H 1723.0 Q 1729.0 1918.0 1729.0 1924.0 V 8949.0 Q 1729.0 8955.0 1723.0 8955.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1918.0 H 1726.0 Q 1732.0 1918.0 1732.0 1924.0 V 8949.0 Q 1732.0 8955.0 1726.0 8955.0 H 746.0" class="edgeVertical"/>
   <title>widgets/side_panel.dart ▶ providers/app_preferences.dart</title>
 </g>
 <g>
-  <path d="M 726.0 864.0 H 1726.0 Q 1732.0 864.0 1732.0 870.0 V 7905.0 Q 1732.0 7911.0 1726.0 7911.0 H 746.0" class="edgeVertical"/>
+  <path d="M 726.0 864.0 H 1729.0 Q 1735.0 864.0 1735.0 870.0 V 7905.0 Q 1735.0 7911.0 1729.0 7911.0 H 746.0" class="edgeVertical"/>
   <title>panels/side_panel/share_panel.dart ▶ files/export_file_name.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1534.0 H 1729.0 Q 1735.0 1534.0 1735.0 1540.0 V 8597.0 Q 1735.0 8603.0 1729.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1534.0 H 1732.0 Q 1738.0 1534.0 1738.0 1540.0 V 8597.0 Q 1738.0 8603.0 1732.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/shortcuts.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 726.0 832.0 H 1732.0 Q 1738.0 832.0 1738.0 838.0 V 7905.0 Q 1738.0 7911.0 1732.0 7911.0 H 746.0" class="edgeVertical"/>
+  <path d="M 726.0 832.0 H 1735.0 Q 1741.0 832.0 1741.0 838.0 V 7905.0 Q 1741.0 7911.0 1735.0 7911.0 H 746.0" class="edgeVertical"/>
   <title>panels/side_panel/recent_files_dialog.dart ▶ files/export_file_name.dart</title>
 </g>
 <g>
-  <path d="M 750.0 222.0 H 1735.0 Q 1741.0 222.0 1741.0 228.0 V 7297.0 Q 1741.0 7303.0 1735.0 7303.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 222.0 H 1738.0 Q 1744.0 222.0 1744.0 228.0 V 7297.0 Q 1744.0 7303.0 1738.0 7303.0 H 746.0" class="edgeVertical"/>
   <title>fpaint.dart ▶ files/file_ora.dart</title>
 </g>
 <g>
-  <path d="M 750.0 190.0 H 1738.0 Q 1744.0 190.0 1744.0 196.0 V 7265.0 Q 1744.0 7271.0 1738.0 7271.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 190.0 H 1741.0 Q 1747.0 190.0 1747.0 196.0 V 7265.0 Q 1747.0 7271.0 1741.0 7271.0 H 746.0" class="edgeVertical"/>
   <title>main.dart ▶ files/draft_recovery_encoder.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1502.0 H 1741.0 Q 1747.0 1502.0 1747.0 1508.0 V 8597.0 Q 1747.0 8603.0 1741.0 8603.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1502.0 H 1744.0 Q 1750.0 1502.0 1750.0 1508.0 V 8597.0 Q 1750.0 8603.0 1744.0 8603.0 H 746.0" class="edgeVertical"/>
   <title>widgets/compact_layout.dart ▶ providers/app_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1822.0 H 1744.0 Q 1750.0 1822.0 1750.0 1828.0 V 8917.0 Q 1750.0 8923.0 1744.0 8923.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1822.0 H 1747.0 Q 1753.0 1822.0 1753.0 1828.0 V 8917.0 Q 1753.0 8923.0 1747.0 8923.0 H 746.0" class="edgeVertical"/>
   <title>widgets/selector_widget.dart ▶ providers/shell_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 4798.0 H 1747.0 Q 1753.0 4798.0 1753.0 4804.0 V 11919.0 Q 1753.0 11925.0 1747.0 11925.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 4798.0 H 1750.0 Q 1756.0 4798.0 1756.0 4804.0 V 11919.0 Q 1756.0 11925.0 1750.0 11925.0 H 746.0" class="edgeVertical"/>
   <title>widgets/text_style_toggle_buttons.dart ▶ models/text_tool_state.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1758.0 H 1750.0 Q 1756.0 1758.0 1756.0 1764.0 V 8917.0 Q 1756.0 8923.0 1750.0 8923.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1758.0 H 1753.0 Q 1759.0 1758.0 1759.0 1764.0 V 8917.0 Q 1759.0 8923.0 1753.0 8923.0 H 746.0" class="edgeVertical"/>
   <title>widgets/canvas_gesture_handler.dart ▶ providers/shell_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1758.0 H 1753.0 Q 1759.0 1758.0 1759.0 1764.0 V 8949.0 Q 1759.0 8955.0 1753.0 8955.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1758.0 H 1756.0 Q 1762.0 1758.0 1762.0 1764.0 V 8949.0 Q 1762.0 8955.0 1756.0 8955.0 H 746.0" class="edgeVertical"/>
   <title>widgets/canvas_gesture_handler.dart ▶ providers/app_preferences.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1726.0 H 1756.0 Q 1762.0 1726.0 1762.0 1732.0 V 8917.0 Q 1762.0 8923.0 1756.0 8923.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1726.0 H 1759.0 Q 1765.0 1726.0 1765.0 1732.0 V 8917.0 Q 1765.0 8923.0 1759.0 8923.0 H 746.0" class="edgeVertical"/>
   <title>widgets/main_view.dart ▶ providers/shell_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1694.0 H 1759.0 Q 1765.0 1694.0 1765.0 1700.0 V 8917.0 Q 1765.0 8923.0 1759.0 8923.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1694.0 H 1762.0 Q 1768.0 1694.0 1768.0 1700.0 V 8917.0 Q 1768.0 8923.0 1762.0 8923.0 H 746.0" class="edgeVertical"/>
   <title>widgets/side_panel_split_view.dart ▶ providers/shell_provider.dart</title>
 </g>
 <g>
-  <path d="M 750.0 4286.0 H 1762.0 Q 1768.0 4286.0 1768.0 4292.0 V 11535.0 Q 1768.0 11541.0 1762.0 11541.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 4286.0 H 1765.0 Q 1771.0 4286.0 1771.0 4292.0 V 11535.0 Q 1771.0 11541.0 1765.0 11541.0 H 746.0" class="edgeVertical"/>
   <title>widgets/saved_brush_preview.dart ▶ models/saved_brush.dart</title>
 </g>
 <g>
-  <path d="M 750.0 1694.0 H 1765.0 Q 1771.0 1694.0 1771.0 1700.0 V 8949.0 Q 1771.0 8955.0 1765.0 8955.0 H 746.0" class="edgeVertical"/>
+  <path d="M 750.0 1694.0 H 1768.0 Q 1774.0 1694.0 1774.0 1700.0 V 8949.0 Q 1774.0 8955.0 1768.0 8955.0 H 746.0" class="edgeVertical"/>
   <title>widgets/side_panel_split_view.dart ▶ providers/app_preferences.dart</title>
-</g>
-<g>
-  <path d="M 750.0 7026.0 H 1768.0 Q 1774.0 7026.0 1774.0 7032.0 V 14307.0 Q 1774.0 14313.0 1768.0 14313.0 H 746.0" class="edgeVertical"/>
-  <title>files/file_psd.dart ▶ helpers/log_helper.dart</title>
 </g>
 <g>
   <path d="M 750.0 1316.0 H 1771.0 Q 1777.0 1316.0 1777.0 1322.0 V 8597.0 Q 1777.0 8603.0 1771.0 8603.0 H 746.0" class="edgeVertical"/>
@@ -8012,20 +8016,21 @@
   <path d="M 740.0,211.0 L 752.0,204.0 Q 755.0,204.0 755.0,207.0 L 755.0,215.0 Q 755.0,218.0 752.0,218.0 Z" fill="#3b82f6"/>
   <text x="750.32" y="212.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. main.dart</title></g><g class="badge outgoingBadge">
   <path d="M 758.0,222.0 L 742.0,214.4 Q 739.0,214.4 739.0,217.4 L 739.0,226.6 Q 739.0,229.6 742.0,229.6 Z" fill="#10b981"/>
-  <text x="744.72" y="223.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">14</text><title>1. files/export_prepare.dart
+  <text x="744.72" y="223.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">15</text><title>1. files/export_prepare.dart
 2. files/file_ora.dart
-3. helpers/image_helper.dart
-4. l10n/app_localizations.dart
-5. providers/app_preferences.dart
-6. providers/app_provider.dart
-7. providers/editor_scopes.dart
-8. providers/inherited_provider.dart
-9. providers/layers_provider.dart
-10. providers/shell_provider.dart
-11. providers/undo_provider.dart
-12. views/main_screen.dart
-13. widgets/shortcuts.dart
-14. workflows/import_files.dart</title></g><text x="553.0" y="216.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">fpaint.dart</text>
+3. files/import_file_format.dart
+4. helpers/image_helper.dart
+5. l10n/app_localizations.dart
+6. providers/app_preferences.dart
+7. providers/app_provider.dart
+8. providers/editor_scopes.dart
+9. providers/inherited_provider.dart
+10. providers/layers_provider.dart
+11. providers/shell_provider.dart
+12. providers/undo_provider.dart
+13. views/main_screen.dart
+14. widgets/shortcuts.dart
+15. workflows/import_files.dart</title></g><text x="553.0" y="216.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">fpaint.dart</text>
 <g class="badge incomingBadge">
   <path d="M 738.0,13263.0 L 754.0,13255.4 Q 757.0,13255.4 757.0,13258.4 L 757.0,13267.6 Q 757.0,13270.6 754.0,13270.6 Z" fill="#3b82f6"/>
   <text x="751.28" y="13264.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">72</text><title>1. fpaint.dart
@@ -12134,9 +12139,10 @@
 3. widgets/confirm_discard_dialog.dart</title></g><text x="553.0" y="1374.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">quit_confirmation.dart</text>
 <g class="badge incomingBadge">
   <path d="M 740.0,6983.0 L 752.0,6976.0 Q 755.0,6976.0 755.0,6979.0 L 755.0,6987.0 Q 755.0,6990.0 752.0,6990.0 Z" fill="#3b82f6"/>
-  <text x="750.32" y="6984.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. panels/side_panel/recent_files_dialog.dart
-2. widgets/picture_file_picker.dart
-3. workflows/import_files.dart</title></g><g class="badge outgoingBadge">
+  <text x="750.32" y="6984.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">4</text><title>1. fpaint.dart
+2. panels/side_panel/recent_files_dialog.dart
+3. widgets/picture_file_picker.dart
+4. workflows/import_files.dart</title></g><g class="badge outgoingBadge">
   <path d="M 756.0,6994.0 L 744.0,6987.0 Q 741.0,6987.0 741.0,6990.0 L 741.0,6998.0 Q 741.0,7001.0 744.0,7001.0 Z" fill="#10b981"/>
   <text x="745.68" y="6995.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">9</text><title>1. constants/constants.dart
 2. files/export_file_name.dart
@@ -12519,7 +12525,7 @@
 2. welcome/welcome_drawing.dart
 3. widgets/welcome_overlay.dart</title></g><text x="553.0" y="8422.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">welcome_constants.dart</text>
 <g class="folderTitleLayer">
-<text x="541.0" y="105.0" class="layerTitle">fpaint v2.5.0+17</text>
+<text x="541.0" y="105.0" class="layerTitle">fpaint v2.5.1+18</text>
 <text x="561.0" y="157.0" class="layerTitle">  ...</text>
 <text x="561.0" y="13241.0" class="layerTitle">  l10n</text>
 <text x="561.0" y="311.0" class="layerTitle">  recovery</text>
