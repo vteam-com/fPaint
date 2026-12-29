@@ -22,6 +22,9 @@ enum MainMenuCommand {
   /// Resamples every layer to a new size.
   imageSize,
 
+  /// Shows or hides the reference picture.
+  referencePicture,
+
   /// Opens the settings page.
   settings,
 

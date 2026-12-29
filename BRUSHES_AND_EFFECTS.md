@@ -325,6 +325,27 @@ capture an un-applied preview — commit or Apply first.
 
 ---
 
+## Colors: palettes and the reference picture
+
+Both set the active tool's color and are not tools: picking a color never changes
+the active tool.
+
+- **My palettes** (`PaletteShelf`) sits under **Top colors** in the tools panel,
+  for every tool that has a color. Top colors are read from the artwork; a
+  palette (`ColorPalette`) is the artist's own, stored in `AppPreferences`. One
+  is in use at a time, and the color picker shows it too. Deleting one offers an
+  undo instead of asking first.
+- **A palette from a picture** (`extractPaletteFromImage`) works on a small copy.
+  It picks colors that are common, saturated and different from each other: the
+  most common ones alone would be a dozen shades of the same sky.
+- **The reference picture** (`ReferenceWindow`, state in `ReferenceWindowModel`)
+  floats over the canvas. It is no layer and no part of the document: never
+  painted on, saved, exported or undone. It lasts for the session, across
+  documents. Its own touches never reach the canvas, and every touch beside it
+  does.
+
+---
+
 ## Quick menu (accelerator, not a section)
 
 Right-click, a pen barrel-button press, or a touch-and-hold on the canvas opens
@@ -423,6 +444,9 @@ change.
 | Effect definitions, polarity, `apply()` | [lib/models/selection_effect.dart](lib/models/selection_effect.dart) |
 | Saved brushes: value type, actions | [lib/models/saved_brush.dart](lib/models/saved_brush.dart), [lib/providers/app_provider_saved_brushes.dart](lib/providers/app_provider_saved_brushes.dart) |
 | My brushes shelf in the library | [lib/widgets/saved_brush_shelf.dart](lib/widgets/saved_brush_shelf.dart) |
+| Palettes: value type, actions | [lib/models/color_palette.dart](lib/models/color_palette.dart), [lib/providers/app_provider_palettes.dart](lib/providers/app_provider_palettes.dart) |
+| My palettes in the tools panel, making one from a picture | [lib/widgets/palette_shelf.dart](lib/widgets/palette_shelf.dart), [lib/widgets/palette_maker.dart](lib/widgets/palette_maker.dart), [lib/helpers/palette_extraction.dart](lib/helpers/palette_extraction.dart) |
+| Reference picture: state, window, gestures on the picture | [lib/models/reference_window_model.dart](lib/models/reference_window_model.dart), [lib/widgets/reference_window.dart](lib/widgets/reference_window.dart), [lib/widgets/reference_picture_view.dart](lib/widgets/reference_picture_view.dart) |
 | Hatch geometry value type | [lib/models/hatch_pattern.dart](lib/models/hatch_pattern.dart) |
 | Hatch tile cache + canvas-space shader | [lib/models/brush_hatch.dart](lib/models/brush_hatch.dart) |
 | Hatch marks geometry + tapered-mark renderer | [lib/models/hatch_marks.dart](lib/models/hatch_marks.dart), [lib/models/hatch_marks_renderer.dart](lib/models/hatch_marks_renderer.dart) |

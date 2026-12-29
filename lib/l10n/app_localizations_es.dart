@@ -320,7 +320,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dropFileOpen => 'Abrir archivo';
 
   @override
-  String get dropFilePrompt => '¿Desea agregar esto como una nueva capa o abrir el archivo?';
+  String get dropFilePrompt =>
+      '¿Abrir el archivo, agregarlo como una nueva capa o dejarlo junto al lienzo como referencia?';
+
+  @override
+  String get dropFileReference => 'Usar como referencia';
 
   @override
   String get dropFileTitle => 'Archivo soltado';
@@ -688,6 +692,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openTitle => 'Abrir';
 
   @override
+  String get paletteAddColor => 'Añadir el color actual';
+
+  @override
+  String paletteDefaultName(Object number) {
+    return 'Paleta $number';
+  }
+
+  @override
+  String get paletteDelete => 'Eliminar esta paleta';
+
+  @override
+  String paletteDeleted(Object name) {
+    return 'Se eliminó la paleta $name';
+  }
+
+  @override
+  String get paletteEmpty => 'Guarda aquí los colores que usas juntos.';
+
+  @override
+  String get paletteFromArtwork => 'Nueva a partir de esta obra';
+
+  @override
+  String get paletteFromPicture => 'Nueva a partir de una imagen';
+
+  @override
+  String get paletteName => 'Nombre de la paleta';
+
+  @override
+  String get paletteNoColors => 'Esta imagen no tiene colores que guardar.';
+
+  @override
+  String get paletteNoneYet => 'Paleta nueva';
+
+  @override
+  String get paletteOptions => 'Elegir o crear una paleta';
+
+  @override
+  String get paletteRemoveColor => 'Quitar este color';
+
+  @override
+  String get paletteRename => 'Renombrar esta paleta';
+
+  @override
+  String get palettes => 'Mis paletas';
+
+  @override
+  String paletteSaved(Object name) {
+    return 'Se guardó $name en Mis paletas';
+  }
+
+  @override
   String get paste => 'Pegar';
 
   @override
@@ -737,6 +792,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recentFilesLabel => 'Recientes';
+
+  @override
+  String get referenceChoose => 'Elegir otra imagen';
+
+  @override
+  String get referenceClose => 'Cerrar la imagen de referencia';
+
+  @override
+  String get referenceFit => 'Mostrar la imagen completa';
+
+  @override
+  String get referenceMakePalette => 'Crear una paleta con esta imagen';
+
+  @override
+  String get referencePickHint => 'Toca para elegir un color. Pellizca o desplaza para ampliar.';
+
+  @override
+  String get referencePicture => 'Imagen de referencia';
+
+  @override
+  String get referenceResize => 'Cambiar el tamaño de la imagen de referencia';
 
   @override
   String get refreshTopColors => 'Actualizar colores';

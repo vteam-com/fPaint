@@ -37,6 +37,9 @@ any host app, so both run the same editor.
   it.
 - **Selections:** rectangle, circle, lasso and magic wand. Then move, scale,
   rotate, flip, copy or cut.
+- **Colors:** pick them with a wheel, sliders or an eyedropper, and keep your
+  own palettes, made by hand or from any picture. Float a reference picture
+  beside your canvas and pick colors straight from it.
 - **Fills, shapes and text:** solid, linear and radial gradient fills, lines,
   rectangles, circles and text.
 - **Touch, mouse and pen:** pinch, pan and rotate the view, tap two fingers to

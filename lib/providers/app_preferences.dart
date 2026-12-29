@@ -7,6 +7,7 @@ import 'package:fpaint/helpers/drawing_assist_settings.dart';
 import 'package:fpaint/helpers/json_values.dart';
 import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/models/brush_style.dart';
+import 'package:fpaint/models/color_palette.dart';
 import 'package:fpaint/models/hatch_marks.dart';
 import 'package:fpaint/models/hatch_pattern.dart';
 import 'package:fpaint/models/saved_brush.dart';
@@ -48,6 +49,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   static const String keyHatchPattern = 'keyHatchPattern';
   static const String keyHatchMarks = 'keyHatchMarks';
   static const String keySavedBrushes = 'keySavedBrushes';
+  static const String keyColorPalettes = 'keyColorPalettes';
+  static const String keySelectedPalette = 'keySelectedPalette';
   static const String keySmudgeIntensity = 'keySmudgeIntensity';
   static const String keyBlurBrushIntensity = 'keyBlurBrushIntensity';
   static const String keyLastBrushColor = 'keyLastBrushColor';
@@ -93,6 +96,8 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
   HatchPattern _hatchPattern = const HatchPattern();
   HatchMarks _hatchMarks = const HatchMarks();
   List<SavedBrush> _savedBrushes = <SavedBrush>[];
+  List<ColorPalette> _colorPalettes = <ColorPalette>[];
+  int _selectedPaletteIndex = AppMath.zero;
   double _smudgeIntensity = AppDefaults.smudgeIntensity;
   double _blurBrushIntensity = AppDefaults.blurBrushIntensity;
   Color _brushColor = AppDefaults.brushColor;
@@ -141,6 +146,12 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
 
   /// Gets the brushes saved by the user, oldest first.
   List<SavedBrush> get savedBrushes => List<SavedBrush>.unmodifiable(_savedBrushes);
+
+  /// The palettes the artist keeps, in the order they were made.
+  List<ColorPalette> get colorPalettes => List<ColorPalette>.unmodifiable(_colorPalettes);
+
+  /// Which of [colorPalettes] is shown; meaningless while there are none.
+  int get selectedPaletteIndex => _selectedPaletteIndex;
 
   /// Gets the brush color.
   Color get brushColor => _brushColor;
@@ -293,6 +304,21 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
       keySavedBrushes,
       _savedBrushes.map((SavedBrush brush) => brush.encode()).toList(),
     ),
+    notifies: true,
+  );
+
+  /// Changes the palettes with [edit], which is given the current list and
+  /// returns the index of the one to show. An edit rather than a new list for
+  /// the same reason as [editSavedBrushes].
+  Future<void> editColorPalettes(int Function(List<ColorPalette> palettes) edit) => _change(
+    () => _selectedPaletteIndex = edit(_colorPalettes),
+    (SharedPreferences prefs) async {
+      await prefs.setInt(keySelectedPalette, _selectedPaletteIndex);
+      await prefs.setStringList(
+        keyColorPalettes,
+        _colorPalettes.map((ColorPalette palette) => palette.encode()).toList(),
+      );
+    },
     notifies: true,
   );
 
@@ -571,6 +597,7 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     // Load brush size
     _brushSize = _prefs!.getDouble(keyBrushSize) ?? AppDefaults.brushSize;
     _loadBrushSettings(_prefs!);
+    _loadColorPalettes(_prefs!);
 
     _smudgeIntensity = _validIntensity(_prefs!.getDouble(keySmudgeIntensity) ?? AppDefaults.smudgeIntensity);
 
@@ -638,6 +665,14 @@ class AppPreferences extends ChangeNotifier implements DrawingAssistSettings {
     _savedBrushes = <SavedBrush>[
       for (final String text in prefs.getStringList(keySavedBrushes) ?? const <String>[]) ?SavedBrush.decode(text),
     ];
+  }
+
+  /// Loads the palettes. One that cannot be read is left out.
+  void _loadColorPalettes(SharedPreferences prefs) {
+    _colorPalettes = <ColorPalette>[
+      for (final String text in prefs.getStringList(keyColorPalettes) ?? const <String>[]) ?ColorPalette.decode(text),
+    ];
+    _selectedPaletteIndex = prefs.getInt(keySelectedPalette) ?? AppMath.zero;
   }
 
   /// Loads bookmark entries and repairs legacy macOS-pref storage formats.

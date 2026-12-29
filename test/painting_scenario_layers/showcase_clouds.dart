@@ -2,7 +2,9 @@ part of '../painting_scenario_test.dart';
 
 // Clouds: long altostratus bands blocked in with the Soft brush, lit from
 // below by the low sun, then pulled together with the Smudge tool and the Blur
-// effect brush — the classic "block in, then blend" workflow.
+// effect brush — the classic "block in, then blend" workflow. A sunset study
+// lies beside the canvas as the reference picture: the gold of the rims comes
+// from it, and its colors become a palette for later.
 
 const String _cloudsLayerName = 'Clouds';
 
@@ -25,7 +27,33 @@ const double _cloudUndersideSizeRatio = 0.45;
 const double _cloudRimSize = 4;
 
 const Color _cloudBodyColor = Color(0xB45B3B7A);
-const Color _cloudRimColor = Color(0xD8FFD68F);
+
+/// The sunset study: dusk down to gold above a dark ridge.
+const Size _studySize = Size(480, 320);
+const List<Color> _studySkyColors = <Color>[
+  Color(0xFF2B1D58),
+  Color(0xFF8A3F7C),
+  Color(0xFFEE7F4C),
+  _studyGold,
+  _studyGold,
+];
+const List<double> _studySkyStops = <double>[0, 0.35, 0.6, 0.7, 1];
+const Color _studyGold = Color(0xFFFFD68F);
+const Color _studyRidgeColor = _birdColor;
+const Offset _studySunCenter = Offset(330, 200);
+const double _studySunRadius = 26;
+const Color _studySunColor = Color(0xFFFFF6DC);
+const List<Offset> _studyRidge = <Offset>[
+  Offset(0, 250), Offset(90, 214), Offset(170, 262), Offset(260, 246), Offset(400, 270), Offset(480, 240), //
+  Offset(480, 320), Offset(0, 320),
+];
+
+/// Where the gold is taken from, as a fraction of the study.
+const Offset _studyGoldSample = Offset(0.52, 0.74);
+const String _studyPaletteName = 'Alpenglow';
+
+/// Where the study is moved to, clear of the clouds.
+const Offset _studyWindowCorner = Offset(40, 400);
 
 /// Where the eyedropper samples the warm sky for the lit undersides.
 const Offset _cloudUndersideSample = Offset(260, 400);
@@ -46,6 +74,24 @@ const List<List<Offset>> _cloudBlurStrokes = <List<Offset>>[
   <Offset>[Offset(0, 112), Offset(160, 108), Offset(320, 104), Offset(460, 102)],
   <Offset>[Offset(0, 210), Offset(140, 214), Offset(280, 216), Offset(420, 218)],
 ];
+
+/// The picture the reference window shows.
+void _drawSunsetStudy(Canvas canvas) {
+  final Rect bounds = Offset.zero & _studySize;
+  canvas
+    ..drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _studySkyColors,
+          stops: _studySkyStops,
+        ).createShader(bounds),
+    )
+    ..drawCircle(_studySunCenter, _studySunRadius, Paint()..color = _studySunColor)
+    ..drawPath(Path()..addPolygon(_studyRidge, true), Paint()..color = _studyRidgeColor);
+}
 
 Future<void> paintShowcaseClouds(PaintingScenarioSession session) async {
   final WidgetTester tester = session.tester;
@@ -74,8 +120,12 @@ Future<void> paintShowcaseClouds(PaintingScenarioSession session) async {
     );
   }
 
-  // Gold rims on the bands nearest the sun.
-  appProviderFromTester(tester).brushColor = _cloudRimColor;
+  // Gold rims on the bands nearest the sun, in the gold of the sunset study
+  // kept beside them.
+  await openReferencePictureViaUi(tester, size: _studySize, draw: _drawSunsetStudy);
+  await moveReferenceWindowViaUi(tester, canvasPoint: _studyWindowCorner);
+  await makePaletteFromReferenceViaUi(tester, _studyPaletteName);
+  await pickReferenceColorViaUi(tester, _studyGoldSample, expected: _studyGold);
   await setBrushSizeViaSlider(tester, _cloudRimSize);
   for (final _CloudBand band in _cloudBodies) {
     final Offset middle = Offset.lerp(band.from, band.to, AppVisual.half)!;
@@ -91,6 +141,8 @@ Future<void> paintShowcaseClouds(PaintingScenarioSession session) async {
       ),
     );
   }
+
+  await closeReferencePictureViaUi(tester);
 
   // Blend: smudge each band downwind. More than the history cap of smudge
   // gestures lands on this layer, so it also exercises history compaction.

@@ -35,6 +35,9 @@ extension AppProviderQuickMenu on AppProvider {
   /// menu, Alt eyedropper and layer picker — so they always agree.
   bool get activeToolPaintsWithFillColor => selectedTool.isSupported(ActionOptions.colorFill);
 
+  /// The color the active tool paints with, which [applyColorToActiveSlot] sets.
+  Color get activeSlotColor => activeToolPaintsWithFillColor ? fillColor : brushColor;
+
   /// Applies a picked [color] to whichever color the active tool paints with
   /// (see [activeToolPaintsWithFillColor]).
   void applyColorToActiveSlot(Color color) {

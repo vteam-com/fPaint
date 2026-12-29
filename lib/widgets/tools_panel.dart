@@ -23,6 +23,7 @@ import 'package:fpaint/widgets/gradient_color_list_editor.dart';
 import 'package:fpaint/widgets/halftone_size_picker.dart';
 import 'package:fpaint/widgets/hatch_tool_option.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/palette_shelf.dart';
 import 'package:fpaint/widgets/picker_slider_tool_option.dart';
 import 'package:fpaint/widgets/ruler_tool_option.dart';
 import 'package:fpaint/widgets/stroke_stabilizer_tool_option.dart';
@@ -88,7 +89,7 @@ class ToolsPanel extends StatelessWidget {
               },
             ),
           ),
-          // Top colors palette: pinned at the bottom, after the Elements
+          // Top colors and the artist's palettes: pinned at the bottom, after the Elements
           // section, for every tool that supports it.
           ListenableBuilder(
             listenable: Listenable.merge(<Listenable>[
@@ -105,13 +106,21 @@ class ToolsPanel extends StatelessWidget {
                 return const SizedBox.shrink();
               }
 
+              final AppLocalizations l10n = context.l10n;
               return Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.medium),
-                child: buildToolOptionTopColors(
-                  LayersProvider.of(context),
-                  appProvider,
-                  minimal,
-                  context.l10n,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: minimal ? AppSpacing.small : AppSpacing.thin,
+                  children: <Widget>[
+                    buildToolOptionTopColors(LayersProvider.of(context), appProvider, minimal, l10n),
+                    CollapsibleToolOption(
+                      compact: minimal,
+                      toggleKey: Keys.toolPanelPalettesToggle,
+                      name: l10n.palettes,
+                      child: PaletteShelf(appProvider: appProvider, compact: minimal),
+                    ),
+                  ],
                 ),
               );
             },

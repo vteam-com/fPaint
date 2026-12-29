@@ -323,7 +323,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dropFileOpen => 'Open File';
 
   @override
-  String get dropFilePrompt => 'Would you like to add this as a new layer or open the file?';
+  String get dropFilePrompt => 'Open the file, add it as a new layer, or keep it beside the canvas as a reference?';
+
+  @override
+  String get dropFileReference => 'Use as Reference';
 
   @override
   String get dropFileTitle => 'File Dropped';
@@ -691,6 +694,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openTitle => 'Open';
 
   @override
+  String get paletteAddColor => 'Add the current color';
+
+  @override
+  String paletteDefaultName(Object number) {
+    return 'Palette $number';
+  }
+
+  @override
+  String get paletteDelete => 'Delete this palette';
+
+  @override
+  String paletteDeleted(Object name) {
+    return 'Palette $name deleted';
+  }
+
+  @override
+  String get paletteEmpty => 'Keep the colors you use together here.';
+
+  @override
+  String get paletteFromArtwork => 'New from this artwork';
+
+  @override
+  String get paletteFromPicture => 'New from a picture';
+
+  @override
+  String get paletteName => 'Palette name';
+
+  @override
+  String get paletteNoColors => 'This picture has no colors to keep.';
+
+  @override
+  String get paletteNoneYet => 'New palette';
+
+  @override
+  String get paletteOptions => 'Choose or make a palette';
+
+  @override
+  String get paletteRemoveColor => 'Remove this color';
+
+  @override
+  String get paletteRename => 'Rename this palette';
+
+  @override
+  String get palettes => 'My palettes';
+
+  @override
+  String paletteSaved(Object name) {
+    return 'Saved $name to My palettes';
+  }
+
+  @override
   String get paste => 'Paste';
 
   @override
@@ -740,6 +794,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentFilesLabel => 'Recent';
+
+  @override
+  String get referenceChoose => 'Choose another picture';
+
+  @override
+  String get referenceClose => 'Close the reference picture';
+
+  @override
+  String get referenceFit => 'Show the whole picture';
+
+  @override
+  String get referenceMakePalette => 'Make a palette from this picture';
+
+  @override
+  String get referencePickHint => 'Tap to pick a color. Pinch or scroll to zoom.';
+
+  @override
+  String get referencePicture => 'Reference picture';
+
+  @override
+  String get referenceResize => 'Resize the reference picture';
 
   @override
   String get refreshTopColors => 'Refresh colors';

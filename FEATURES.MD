@@ -127,6 +127,23 @@ finger. Distances are measured on screen, so they feel the same at any zoom.
 - Long-press on a canvas gradient handle to change its color directly on the canvas
 - Color picker workflows, including eyedropper support
 - Palette/color panel workflows for brush, fill, and text colors
+- **My palettes**: named palettes under the tools, kept between sessions. Add
+  the current color, tap a swatch to use it, and hold or right-click one to
+  remove it. The palette in use also shows in the color picker
+- **Make a palette** from the artwork, from a picture file or from the reference
+  picture: up to 12 colors that sum it up, small accents included
+
+## Reference Picture
+
+- Keep a picture beside your canvas (**Reference picture** in the main menu, the
+  View menu on macOS, or drop a file and choose **Use as Reference**). Any format
+  fPaint opens works, layered files included
+- It floats over the canvas and is never part of the artwork, the saved file or
+  an export. Drag its title bar to move it and its corner to resize it
+- Tap to pick a color from it, or press and drag to look for one: a bubble shows
+  the color, and lifting takes it
+- Pinch, scroll or use a trackpad to zoom in; one button shows it whole again
+- It stays while you open other files, until you close fPaint
 
 ## Selection and Editing
 

@@ -144,7 +144,8 @@
   },
   "dropFileAddLayer": "Add as New Layer",
   "dropFileOpen": "Open File",
-  "dropFilePrompt": "Would you like to add this as a new layer or open the file?",
+  "dropFilePrompt": "Open the file, add it as a new layer, or keep it beside the canvas as a reference?",
+  "dropFileReference": "Use as Reference",
   "dropFileTitle": "File Dropped",
   "duplicate": "Duplicate",
   "duplicatedOnLayer": "Duplicated on {layerName}",
@@ -308,6 +309,36 @@
     "description": "REVIEWED"
   },
   "openTitle": "Open",
+  "paletteAddColor": "Add the current color",
+  "paletteDefaultName": "Palette {number}",
+  "@paletteDefaultName": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "paletteDelete": "Delete this palette",
+  "paletteDeleted": "Palette {name} deleted",
+  "@paletteDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "paletteEmpty": "Keep the colors you use together here.",
+  "paletteFromArtwork": "New from this artwork",
+  "paletteFromPicture": "New from a picture",
+  "paletteName": "Palette name",
+  "paletteNoColors": "This picture has no colors to keep.",
+  "paletteNoneYet": "New palette",
+  "paletteOptions": "Choose or make a palette",
+  "paletteRemoveColor": "Remove this color",
+  "paletteRename": "Rename this palette",
+  "palettes": "My palettes",
+  "paletteSaved": "Saved {name} to My palettes",
+  "@paletteSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "paste": "Paste",
   "pencilSize": "Pencil Size",
   "penOnlyDrawingAutoEnabled": "Pen detected: only the pen draws now, and touch moves the view.",
@@ -333,6 +364,13 @@
   "quickShapeTitle": "Snap shapes on hold",
   "quitWithoutSaving": "Quit Without Saving",
   "recentFilesLabel": "Recent",
+  "referenceChoose": "Choose another picture",
+  "referenceClose": "Close the reference picture",
+  "referenceFit": "Show the whole picture",
+  "referenceMakePalette": "Make a palette from this picture",
+  "referencePickHint": "Tap to pick a color. Pinch or scroll to zoom.",
+  "referencePicture": "Reference picture",
+  "referenceResize": "Resize the reference picture",
   "refreshTopColors": "Refresh colors",
   "resetViewRotation": "Reset Rotation",
   "resizeRotate": "Resize / Rotate",

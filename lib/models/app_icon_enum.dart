@@ -80,6 +80,7 @@ enum AppIcon {
   playlistRemove('assets/icons/playlist_remove.svg'),
   powerSettingsNew('assets/icons/power_settings_new.svg'),
   redo('assets/icons/redo.svg'),
+  referencePicture('assets/icons/reference_picture.svg'),
   refresh('assets/icons/refresh.svg'),
   rotate90DegreesCw('assets/icons/rotate_90_degrees_cw.svg'),
   rotateRight('assets/icons/rotate_right.svg'),

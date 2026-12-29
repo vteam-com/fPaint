@@ -108,6 +108,16 @@ would reach under the bar ends above it while selecting, so its bottom handles
 stay in reach. An expanded editor's toolbar holds them all, and drops less
 important buttons before any of them scrolls out of view.
 
+### Reference window
+
+The reference picture floats over the canvas in every class
+(`ReferenceWindow`, `lib/widgets/reference_window.dart`). It opens in the top
+right corner, small enough to leave most of the canvas free, and stays inside the part of the
+canvas that the panel, the strip and the insets leave free. When that part
+shrinks the window moves and shrinks with it, and goes back where the artist put
+it once there is room again. Its title bar, buttons and resize corner follow the
+control size, so it moves and resizes with a finger as with a mouse.
+
 ### Side panel
 
 - Expanded, the panel opens at 400 pt but never more than half the editor's

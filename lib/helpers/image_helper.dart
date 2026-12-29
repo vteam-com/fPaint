@@ -90,6 +90,17 @@ void drawImageDownscaled(
   );
 }
 
+/// A copy of [source] scaled down (never up) so its longest side fits [maxSide].
+/// [source] stays the caller's to dispose.
+Future<ui.Image> shrinkImageToFit(ui.Image source, int maxSide) {
+  final ({int width, int height, double scale}) target = fitLongestSide(source.width, source.height, maxSide);
+  return renderCanvasImage(
+    width: target.width,
+    height: target.height,
+    draw: (ui.Canvas canvas) => drawImageDownscaled(canvas, source, target.width, target.height),
+  );
+}
+
 /// Renders drawing commands into a new [ui.Image] with the given dimensions.
 Future<ui.Image> renderCanvasImage({
   required int width,

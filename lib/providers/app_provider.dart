@@ -17,6 +17,7 @@ import 'package:fpaint/helpers/transform_helper.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/models/brush_grain.dart';
 import 'package:fpaint/models/brush_hatch.dart';
+import 'package:fpaint/models/color_palette.dart';
 import 'package:fpaint/models/effect_brush_model.dart';
 import 'package:fpaint/models/effect_preview_model.dart';
 import 'package:fpaint/models/fill_model.dart';
@@ -27,6 +28,7 @@ import 'package:fpaint/models/image_placement_model.dart';
 import 'package:fpaint/models/layer_state_snapshot.dart';
 import 'package:fpaint/models/quick_menu_model.dart';
 import 'package:fpaint/models/quick_menu_slot.dart';
+import 'package:fpaint/models/reference_window_model.dart';
 import 'package:fpaint/models/ruler_model.dart';
 import 'package:fpaint/models/ruler_stroke_lock.dart';
 import 'package:fpaint/models/saved_brush.dart';
@@ -73,6 +75,7 @@ part 'app_provider_cross_layer_eraser.dart';
 part 'app_provider_hatch.dart';
 part 'app_provider_hud.dart';
 part 'app_provider_layer_append.dart';
+part 'app_provider_palettes.dart';
 part 'app_provider_pixel_brush.dart';
 part 'app_provider_quick_menu.dart';
 part 'app_provider_ruler.dart';
@@ -233,6 +236,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
     quickMenuModel.dispose();
     symmetryModel.dispose();
     rulerModel.dispose();
+    referenceWindow.dispose();
     super.dispose();
   }
 
@@ -788,6 +792,9 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// The ruler: a straightedge on the canvas that strokes started beside it
   /// follow.
   final RulerModel rulerModel = RulerModel();
+
+  /// The floating picture to look at and pick colors from while painting.
+  final ReferenceWindowModel referenceWindow = ReferenceWindowModel();
 
   /// Invalidates stale async effect preview renders.
   final StaleRequestGuard effectPreviewRequests = StaleRequestGuard();

@@ -27,6 +27,7 @@ import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/quick_menu.dart';
+import 'package:fpaint/widgets/reference_window.dart';
 import 'package:fpaint/widgets/ruler_guide_overlay.dart';
 import 'package:fpaint/widgets/selection_bar.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
@@ -394,6 +395,15 @@ class _MainViewState extends State<MainView> {
                         },
                         onCancel: () => appProvider.cancelTransform(),
                       ),
+
+                    // The reference picture, over the artwork and everything
+                    // drawn on it, but never part of it.
+                    Positioned.fill(
+                      child: ReferenceWindow(
+                        appProvider: appProvider,
+                        area: (controlsArea ?? uncoveredArea).deflate(AppSpacing.medium),
+                      ),
+                    ),
 
                     // On-canvas quick menu (recent tools, colors, size puck),
                     // topmost so it sits over every other overlay while open.

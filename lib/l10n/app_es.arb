@@ -123,7 +123,8 @@
   },
   "dropFileAddLayer": "Agregar como nueva capa",
   "dropFileOpen": "Abrir archivo",
-  "dropFilePrompt": "¿Desea agregar esto como una nueva capa o abrir el archivo?",
+  "dropFilePrompt": "¿Abrir el archivo, agregarlo como una nueva capa o dejarlo junto al lienzo como referencia?",
+  "dropFileReference": "Usar como referencia",
   "dropFileTitle": "Archivo soltado",
   "duplicate": "Duplicar",
   "duplicatedOnLayer": "Duplicado en {layerName}",
@@ -284,6 +285,36 @@
   "newFromClipboard": "Nuevo desde el portapapeles",
   "no": "No",
   "openTitle": "Abrir",
+  "paletteAddColor": "Añadir el color actual",
+  "paletteDefaultName": "Paleta {number}",
+  "@paletteDefaultName": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "paletteDelete": "Eliminar esta paleta",
+  "paletteDeleted": "Se eliminó la paleta {name}",
+  "@paletteDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "paletteEmpty": "Guarda aquí los colores que usas juntos.",
+  "paletteFromArtwork": "Nueva a partir de esta obra",
+  "paletteFromPicture": "Nueva a partir de una imagen",
+  "paletteName": "Nombre de la paleta",
+  "paletteNoColors": "Esta imagen no tiene colores que guardar.",
+  "paletteNoneYet": "Paleta nueva",
+  "paletteOptions": "Elegir o crear una paleta",
+  "paletteRemoveColor": "Quitar este color",
+  "paletteRename": "Renombrar esta paleta",
+  "palettes": "Mis paletas",
+  "paletteSaved": "Se guardó {name} en Mis paletas",
+  "@paletteSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "paste": "Pegar",
   "pencilSize": "Tamaño del lápiz",
   "penOnlyDrawingAutoEnabled": "Lápiz detectado: ahora solo el lápiz dibuja y el tacto mueve la vista.",
@@ -309,6 +340,13 @@
   "quickShapeTitle": "Ajustar formas al mantener",
   "quitWithoutSaving": "Salir sin guardar",
   "recentFilesLabel": "Recientes",
+  "referenceChoose": "Elegir otra imagen",
+  "referenceClose": "Cerrar la imagen de referencia",
+  "referenceFit": "Mostrar la imagen completa",
+  "referenceMakePalette": "Crear una paleta con esta imagen",
+  "referencePickHint": "Toca para elegir un color. Pellizca o desplaza para ampliar.",
+  "referencePicture": "Imagen de referencia",
+  "referenceResize": "Cambiar el tamaño de la imagen de referencia",
   "refreshTopColors": "Actualizar colores",
   "resetViewRotation": "Restablecer rotación",
   "resizeRotate": "Redimensionar / Girar",

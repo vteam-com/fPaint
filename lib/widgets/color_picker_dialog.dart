@@ -7,12 +7,15 @@ import 'package:fpaint/helpers/log_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
-import 'package:fpaint/providers/layers_provider.dart';
+import 'package:fpaint/models/color_palette.dart';
+import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/inherited_provider.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/color_preview.dart';
 import 'package:fpaint/widgets/color_selector.dart';
 import 'package:fpaint/widgets/color_wheel_selector.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/palette_swatches.dart';
 import 'package:fpaint/widgets/top_colors.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
 import 'package:logging/logging.dart';
@@ -140,9 +143,13 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     return _buildSections(<Widget>[...picker, ...palettes], spacing: AppSpacing.large);
   }
 
-  /// The standard colors, the image's own, and the hex value.
+  /// The standard colors, the image's own, the artist's, and the hex value.
   List<Widget> _buildPalettes(LayersProvider layers) {
     final AppLocalizations l10n = context.l10n;
+    final ColorPalette? palette = InheritedControllerScope.maybeOf<AppProvider>(
+      context,
+      listen: false,
+    )?.selectedPalette;
 
     return <Widget>[
       Wrap(
@@ -187,6 +194,11 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
           );
         },
       ),
+
+      //----------------------------
+      // The artist's palette in use
+      if (palette != null && palette.colors.isNotEmpty)
+        PaletteSwatches(colors: palette.colors, selected: _currentColor, onPicked: _setColor),
 
       //----------------------------
       // Hex value edit copy/paste

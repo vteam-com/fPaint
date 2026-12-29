@@ -668,8 +668,14 @@ abstract class AppLocalizations {
   /// No description provided for @dropFilePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Would you like to add this as a new layer or open the file?'**
+  /// **'Open the file, add it as a new layer, or keep it beside the canvas as a reference?'**
   String get dropFilePrompt;
+
+  /// No description provided for @dropFileReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as Reference'**
+  String get dropFileReference;
 
   /// No description provided for @dropFileTitle.
   ///
@@ -1361,6 +1367,96 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get openTitle;
 
+  /// No description provided for @paletteAddColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the current color'**
+  String get paletteAddColor;
+
+  /// No description provided for @paletteDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette {number}'**
+  String paletteDefaultName(Object number);
+
+  /// No description provided for @paletteDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this palette'**
+  String get paletteDelete;
+
+  /// No description provided for @paletteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette {name} deleted'**
+  String paletteDeleted(Object name);
+
+  /// No description provided for @paletteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the colors you use together here.'**
+  String get paletteEmpty;
+
+  /// No description provided for @paletteFromArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'New from this artwork'**
+  String get paletteFromArtwork;
+
+  /// No description provided for @paletteFromPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'New from a picture'**
+  String get paletteFromPicture;
+
+  /// No description provided for @paletteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette name'**
+  String get paletteName;
+
+  /// No description provided for @paletteNoColors.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture has no colors to keep.'**
+  String get paletteNoColors;
+
+  /// No description provided for @paletteNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'New palette'**
+  String get paletteNoneYet;
+
+  /// No description provided for @paletteOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose or make a palette'**
+  String get paletteOptions;
+
+  /// No description provided for @paletteRemoveColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this color'**
+  String get paletteRemoveColor;
+
+  /// No description provided for @paletteRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this palette'**
+  String get paletteRename;
+
+  /// No description provided for @palettes.
+  ///
+  /// In en, this message translates to:
+  /// **'My palettes'**
+  String get palettes;
+
+  /// No description provided for @paletteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name} to My palettes'**
+  String paletteSaved(Object name);
+
   /// No description provided for @paste.
   ///
   /// In en, this message translates to:
@@ -1450,6 +1546,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent'**
   String get recentFilesLabel;
+
+  /// No description provided for @referenceChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another picture'**
+  String get referenceChoose;
+
+  /// No description provided for @referenceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the reference picture'**
+  String get referenceClose;
+
+  /// No description provided for @referenceFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole picture'**
+  String get referenceFit;
+
+  /// No description provided for @referenceMakePalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a palette from this picture'**
+  String get referenceMakePalette;
+
+  /// No description provided for @referencePickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to pick a color. Pinch or scroll to zoom.'**
+  String get referencePickHint;
+
+  /// No description provided for @referencePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference picture'**
+  String get referencePicture;
+
+  /// No description provided for @referenceResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize the reference picture'**
+  String get referenceResize;
 
   /// No description provided for @refreshTopColors.
   ///

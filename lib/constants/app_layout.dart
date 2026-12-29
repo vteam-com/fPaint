@@ -77,6 +77,9 @@ class AppLayout {
   static const double loaderStrokeWidth = 4.0;
   static const double layerPreviewSize = 60.0;
   static const double layerPreviewCompactSize = 50.0;
+
+  /// Side of a color swatch in a palette.
+  static const double paletteSwatchSize = 36.0;
   static const double toolbarButtonSize = 50.0;
   static const double toolbarButtonWidth = 60.0;
   static const double iconSize = 24.0;

@@ -122,7 +122,8 @@
   },
   "dropFileAddLayer": "Ajouter comme nouveau calque",
   "dropFileOpen": "Ouvrir le fichier",
-  "dropFilePrompt": "Voulez-vous ajouter ceci comme nouveau calque ou ouvrir le fichier ?",
+  "dropFilePrompt": "Ouvrir le fichier, l’ajouter comme nouveau calque ou le garder à côté du canevas comme référence ?",
+  "dropFileReference": "Utiliser comme référence",
   "dropFileTitle": "Fichier déposé",
   "duplicate": "Dupliquer",
   "duplicatedOnLayer": "Duplique sur {layerName}",
@@ -286,6 +287,36 @@
   "newFromClipboard": "Importé du Presse-papiers",
   "no": "Non",
   "openTitle": "Ouvrir",
+  "paletteAddColor": "Ajouter la couleur actuelle",
+  "paletteDefaultName": "Nouvelle palette {number}",
+  "@paletteDefaultName": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "paletteDelete": "Supprimer cette palette",
+  "paletteDeleted": "Palette {name} supprimée",
+  "@paletteDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "paletteEmpty": "Gardez ici les couleurs que vous utilisez ensemble.",
+  "paletteFromArtwork": "Nouvelle à partir de cette œuvre",
+  "paletteFromPicture": "Nouvelle à partir d’une image",
+  "paletteName": "Nom de la palette",
+  "paletteNoColors": "Cette image n’a pas de couleurs à garder.",
+  "paletteNoneYet": "Nouvelle palette",
+  "paletteOptions": "Choisir ou créer une palette",
+  "paletteRemoveColor": "Retirer cette couleur",
+  "paletteRename": "Renommer cette palette",
+  "palettes": "Mes palettes",
+  "paletteSaved": "{name} ajoutée à Mes palettes",
+  "@paletteSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "paste": "Coller",
   "pencilSize": "Taille du crayon",
   "penOnlyDrawingAutoEnabled": "Stylet détecté : désormais seul le stylet dessine, le toucher déplace la vue.",
@@ -311,6 +342,13 @@
   "quickShapeTitle": "Formes nettes par maintien",
   "quitWithoutSaving": "Quitter sans enregistrer",
   "recentFilesLabel": "Récents",
+  "referenceChoose": "Choisir une autre image",
+  "referenceClose": "Fermer l’image de référence",
+  "referenceFit": "Afficher l’image entière",
+  "referenceMakePalette": "Créer une palette avec cette image",
+  "referencePickHint": "Touchez pour choisir une couleur. Pincez ou défilez pour zoomer.",
+  "referencePicture": "Image de référence",
+  "referenceResize": "Redimensionner l’image de référence",
   "refreshTopColors": "Actualiser les couleurs",
   "resetViewRotation": "Réinitialiser la rotation",
   "resizeRotate": "Redimensionner / Pivoter",

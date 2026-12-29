@@ -3,9 +3,7 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/files/export_file_name.dart';
-import 'package:fpaint/files/file_operation_exception.dart';
 import 'package:fpaint/files/flat_image_reader.dart';
 import 'package:fpaint/files/import_file_format.dart';
 import 'package:fpaint/files/local_file.dart';
@@ -17,26 +15,15 @@ import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/security_scoped_file_service.dart';
 import 'package:fpaint/providers/shell_provider.dart';
-import 'package:fpaint/providers/undo_provider.dart';
 import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/new_canvas_dialog.dart';
+import 'package:fpaint/widgets/picture_file_picker.dart';
 import 'package:logging/logging.dart';
 
 const String _defaultCanvasDimension = '800';
 
 final Logger _log = Logger(logNameImportFiles);
-
-/// Shows an import error via the global overlay (so it survives async gaps and
-/// does not depend on a possibly-unmounted [BuildContext]), with a copy button
-/// so the user can copy the (often exception-bearing) message.
-void _showImportError(String message) {
-  showGlobalSnackBarMessage(
-    message,
-    duration: AppDefaults.fileImportFeedbackDuration,
-    copyable: true,
-  );
-}
 
 /// Replaces the current document with the clipboard image and fits it to the
 /// view.
@@ -173,10 +160,10 @@ Future<void> onFileOpen(BuildContext context) async {
       final String extension = fileExtensionOf(fileName);
       final ImportFileFormat? format = ImportFileFormat.fromExtension(extension);
       if (format == null) {
-        _showImportError(l10n.fileFormatNotSupported(extension));
+        showImportError(l10n.fileFormatNotSupported(extension));
         return;
       }
-      final bool loaded = await _readDocument(
+      final bool loaded = await readDocument(
         layers: layers,
         bytes: bytes,
         format: format,
@@ -328,7 +315,7 @@ Future<bool> openFileFromPath({
   final ImportFileFormat? format = ImportFileFormat.fromExtension(extension);
   if (format == null) {
     // Show unsupported format message
-    _showImportError(l10n.fileFormatNotSupported(extension));
+    showImportError(l10n.fileFormatNotSupported(extension));
     return false;
   }
 
@@ -336,7 +323,7 @@ Future<bool> openFileFromPath({
   if (bytes == null) {
     return false;
   }
-  final bool loaded = await _readDocument(
+  final bool loaded = await readDocument(
     layers: layers,
     bytes: bytes,
     format: format,
@@ -356,40 +343,9 @@ Future<Uint8List?> _readFileBytes(String path, AppLocalizations l10n) async {
   try {
     return await localFileSystem.readBytes(path);
   } catch (e) {
-    _showImportError(l10n.errorReadingFile(e.toString()));
+    showImportError(l10n.errorReadingFile(e.toString()));
     return null;
   }
-}
-
-/// Decodes [bytes] as [format] into [layers] (replacing the document) and
-/// reports any failure to the user. Completes with whether it loaded.
-Future<bool> _readDocument({
-  required LayersProvider layers,
-  required Uint8List bytes,
-  required ImportFileFormat format,
-  required String fileName,
-  required AppLocalizations l10n,
-}) async {
-  try {
-    await format.read(layers, bytes, fileName);
-    return true;
-  } catch (e) {
-    _showImportError(_importErrorMessage(l10n, format, fileName, e));
-    return false;
-  }
-}
-
-/// The user-facing message for a failed decode of [fileName] as [format].
-String _importErrorMessage(
-  AppLocalizations l10n,
-  ImportFileFormat format,
-  String fileName,
-  Object error,
-) {
-  if (error is HeicConversionException) {
-    return l10n.fileFormatNotSupportedOnPlatform(fileExtensionOf(fileName));
-  }
-  return format.supportsLayers ? l10n.errorProcessingFile(error.toString()) : l10n.failedToLoadImage(error.toString());
 }
 
 /// Restores the remembered selection for a flat (non-layered) file.
@@ -436,6 +392,9 @@ enum DropFileAction {
 
   /// Add the file as a new layer on top of the existing content.
   addLayer,
+
+  /// Show the file in the reference window, leaving the document alone.
+  reference,
 }
 
 /// Handles a file dropped onto the canvas from the desktop.
@@ -453,7 +412,7 @@ Future<void> onFileDropped({
 
   final String extension = fileExtensionOf(path);
   if (!isFileExtensionSupported(extension)) {
-    _showImportError(context.l10n.fileFormatNotSupported(extension));
+    showImportError(context.l10n.fileFormatNotSupported(extension));
     return;
   }
 
@@ -478,6 +437,10 @@ Future<void> onFileDropped({
               onPressed: () => Navigator.pop(dialogContext, DropFileAction.addLayer),
               text: l10n.dropFileAddLayer,
             ),
+            AppRowSecondaryButton(
+              onPressed: () => Navigator.pop(dialogContext, DropFileAction.reference),
+              text: l10n.dropFileReference,
+            ),
             AppRowPrimaryButton(
               onPressed: () => Navigator.pop(dialogContext, DropFileAction.open),
               text: l10n.dropFileOpen,
@@ -499,6 +462,15 @@ Future<void> onFileDropped({
       );
       return;
     }
+
+    if (action == DropFileAction.reference) {
+      final AppProvider app = AppProvider.of(context);
+      final ui.Image? picture = await _flattenedFile(path: path, l10n: context.l10n);
+      if (picture != null) {
+        await app.referenceWindow.show(picture);
+      }
+      return;
+    }
   }
 
   // Open the file, replacing the current content.
@@ -515,38 +487,20 @@ Future<void> onFileDropped({
 
 /// Decodes the file at [path] in any openable format and adds it, flattened,
 /// as a new layer on top of the current layer stack.
-///
-/// Layered formats (ORA, PSD, TIFF) are decoded into a scratch document and
-/// composited with their own blend modes and opacities, so the added layer
-/// looks exactly like the file would when opened.
 Future<void> addFileAsLayer({
   required BuildContext context,
   required LayersProvider layers,
   required String path,
 }) async {
-  final AppLocalizations l10n = context.l10n;
-  final String fileName = fileNameOf(path);
-  final ImportFileFormat? format = ImportFileFormat.fromFileName(fileName);
-  if (format == null) {
-    _showImportError(l10n.fileFormatNotSupported(fileExtensionOf(fileName)));
-    return;
+  final ui.Image? flattened = await _flattenedFile(path: path, l10n: context.l10n);
+  if (flattened != null) {
+    addImageAsTopLayer(layers, flattened, fileNameOf(path));
+    layers.update();
   }
-  final Uint8List? bytes = await _readFileBytes(path, l10n);
-  if (bytes == null) {
-    return;
-  }
+}
 
-  final LayersProvider scratch = LayersProvider(undoProvider: UndoProvider());
-  try {
-    if (await _readDocument(layers: scratch, bytes: bytes, format: format, fileName: fileName, l10n: l10n)) {
-      final ui.Image flattened = await scratch.capturePainterToImage();
-      // Hand the composite over to [layers]; the scratch document must not
-      // dispose it.
-      scratch.cachedImage = null;
-      addImageAsTopLayer(layers, flattened, fileName);
-      layers.update();
-    }
-  } finally {
-    scratch.dispose();
-  }
+/// The file at [path] as one picture; see [decodeFlattenedPicture].
+Future<ui.Image?> _flattenedFile({required String path, required AppLocalizations l10n}) async {
+  final Uint8List? bytes = await _readFileBytes(path, l10n);
+  return bytes == null ? null : decodeFlattenedPicture(bytes: bytes, fileName: fileNameOf(path), l10n: l10n);
 }

@@ -49,8 +49,9 @@ Future<void> paintShowcaseBirds(PaintingScenarioSession session) async {
   final AppLocalizations l10n = mainViewContext(tester).l10n;
   await addLayerViaUi(tester, _birdsLayerName);
 
+  // The dark of the ridge, from the palette made of the sunset study.
   await selectPencilTool(tester);
-  appProviderFromTester(tester).brushColor = _birdColor;
+  await pickPaletteColorViaUi(tester, _birdColor);
   for (final (Offset center, double scale, double size) in _flock) {
     await setBrushSizeViaSlider(tester, size);
     await paintCanvasStroke(tester, _birdPoints(center, scale));
