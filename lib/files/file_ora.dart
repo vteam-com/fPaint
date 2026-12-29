@@ -179,32 +179,45 @@ Future<DecodedRasterDocument> decodeOraStack(
 
 /// Recursively decodes a stack node, appending its layers to [topFirst] in
 /// document (top-first) order.
+///
+/// A group's own visibility is not a layer property here, so its layers take
+/// it: unless [groupsVisible], every layer inside is imported hidden, as from a
+/// PSD.
 Future<void> _decodeStack(
   Archive archive,
   XmlElement? xmlStack,
-  List<DecodedRasterLayer> topFirst,
-) async {
+  List<DecodedRasterLayer> topFirst, {
+  bool groupsVisible = true,
+}) async {
   if (xmlStack == null) {
     return;
   }
   final String stackName = xmlStack.getAttribute(_oraAttributeName) ?? '';
   for (final XmlElement xmlElementChild in xmlStack.childElements) {
     if (xmlElementChild.localName == _oraElementStack) {
-      await _decodeStack(archive, xmlElementChild, topFirst);
+      await _decodeStack(
+        archive,
+        xmlElementChild,
+        topFirst,
+        groupsVisible: groupsVisible && _isOraElementVisible(xmlElementChild),
+      );
     } else if (xmlElementChild.localName == _oraElementLayer) {
-      topFirst.add(await _decodeLayer(archive, stackName, xmlElementChild));
+      topFirst.add(
+        await _decodeLayer(archive, stackName, xmlElementChild, groupsVisible: groupsVisible),
+      );
     }
   }
 }
 
-/// Decodes one ORA layer node and its embedded PNG.
+/// Decodes one ORA layer node and its embedded PNG; the layer is hidden unless
+/// the groups it is in are visible ([groupsVisible]).
 Future<DecodedRasterLayer> _decodeLayer(
   Archive archive,
   String stackName,
-  XmlElement xmlLayer,
-) async {
+  XmlElement xmlLayer, {
+  required bool groupsVisible,
+}) async {
   final String opacityAsText = xmlLayer.getAttribute(_oraAttributeOpacity) ?? '1';
-  final String visibleAsText = xmlLayer.getAttribute(_oraAttributeVisibility) ?? _oraVisibilityVisible;
   final String? src = xmlLayer.getAttribute(_oraAttributeSrc);
   // Placement is only meaningful (and only parsed) for a layer with pixels.
   final ui.Offset offset = src == null
@@ -224,7 +237,7 @@ Future<DecodedRasterLayer> _decodeLayer(
     blendMode: src == null
         ? ui.BlendMode.srcOver
         : getBlendModeFromOraCompositOp(xmlLayer.getAttribute(_oraAttributeCompositeOp) ?? _oraSrcOverLegacy),
-    visible: _isLayerVisible(visibleAsText),
+    visible: groupsVisible && _isOraElementVisible(xmlLayer),
     locked: xmlLayer.getAttribute(_oraAttributeEditLocked) == _booleanTextTrue,
     selected: xmlLayer.getAttribute(_oraAttributeSelected) == _booleanTextTrue,
     parentGroupName: stackName,
@@ -232,6 +245,10 @@ Future<DecodedRasterLayer> _decodeLayer(
     clippedToBelow: xmlLayer.getAttribute(_oraAttributeClipToBelow) == _booleanTextTrue,
   );
 }
+
+/// Whether [element], a layer or a group, is visible by its own attribute.
+bool _isOraElementVisible(XmlElement element) =>
+    _isLayerVisible(element.getAttribute(_oraAttributeVisibility) ?? _oraVisibilityVisible);
 
 /// Converts ORA visibility text into a layer-visible flag.
 ///

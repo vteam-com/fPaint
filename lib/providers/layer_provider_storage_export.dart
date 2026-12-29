@@ -43,7 +43,12 @@ extension LayerProviderStorageExport on LayerProvider {
     return roundOutToPixels(clippedBounds);
   }
 
-  /// Renders the layer directly into [bounds] for cropped export snapshots.
+  /// Renders the layer's own pixels directly into [bounds] for cropped export
+  /// snapshots.
+  ///
+  /// Its opacity and blend mode are left out: a layered file stores them beside
+  /// the pixels, and applying them here too would fade the layer again each
+  /// time the file is saved and opened.
   ///
   /// The canvas is clipped to [bounds], which also bound the layer's composite.
   /// A recorder canvas is otherwise unclipped, so a layer without a full-res
@@ -58,7 +63,7 @@ extension LayerProviderStorageExport on LayerProvider {
       draw: (ui.Canvas canvas) {
         canvas.translate(-normalizedBounds.left, -normalizedBounds.top);
         canvas.clipRect(normalizedBounds);
-        renderLayer(canvas, compositeBounds: normalizedBounds);
+        renderLayer(canvas, compositeBounds: normalizedBounds, paint: ui.Paint());
       },
     );
   }
