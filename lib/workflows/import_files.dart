@@ -37,9 +37,16 @@ Future<bool> createDocumentFromClipboard(
 ) async {
   final bool created = await appProvider.newDocumentFromClipboardImage();
   if (created) {
+    _forgetLoadedFile(shellProvider);
     shellProvider.requestCanvasFit();
   }
   return created;
+}
+
+/// Detaches a new document from the file the previous one was loaded from, so
+/// Save asks where to put it instead of overwriting that file.
+void _forgetLoadedFile(ShellProvider shellProvider) {
+  shellProvider.loadedFileName = '';
 }
 
 /// The single "New from clipboard" entry point for menus, shortcuts and
@@ -94,6 +101,7 @@ Future<void> onFileNew(BuildContext context) async {
         initialDimension: _defaultCanvasDimension,
         onCreate: (Size size) {
           appProvider.canvasClear(size);
+          _forgetLoadedFile(shellProvider);
           shellProvider.requestCanvasFit();
         },
         // Discard was already confirmed at the top of onFileNew.

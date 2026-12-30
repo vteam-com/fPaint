@@ -18,8 +18,10 @@ private let createBookmarkMethod = "createBookmark"
 private let replaceFileWithBackupMethod = "replaceFileWithBackup"
 private let resolveBookmarkMethod = "resolveBookmark"
 private let menuChannelName = "com.vteam.fpaint/menu"
+private let setDocumentPathMethod = "setDocumentPath"
 private let trackpadChannelName = "com.vteam.fpaint/trackpad"
 private let trackpadPressureMethod = "pressure"
+private let windowChannelName = "com.vteam.fpaint/window"
 /// Force Touch stage of an ordinary click; stage 2 is the deeper force click.
 private let trackpadClickStage = 1
 /// Pressure reported once the press passes the click stage (force click).
@@ -38,6 +40,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   private var hapticChannel: FlutterMethodChannel?
   private var trackpadChannel: FlutterMethodChannel?
   private var trackpadPressureMonitor: Any?
+  private var windowChannel: FlutterMethodChannel?
 
   /// Routes the red close button through the app's quit confirmation.
   ///
@@ -49,6 +52,25 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   func windowShouldClose(_ sender: NSWindow) -> Bool {
     NSApp.terminate(nil)
     return false
+  }
+
+  /// Keeps the document icon in the title bar from being dragged: dropping it in
+  /// Finder can move the file, and Save would then write to the old place.
+  func window(
+    _ window: NSWindow,
+    shouldDragDocumentWith event: NSEvent,
+    from dragImageLocation: NSPoint,
+    with pasteboard: NSPasteboard
+  ) -> Bool {
+    return false
+  }
+
+  /// Shows the full path of the loaded document in the title bar, or the app
+  /// name when `path` is empty. The represented URL adds the document icon and
+  /// the Command-click menu of its folders.
+  func showDocumentPath(_ path: String) {
+    representedURL = path.isEmpty ? nil : URL(fileURLWithPath: path)
+    title = path.isEmpty ? mainWindowTitle : path
   }
 
   override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -196,6 +218,19 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
         if let url = activeScopedURLs.removeValue(forKey: path) {
           url.stopAccessingSecurityScopedResource()
         }
+        result(nil)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    windowChannel = FlutterMethodChannel(
+      name: windowChannelName,
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+    windowChannel?.setMethodCallHandler { [weak self] (call, result) in
+      if call.method == setDocumentPathMethod {
+        self?.showDocumentPath(call.arguments as? String ?? "")
         result(nil)
       } else {
         result(FlutterMethodNotImplemented)

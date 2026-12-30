@@ -11,6 +11,19 @@ class RunnerTests: XCTestCase {
   private let keyEquivalentY = "y"
   private let keyEquivalentZ = "z"
 
+  func testWindowShowsTheDocumentPathThenTheAppName() {
+    let window = MainFlutterWindow()
+    let path = "/Users/artist/Pictures/lake.ora"
+
+    window.showDocumentPath(path)
+    XCTAssertEqual(window.title, path)
+    XCTAssertEqual(window.representedURL?.path, path)
+
+    window.showDocumentPath("")
+    XCTAssertEqual(window.title, mainWindowTitle)
+    XCTAssertNil(window.representedURL)
+  }
+
   func testEditMethodReturnsUndoForCommandZ() {
     let event = makeKeyEvent(
       keyEquivalent: keyEquivalentZ,

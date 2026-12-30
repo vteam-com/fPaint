@@ -18,6 +18,7 @@ import 'package:fpaint/welcome/welcome_controller.dart';
 import 'package:fpaint/widgets/confirm_discard_dialog.dart';
 import 'package:fpaint/widgets/inherited_scope.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/window/window_title.dart';
 import 'package:fpaint/workflows/import_files.dart' show openDocument;
 import 'package:fpaint/workflows/quit_confirmation.dart';
 
@@ -96,6 +97,7 @@ Future<void> main() async {
   _editChannel.setMethodCallHandler(handlePlatformEditMethodCall);
   _menuChannel.setMethodCallHandler(handlePlatformMenuMethodCall);
   TrackpadPressure.instance.listen();
+  mainApp.windowTitle.start();
 
   runApp(mainApp);
   mainApp.appUpdateController.start();
@@ -332,6 +334,10 @@ class MyApp extends StatelessWidget {
     shell: shellProvider,
     preferences: appPreferences,
   );
+
+  /// Shows the loaded document's path in the desktop window's title bar.
+  late final WindowTitle windowTitle = WindowTitle(shell: shellProvider);
+
   @override
   Widget build(BuildContext context) {
     return InheritedScope<DraftRecoveryController>(

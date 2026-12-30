@@ -69,9 +69,18 @@ static const int kUserDataDirectoryMode = 0700;
 // desktop environments ask for.
 static const int kApplicationIconSizes[] = {16, 32, 48, 64, 128, 256};
 
+// Title of the window while no document is loaded.
+static const char kWindowTitle[] = "fPaint";
+
+// The channel Dart sends the loaded document's path on (see
+// lib/window/window_title.dart), and its one method.
+static const char kWindowChannelName[] = "com.vteam.fpaint/window";
+static const char kSetDocumentPathMethod[] = "setDocumentPath";
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* window_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -377,6 +386,42 @@ static void my_application_set_window_icon(GtkWindow* window) {
   g_list_free_full(icons, g_object_unref);
 }
 
+// Titles the window, and the header bar that replaces its title bar on GNOME.
+static void my_application_set_window_title(GtkWindow* window,
+                                            const gchar* title) {
+  gtk_window_set_title(window, title);
+  GtkWidget* titlebar = gtk_window_get_titlebar(window);
+  if (titlebar != nullptr && GTK_IS_HEADER_BAR(titlebar)) {
+    gtk_header_bar_set_title(GTK_HEADER_BAR(titlebar), title);
+  }
+}
+
+// Shows the full path of the loaded document in the title bar, or the
+// application name when Dart sends an empty path.
+static void my_application_window_method_call(FlMethodChannel* channel,
+                                              FlMethodCall* method_call,
+                                              gpointer user_data) {
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (strcmp(fl_method_call_get_name(method_call), kSetDocumentPathMethod) ==
+      0) {
+    FlValue* arguments = fl_method_call_get_args(method_call);
+    const gchar* path =
+        fl_value_get_type(arguments) == FL_VALUE_TYPE_STRING
+            ? fl_value_get_string(arguments)
+            : "";
+    my_application_set_window_title(GTK_WINDOW(user_data),
+                                    *path == '\0' ? kWindowTitle : path);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+
+  g_autoptr(GError) error = nullptr;
+  if (!fl_method_call_respond(method_call, response, &error)) {
+    g_warning("Failed to answer %s: %s", kWindowChannelName, error->message);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -414,12 +459,10 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "fpaint");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
-  } else {
-    gtk_window_set_title(window, "fpaint");
   }
+  my_application_set_window_title(window, kWindowTitle);
 
   gtk_window_set_default_size(window, 1280, 720);
 
@@ -440,6 +483,15 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_clear_object(&self->window_channel);
+  self->window_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      kWindowChannelName, FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->window_channel, my_application_window_method_call,
+      g_object_ref(window), g_object_unref);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -485,6 +537,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->window_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

@@ -68,6 +68,7 @@ void main() {
   group('onFileNew', () {
     testWidgets('creates a canvas of the typed size and fits it', (WidgetTester tester) async {
       final FileFlowHost host = await pumpFileFlowHost(tester);
+      host.shell.loadedFileName = _currentDocumentName;
       final AppLocalizations l10n = l10nOf(host);
 
       final Future<void> done = await startReal(tester, () => onFileNew(host.context));
@@ -81,12 +82,15 @@ void main() {
       await awaitReal(tester, done);
 
       expect(host.layers.size, _newCanvasSize);
+      // Keeping the name would let Save overwrite the previous document's file.
+      expect(host.shell.loadedFileName, isEmpty);
       expect(host.fitRequests, greaterThan(0));
       await drainFileFlowTimers(tester);
     });
 
     testWidgets('rejects an invalid size, then cancels', (WidgetTester tester) async {
       final FileFlowHost host = await pumpFileFlowHost(tester);
+      host.shell.loadedFileName = _currentDocumentName;
       final AppLocalizations l10n = l10nOf(host);
       final ui.Size initialSize = host.layers.size;
 
@@ -103,6 +107,7 @@ void main() {
 
       expect(find.text(l10n.newCanvasSize), findsNothing);
       expect(host.layers.size, initialSize);
+      expect(host.shell.loadedFileName, _currentDocumentName);
       await drainFileFlowTimers(tester);
     });
 

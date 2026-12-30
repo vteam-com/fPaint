@@ -144,8 +144,9 @@ disposes those controllers. From a clone of this repository, run it with
   `prepareOraBytes` and the other `prepare…Bytes` functions) from your own
   code.
 - **Only in the standalone app:** opening files from the operating system
-  (Finder, Explorer, the share sheet), draft recovery after a crash, desktop
-  auto-update, and the Settings and Platforms pages. They live in
+  (Finder, Explorer, the share sheet), the document's path in the desktop
+  title bar, draft recovery after a crash, desktop auto-update, and the
+  Settings and Platforms pages. They live in
   [lib/main.dart](lib/main.dart).
 
 Everything `package:fpaint/fpaint.dart` exports is the package's public API.

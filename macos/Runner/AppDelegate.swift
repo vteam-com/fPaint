@@ -7,7 +7,8 @@ private let fileOpenedMethod = "fileOpened"
 private let quitRequestedMethod = "quitRequested"
 private let fallbackWindowHeight: CGFloat = 900
 private let fallbackWindowWidth: CGFloat = 1280
-private let mainWindowTitle = "fPaint"
+/// Title of the main window while no document is loaded.
+let mainWindowTitle = "fPaint"
 private let minimumVisibleWindowDimension: CGFloat = 100
 private let openDocumentFirstIndex = 1
 

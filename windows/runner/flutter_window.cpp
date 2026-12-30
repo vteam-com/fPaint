@@ -1,8 +1,18 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
+#include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "utils.h"
+
+namespace
+{
+  constexpr char kWindowChannelName[] = "com.vteam.fpaint/window";
+  constexpr char kSetDocumentPathMethod[] = "setDocumentPath";
+}
 
 FlutterWindow::FlutterWindow(const flutter::DartProject &project)
     : project_(project) {}
@@ -28,6 +38,7 @@ bool FlutterWindow::OnCreate()
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  RegisterWindowChannel();
   HWND flutter_view = flutter_controller_->view()->GetNativeWindow();
   SetChildContent(flutter_view);
 
@@ -42,8 +53,34 @@ bool FlutterWindow::OnCreate()
   return true;
 }
 
+void FlutterWindow::RegisterWindowChannel()
+{
+  window_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), kWindowChannelName,
+          &flutter::StandardMethodCodec::GetInstance());
+  window_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue> &call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result)
+      {
+        if (call.method_name() != kSetDocumentPathMethod)
+        {
+          result->NotImplemented();
+          return;
+        }
+        const std::string *path = std::get_if<std::string>(call.arguments());
+        const std::wstring title =
+            path == nullptr ? std::wstring() : Utf16FromUtf8(*path);
+        ::SetWindowTextW(GetHandle(),
+                         title.empty() ? kWindowTitle : title.c_str());
+        result->Success();
+      });
+}
+
 void FlutterWindow::OnDestroy()
 {
+  window_channel_ = nullptr;
   if (flutter_controller_)
   {
     flutter_controller_ = nullptr;

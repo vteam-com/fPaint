@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 const Size _initialCanvasSize = Size(800, 600);
 const int _clipboardWidth = 32;
 const int _clipboardHeight = 24;
+const String _loadedPath = '/tmp/loaded.ora';
 
 /// Regression tests for the unified "New from clipboard" entry point: every
 /// caller must confirm discarding unsaved work and fit the new canvas.
@@ -47,7 +48,7 @@ void main() {
       preferences: AppPreferences(),
       layersProvider: layers,
     );
-    shell = ShellProvider();
+    shell = ShellProvider()..loadedFileName = _loadedPath;
     fitRequests = 0;
     shell.canvasFitRequestListenable.addListener(() => fitRequests++);
     if (hasChanges) {
@@ -111,6 +112,7 @@ void main() {
     final bool created = await runGuarded(tester, answer: 'Cancel');
 
     expect(created, isFalse);
+    expect(shell.loadedFileName, _loadedPath);
     expect(layers.size, _initialCanvasSize);
     expect(fitRequests, 0);
     await drainThumbnailTimers(tester);
@@ -123,6 +125,7 @@ void main() {
     final bool created = await runGuarded(tester, answer: 'Discard');
 
     expect(created, isTrue);
+    expect(shell.loadedFileName, isEmpty);
     expect(layers.size, Size(_clipboardWidth.toDouble(), _clipboardHeight.toDouble()));
     expect(fitRequests, greaterThan(0));
     await drainThumbnailTimers(tester);
@@ -136,6 +139,7 @@ void main() {
 
     expect(find.text('Discard'), findsNothing);
     expect(created, isTrue);
+    expect(shell.loadedFileName, isEmpty);
     expect(layers.size, Size(_clipboardWidth.toDouble(), _clipboardHeight.toDouble()));
     expect(fitRequests, greaterThan(0));
     await drainThumbnailTimers(tester);
