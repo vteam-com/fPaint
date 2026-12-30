@@ -20,6 +20,7 @@ const Rect _selection = Rect.fromLTWH(100, 100, 200, 100);
 const Offset _drag = Offset(30, 20);
 const double _growFactor = 1.5;
 const double _layerOpacity = 0.5;
+const double _changedOpacity = 0.8;
 const double _sizeTolerance = 1;
 const Duration _messageTimeout = Duration(seconds: 5);
 const int _maxAsyncPolls = 100;
@@ -65,6 +66,53 @@ void main() {
     await tester.runAsync(appProvider.startTransform);
     await tester.pump();
     expect(tester.widget<TransformWidget>(find.byType(TransformWidget)).imageOpacity, _layerOpacity);
+
+    appProvider.cancelTransform();
+    await tester.pump();
+    cancelThumbnailRebuilds(appProvider.layers);
+  });
+
+  testWidgets('live previews follow the opacity of their layer, whichever is selected', (WidgetTester tester) async {
+    final LayerProvider other = appProvider.layers.addTop(name: 'Other');
+    final LayerProvider layer = appProvider.layers.addTop(name: 'Artwork')..opacity = _layerOpacity;
+    fillLayerRect(layer, _selection, Colors.red);
+    appProvider.layers.selectLayerIfPresent(layer);
+    appProvider.selectorModel.replacePath(Path()..addRect(_selection));
+
+    double effectOpacity() => tester
+        .widget<RawImage>(
+          find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is RawImage && identical(widget.image, appProvider.effectPreviewModel.previewImage),
+          ),
+        )
+        .opacity!
+        .value;
+    double transformOpacity() => tester.widget<TransformWidget>(find.byType(TransformWidget)).imageOpacity;
+
+    // As the layers panel does: neither notifies the app provider.
+    Future<void> expectFollowsLayer(double Function() shownOpacity) async {
+      layer.opacity = _changedOpacity;
+      appProvider.layers.update();
+      await tester.pump();
+      expect(shownOpacity(), _changedOpacity);
+
+      appProvider.layers.selectLayerIfPresent(other);
+      await tester.pump();
+      expect(shownOpacity(), _changedOpacity);
+
+      layer.opacity = _layerOpacity;
+      appProvider.layers.selectLayerIfPresent(layer);
+      await tester.pump();
+    }
+
+    await tester.runAsync(() => appProvider.startEffectPreview(SelectionEffect.grayscale));
+    await pumpMainView(tester);
+    await expectFollowsLayer(effectOpacity);
+
+    await tester.runAsync(appProvider.startTransform);
+    await tester.pump();
+    await expectFollowsLayer(transformOpacity);
 
     appProvider.cancelTransform();
     await tester.pump();

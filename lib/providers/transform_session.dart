@@ -2,6 +2,7 @@ import 'package:fpaint/models/image_placement_layer_restore_state.dart';
 import 'package:fpaint/models/image_placement_model.dart';
 import 'package:fpaint/models/transform_model.dart';
 import 'package:fpaint/providers/cross_layer_lift_entry.dart';
+import 'package:fpaint/providers/layer_provider.dart';
 
 /// Which flavor of floating session the active transform overlay belongs to,
 /// in commit-precedence order. Resolved by [TransformSession.kind]; only
@@ -40,6 +41,11 @@ class TransformSession {
   /// Per-layer lifted images while an "All layers" transform session is
   /// active; null otherwise.
   List<CrossLayerLiftEntry>? crossLayerLift;
+
+  /// The layer the floating image commits onto, fixed when the session starts
+  /// so that selecting another layer meanwhile cannot redirect it. Null when
+  /// the image lands on a new layer, or each lifted image on its own.
+  LayerProvider? targetLayer;
 
   /// Whether layer replacement modify mode is active.
   bool get isLayerModifyMode =>

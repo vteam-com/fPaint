@@ -373,7 +373,7 @@ void main() {
       await appProvider.regionDuplicateSameLayer();
 
       expect(appProvider.imagePlacementModel.commitMode, ImagePlacementCommitMode.selectedLayer);
-      expect(appProvider.imagePlacementModel.layerRestoreState, isNotNull);
+      expect(appProvider.transformSession.targetLayer, same(appProvider.layers.selectedLayer));
       expect(appProvider.transformModel.isVisible, isTrue);
       expect(appProvider.transformModel.source, TransformSessionSource.duplicateSelection);
       expect(appProvider.transformModel.quadBounds, selectionBounds);
@@ -444,7 +444,7 @@ void main() {
       await appProvider.regionDuplicateMove(moveOffset, onNewLayer: false);
 
       expect(appProvider.imagePlacementModel.commitMode, ImagePlacementCommitMode.selectedLayer);
-      expect(appProvider.imagePlacementModel.layerRestoreState, isNotNull);
+      expect(appProvider.transformSession.targetLayer, same(appProvider.layers.selectedLayer));
       expect(appProvider.transformModel.isVisible, isTrue);
       expect(appProvider.transformModel.source, TransformSessionSource.duplicateSelection);
       expect(appProvider.transformModel.isTranslateMode, isFalse);
@@ -460,7 +460,7 @@ void main() {
       await appProvider.regionDuplicateMove(moveOffset);
 
       expect(appProvider.imagePlacementModel.commitMode, ImagePlacementCommitMode.newLayer);
-      expect(appProvider.imagePlacementModel.layerRestoreState, isNull);
+      expect(appProvider.transformSession.targetLayer, isNull);
       expect(appProvider.transformModel.isVisible, isTrue);
       expect(appProvider.transformModel.source, TransformSessionSource.duplicateSelection);
       expect(appProvider.transformModel.isTranslateMode, isFalse);

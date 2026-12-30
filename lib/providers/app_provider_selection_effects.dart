@@ -94,6 +94,7 @@ extension AppProviderSelectionEffects on AppProvider {
       return;
     }
 
+    final LayerProvider targetLayer = layers.selectedLayer;
     final ({ui.Image image, Path path, Rect bounds, bool coversEntireLayer})? target = await _captureEffectTarget();
     if (target == null) {
       return;
@@ -101,6 +102,7 @@ extension AppProviderSelectionEffects on AppProvider {
 
     final ({ui.Image image, double scale}) proxy = await effectRenderer.buildPreviewProxy(target.image);
 
+    effectPreviewLayer = targetLayer;
     effectPreviewModel.start(
       selectedEffect: effect,
       selectionImage: target.image,
@@ -128,7 +130,8 @@ extension AppProviderSelectionEffects on AppProvider {
     await _updateEffectPreviewControls(size: size);
   }
 
-  /// Commits the current effect preview as a single undoable action.
+  /// Commits the current effect preview as a single undoable action on the
+  /// layer it was started on, or drops it when that layer is gone.
   Future<void> confirmEffectPreview() async {
     final SelectionEffectPreviewState? state = _currentEffectPreviewState(fullResolution: true);
     if (state == null) {
@@ -137,9 +140,17 @@ extension AppProviderSelectionEffects on AppProvider {
 
     final ui.Image maskedImage = await effectRenderer.buildMaskedImage(state);
     final bool coversEntireLayer = effectPreviewModel.coversEntireLayer;
+    final LayerProvider? targetLayer = effectPreviewLayer;
 
     effectPreviewModel.clear();
+    effectPreviewLayer = null;
     repaintToolOptions();
+
+    if (!layers.selectLayerIfPresent(targetLayer)) {
+      maskedImage.dispose();
+      update();
+      return;
+    }
 
     replaceRegion(
       name: state.effect.name,
@@ -208,6 +219,7 @@ extension AppProviderSelectionEffects on AppProvider {
       return false;
     }
     effectPreviewModel.clear();
+    effectPreviewLayer = null;
     effectPreviewRequests.invalidate();
     return true;
   }

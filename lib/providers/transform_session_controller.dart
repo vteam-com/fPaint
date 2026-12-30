@@ -36,19 +36,15 @@ class TransformSessionController {
   TransformModel get _transform => _session.transformModel;
 
   /// The opacity to show the floating image with, so it looks as it will once
-  /// committed: the selected layer's when it lands on that layer, holding the
-  /// layer's own pixels, and full when it already looks as shown.
-  double get previewOpacity => switch (_session.kind) {
-    TransformSessionKind.crossLayer => AppVisual.full,
-    TransformSessionKind.preparedImage when _placement.commitMode == ImagePlacementCommitMode.newLayer =>
-      AppVisual.full,
-    TransformSessionKind.preparedImage ||
-    TransformSessionKind.layerModify ||
-    TransformSessionKind.selection => _layers.selectedLayer.opacity,
-  };
+  /// committed: its target layer's when it holds that layer's own pixels, and
+  /// full when it already looks as shown.
+  double get previewOpacity => _session.targetLayer?.opacity ?? AppVisual.full;
 
   /// Floats the selection as a duplicate that commits per [commitMode].
   Future<void> duplicateSelection({required ImagePlacementCommitMode commitMode}) async {
+    final LayerProvider? targetLayer = commitMode == ImagePlacementCommitMode.selectedLayer
+        ? _layers.selectedLayer
+        : null;
     final ui.Image? clippedImage = await _host.createSelectionImage(
       asShown: commitMode == ImagePlacementCommitMode.newLayer,
     );
@@ -57,16 +53,12 @@ class TransformSessionController {
       return;
     }
 
-    final ImagePlacementLayerRestoreState? layerRestoreState = commitMode == ImagePlacementCommitMode.selectedLayer
-        ? _layers.captureSelectedLayerRestoreState()
-        : null;
-
     await _beginPreparedImageTransform(
       clippedImage,
       initialPosition: selectionPath.getBounds().topLeft,
       source: TransformSessionSource.duplicateSelection,
       commitMode: commitMode,
-      layerRestoreState: layerRestoreState,
+      targetLayer: targetLayer,
     );
   }
 
@@ -113,12 +105,15 @@ class TransformSessionController {
     return _beginPreparedImageTransform(image, source: TransformSessionSource.clipboardPaste);
   }
 
-  /// Starts a transform session from [image] constrained to [bounds].
+  /// Starts a transform session from [image] constrained to [bounds], which
+  /// commits onto [targetLayer]; see [TransformSession.targetLayer].
   void startSession({
     required ui.Image image,
     required Rect bounds,
     TransformSessionSource source = TransformSessionSource.selection,
+    LayerProvider? targetLayer,
   }) {
+    _session.targetLayer = targetLayer;
     _transform.start(
       image: image,
       bounds: bounds,
@@ -141,6 +136,7 @@ class TransformSessionController {
     }
 
     _host.cancelEffectPreview();
+    final LayerProvider targetLayer = _layers.selectedLayer;
     final ui.Image? clippedImage = await _host.createSelectionImage();
     if (clippedImage == null || _selector.path1 == null) {
       return;
@@ -151,7 +147,7 @@ class TransformSessionController {
       return;
     }
 
-    startSession(image: clippedImage, bounds: bounds);
+    startSession(image: clippedImage, bounds: bounds, targetLayer: targetLayer);
   }
 
   /// Commits the current transform. Dispatches on [TransformSessionKind] so
@@ -267,14 +263,9 @@ class TransformSessionController {
     required TransformSessionSource source,
     Offset? initialPosition,
     ImagePlacementCommitMode commitMode = ImagePlacementCommitMode.newLayer,
-    ImagePlacementLayerRestoreState? layerRestoreState,
+    LayerProvider? targetLayer,
   }) async {
-    _preparePlacement(
-      image,
-      initialPosition: initialPosition,
-      commitMode: commitMode,
-      layerRestoreState: layerRestoreState,
-    );
+    _preparePlacement(image, initialPosition: initialPosition, commitMode: commitMode);
     final ui.Image? sourceImage = _placement.image;
     if (sourceImage == null) {
       return;
@@ -291,6 +282,7 @@ class TransformSessionController {
         bakedImage.height.toDouble(),
       ),
       source: source,
+      targetLayer: targetLayer,
     );
   }
 
@@ -299,7 +291,6 @@ class TransformSessionController {
     ui.Image image, {
     Offset? initialPosition,
     ImagePlacementCommitMode commitMode = ImagePlacementCommitMode.newLayer,
-    ImagePlacementLayerRestoreState? layerRestoreState,
   }) {
     // An image from outside the document has no relationship to this canvas's
     // size — a Retina screenshot is routinely several times wider than the
@@ -327,7 +318,6 @@ class TransformSessionController {
       imageToPlace: image,
       initialPosition: resolvedInitialPosition,
       commitMode: commitMode,
-      layerRestoreState: layerRestoreState,
     );
     _placement.scale = initialScale;
     _host.update();
@@ -363,32 +353,41 @@ class TransformSessionController {
   Future<void> _confirmPreparedImageTransform() async {
     final ui.Image transformedImage = await _renderConfirmedTransformImage();
     final Rect quadBounds = _transform.quadBounds;
+    final bool isOntoLayer = _placement.commitMode == ImagePlacementCommitMode.selectedLayer;
 
-    _host.commitPlacedImage(
-      image: transformedImage,
-      offset: Offset(quadBounds.left, quadBounds.top),
-      commitMode: _placement.commitMode,
-      layerRestoreState: _placement.layerRestoreState,
-      selectionSnapshot: _selector.snapshot(),
-      selectionBounds: quadBounds,
-    );
+    if (isOntoLayer && !_selectTargetLayer()) {
+      transformedImage.dispose();
+    } else {
+      _host.commitPlacedImage(
+        image: transformedImage,
+        offset: Offset(quadBounds.left, quadBounds.top),
+        commitMode: _placement.commitMode,
+        layerRestoreState: isOntoLayer ? _layers.captureSelectedLayerRestoreState() : null,
+        selectionSnapshot: _selector.snapshot(),
+        selectionBounds: quadBounds,
+      );
+    }
 
     _transform.clear();
     _placement.clear();
   }
 
   /// Commits a selection (or layer-modify) transform by erasing the original
-  /// region and placing the warped result on the selected layer.
+  /// region and placing the warped result on the layer it came from.
   Future<void> _confirmSelectionRegionTransform() async {
     final ui.Image transformedImage = await _renderConfirmedTransformImage();
     final Rect quadBounds = _transform.quadBounds;
 
-    _host.replaceRegion(
-      name: UndoRecordNames.transform,
-      erasePath: Path.from(_selector.path1!),
-      replacement: transformedImage,
-      offset: Offset(quadBounds.left, quadBounds.top),
-    );
+    if (_selectTargetLayer()) {
+      _host.replaceRegion(
+        name: UndoRecordNames.transform,
+        erasePath: Path.from(_selector.path1!),
+        replacement: transformedImage,
+        offset: Offset(quadBounds.left, quadBounds.top),
+      );
+    } else {
+      transformedImage.dispose();
+    }
 
     _selector.clear();
     _transform.clear();
@@ -396,6 +395,10 @@ class TransformSessionController {
       _placement.clear();
     }
   }
+
+  /// Selects the layer the session commits onto, which the commit then edits.
+  /// False when that layer was deleted meanwhile: there is nothing to edit.
+  bool _selectTargetLayer() => _layers.selectLayerIfPresent(_session.targetLayer);
 
   /// Renders the overlay's source image warped by the current corners.
   Future<ui.Image> _renderConfirmedTransformImage() {
@@ -409,6 +412,7 @@ class TransformSessionController {
 
   /// Shared session epilogue: refresh layer-modify chrome and the app.
   void _endSession({required bool wasLayerModifyMode}) {
+    _session.targetLayer = null;
     _host.notifyLayerModifyModeChanged(wasActive: wasLayerModifyMode);
     _host.update();
   }

@@ -6,18 +6,18 @@ part of 'layers_provider.dart';
 /// grow [LayersProvider] itself.
 extension LayersProviderDocument on LayersProvider {
   /// Selects [layer] when it is still part of the stack; no-op otherwise.
+  /// Returns whether it was.
   ///
   /// Layered readers rebuild the stack through [LayersProvider.replaceAll],
   /// which resets the selection to the first layer, so they call this once the
   /// rebuild completes to restore the layer their file marked as selected.
-  void selectLayerIfPresent(LayerProvider? layer) {
+  bool selectLayerIfPresent(LayerProvider? layer) {
     if (layer == null) {
-      return;
+      return false;
     }
     final int index = getLayerIndex(layer);
-    if (index >= 0) {
-      selectedLayerIndex = index;
-    }
+    selectedLayerIndex = index;
+    return isIndexInRange(index);
   }
 
   /// Captures the selected layer so an undo can restore it exactly (same-layer

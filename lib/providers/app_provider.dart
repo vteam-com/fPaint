@@ -775,6 +775,10 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
   /// The effect preview model for live selection-effect intensity updates.
   final EffectPreviewModel effectPreviewModel = EffectPreviewModel();
 
+  /// The layer the effect preview was started on, which it commits onto even
+  /// when another one is selected meanwhile.
+  LayerProvider? effectPreviewLayer;
+
   /// Pure image pipeline behind effect preview and commit.
   ///
   /// Composed rather than inherited so the effect maths stays testable on its

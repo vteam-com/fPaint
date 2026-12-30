@@ -163,12 +163,18 @@ class _MainViewState extends State<MainView> {
                             child: SizedBox(
                               width: appProvider.effectPreviewModel.bounds!.width,
                               height: appProvider.effectPreviewModel.bounds!.height,
-                              child: RawImage(
-                                image: appProvider.effectPreviewModel.previewImage,
-                                // The preview holds the layer's own pixels.
-                                opacity: AlwaysStoppedAnimation<double>(appProvider.layers.selectedLayer.opacity),
-                                fit: BoxFit.fill,
-                                filterQuality: FilterQuality.high,
+                              // The preview holds the layer's own pixels, so it
+                              // follows the layer's opacity as the canvas does.
+                              child: ListenableBuilder(
+                                listenable: appProvider.layers.canvasPainterRepaint,
+                                builder: (BuildContext _, Widget? _) => RawImage(
+                                  image: appProvider.effectPreviewModel.previewImage,
+                                  opacity: AlwaysStoppedAnimation<double>(
+                                    appProvider.effectPreviewLayer?.opacity ?? AppVisual.full,
+                                  ),
+                                  fit: BoxFit.fill,
+                                  filterQuality: FilterQuality.high,
+                                ),
                               ),
                             ),
                           ),
@@ -379,24 +385,28 @@ class _MainViewState extends State<MainView> {
                     // Transform overlay (perspective/skew)
                     //
                     if (appProvider.transformModel.isVisible)
-                      TransformWidget(
-                        model: appProvider.transformModel,
-                        viewport: appProvider.viewportTransform,
-                        controlsArea: controlsArea,
-                        imageOpacity: appProvider.transformController.previewOpacity,
-                        onChanged: () => appProvider.repaintMainView(),
-                        onConfirm: () async {
-                          final TransformSessionSource source = appProvider.transformModel.source;
-                          final AppLocalizations l10n = AppLocalizations.of(this.context)!;
-                          await appProvider.confirmTransform();
-                          if (!mounted || source != TransformSessionSource.duplicateSelection) {
-                            return;
-                          }
-                          final String targetLayerName = appProvider.layers.selectedLayer.name;
-                          final String duplicateMessage = l10n.duplicatedOnLayer(targetLayerName);
-                          showSnackBarIfMounted(this.context, duplicateMessage);
-                        },
-                        onCancel: () => appProvider.cancelTransform(),
+                      // Follows its layer's opacity as the canvas does.
+                      ListenableBuilder(
+                        listenable: appProvider.layers.canvasPainterRepaint,
+                        builder: (BuildContext _, Widget? _) => TransformWidget(
+                          model: appProvider.transformModel,
+                          viewport: appProvider.viewportTransform,
+                          controlsArea: controlsArea,
+                          imageOpacity: appProvider.transformController.previewOpacity,
+                          onChanged: () => appProvider.repaintMainView(),
+                          onConfirm: () async {
+                            final TransformSessionSource source = appProvider.transformModel.source;
+                            final AppLocalizations l10n = AppLocalizations.of(this.context)!;
+                            await appProvider.confirmTransform();
+                            if (!mounted || source != TransformSessionSource.duplicateSelection) {
+                              return;
+                            }
+                            final String targetLayerName = appProvider.layers.selectedLayer.name;
+                            final String duplicateMessage = l10n.duplicatedOnLayer(targetLayerName);
+                            showSnackBarIfMounted(this.context, duplicateMessage);
+                          },
+                          onCancel: () => appProvider.cancelTransform(),
+                        ),
                       ),
 
                     // The reference picture, over the artwork and everything

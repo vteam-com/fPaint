@@ -431,7 +431,7 @@ void main() {
 
       expect(appProvider.transformModel.isVisible, isTrue);
       expect(appProvider.imagePlacementModel.commitMode, ImagePlacementCommitMode.selectedLayer);
-      expect(appProvider.imagePlacementModel.layerRestoreState, isNotNull);
+      expect(appProvider.transformSession.targetLayer, same(appProvider.layers.selectedLayer));
     });
 
     testWidgets('Shift+Cmd/Ctrl+D starts a new-layer duplicate transform', (WidgetTester tester) async {
@@ -458,7 +458,7 @@ void main() {
 
       expect(appProvider.transformModel.isVisible, isTrue);
       expect(appProvider.imagePlacementModel.commitMode, ImagePlacementCommitMode.newLayer);
-      expect(appProvider.imagePlacementModel.layerRestoreState, isNull);
+      expect(appProvider.transformSession.targetLayer, isNull);
     });
 
     testWidgets('Cmd/Ctrl+S invokes onSave', (WidgetTester tester) async {
