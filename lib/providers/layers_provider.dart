@@ -619,16 +619,20 @@ class LayersProvider extends ChangeNotifier {
     return layer;
   }
 
-  /// Removes a layer from the canvas.
+  /// Removes a layer from the canvas. The selected layer stays selected; when
+  /// it is the one removed, the selection goes to the layer above it.
   bool remove(LayerProvider layer) {
-    final bool wasRemoved = _list.remove(layer);
-    if (wasRemoved) {
-      layer.suspendThumbnailRebuild();
-      _syncLayerIds();
-      _notifyLayerListStructureChanged();
+    final int index = this.getLayerIndex(layer);
+    if (!isIndexInRange(index)) {
+      return false;
     }
-    this.selectedLayerIndex = (this.selectedLayerIndex > 0 ? this.selectedLayerIndex - 1 : 0);
-    return wasRemoved;
+    _list.removeAt(index).suspendThumbnailRebuild();
+    _syncLayerIds();
+    _notifyLayerListStructureChanged();
+    // Only the layers below the removed one move up a place.
+    final int selected = this.selectedLayerIndex;
+    this.selectedLayerIndex = index <= selected && selected > 0 ? selected - 1 : selected;
+    return true;
   }
 
   /// Removes a layer from the canvas by its index.

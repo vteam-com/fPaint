@@ -10,12 +10,13 @@ part of 'canvas_gesture_handler.dart';
 ///
 ///  * a dead zone, so an ordinary pinch-zoom never leaves the canvas crooked;
 ///  * a snap band at each 45° multiple, matching the transform overlay's snap,
-///    with a haptic as the view lands on it.
+///    with a haptic as the view lands on it. The twist a band holds back is
+///    kept, so turning on leaves it however slowly the fingers move.
 extension _CanvasGestureHandlerRotation on _CanvasGestureHandlerState {
   /// Feeds [twistDelta] radians of raw gesture twist into the viewport.
   ///
   /// Returns whether the viewport rotation actually changed, so callers can
-  /// skip a repaint when the twist was absorbed by the dead zone.
+  /// skip a repaint when the twist was absorbed by the dead zone or a snap.
   bool _applyGestureTwist(
     AppProvider appProvider,
     ShellProvider shellProvider,
@@ -31,25 +32,28 @@ extension _CanvasGestureHandlerRotation on _CanvasGestureHandlerState {
     // Hold the canvas upright until the twist clears the dead zone. Fingers
     // never pinch along a perfectly fixed axis, so without this every zoom
     // would leave the canvas a degree or two off-axis.
-    // On the update that clears the dead zone, apply the whole accumulated
-    // twist: using only this update's delta would drop the ~7° already turned
+    // On the update that clears the dead zone, the whole accumulated twist
+    // applies: using only this update's delta would drop the ~7° already turned
     // and leave the canvas lagging behind the fingers.
-    double effectiveDelta = twistDelta;
     if (!_hasGestureTwistEngaged) {
       final double pendingDegrees = radiansToDegrees(_pendingGestureTwist).abs();
       if (pendingDegrees < AppInteraction.viewportRotationDeadzoneDegrees) {
         return false;
       }
       _hasGestureTwistEngaged = true;
-      effectiveDelta = _pendingGestureTwist;
     }
 
+    // Snap the angle the fingers ask for, and carry over what the snap held
+    // back. Snapping the view's own angle instead would pull every update
+    // smaller than the band straight back onto the snap.
+    final double requested = appProvider.canvasRotation + _pendingGestureTwist;
     final double target = snapAngleToInterval(
-      appProvider.canvasRotation + effectiveDelta,
+      requested,
       snapIntervalDegrees: AppMath.rotationSnapInterval,
       snapToleranceDegrees: AppInteraction.viewportRotationSnapToleranceDegrees,
     );
-    final double delta = target - appProvider.canvasRotation;
+    _pendingGestureTwist = normalizeRadians(requested - target);
+    final double delta = normalizeRadians(target - appProvider.canvasRotation);
     if (delta == 0) {
       return false;
     }

@@ -106,8 +106,8 @@ class _CanvasGestureHandlerState extends State<CanvasGestureHandler> {
   final Set<int> _multiTouchPointersMoved = <int>{};
   int _panningPointerId = -1;
 
-  /// Raw gesture twist accumulated so far, including the part still absorbed
-  /// by the rotation dead zone.
+  /// Gesture twist the view does not show yet: absorbed by the rotation dead
+  /// zone, or held back by the snap the view rests on.
   double _pendingGestureTwist = 0;
   PointerDownEvent? _pendingTouchDownEvent;
   final Map<int, Offset> _pointerPositions = <int, ui.Offset>{};

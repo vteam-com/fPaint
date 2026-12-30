@@ -38,11 +38,46 @@ void main() {
       expect(layers.list.contains(top), isFalse);
     });
 
+    test('keeps the selected layer selected when another one is deleted', () async {
+      final LayerProvider selected = layers.addTop();
+      layers.addTop();
+      undo.clear();
+      for (final int other in <int>[0, 2, 3]) {
+        layers.selectedLayerIndex = 1;
+        final List<LayerProvider> stack = List<LayerProvider>.of(layers.list);
+
+        layers.deleteLayer(layers.get(other), undoName: _undoName);
+        expect(layers.selectedLayer, same(selected), reason: 'deleted layer $other');
+        expect(selected.isSelected, isTrue);
+
+        await undo.undo();
+        expect(layers.list, stack);
+        expect(layers.selectedLayer, same(selected));
+      }
+    });
+
+    test('selects the layer above when the selected one is deleted, or the new top', () {
+      final LayerProvider newTop = layers.get(0);
+      final LayerProvider middle = layers.addTop();
+      final LayerProvider top = layers.addTop();
+
+      layers.selectedLayerIndex = 1;
+      layers.deleteLayer(middle, undoName: _undoName);
+      expect(layers.selectedLayer, same(top));
+
+      layers.deleteLayer(top, undoName: _undoName);
+      expect(layers.selectedLayer, same(newTop));
+    });
+
     test('records nothing for a layer that is not in the stack', () {
       final LayerProvider stranger = layers.newLayer(_missingLayerName);
 
+      layers.selectedLayerIndex = 1;
+
       expect(layers.deleteLayer(stranger, undoName: _undoName), isFalse);
       expect(undo.canUndo, isFalse);
+      expect(layers.remove(stranger), isFalse);
+      expect(layers.selectedLayerIndex, 1);
     });
 
     test('keeps the deleted layer textures alive while the record can restore them', () async {

@@ -124,6 +124,14 @@ void main() {
     expect(haptics.impacts, _medium, reason: 'resting on the snap stays quiet');
   });
 
+  testWidgets('a slow twist buzzes at each 45° it passes', (WidgetTester tester) async {
+    final Offset center = await pumpCanvas(tester);
+
+    await twist(tester, center, <double>[for (double turn = 1; turn <= 100; turn++) turn]);
+    expect(radiansToDegrees(appProvider.canvasRotation), closeTo(100, 1e-6));
+    expect(haptics.impacts, haptics.times(HapticRecorder.medium, 2));
+  });
+
   testWidgets('a Mac trackpad feels the view snap', (WidgetTester tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     try {
