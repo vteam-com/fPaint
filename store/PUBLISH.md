@@ -99,8 +99,8 @@ to reset the upload key.
 
 ### Google Play
 
-1. **Create the app.** In Play Console, **Create app**: "fPaint - Draw &
-   Paint", default language English (United States), free, package
+1. **Create the app.** In Play Console, **Create app**: "Paint by
+   VTeam", default language English (United States), free, package
    `com.vteam.fpaint` (set by the first upload). The listing and the **App
    content** answers are in [README.md](README.md).
 2. **Create the closed track.** **Test and release → Testing → Closed

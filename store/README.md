@@ -32,6 +32,10 @@ store/
                                    phoneScreenshots/, tenInchScreenshots/
 ```
 
+**The store name is "Paint by VTeam"**, in every language and without a tagline.
+The App Store requires a unique name, and "by VTeam" guarantees one. Everywhere
+else, in the app, the code, pub.dev and GitHub, the name is "fPaint".
+
 The App Store description never names other mobile platforms (App Review
 guideline 2.3.10), and the Play description leaves out the iOS-only "edit in
 place from the Files app" bullet.
@@ -93,7 +97,7 @@ place from the Files app" bullet.
       [PUBLISH.md](PUBLISH.md). Back it up somewhere safe: losing it means
       asking Google to reset it.
 
-- [ ] Play Console → **Create app**: name "fPaint - Draw & Paint", default
+- [ ] Play Console → **Create app**: name "Paint by VTeam", default
       language English (United States), App, Free. Enrol in **Play App
       Signing** (the default); Google keeps the app signing key and you upload
       with the key above.
