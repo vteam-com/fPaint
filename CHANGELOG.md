@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.3+20] - 2026-12-30
+
+### Change
+
+- Apply a transform, duplicate or effect to the layer it was started on
+- Keep a translucent layer from fading a little more each time it is resized, cropped, transformed, smudged or given an effect
+
 ## [2.5.2+19] - 2026-12-30
 
 ### Change
