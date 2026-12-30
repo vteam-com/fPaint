@@ -129,7 +129,7 @@ place from the Files app" bullet.
 ## Releasing to testers
 
 `tool/release.sh` builds both apps on the maintainer's Mac and uploads
-them to TestFlight and Google Play Closed testing, along with the desktop
+them to TestFlight and Google Play Open testing, along with the desktop
 and web builds, with no stored store key:
 setup and usage in [PUBLISH.md](PUBLISH.md).
 

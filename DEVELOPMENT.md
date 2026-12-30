@@ -134,7 +134,7 @@ tool/release.sh patch   # a new version; or minor, major, or an exact X.Y.Z
 |                | `build`: 2.4.1+10 → 2.4.1+11                           | `patch`: 2.4.1+10 → 2.4.2+11                       |
 | -------------- | ------------------------------------------------------ | -------------------------------------------------- |
 | iOS            | TestFlight                                             | TestFlight                                         |
-| Android        | Google Play Closed testing                             | Google Play Closed testing                         |
+| Android        | Google Play Open testing                               | Google Play Open testing                           |
 | Desktop        | A GitHub pre-release, never offered to installed apps  | The latest GitHub Release, offered to running apps |
 | Web            | [paint.vteam.com](https://paint.vteam.com), after CI   | The same                                           |
 | pub.dev        | The `fpaint` package                                   | The same                                           |

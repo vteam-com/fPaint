@@ -1,7 +1,7 @@
 # Releasing to testers
 
 The fPaint app goes to testers on **TestFlight** and a **Google Play**
-testing track (Closed testing) with the command that releases every platform,
+testing track (Open testing) with the command that releases every platform,
 run on the maintainer's Mac:
 
 ```bash
@@ -58,14 +58,14 @@ each lives on the releasing Mac, in a git-ignored file or the Keychain.
 
 The settings that can be public live in
 [`tool/publish.conf`](../tool/publish.conf): the package name
-`com.vteam.fpaint` and the Play track (`alpha`, which is Closed testing).
+`com.vteam.fpaint` and the Play track (`beta`, which is Open testing).
 The account names live in `tool/publish.local.conf` (git-ignored; copy
 [`tool/publish.local.conf.example`](../tool/publish.local.conf.example)).
 These environment variables override both:
 
 | Variable | Default |
 | --- | --- |
-| `PLAY_TRACK` | `alpha` (Closed testing); `beta` is Open testing, `internal` Internal testing |
+| `PLAY_TRACK` | `beta` (Open testing); `alpha` is Closed testing, `internal` Internal testing |
 | `PLAY_RELEASE_STATUS` | `completed`; `draft` leaves the release for you to roll out in Play Console |
 | `PLAY_SERVICE_ACCOUNT` | The one in `tool/publish.local.conf` |
 | `PLAY_GCLOUD_ACCOUNT` | The one in `tool/publish.local.conf`, else `gcloud`'s active account |
@@ -103,8 +103,10 @@ to reset the upload key.
    VTeam", default language English (United States), free, package
    `com.vteam.fpaint` (set by the first upload). The listing and the **App
    content** answers are in [README.md](README.md).
-2. **Create the closed track.** **Test and release → Testing → Closed
-   testing**: use the default track (id `alpha`) and add a testers list.
+2. **Set up the open track.** **Test and release → Testing → Open
+   testing** (id `beta`): add the countries and a feedback address. Anyone can
+   join, so it needs no testers list. If the page says "This track is paused",
+   choose **Resume track** and send that change for review too.
 3. **A service account for uploads.** It has no key: your `gcloud` login
    signs a one-hour token for each release, which needs the **Service
    Account Token Creator** role on it. Make it in a Google Cloud project of
@@ -136,7 +138,8 @@ to reset the upload key.
 
 A personal developer account created after November 2023 must also run a
 closed test with at least 12 testers for 14 days in a row before Google
-grants production access.
+grants production access, and open testing opens only after that. Until
+then, release with `PLAY_TRACK=alpha`.
 
 ### Apple
 
