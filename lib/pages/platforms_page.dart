@@ -124,7 +124,7 @@ class PlatformsPage extends StatelessWidget {
                   ),
                   Expanded(
                     child: Opacity(
-                      opacity: AppVisual.disabled,
+                      opacity: AppVisual.secondaryText,
                       child: AppText(description),
                     ),
                   ),

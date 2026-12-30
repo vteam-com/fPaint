@@ -44,7 +44,7 @@ class AppPageScaffold extends StatelessWidget {
                   spacing: AppSpacing.small,
                   children: <Widget>[
                     AppButtonIcon(
-                      icon: AppIcon.arrowLeft,
+                      icon: AppIcon.chevronLeft,
                       tooltip: context.l10n.back,
                       onPressed: () => Navigator.pop(context),
                     ),

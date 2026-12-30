@@ -111,7 +111,7 @@ void main() {
       expect(selector.getDirectionIcon(1), AppIcon.arrowUp); // top
       expect(selector.getDirectionIcon(2), AppIcon.arrowUpRight); // topRight
       expect(selector.getDirectionIcon(3), AppIcon.arrowLeft); // left
-      expect(selector.getDirectionIcon(4), AppIcon.cropSquare); // center
+      expect(selector.getDirectionIcon(4), AppIcon.rectangle); // center
       expect(selector.getDirectionIcon(5), AppIcon.arrowRight); // right
       expect(selector.getDirectionIcon(6), AppIcon.arrowDownLeft); // bottomLeft
       expect(selector.getDirectionIcon(7), AppIcon.arrowDown); // bottom
@@ -132,7 +132,7 @@ void main() {
 
       final List<AppSvgIcon> icons = tester.widgetList<AppSvgIcon>(find.byType(AppSvgIcon)).toList();
       expect(icons.where((AppSvgIcon icon) => icon.icon == AppIcon.image), hasLength(1));
-      expect(icons.where((AppSvgIcon icon) => icon.icon == AppIcon.cropSquare), isEmpty);
+      expect(icons.where((AppSvgIcon icon) => icon.icon == AppIcon.rectangle), isEmpty);
     });
   });
 }

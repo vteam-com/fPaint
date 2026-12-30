@@ -1,6 +1,1 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
-    <path d="M3 3H10V10H3V3Z" fill="currentColor" />
-    <path d="M14 3H21V10H14V3Z" stroke="currentColor" stroke-width="2" />
-    <path d="M3 14H10V21H3V14Z" stroke="currentColor" stroke-width="2" />
-    <path d="M14 14H21V21H14V14Z" fill="currentColor" opacity="0.4" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="5.3" height="5.3" rx="1" fill="#000" stroke="none"/><rect x="9.35" y="3.2" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.3"/><rect x="15.5" y="3.2" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.6"/><rect x="3.2" y="9.35" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.6"/><rect x="9.35" y="9.35" width="5.3" height="5.3" rx="1" fill="#000" stroke="none"/><rect x="15.5" y="9.35" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.3"/><rect x="3.2" y="15.5" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.3"/><rect x="9.35" y="15.5" width="5.3" height="5.3" rx="1" fill="#000" stroke="none" opacity="0.6"/><rect x="15.5" y="15.5" width="5.3" height="5.3" rx="1" fill="#000" stroke="none"/></svg>

@@ -71,6 +71,7 @@ class _EffectIntensityControlsState extends State<EffectIntensityControls> {
         children: <Widget>[
           AppSlider(
             key: widget.sliderKey,
+            semanticsLabel: widget.l10n.effectIntensity,
             value: _strength,
             min: effect.minStrength,
             max: AppEffects.maxIntensity,

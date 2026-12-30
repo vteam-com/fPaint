@@ -81,7 +81,7 @@ void main() {
     expect(appProvider.selectorModel.isVisible, isTrue);
 
     shellProvider.canvasPlacement = CanvasAutoPlacement.fit;
-    await tester.tap(iconButton(AppIcon.canvasCrop));
+    await tester.tap(iconButton(AppIcon.crop));
     await tester.pump();
     expect(shellProvider.canvasPlacement, CanvasAutoPlacement.manual);
 

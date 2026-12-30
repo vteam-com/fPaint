@@ -94,34 +94,33 @@ class ToolAttributeWidget extends StatelessWidget {
     );
   }
 
-  /// The rail's one button, with a small switch in its corner when the option
-  /// can be off.
+  /// The rail's one button, with a small switch under it when the option can be
+  /// off: each its own target, so a finger can press either.
   Widget _buildRailButton() {
-    return SizedBox(
-      width: AppLayout.toolbarButtonSize,
-      height: AppLayout.toolbarButtonSize,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: AppLayout.toolbarButtonSize,
+        maxWidth: AppLayout.toolbarButtonSize,
+        minHeight: AppLayout.toolbarButtonSize,
+      ),
       child: _isToggleable
-          ? Stack(
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Center(child: childLeft!),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Transform.scale(
-                    scale: AppVisual.half,
-                    alignment: Alignment.bottomRight,
-                    child: _buildSwitch(isDense: true),
-                  ),
-                ),
+                childLeft!,
+                _buildSwitch(isInRail: true),
               ],
             )
-          : childLeft!,
+          : SizedBox(height: AppLayout.toolbarButtonSize, child: childLeft),
     );
   }
 
-  Widget _buildSwitch({bool isDense = false}) {
+  Widget _buildSwitch({bool isInRail = false}) {
     return AppSwitch(
       key: enabledToggleKey,
-      isDense: isDense,
+      isInRail: isInRail,
+      semanticsLabel: name,
       value: enabled!,
       onChanged: onEnabledChanged!,
     );
@@ -137,7 +136,7 @@ class ToolAttributeWidget extends StatelessWidget {
         if (onMoreOptions case final VoidCallback openOptions?)
           AppButtonIcon(
             key: moreOptionsKey,
-            icon: AppIcon.settings,
+            icon: AppIcon.options,
             color: AppColors.textSecondary,
             size: AppLayout.iconSizeDense,
             tooltip: context.l10n.moreOptions,

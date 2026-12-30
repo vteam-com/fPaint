@@ -47,7 +47,7 @@ class _CollapsibleToolOptionState extends State<CollapsibleToolOption> {
     final InteractionLayoutProfile profile = InteractionDensity.of(context);
     final Widget arrow = RotatedBox(
       quarterTurns: _isOpen ? AppMath.pair : 0,
-      child: AppSvgIcon(icon: AppIcon.arrowDropDown, size: profile.iconSize),
+      child: AppSvgIcon(icon: AppIcon.chevronDown, size: profile.iconSize),
     );
     final bool compact = widget.compact;
 

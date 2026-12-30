@@ -14,6 +14,7 @@ import 'package:fpaint/models/selector_mode_display.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
 import 'package:fpaint/widgets/brush_stroke_preview.dart';
 import 'package:fpaint/widgets/saved_brush_preview.dart';
@@ -31,7 +32,6 @@ const double _highlightRingAlpha = 0.9;
 
 const double _slotSize = AppLayout.toolbarButtonSize;
 const double _halfSlot = _slotSize / AppMath.pair;
-const double _halfSwatch = AppLayout.quickMenuSwatchSize / AppMath.pair;
 const double _halfPuck = AppLayout.quickMenuPuckSize / AppMath.pair;
 const double _halfDisc = AppLayout.quickMenuDiscSize / AppMath.pair;
 
@@ -117,6 +117,7 @@ class _QuickMenuState extends State<QuickMenu> {
   Widget _buildMenu(AppLocalizations l10n, Offset center) {
     final List<QuickMenuSlot> slots = _appProvider.quickMenuSlots;
     final List<Color> colors = _appProvider.layers.recentColors.colors;
+    final double swatchTarget = InteractionDensity.of(context).iconButtonSize;
 
     return Stack(
       key: Keys.quickMenu,
@@ -151,7 +152,7 @@ class _QuickMenuState extends State<QuickMenu> {
               count: colors.length,
               radius: AppLayout.quickMenuColorRadius,
             ),
-            _halfSwatch,
+            swatchTarget / AppMath.pair,
             _buildSwatch(colors[index], index),
           ),
         _positioned(center, _halfPuck, _buildPuck(center)),
@@ -286,20 +287,27 @@ class _QuickMenuState extends State<QuickMenu> {
     ];
   }
 
-  /// One recent-color swatch: tapping it applies the color to whichever color
-  /// the active tool paints with, then closes the menu.
+  /// One recent-color swatch in the middle of its target: tapping it applies
+  /// the color to whichever color the active tool paints with, then closes the
+  /// menu.
   Widget _buildSwatch(Color color, int index) {
     return GestureDetector(
       key: ValueKey<String>('${Keys.quickMenuColorKeyPrefixText}$index'),
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         _model.close();
         _appProvider.applyPaletteColor(color);
       },
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-          border: Border.all(color: AppColors.white, width: AppStroke.thin),
+      child: Center(
+        child: SizedBox.square(
+          dimension: AppLayout.quickMenuSwatchSize,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color,
+              border: Border.all(color: AppColors.white, width: AppStroke.thin),
+            ),
+          ),
         ),
       ),
     );

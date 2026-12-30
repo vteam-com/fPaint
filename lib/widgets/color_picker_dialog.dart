@@ -206,7 +206,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           AppButtonIcon(
-            icon: AppIcon.clipboardPaste,
+            icon: AppIcon.paste,
             tooltip: l10n.paste,
             onPressed: () async {
               final ClipboardData? data = await Clipboard.getData(_plainTextMimeType);
@@ -244,7 +244,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
             ),
           ),
           AppButtonIcon(
-            icon: AppIcon.clipboardCopy,
+            icon: AppIcon.copy,
             tooltip: l10n.copyToClipboard,
             onPressed: () {
               Clipboard.setData(

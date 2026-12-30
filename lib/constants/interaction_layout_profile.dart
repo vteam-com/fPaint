@@ -1,4 +1,7 @@
+import 'dart:math' as math;
 import 'dart:ui' show Size;
+
+import 'package:fpaint/constants/app_layout.dart';
 
 /// Resolved sizing profile for interactive controls.
 class InteractionLayoutProfile {
@@ -37,4 +40,8 @@ class InteractionLayoutProfile {
 
   /// The text size of the smaller explanations below those.
   final double captionFontSize;
+
+  /// How high a slider answers: its track and thumb with room around them, and
+  /// no less than an icon button.
+  double get sliderHeight => math.max(AppLayout.sliderHeight, iconButtonSize);
 }

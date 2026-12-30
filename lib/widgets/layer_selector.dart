@@ -56,7 +56,7 @@ class LayerSelector extends StatelessWidget {
       ).copyWith(left: layer.isClippedToBelow && !minimal ? AppSpacing.large : null),
       padding: EdgeInsets.all(minimal ? AppSpacing.thin : AppSpacing.small),
       decoration: BoxDecoration(
-        color: layer.isVisible ? null : AppColors.grey600,
+        color: layer.isVisible ? null : AppColors.layerHiddenBackground,
         border: Border.all(
           color: layer.isSelected ? AppColors.selected : AppColors.grey700,
           width: AppStroke.emphasis,
@@ -274,7 +274,7 @@ class LayerSelector extends StatelessWidget {
               builder: (BuildContext buttonContext) => AppPopupMenuButton<LayerAction>(
                 itemBuilder: (BuildContext _) => _buildPopupMenuItems(),
                 onSelected: (LayerAction action) => _performAction(action, layers, menuAnchor: buttonContext),
-                child: const AppSvgIcon(icon: AppIcon.moreVert),
+                child: const AppSvgIcon(icon: AppIcon.more),
               ),
             ),
           ],

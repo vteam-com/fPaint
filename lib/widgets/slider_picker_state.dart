@@ -15,6 +15,7 @@ abstract class SliderPickerState<T extends num> extends BasePickerState<T> {
   @override
   Widget buildPickerWidget() {
     return AppSlider(
+      semanticsLabel: widget.title,
       value: currentValue.toDouble(),
       min: widget.min!.toDouble(),
       max: widget.max!.toDouble(),

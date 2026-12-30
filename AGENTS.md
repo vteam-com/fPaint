@@ -109,6 +109,23 @@ Rules:
   instance, so any commit that disposes its source must check
   `identical(processed, source)` before drawing).
 
+## UX and Icons: As an Apple Designer Would
+
+- Design every control, icon, dialog, menu and gesture as an Apple designer
+  would, on all six platforms. When a choice is open, ask what Apple's own apps
+  do and follow that.
+- **Icons:** use the picture Apple's apps use for the action, one meaning for
+  each icon, in the one style of the set. Draw it for fPaint: never copy or trace
+  SF Symbols, which Apple licenses for its own platforms only, and don't add
+  Material icons.
+- **Controls:** large enough for a finger, readable, and named for screen
+  readers. Offer undo rather than asking first, name the button that finishes
+  after what it does, and use haptics sparingly.
+- **The canvas comes first.** Controls stay out of its way.
+- **Read [UX.md](UX.md) before changing a layout, a control size, a dialog, a
+  color, an icon or a haptic.** It holds the sizes, colors and decisions already
+  made, and where it is more specific than this section, it wins.
+
 ## Quality Gate
 
 - After any code change, `tool/check.sh` must pass with a clean report before the work is considered complete.

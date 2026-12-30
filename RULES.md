@@ -62,5 +62,11 @@ etc.).
 
 ## Platform UX
 
-- The app is used primarily on desktop with the Side Panel visible. Effect controls, intensity sliders, and Apply/Cancel actions live in the Side Panel for that context.
-- The app can also be used on a tablet or with the Side Panel collapsed. In those contexts, effect interactions are triggered via the on-canvas overlay (selection widget popup button) and presented in a bottom sheet that leaves the canvas fully visible so the user can see live preview while adjusting intensity.
+- The layout follows the editor's own size, control sizes follow the input, and
+  pen-only drawing follows the first pen contact, never the device or the
+  platform. **Read [UX.md](UX.md) before changing a layout, a control size, a
+  dialog or a color.**
+- The side panel arms an effect as a brush, with its strength and size. The
+  on-canvas selection overlay applies one to the whole layer or selection: its
+  dialog opens over the undimmed canvas, so the result shows while the strength
+  changes.

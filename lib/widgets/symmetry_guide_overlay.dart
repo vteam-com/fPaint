@@ -99,7 +99,7 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
               center: rotateHandleScreen,
               semanticsLabel: l10n.symmetryRotateAxis,
               cursor: SystemMouseCursors.grab,
-              icon: AppIcon.rotateRight,
+              icon: AppIcon.rotate,
               onPanStart: (DragStartDetails _) => setState(() => _isRotating = true),
               onPanUpdate: (DragUpdateDetails details) => _rotateTo(details.globalPosition),
               onPanEnd: () => setState(() => _isRotating = false),

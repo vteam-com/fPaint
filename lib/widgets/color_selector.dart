@@ -4,7 +4,9 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
+import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/list_helper.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
 
@@ -55,6 +57,8 @@ class _ColorSelectorState extends State<ColorSelector> {
   @override
   Widget build(BuildContext context) {
     const double maxHue = 359.7;
+    final double sliderHeight = InteractionDensity.of(context).sliderHeight;
+    final AppLocalizations? l10n = AppLocalizations.of(context);
 
     if (hue > maxHue) {
       hue = maxHue;
@@ -72,10 +76,11 @@ class _ColorSelectorState extends State<ColorSelector> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               SizedBox(
-                height: AppLayout.sliderHeight,
+                height: sliderHeight,
                 child: CustomPaint(
                   painter: HueGradientPainter(),
                   child: AppSlider(
+                    semanticsLabel: l10n?.colorHue,
                     value: hue,
                     min: 0,
                     max: maxHue,
@@ -98,10 +103,11 @@ class _ColorSelectorState extends State<ColorSelector> {
                 ),
               ),
               SizedBox(
-                height: AppLayout.sliderHeight,
+                height: sliderHeight,
                 child: CustomPaint(
                   painter: BrightnessGradientPainter(hue: hue, saturation: saturation),
                   child: AppSlider(
+                    semanticsLabel: l10n?.colorLightness,
                     value: brightness,
                     min: 0,
                     max: 1,
@@ -169,7 +175,7 @@ class AlphaGradientSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppLayout.sliderHeight,
+      height: InteractionDensity.of(context).sliderHeight,
       child: Stack(
         alignment: AlignmentDirectional.center,
         children: <Widget>[
@@ -177,6 +183,7 @@ class AlphaGradientSlider extends StatelessWidget {
           CustomPaint(
             painter: painter,
             child: AppSlider(
+              semanticsLabel: AppLocalizations.of(context)?.colorOpacity,
               value: value,
               min: 0,
               max: 1,

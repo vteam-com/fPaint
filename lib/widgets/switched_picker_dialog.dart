@@ -51,6 +51,7 @@ class _SwitchedPickerDialogState extends State<SwitchedPickerDialog> {
       titleTrailing: AppSwitch(
         key: widget.switchKey,
         value: _isEnabled,
+        semanticsLabel: widget.title,
         onChanged: (bool value) {
           setState(() => _isEnabled = value);
           widget.onEnabledChanged(value);
@@ -110,6 +111,7 @@ Future<void> showStrokeModifierDialog({
       builder: (BuildContext _, Widget? _) => AppSwitch(
         key: switchKey,
         value: modifier.enabled,
+        semanticsLabel: title,
         onChanged: modifier.setEnabled,
       ),
     ),

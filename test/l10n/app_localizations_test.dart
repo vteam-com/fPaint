@@ -102,7 +102,10 @@ void _exerciseAllStrings(AppLocalizations l10n) {
   expect(l10n.canvasSizeTitle, isNotEmpty);
   expect(l10n.checkForUpdates, isNotEmpty);
   expect(l10n.close, isNotEmpty);
+  expect(l10n.colorHue, isNotEmpty);
   expect(l10n.colorLabel, isNotEmpty);
+  expect(l10n.colorLightness, isNotEmpty);
+  expect(l10n.colorOpacity, isNotEmpty);
   expect(l10n.colorPickerModeSliders, isNotEmpty);
   expect(l10n.colorPickerModeWheel, isNotEmpty);
   expect(l10n.colorTolerance, isNotEmpty);

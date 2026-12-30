@@ -85,11 +85,14 @@ class AppSwitchListTile extends StatelessWidget {
   final bool value;
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
-      title: title,
-      subtitle: subtitle,
-      trailing: AppToggleSwitch(value: value, onChanged: onChanged),
-      onTap: () => onChanged(!value),
+    // One thing to a screen reader: the switch, named by its title.
+    return MergeSemantics(
+      child: AppListTile(
+        title: title,
+        subtitle: subtitle,
+        trailing: AppToggleSwitch(value: value, onChanged: onChanged),
+        onTap: () => onChanged(!value),
+      ),
     );
   }
 }

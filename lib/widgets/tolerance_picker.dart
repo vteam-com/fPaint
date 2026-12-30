@@ -42,7 +42,7 @@ void showTolerancePicker(
     picker: TolerancePicker(
       isDialog: true,
       title: context.l10n.colorTolerance,
-      titleIcon: const AppSvgIcon(icon: AppIcon.support),
+      titleIcon: const AppSvgIcon(icon: AppIcon.tolerance),
       value: value,
       onChanged: onChanged,
     ),

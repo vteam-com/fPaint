@@ -742,7 +742,7 @@ void main() {
       );
       final Finder exportIconFinder = find.byKey(Keys.sidePanelExportButton);
       final Finder rotateIconFinder = find.byWidgetPredicate(
-        (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.rotate90DegreesCw,
+        (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.rotateCanvas,
       );
       final double redoX = tester.getCenter(find.byKey(Keys.floatActionRedo)).dx;
       final double selectorX = tester.getCenter(find.byKey(Keys.floatActionSelector)).dx;
@@ -775,7 +775,7 @@ void main() {
       );
 
       expect(shellToggleTooltip, findsOneWidget);
-      expect(tester.widget<AppTooltip>(shellToggleTooltip).message, 'Menu (Tab)');
+      expect(tester.widget<AppTooltip>(shellToggleTooltip).message, 'Toggle Shell (Tab)');
     });
 
     testWidgets('keeps zoom controls grouped when selection mode activates the responsive toolbar', (

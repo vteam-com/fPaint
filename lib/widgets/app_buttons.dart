@@ -80,7 +80,7 @@ extension AppButtonLabelSemanticStyleX on AppButtonLabelSemantic {
   Color get backgroundColor {
     return switch (this) {
       AppButtonLabelSemantic.subtle => AppColors.primary.withAlpha(_subtleButtonBackgroundAlpha),
-      AppButtonLabelSemantic.filled => AppColors.primary,
+      AppButtonLabelSemantic.filled => AppColors.activeFill,
       AppButtonLabelSemantic.dangerous => AppColors.red.withAlpha(_subtleButtonBackgroundAlpha),
       AppButtonLabelSemantic.filledDangerous => AppColors.dangerFill,
     };
@@ -266,7 +266,6 @@ class AppButtonIcon extends StatelessWidget {
     this.constraints,
     this.padding,
     this.enabled = true,
-    this.useSourceColors = false,
   }) : _isInRail = false;
 
   /// Creates an icon button for a tool panel that may be [compact]: two of them
@@ -281,11 +280,27 @@ class AppButtonIcon extends StatelessWidget {
     this.size,
     this.tooltip,
     this.enabled = true,
-    this.useSourceColors = false,
   }) : constraints = null,
        showsTooltipOnLongPress = true,
        padding = EdgeInsets.all(compact ? AppSpacing.thin : AppSpacing.small),
        _isInRail = compact;
+
+  /// Creates an icon button for a side panel header, which has the rail's
+  /// button size there ([isInRail]) and the usual one elsewhere.
+  const AppButtonIcon.headerAction({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    required bool isInRail,
+    this.isSelected = false,
+    this.tooltip,
+  }) : color = null,
+       size = null,
+       constraints = null,
+       enabled = true,
+       showsTooltipOnLongPress = true,
+       padding = isInRail ? const EdgeInsets.all(AppSpacing.thin) : null,
+       _isInRail = isInRail;
   final bool _isInRail;
   final Color? color;
 
@@ -302,7 +317,6 @@ class AppButtonIcon extends StatelessWidget {
   final bool showsTooltipOnLongPress;
   final double? size;
   final String? tooltip;
-  final bool useSourceColors;
   @override
   Widget build(BuildContext context) {
     final InteractionLayoutProfile profile = InteractionDensity.of(context);
@@ -325,7 +339,6 @@ class AppButtonIcon extends StatelessWidget {
             isSelected: isSelected,
             color: color,
             size: size,
-            useSourceColors: useSourceColors,
           ),
         ),
       ),
@@ -642,7 +655,7 @@ Widget appButtonPrimaryPreview() {
 Widget appButtonIconPreview() {
   return _buildButtonPreviewContainer(
     const AppButtonIcon(
-      icon: AppIcon.menu,
+      icon: AppIcon.sidebar,
       onPressed: _noopPreviewAction,
       tooltip: _previewLabelTooltip,
     ),

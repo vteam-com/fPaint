@@ -177,7 +177,7 @@ class _ImportDialogState extends State<ImportDialog> {
       color: AppColors.surface,
       child: Center(
         child: AppSvgIcon(
-          icon: AppIcon.clipboardPaste,
+          icon: AppIcon.paste,
           size: AppLayout.recentFileMissingIconSize,
         ),
       ),
@@ -194,7 +194,7 @@ class _ImportDialogState extends State<ImportDialog> {
         variant: AppTextVariant.bodyBold,
       ),
       trailing: const AppSvgIcon(
-        icon: AppIcon.clipboardPaste,
+        icon: AppIcon.paste,
         color: AppColors.textSecondary,
       ),
     );
@@ -423,7 +423,7 @@ class _RecentFileEntryState extends State<_RecentFileEntry> {
         ),
         trailing: AppButtonIcon(
           tooltip: l10n.delete,
-          icon: AppIcon.playlistRemove,
+          icon: AppIcon.delete,
           onPressed: () {
             widget.onDiscard();
           },

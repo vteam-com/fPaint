@@ -136,10 +136,10 @@ void main() {
 
   group('AppSvgIcon', () {
     testWidgets('AppSvgIcon uses isSelected', (WidgetTester tester) async {
-      const AppSvgIcon selected = AppSvgIcon(icon: AppIcon.create, isSelected: true);
+      const AppSvgIcon selected = AppSvgIcon(icon: AppIcon.pencil, isSelected: true);
       expect(selected.isSelected, true);
 
-      const AppSvgIcon unselected = AppSvgIcon(icon: AppIcon.create, isSelected: false);
+      const AppSvgIcon unselected = AppSvgIcon(icon: AppIcon.pencil, isSelected: false);
       expect(unselected.isSelected, false);
     });
   });

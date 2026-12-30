@@ -88,19 +88,19 @@ class SavedBrushShelf extends StatelessWidget {
           buildMenuItem<_SavedBrushAction>(
             value: _SavedBrushAction.rename,
             text: l10n.savedBrushRename,
-            icon: AppIcon.edit,
+            icon: AppIcon.rename,
           ),
           buildMenuItem<_SavedBrushAction>(
             value: _SavedBrushAction.delete,
             text: l10n.delete,
-            icon: AppIcon.playlistRemove,
+            icon: AppIcon.delete,
           ),
         ],
         onSelected: (_SavedBrushAction action) => switch (action) {
           _SavedBrushAction.rename => _rename(context, brush, index),
           _SavedBrushAction.delete => _delete(context, brush, index),
         },
-        child: const AppSvgIcon(icon: AppIcon.moreVert),
+        child: const AppSvgIcon(icon: AppIcon.more),
       ),
     );
   }

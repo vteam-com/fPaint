@@ -409,7 +409,7 @@ Widget appButtonRowWithIconPreview() {
   return const AppButtonRow(
     actions: <Widget>[
       AppRowIconButton(
-        icon: AppIcon.rotateRight,
+        icon: AppIcon.rotate,
         onPressed: _noopButtonRowPreviewAction,
         tooltip: _previewTextRotate,
       ),

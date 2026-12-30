@@ -14,12 +14,17 @@ class SidePanelHeader extends StatelessWidget {
       AppSpacing.small,
     ),
     this.trailing,
+    this.isStacked = false,
   });
+
+  /// Whether [trailing] goes under the title, where a narrow panel would shrink
+  /// it beside the title.
+  final bool isStacked;
 
   final EdgeInsetsGeometry padding;
   final String title;
 
-  /// Optional action pinned to the end of the header row.
+  /// Optional actions pinned to the end of the header row.
   final Widget? trailing;
 
   @override
@@ -42,30 +47,36 @@ class SidePanelHeader extends StatelessWidget {
             );
           }
 
-          // The title takes the slack so the trailing action keeps its full
-          // hit target as the panel narrows; below that, the action scales
-          // down too rather than overflowing the row.
+          final Widget fittedTitle = FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: headerTitle,
+          );
+          // The title gives way so the actions keep their full hit target as
+          // the panel narrows. They shrink only when they alone are too wide,
+          // as while the panel is opening, rather than overflow the row.
+          final Widget? fittedAction = trailingAction == null
+              ? null
+              : ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: trailingAction),
+                );
           return SizedBox(
             width: constraints.maxWidth,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: headerTitle,
+            child: isStacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      fittedTitle,
+                      ?fittedAction,
+                    ],
+                  )
+                : Row(
+                    children: <Widget>[
+                      Expanded(child: fittedTitle),
+                      ?fittedAction,
+                    ],
                   ),
-                ),
-                if (trailingAction != null)
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: trailingAction,
-                    ),
-                  ),
-              ],
-            ),
           );
         },
       ),

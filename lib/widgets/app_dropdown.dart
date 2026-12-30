@@ -59,7 +59,7 @@ class AppDropdown<T> extends StatelessWidget {
                     child: selected?.child ?? const SizedBox.shrink(),
                   ),
                   const SizedBox(width: AppSpacing.small),
-                  AppSvgIcon(icon: AppIcon.arrowDropDown, size: profile.iconSize),
+                  AppSvgIcon(icon: AppIcon.chevronDown, size: profile.iconSize),
                 ],
               ),
             ),

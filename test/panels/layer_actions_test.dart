@@ -60,7 +60,7 @@ void main() {
     expect(LayerAction.alphaLock.label(l10n, layer), l10n.layerLockTransparency);
 
     layer.preserveAlpha = true;
-    expect(LayerAction.alphaLock.iconColor(layer), AppColors.layerHiddenWarning);
+    expect(LayerAction.alphaLock.iconColor(layer), AppColors.primary);
     expect(LayerAction.alphaLock.label(l10n, layer), l10n.layerUnlockTransparency);
   });
 

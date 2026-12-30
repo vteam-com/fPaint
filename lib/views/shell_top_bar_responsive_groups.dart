@@ -162,7 +162,7 @@ List<_ToolbarActionGroup> _buildToolbarActionGroups({
             buildToolbarIconButton(
               key: Keys.floatActionResetRotation,
               tooltip: l10n.resetViewRotation,
-              icon: AppIcon.rotateRight,
+              icon: AppIcon.resetRotation,
               interactionProfile: interactionProfile,
               onPressed: () {
                 shellProvider.canvasPlacement = CanvasAutoPlacement.manual;

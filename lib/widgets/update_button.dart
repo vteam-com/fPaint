@@ -42,7 +42,7 @@ class UpdateButton extends StatelessWidget {
     return buildToolbarIconButton(
       key: Keys.toolbarUpdateButton,
       tooltip: l10n.updateAvailableTooltip(release.version.toString()),
-      icon: AppIcon.download,
+      icon: AppIcon.updateAvailable,
       color: AppColors.selected,
       enabled: !controller.installing,
       interactionProfile: interactionProfile,

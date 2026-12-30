@@ -38,7 +38,6 @@ Widget buildOverlayButton({
   AppIcon? icon,
   Widget? child,
   AppButtonContentSemantic contentSemantic = AppButtonContentSemantic.enabled,
-  bool useSourceColors = false,
   bool isSelected = false,
   bool showBorder = true,
   double width = AppInteraction.imagePlacementButtonSize,
@@ -93,7 +92,6 @@ Widget buildOverlayButton({
             child: child,
             contentColor: contentColor,
             iconSize: iconSize,
-            useSourceColors: useSourceColors,
           ),
         ),
       );
@@ -108,7 +106,6 @@ Widget buildOverlayCircleButton({
   AppIcon? icon,
   Widget? child,
   AppButtonContentSemantic contentSemantic = AppButtonContentSemantic.enabled,
-  bool useSourceColors = false,
   bool isSelected = false,
   bool showBorder = true,
   double size = AppInteraction.imagePlacementButtonSize,
@@ -127,7 +124,6 @@ Widget buildOverlayCircleButton({
     icon: icon,
     child: child,
     contentSemantic: contentSemantic,
-    useSourceColors: useSourceColors,
     isSelected: isSelected,
     showBorder: showBorder,
     width: size,
@@ -149,14 +145,12 @@ Widget _buildOverlayButtonContent({
   required Widget? child,
   required Color contentColor,
   required double iconSize,
-  required bool useSourceColors,
 }) {
   if (icon != null) {
     return AppSvgIcon(
       icon: icon,
-      color: useSourceColors ? null : contentColor,
+      color: contentColor,
       size: iconSize,
-      useSourceColors: useSourceColors,
     );
   }
 
@@ -165,10 +159,9 @@ Widget _buildOverlayButtonContent({
     return AppSvgIcon(
       key: resolvedChild.key,
       icon: resolvedChild.icon,
-      color: useSourceColors ? null : contentColor,
+      color: contentColor,
       size: resolvedChild.size ?? iconSize,
       isSelected: resolvedChild.isSelected,
-      useSourceColors: useSourceColors,
     );
   }
   if (resolvedChild is AppText) {
@@ -448,8 +441,8 @@ Widget buildOverlayModeRow({
       spacing: spacing,
       children: <Widget>[
         button(l10n.translate, AppIcon.move, SystemMouseCursors.move, translate),
-        button(l10n.scale, AppIcon.openInFull, SystemMouseCursors.grab, scale),
-        button(l10n.resizeRotate, AppIcon.rotateRight, SystemMouseCursors.grab, rotate),
+        button(l10n.scale, AppIcon.scale, SystemMouseCursors.grab, scale),
+        button(l10n.resizeRotate, AppIcon.rotate, SystemMouseCursors.grab, rotate),
         button(l10n.transform, AppIcon.transform, SystemMouseCursors.click, transform),
       ],
     ),

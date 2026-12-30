@@ -7,6 +7,7 @@ import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/app_provider.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/app_buttons.dart';
 import 'package:fpaint/widgets/layer_selector.dart';
@@ -50,11 +51,15 @@ class TopMenuAndLayersPanel extends StatelessWidget {
     return ListenableBuilder(
       listenable: shellProvider.sidePanelExpandedListenable,
       builder: (BuildContext _, Widget? _) {
+        final bool isInRail = !shellProvider.isSidePanelExpanded;
+        // Finger-sized buttons leave the title no room beside them on the rail.
+        final double actionsWidth = InteractionDensity.of(context).railButtonSize.width * AppMath.pair;
         return Column(
           children: <Widget>[
             SidePanelHeader(
               title: l10n.sidePanelLayersSection,
-              trailing: const _LayersHeaderActions(),
+              isStacked: isInRail && actionsWidth > AppLayout.sidePanelCollapsed * AppVisual.half,
+              trailing: _LayersHeaderActions(isInRail: isInRail),
             ),
             ListenableBuilder(
               listenable: layers.layerListStructureListenable,
@@ -253,15 +258,18 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
 /// Layers header actions: the "All layers" scope toggle beside the
 /// pick-layer button.
 class _LayersHeaderActions extends StatelessWidget {
-  const _LayersHeaderActions();
+  const _LayersHeaderActions({required this.isInRail});
+
+  /// Whether the header is on the narrow rail.
+  final bool isInRail;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _AllLayersToggle(),
-        _LayerPickerToggle(),
+        _AllLayersToggle(isInRail: isInRail),
+        _LayerPickerToggle(isInRail: isInRail),
       ],
     );
   }
@@ -271,7 +279,10 @@ class _LayersHeaderActions extends StatelessWidget {
 /// sample the merged composite, transform/cut/copy act on every visible,
 /// unlocked layer, and the eraser erases them all.
 class _AllLayersToggle extends StatelessWidget {
-  const _AllLayersToggle();
+  const _AllLayersToggle({required this.isInRail});
+
+  /// Whether the button is on the narrow rail.
+  final bool isInRail;
 
   @override
   Widget build(BuildContext context) {
@@ -282,10 +293,11 @@ class _AllLayersToggle extends StatelessWidget {
       listenable: appProvider.toolOptionsRepaintListenable,
       builder: (BuildContext _, Widget? _) {
         final bool isOn = appProvider.selectorModel.allLayers;
-        return AppButtonIcon(
+        return AppButtonIcon.headerAction(
           key: Keys.layersAllLayersToggleButton,
+          isInRail: isInRail,
           tooltip: tooltipWithShortcut(l10n.selectionAllLayers, primaryModifierShortcutLabel()),
-          icon: AppIcon.layers,
+          icon: AppIcon.allLayers,
           isSelected: isOn,
           onPressed: () => appProvider.setSelectorAllLayers(!isOn),
         );
@@ -300,7 +312,10 @@ class _AllLayersToggle extends StatelessWidget {
 /// how pen and touch reach the same gesture. Arming it drops the on-canvas
 /// [LayerPickerPuck], which commits on release and disarms itself.
 class _LayerPickerToggle extends StatelessWidget {
-  const _LayerPickerToggle();
+  const _LayerPickerToggle({required this.isInRail});
+
+  /// Whether the button is on the narrow rail.
+  final bool isInRail;
 
   @override
   Widget build(BuildContext context) {
@@ -311,8 +326,9 @@ class _LayerPickerToggle extends StatelessWidget {
       listenable: appProvider.toolOptionsRepaintListenable,
       builder: (BuildContext _, Widget? _) {
         final bool isArmed = appProvider.layerPickerPosition != null;
-        return AppButtonIcon(
+        return AppButtonIcon.headerAction(
           key: Keys.layerPickerToggleButton,
+          isInRail: isInRail,
           // The chord needs a canvas click to commit, so the gesture is named
           // alongside the keys: the modifiers alone pick nothing.
           tooltip: tooltipWithShortcut(
@@ -323,7 +339,7 @@ class _LayerPickerToggle extends StatelessWidget {
               l10n.shortcutClickCanvas,
             ]),
           ),
-          icon: AppIcon.eyedropper,
+          icon: AppIcon.pickLayer,
           isSelected: isArmed,
           onPressed: () {
             if (isArmed) {

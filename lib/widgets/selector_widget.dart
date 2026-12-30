@@ -607,7 +607,7 @@ class _EffectsPopupButtonState extends State<_EffectsPopupButton> {
     return buildOverlayCircleButton(
       key: Keys.effectsButton,
       tooltip: widget.l10n.effects,
-      icon: AppIcon.autoFixHigh,
+      icon: AppIcon.effects,
       showBorder: false,
       contentSemantic: AppButtonContentSemantic.enabled,
       cursor: SystemMouseCursors.click,

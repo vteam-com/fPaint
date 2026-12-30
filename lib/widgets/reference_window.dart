@@ -123,7 +123,7 @@ class ReferenceWindow extends StatelessWidget {
               ),
             AppButtonIcon(
               key: Keys.referenceWindowPaletteButton,
-              icon: AppIcon.colorLens,
+              icon: AppIcon.palette,
               tooltip: l10n.referenceMakePalette,
               onPressed: () => createPaletteFromPicture(context, appProvider, model.picture!),
             ),

@@ -206,7 +206,7 @@ void main() {
               for (int i = 0; i < itemCount; i++) buildMenuItem<int>(value: i, text: '$_name $i'),
             ],
             onSelected: (int _) {},
-            child: const AppSvgIcon(icon: AppIcon.moreVert),
+            child: const AppSvgIcon(icon: AppIcon.more),
           ),
         ),
       ),

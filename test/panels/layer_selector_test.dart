@@ -80,7 +80,7 @@ void main() {
   Future<void> openBlendMenu(WidgetTester tester) async {
     await tester.tap(
       find.byWidgetPredicate(
-        (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.blender,
+        (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.blendMode,
       ),
     );
     await tester.pumpAndSettle();

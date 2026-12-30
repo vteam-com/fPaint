@@ -40,7 +40,7 @@ void main() {
 
   group('ToolKind metadata', () {
     test('icons', () {
-      expect(ToolKind.pencil.icon, AppIcon.create);
+      expect(ToolKind.pencil.icon, AppIcon.pencil);
       expect(ToolKind.brush.icon, AppIcon.brush);
       expect(ToolKind.smudge.icon, AppIcon.smudge);
       expect(ToolKind.eraser.icon, AppIcon.eraser);

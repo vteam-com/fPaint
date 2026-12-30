@@ -183,7 +183,7 @@ class ToolsPanel extends StatelessWidget {
     return PickerSliderToolOption(
       compact: minimal,
       name: l10n.colorTolerance,
-      icon: AppIcon.support,
+      icon: AppIcon.tolerance,
       onOpenPicker: () {
         showTolerancePicker(context, appProvider.tolerance, (int newValue) {
           appProvider.tolerance = newValue;
@@ -720,7 +720,6 @@ Widget _buildActionPicker({
     compact: minimal,
     isSelected: isSelected,
     color: null,
-    useSourceColors: false,
     onPressed: onPressed,
     tooltip: name,
   );

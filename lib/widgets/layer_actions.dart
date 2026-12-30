@@ -55,12 +55,12 @@ enum LayerAction {
   /// Icon of this action for [layer]'s current state.
   AppIcon icon(LayerProvider layer) {
     return switch (this) {
-      LayerAction.rename => AppIcon.edit,
+      LayerAction.rename => AppIcon.rename,
       LayerAction.modify => AppIcon.transform,
-      LayerAction.addAbove => AppIcon.playlistAdd,
-      LayerAction.delete => AppIcon.playlistRemove,
-      LayerAction.mergeBelow => AppIcon.layers,
-      LayerAction.blendMode => AppIcon.blender,
+      LayerAction.addAbove => AppIcon.add,
+      LayerAction.delete => AppIcon.delete,
+      LayerAction.mergeBelow => AppIcon.mergeDown,
+      LayerAction.blendMode => AppIcon.blendMode,
       LayerAction.alphaLock => AppIcon.alphaLock,
       LayerAction.clipToBelow => AppIcon.clipToBelow,
       LayerAction.lock => layer.isLocked ? AppIcon.lock : AppIcon.lockOpen,
@@ -71,10 +71,11 @@ enum LayerAction {
   }
 
   /// Tint of this action's icon for [layer]'s current state, or null for the
-  /// surface default.
+  /// surface default: red for what keeps the layer from being painted or seen,
+  /// blue for any other state that is on.
   Color? iconColor(LayerProvider layer) {
     return switch (this) {
-      LayerAction.alphaLock => layer.preserveAlpha ? AppColors.layerHiddenWarning : null,
+      LayerAction.alphaLock => layer.preserveAlpha ? AppColors.primary : null,
       LayerAction.clipToBelow => layer.isClippedToBelow ? AppColors.primary : null,
       LayerAction.lock => layer.isLocked ? AppColors.layerHiddenWarning : null,
       LayerAction.visibility => layer.isVisible ? AppColors.primary : AppColors.layerHiddenWarning,

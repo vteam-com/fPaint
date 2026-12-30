@@ -77,7 +77,7 @@ class _ToolConfig {
 enum ToolKind {
   pencil(
     _ToolConfig(
-      icon: AppIcon.create,
+      icon: AppIcon.pencil,
       gesture: ToolGestureKind.polyline,
       recordType: ActionType.pencil,
       options: <ActionOptions>{
@@ -134,7 +134,7 @@ enum ToolKind {
   ),
   line(
     _ToolConfig(
-      icon: AppIcon.lineAxis,
+      icon: AppIcon.line,
       gesture: ToolGestureKind.shape,
       recordType: ActionType.line,
       options: <ActionOptions>{
@@ -164,7 +164,7 @@ enum ToolKind {
   ),
   rectangle(
     _ToolConfig(
-      icon: AppIcon.cropSquare,
+      icon: AppIcon.rectangle,
       gesture: ToolGestureKind.shape,
       recordType: ActionType.rectangle,
       options: <ActionOptions>{
@@ -179,7 +179,7 @@ enum ToolKind {
   ),
   fill(
     _ToolConfig(
-      icon: AppIcon.formatColorFill,
+      icon: AppIcon.paintBucket,
       gesture: ToolGestureKind.fill,
       recordType: ActionType.fill,
       options: <ActionOptions>{ActionOptions.colorFill, ActionOptions.tolerance, ActionOptions.topColors},
@@ -200,7 +200,7 @@ enum ToolKind {
   ),
   text(
     _ToolConfig(
-      icon: AppIcon.fontDownload,
+      icon: AppIcon.text,
       gesture: ToolGestureKind.text,
       recordType: ActionType.text,
       options: <ActionOptions>{ActionOptions.brushColor, ActionOptions.brushSize, ActionOptions.topColors},

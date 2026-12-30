@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-   <path d="M5 5c-4 2-4 7-2 12s7 5 16 3c3-6 4-6 2-9s-6 3-8-2C9 8 9 6 8 5z" stroke="#000" stroke-width="2"
-      stroke-dasharray="2 2" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12.4" cy="9.6" rx="8.7" ry="6.2"/><circle cx="7.2" cy="16.2" r="2"/><path d="M7.7 18.2c.2 1.2-.5 2.3-1.9 2.9"/></svg>

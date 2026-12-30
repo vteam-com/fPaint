@@ -1,7 +1,1 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-    xmlns="http://www.w3.org/2000/svg">
-    <path d="M12 1 C 8 5 3 11 3 15 C 3 20.5 7.5 23 12 23 C 16.5 23 21 20.5 21 15 C 21 11 16 5 12 1 Z" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="2 2" />
-
-    <!-- Center square -->
-    <rect x="8" y="10" width="8" height="8" rx="0.5" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="1 1" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.700 19.300 14 10"/><path d="M12.7 8.7l2.6 2.6"/><g transform="rotate(-45 9.8 14.2)"></g><path d="M17.6 2.8Q18.32 5.68 21.2 6.4Q18.32 7.12 17.6 10Q16.88 7.12 14 6.4Q16.88 5.68 17.6 2.8ZM8.9 3.3Q9.36 5.14 11.2 5.6Q9.36 6.06 8.9 7.9Q8.44 6.06 6.6 5.6Q8.44 5.14 8.9 3.3ZM18.9 13.1Q19.36 14.94 21.2 15.4Q19.36 15.86 18.9 17.7Q18.44 15.86 16.6 15.4Q18.44 14.94 18.9 13.1Z" fill="#000" stroke="none"/></svg>

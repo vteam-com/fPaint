@@ -13,19 +13,19 @@ import 'package:fpaint/models/tool_kind.dart';
 /// a menu entry, or undo's history-aware label).
 enum AppCommand {
   /// Starts a new document.
-  newDocument(AppIcon.powerSettingsNew),
+  newDocument(AppIcon.newDocument),
 
   /// Opens the sheet to open a file or add it as a layer.
-  importFile(AppIcon.fileDownload),
+  importFile(AppIcon.open),
 
   /// Saves over the loaded file.
-  saveFile(AppIcon.checkCircle),
+  saveFile(AppIcon.save),
 
   /// Opens the export / share panel.
-  exportFile(AppIcon.iosShare),
+  exportFile(AppIcon.share),
 
   /// Pastes the clipboard.
-  paste(AppIcon.clipboardPaste),
+  paste(AppIcon.paste),
 
   /// Undoes the last action.
   undo(AppIcon.undo),

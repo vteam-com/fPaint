@@ -136,7 +136,7 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
       gestureKey: end == RulerEnd.start ? Keys.rulerStartGrip : Keys.rulerEndGrip,
       semanticsLabel: l10n.rulerTurnHint,
       cursor: SystemMouseCursors.grab,
-      icon: AppIcon.rotateRight,
+      icon: AppIcon.rotate,
       discSize: AppDrawingAssist.rulerGripSize,
       touchSize: AppDrawingAssist.rulerThicknessScreen,
       onPanStart: (DragStartDetails details) => _startTurn(end, details.globalPosition),

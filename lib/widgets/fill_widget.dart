@@ -5,6 +5,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/fill_model.dart';
+import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/color_picker_dialog.dart';
 import 'package:fpaint/widgets/marching_ants_path.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
@@ -42,8 +43,6 @@ class FillWidget extends StatefulWidget {
   @override
   State<FillWidget> createState() => _FillWidgetState();
 }
-
-const double defaultHandleSize = AppInteraction.selectionHandleSize;
 
 class _FillWidgetState extends State<FillWidget> {
   bool showDetails = false;
@@ -138,7 +137,10 @@ class _FillWidgetState extends State<FillWidget> {
     required GradientPoint? point,
     required bool canDragEndpoint,
   }) {
-    final int handleSize = (showDetails ? (defaultHandleSize * AppVisual.previewTextScale) : defaultHandleSize).toInt();
+    final InteractionLayoutProfile profile = InteractionDensity.of(context);
+    final double handleSize = profile.dragHandleSize * (showDetails ? AppVisual.previewTextScale : AppVisual.full);
+    // The target reaches past the knob where a finger needs the room.
+    final double targetSize = math.max(handleSize, profile.iconButtonSize);
     final Offset handleOffset = _handleOffsetForStop(
       stopIndex: handleIndex,
       stopCount: handleCount,
@@ -147,9 +149,10 @@ class _FillWidgetState extends State<FillWidget> {
 
     return centeredPositioned(
       center: handleOffset,
-      size: Size.square(handleSize.toDouble()),
+      size: Size.square(targetSize),
       child: GestureDetector(
         key: key,
+        behavior: HitTestBehavior.opaque,
         onPanUpdate: canDragEndpoint
             ? (DragUpdateDetails details) {
                 setState(() {
@@ -202,17 +205,22 @@ class _FillWidgetState extends State<FillWidget> {
         child: MouseRegion(
           cursor: canDragEndpoint || isInnerHandle ? SystemMouseCursors.move : SystemMouseCursors.click,
           child: Container(
-            width: handleSize.toDouble(),
-            height: handleSize.toDouble(),
-            decoration: BoxDecoration(
-              color: color,
-              border: Border.all(color: AppColors.white, width: AppStroke.thin),
-              borderRadius: BorderRadius.circular(AppRadius.large),
-            ),
+            width: targetSize,
+            height: targetSize,
+            alignment: Alignment.center,
             child: Container(
+              width: handleSize,
+              height: handleSize,
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.black, width: AppStroke.thin),
-                borderRadius: BorderRadius.circular(AppRadius.large),
+                color: color,
+                border: Border.all(color: AppColors.white, width: AppStroke.thin),
+                shape: BoxShape.circle,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.black, width: AppStroke.thin),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),

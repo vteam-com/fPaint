@@ -117,7 +117,7 @@ class _GradientColorListEditorState extends State<GradientColorListEditor> {
       padding: const EdgeInsets.only(top: AppSpacing.small),
       child: AppButtonIcon(
         key: Keys.gradientStopAddButton,
-        icon: AppIcon.playlistAdd,
+        icon: AppIcon.add,
         tooltip: l10n.gradientColorAdd,
         onPressed: _addStop,
       ),

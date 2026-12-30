@@ -509,11 +509,29 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @colorHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
   /// REVIEWED
   ///
   /// In en, this message translates to:
   /// **'Color'**
   String get colorLabel;
+
+  /// No description provided for @colorLightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get colorLightness;
+
+  /// No description provided for @colorOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get colorOpacity;
 
   /// No description provided for @colorPickerModeSliders.
   ///

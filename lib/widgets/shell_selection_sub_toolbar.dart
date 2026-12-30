@@ -269,7 +269,7 @@ class _SelectionEffectsToolbarButtonState extends State<_SelectionEffectsToolbar
     return buildToolbarIconButton(
       key: Keys.effectsButton,
       tooltip: widget.l10n.effects,
-      icon: AppIcon.autoFixHigh,
+      icon: AppIcon.effects,
       interactionProfile: widget.interactionProfile,
       width: widget.width,
       onPressed: () => _showSelectionEffectsMenu(

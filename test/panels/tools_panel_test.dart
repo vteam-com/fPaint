@@ -135,7 +135,7 @@ void main() {
       // Editing through the dialog sets the fill's crossed flag, not the brush style.
       final BrushStyle styleBefore = appProvider.brushStyle;
       await tester.tap(
-        find.byWidgetPredicate((Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.settings),
+        find.byWidgetPredicate((Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.options),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Keys.hatchCrossedToggle));

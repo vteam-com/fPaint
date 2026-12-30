@@ -231,7 +231,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get close => 'Cerrar';
 
   @override
+  String get colorHue => 'Tono';
+
+  @override
   String get colorLabel => 'Color';
+
+  @override
+  String get colorLightness => 'Luminosidad';
+
+  @override
+  String get colorOpacity => 'Opacidad';
 
   @override
   String get colorPickerModeSliders => 'Deslizadores';

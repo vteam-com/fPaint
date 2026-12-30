@@ -44,12 +44,10 @@ class MainMenu extends StatelessWidget {
 
     return AppPopupMenuButton<MainMenuCommand>(
       key: Keys.mainMenuButton,
-      tooltip: hasUnsavedChanges
-          ? l10n.unsavedChangesIndicatorTooltip
-          : tooltipWithShortcut(l10n.menuTooltip, singleKeyShortcut(ShortcutKeys.tab))!,
+      tooltip: hasUnsavedChanges ? l10n.unsavedChangesIndicatorTooltip : l10n.menuTooltip,
       child: AppSvgIcon(
         key: hasUnsavedChanges ? Keys.mainMenuUnsavedIndicator : null,
-        icon: AppIcon.moreVert,
+        icon: AppIcon.more,
         color: hasUnsavedChanges ? AppColors.unsavedChangesIndicator : null,
       ),
       onSelected: (MainMenuCommand command) => runMainMenuCommand(context, command),
@@ -82,21 +80,21 @@ class MainMenu extends StatelessWidget {
         buildMenuItem(
           value: MainMenuCommand.canvasSize,
           text: l10n.canvas,
-          icon: AppIcon.canvasCrop,
+          icon: AppIcon.crop,
           key: Keys.mainMenuCanvasSize,
           startsGroup: true,
         ),
         buildMenuItem(
           value: MainMenuCommand.imageSize,
           text: l10n.imageSize,
-          icon: AppIcon.openInFull,
+          icon: AppIcon.scale,
           key: Keys.mainMenuImageSize,
         ),
         // The toolbar has these too, where it has the room.
         buildMenuItem(
           value: MainMenuCommand.rotateCanvas,
           text: l10n.rotateCanvasTooltip,
-          icon: AppIcon.rotate90DegreesCw,
+          icon: AppIcon.rotateCanvas,
           key: Keys.mainMenuRotateCanvas,
         ),
         buildMenuItem(

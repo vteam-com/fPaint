@@ -45,7 +45,6 @@ Widget buildToolbarIconButton({
   bool enabled = true,
   bool isSelected = false,
   Color? color,
-  bool useSourceColors = false,
   double? width,
   required VoidCallback onPressed,
 }) {
@@ -61,7 +60,6 @@ Widget buildToolbarIconButton({
       height: interactionProfile.toolbarButtonSize,
     ),
     enabled: enabled,
-    useSourceColors: useSourceColors,
     onPressed: onPressed,
   );
 }

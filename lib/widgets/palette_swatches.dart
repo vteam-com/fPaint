@@ -77,7 +77,7 @@ class PaletteSwatches extends StatelessWidget {
     final int? removed = await showAppMenuBelow<int>(
       context: context,
       items: <AppPopupMenuItem<int>>[
-        buildMenuItem<int>(value: index, text: context.l10n.paletteRemoveColor, icon: AppIcon.playlistRemove),
+        buildMenuItem<int>(value: index, text: context.l10n.paletteRemoveColor, icon: AppIcon.delete),
       ],
     );
     if (removed != null) {

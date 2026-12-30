@@ -99,7 +99,7 @@ void main() {
         find.descendant(
           of: bottomSheet,
           matching: find.byWidgetPredicate(
-            (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.checkCircle,
+            (Widget widget) => widget is AppSvgIcon && widget.icon == AppIcon.save,
           ),
         ),
         findsOneWidget,
@@ -151,8 +151,7 @@ void main() {
         find.descendant(
           of: bottomSheet,
           matching: find.byWidgetPredicate(
-            (Widget widget) =>
-                widget is AppSvgIcon && (widget.icon == AppIcon.image || widget.icon == AppIcon.checkCircle),
+            (Widget widget) => widget is AppSvgIcon && (widget.icon == AppIcon.image || widget.icon == AppIcon.save),
           ),
         ),
         findsNothing,

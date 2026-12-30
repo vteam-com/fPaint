@@ -234,7 +234,7 @@ class _BrushSizeEdgeSliderPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     canvas.drawLine(smallEnd, largeEnd, groove..color = AppColors.overlayBorder);
-    canvas.drawLine(smallEnd, thumbCenter, groove..color = AppColors.primary);
+    canvas.drawLine(smallEnd, thumbCenter, groove..color = AppColors.activeFill);
 
     canvas.drawCircle(
       thumbCenter,

@@ -55,7 +55,7 @@ class AppLayout {
   /// Size of the grab handle on top of the compact panel sheet.
   static const double compactSheetHandleWidth = 36.0;
   static const double compactSheetHandleHeight = 5.0;
-  static const double toolAttributeWidgetHeight = 110;
+  static const double toolAttributeWidgetHeight = 120;
   static const int overlayAlpha = 128;
 
   /// Narrower than this, the editor uses the compact layout: the canvas fills

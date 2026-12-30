@@ -42,7 +42,7 @@ class PaletteShelf extends StatelessWidget {
         final Widget menu = _buildMenu(context, l10n, palette);
         final Widget addButton = AppButtonIcon(
           key: Keys.paletteAddColorButton,
-          icon: AppIcon.playlistAdd,
+          icon: AppIcon.add,
           tooltip: l10n.paletteAddColor,
           onPressed: () => _addCurrentColor(l10n),
         );
@@ -92,7 +92,7 @@ class PaletteShelf extends StatelessWidget {
 
   /// The menu button, named after the [palette] in use.
   Widget _buildMenu(BuildContext context, AppLocalizations l10n, ColorPalette? palette) {
-    const Widget arrow = AppSvgIcon(icon: AppIcon.arrowDropDown);
+    const Widget arrow = AppSvgIcon(icon: AppIcon.chevronDown);
 
     return AppPopupMenuButton<_PaletteMenuEntry>(
       key: Keys.paletteMenuButton,
@@ -100,7 +100,7 @@ class PaletteShelf extends StatelessWidget {
       itemBuilder: (BuildContext _) => _menuItems(l10n),
       onSelected: (_PaletteMenuEntry entry) => _run(context, entry),
       child: compact
-          ? const AppSvgIcon(icon: AppIcon.colorLens)
+          ? const AppSvgIcon(icon: AppIcon.palette)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -144,13 +144,13 @@ class PaletteShelf extends StatelessWidget {
         buildMenuItem<_PaletteMenuEntry>(
           value: (action: _PaletteAction.select, index: index),
           text: palettes[index].name,
-          icon: index == selected ? AppIcon.check : AppIcon.colorLens,
+          icon: index == selected ? AppIcon.check : AppIcon.palette,
           iconColor: index == selected ? AppColors.primary : null,
         ),
       buildMenuItem<_PaletteMenuEntry>(
         value: (action: _PaletteAction.fromArtwork, index: palettes.length),
         text: l10n.paletteFromArtwork,
-        icon: AppIcon.layers,
+        icon: AppIcon.artwork,
         startsGroup: palettes.isNotEmpty,
       ),
       buildMenuItem<_PaletteMenuEntry>(
@@ -162,13 +162,13 @@ class PaletteShelf extends StatelessWidget {
         buildMenuItem<_PaletteMenuEntry>(
           value: (action: _PaletteAction.rename, index: selected),
           text: l10n.paletteRename,
-          icon: AppIcon.edit,
+          icon: AppIcon.rename,
           startsGroup: true,
         ),
         buildMenuItem<_PaletteMenuEntry>(
           value: (action: _PaletteAction.delete, index: selected),
           text: l10n.paletteDelete,
-          icon: AppIcon.playlistRemove,
+          icon: AppIcon.delete,
         ),
       ],
     ];

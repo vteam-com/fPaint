@@ -269,7 +269,7 @@ void main() {
                           title: 'Test Picker',
                           titleIcon: const AppSvgIcon(
                             key: titleIconKey,
-                            icon: AppIcon.colorLens,
+                            icon: AppIcon.palette,
                           ),
                           color: Colors.red, // Initial color for the dialog's ColorSelector
                           onSelectedColor: (Color color) {

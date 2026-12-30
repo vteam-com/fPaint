@@ -74,7 +74,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
           height: profile.iconButtonSize - AppSpacing.thin * AppMath.pair,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.secondary : null,
+            color: isSelected ? AppColors.activeFill : null,
             borderRadius: BorderRadius.circular(AppRadius.medium - AppSpacing.thin),
           ),
           child: Text(

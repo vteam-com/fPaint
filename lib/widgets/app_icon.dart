@@ -4,7 +4,8 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 
-/// Standardized SVG icon widget for the app.
+/// Standardized SVG icon widget for the app. It paints the whole drawing in one
+/// color, whatever the file says.
 class AppSvgIcon extends StatelessWidget {
   const AppSvgIcon({
     super.key,
@@ -12,7 +13,6 @@ class AppSvgIcon extends StatelessWidget {
     this.color,
     this.size,
     this.isSelected,
-    this.useSourceColors = false,
   });
   final Color? color;
   final AppIcon icon;
@@ -20,20 +20,16 @@ class AppSvgIcon extends StatelessWidget {
   /// When non-null, overrides [color] with blue (selected) or white (unselected).
   final bool? isSelected;
   final double? size;
-
-  /// When true, keeps original colors from the SVG file and skips tinting.
-  final bool useSourceColors;
   @override
   Widget build(BuildContext context) {
     final double resolvedSize = size ?? InteractionDensity.of(context).iconSize;
-    final ColorFilter? resolvedColorFilter = useSourceColors ? null : ColorFilter.mode(defaultColor, BlendMode.srcIn);
 
     return SvgPicture.asset(
       icon.assetPath,
       key: key,
       width: resolvedSize,
       height: resolvedSize,
-      colorFilter: resolvedColorFilter,
+      colorFilter: ColorFilter.mode(defaultColor, BlendMode.srcIn),
       package: appAssetsPackage,
     );
   }

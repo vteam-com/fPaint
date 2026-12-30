@@ -310,7 +310,7 @@ key perf fix. A monotonic version token drops stale async resolves.
   from that tap (or pressing empty canvas again and dragging) adjusts the region's
   tolerance live; dragging handles / editing stops re-resolves and repaints the
   overlay.
-- **Apply** (green check on the on-canvas overlay) commits the preview as
+- **Apply** (the check on the on-canvas overlay) commits the preview as
   **exactly one** undoable action. **Cancel** (red X) discards it with **zero**
   undo entries. Releasing the tolerance drag does **not** commit — the session
   stays open for handle editing.
@@ -458,7 +458,7 @@ change.
 
 | Concern | File |
 |---|---|
-| The rail (Brush + Elements sections: grids + active-tool controls) | [lib/panels/tools/tool_family_rail.dart](lib/panels/tools/tool_family_rail.dart) |
+| The rail (Brush + Elements sections: grids + active-tool controls) | [lib/widgets/tool_family_rail.dart](lib/widgets/tool_family_rail.dart) |
 | Section orders + builders (`kBrushToolOrder`, `kElementToolOrder`, `brushSectionTools`, `elementSectionTools`) | [lib/models/tool_descriptor.dart](lib/models/tool_descriptor.dart) |
 | Gesture tool labels | [lib/models/tool_family.dart](lib/models/tool_family.dart) |
 | Effect definitions, polarity, `apply()` | [lib/models/selection_effect.dart](lib/models/selection_effect.dart) |
@@ -472,7 +472,7 @@ change.
 | Hatch marks geometry + tapered-mark renderer | [lib/models/hatch_marks.dart](lib/models/hatch_marks.dart), [lib/models/hatch_marks_renderer.dart](lib/models/hatch_marks_renderer.dart) |
 | Hatch marks settings dialog | [lib/widgets/hatch_marks_picker.dart](lib/widgets/hatch_marks_picker.dart) |
 | Hatch rendering (`drawPathWithBrushStyle`, `applyHatchPaint`, `renderRegion`) | [lib/models/render_helper.dart](lib/models/render_helper.dart) |
-| Hatching settings dialog + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/panels/tools/hatch_tool_option.dart](lib/panels/tools/hatch_tool_option.dart) |
+| Hatching settings dialog + shared option row | [lib/widgets/hatch_settings_picker.dart](lib/widgets/hatch_settings_picker.dart), [lib/widgets/hatch_tool_option.dart](lib/widgets/hatch_tool_option.dart) |
 | Effect display labels | [lib/models/effect_labels.dart](lib/models/effect_labels.dart) |
 | Alpha lock when rendering actions, and in pixel patches | [lib/providers/layer_provider_action_render.dart](lib/providers/layer_provider_action_render.dart), [lib/helpers/alpha_lock_pixels.dart](lib/helpers/alpha_lock_pixels.dart) |
 | Clipped layers: which belong together, and drawing them | [lib/providers/layer_clip_group.dart](lib/providers/layer_clip_group.dart) |

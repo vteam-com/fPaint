@@ -64,7 +64,7 @@ class NineGridSelector extends StatelessWidget {
       AppIcon.arrowUp,
       AppIcon.arrowUpRight,
       AppIcon.arrowLeft,
-      AppIcon.cropSquare,
+      AppIcon.rectangle,
       AppIcon.arrowRight,
       AppIcon.arrowDownLeft,
       AppIcon.arrowDown,

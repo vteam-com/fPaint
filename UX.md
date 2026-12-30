@@ -35,7 +35,7 @@ host window, the editor lays out for 500 pt. `WindowSizeClass.fromSize`
 | --- | --- | --- |
 | **Compact** | Narrower than 600, or shorter than 480: phones in either orientation, small panes | The canvas fills the editor. A tool strip sits bottom-right: the layers and the current tool (each opens the panel on its tab) and the tool's color (opens the color picker). A brush size slider lies beside the strip, or stands on the canvas edge when the editor is wide but short. The panel opens over the canvas, one section at a time; see [Compact layout](#compact-layout) |
 | **Medium** | 600 to 1099 wide: tablets in portrait, split view, narrow desktop windows | The side panel sits beside the canvas and starts as the 100 pt rail, so the canvas gets the width |
-| **Expanded** | 1100 wide and up | The side panel sits beside the canvas and starts expanded at 400 pt, at most about a third of the width |
+| **Expanded** | 1100 wide and up | The side panel sits beside the canvas and starts expanded at 400 pt, but never more than half the width |
 
 The breakpoints are `AppLayout.compactWidthBreakpoint`,
 `AppLayout.compactHeightBreakpoint` and `AppLayout.expandedWidthBreakpoint`.
@@ -183,11 +183,18 @@ Two profiles in `AppInteractionProfiles` size every control:
 | Icons | 18 pt | 24 pt |
 | Buttons with a label | 36 pt high | 48 pt high |
 | Icon buttons, fields, menu and list rows, switches | at least 28 pt | at least 44 pt |
-| Icon buttons on the side panel's rail | 22 pt | 40 pt wide, 30 pt high |
+| Icon buttons and switches on the side panel's rail | at least 22 pt | at least 40 pt wide, 30 pt high |
+| Sliders | 30 pt high | 44 pt high |
+| Corner handles of a selection or transform | 20 pt | 28 pt |
+| Gradient handles | 20 pt, answering within 28 pt | 28 pt, answering within 44 pt |
 | Text of a control, of its explanation | 14, 10 | 16, 13 |
 
 Compact matches native desktop toolbars; large fits a finger. A pen uses large
 too, so lifting the pen to pinch-zoom with two fingers resizes nothing.
+
+These are the sizes a control answers at. What it draws may be smaller, as with
+the quick menu's colors and the rail's switches: the space around it belongs to
+it too.
 
 The input switches only when a contact completes anywhere in the editor
 (`InputContactListener`): a lifted finger, pen or mouse button. Hovering,
@@ -249,7 +256,7 @@ One widget for each job, so a control looks and behaves the same everywhere:
 | Turn one thing on or off | `AppSwitch`; the name beside it toggles it too |
 | Choose between two or three things | `AppSegmentedControl`: a switch would hide what its other side means |
 | Choose from a longer list | `AppDropdown` in a form, `showAppMenuBelow` from a button |
-| Set an amount | `AppSlider`: drag along it, or tap a point on it |
+| Set an amount | `AppSlider`: drag along it, or tap a point on it. A screen reader steps it up and down |
 | An action with an icon only | `AppButtonIcon`, always with a tooltip. A mouse shows it on hover, a finger by holding (not in a layer row, where holding drags the layer), and screen readers read it |
 | Show and change a color among icon buttons | `ColorChipButton` |
 | Buttons floating over the canvas | `buildToolbarSurface` with `buildToolbarIconButton` |
@@ -257,6 +264,41 @@ One widget for each job, so a control looks and behaves the same everywhere:
 
 Corners are `AppRadius.large` on surfaces (sheets, cards, toolbars) and
 `AppRadius.medium` on what sits inside them (buttons, fields, menus, rows).
+
+### Colors
+
+These colors of `AppColors` mean the same in the panel, in dialogs and over the
+canvas:
+
+| Color | Means | Used on |
+| --- | --- | --- |
+| `activeFill`, the darker blue | On, or finishes | What has white on it: filled buttons, switches, the picked segment, the filled part of a slider |
+| `selected`, the lighter blue | Selected or on | Icons and outlines: the current tool, the current layer, a locked transparency |
+| `layerHiddenWarning`, light red | This layer can't be seen or painted | The hidden and locked icons of a layer |
+| `unsavedChangesIndicator`, orange | There is work to save | The main menu's button and its Save row |
+| `buttonDanger` and `dangerFill`, red | Gives up or deletes | The ✕ over the canvas; the filled button that deletes |
+
+- White text on a fill needs a contrast of at least 4.5:1, and an icon at least
+  3:1 with what is behind it. `test/constants/app_colors_contrast_test.dart`
+  checks the colors above.
+- A button that does nothing now is drawn at `AppVisual.disabled`.
+
+### Icons
+
+The icons follow the conventions of Apple's apps, so most need no learning: a
+folder opens, a tray with an arrow down saves and with an arrow up shares, a page
+with a plus is a new document, scissors cut, a bin deletes, three sliders open
+the options of a tool and a gear the settings of the app.
+
+- **One meaning each.** An icon stands for one thing everywhere, and `AppIcon`
+  names it after that, not after what it looks like. `test/models/app_icon_test.dart`
+  checks it. A command owns its icon once, in `AppCommand`, `SelectionCommand` or
+  `LayerAction`.
+- **One style.** A 24 pt grid with the drawing inside 18 to 20 of it, lines of
+  1.7 with round ends, and fills only for what is solid, on, or in front. Every
+  file in `lib/assets/icons/` starts with the same `<svg>` tag.
+- **Drawn for fPaint.** Apple licenses its SF Symbols for apps on its own
+  platforms only, and fPaint runs on six: never copy or trace one.
 
 ## 6. Haptics
 

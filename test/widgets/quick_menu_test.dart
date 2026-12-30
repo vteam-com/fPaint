@@ -283,6 +283,17 @@ void main() {
       expect(menu().isOpen, isFalse);
     });
 
+    testWidgets('a color answers around its swatch, as large as the control size asks', (WidgetTester tester) async {
+      await preferences.setControlSize(ControlSize.large);
+      final Offset point = await pumpCanvas(tester);
+      await rightClick(tester, point);
+      expect(tester.getSize(find.byKey(_colorKey(0))), Size.square(AppInteractionProfiles.touch.iconButtonSize));
+
+      await preferences.setControlSize(ControlSize.compact);
+      await tester.pump();
+      expect(tester.getSize(find.byKey(_colorKey(0))), Size.square(AppInteractionProfiles.mouse.iconButtonSize));
+    });
+
     testWidgets('tapping outside the menu closes it without painting', (WidgetTester tester) async {
       final Offset point = await pumpCanvas(tester);
       await rightClick(tester, point);

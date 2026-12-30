@@ -43,7 +43,7 @@ class BrushStyleSwatch extends StatelessWidget {
           Flexible(
             child: EllipsisAppText(label),
           ),
-          const AppSvgIcon(icon: AppIcon.arrowDropDown),
+          const AppSvgIcon(icon: AppIcon.chevronDown),
         ],
       ),
     );

@@ -160,7 +160,7 @@ class ShellTopBar extends StatelessWidget {
   /// while the shell is hidden, strip included, to bring it back by touch.
   Widget? _buildLeadingButton(AppLocalizations l10n, InteractionLayoutProfile interactionProfile) {
     final String tooltip = tooltipWithShortcut(
-      l10n.menuTooltip,
+      l10n.toggleShell,
       singleKeyShortcut(ShortcutKeys.tab),
     )!;
     if (shellProvider.deviceSizeSmall == false) {
@@ -176,7 +176,7 @@ class ShellTopBar extends StatelessWidget {
     return buildToolbarIconButton(
       key: Keys.floatActionMenuToggle,
       tooltip: tooltip,
-      icon: AppIcon.menu,
+      icon: AppIcon.exitFullScreen,
       interactionProfile: interactionProfile,
       onPressed: () {
         Future<void>.microtask(() => shellProvider.shellMode = ShellMode.full);
@@ -199,22 +199,12 @@ Widget _buildDesktopShellCycleButton({
   return buildToolbarIconButton(
     key: Keys.floatActionToggle,
     tooltip: tooltip,
-    icon: _desktopShellCycleIcon(shellProvider),
+    icon: shellProvider.shellMode == ShellMode.hidden ? AppIcon.exitFullScreen : AppIcon.sidebar,
     interactionProfile: interactionProfile,
     onPressed: () {
       Future<void>.microtask(() => _cycleDesktopShellState(shellProvider));
     },
   );
-}
-
-AppIcon _desktopShellCycleIcon(ShellProvider shellProvider) {
-  if (shellProvider.shellMode == ShellMode.hidden) {
-    return AppIcon.menu;
-  }
-  if (shellProvider.isSidePanelExpanded) {
-    return AppIcon.keyboardDoubleArrowLeft;
-  }
-  return AppIcon.arrowDropDown;
 }
 
 /// Rotates the desktop shell button through expanded, narrow, and hidden states.
@@ -431,7 +421,7 @@ List<_ToolbarActionEntry> _buildPrimaryToolbarActionEntries(
       context,
       interactionProfile: interactionProfile,
       label: l10n.rotateCanvasTooltip,
-      icon: AppIcon.rotate90DegreesCw,
+      icon: AppIcon.rotateCanvas,
       command: MainMenuCommand.rotateCanvas,
     ),
     _canvasTransformEntry(
@@ -554,7 +544,6 @@ Widget _buildSelectorToggleButton({
         : AppCommand.selector.tooltip(l10n.toolSelector),
     icon: hasActiveSelection ? SelectionCommand.cancel.icon : AppCommand.selector.icon,
     interactionProfile: interactionProfile,
-    useSourceColors: hasActiveSelection,
     onPressed: () {
       Future<void>.microtask(() => appProvider.toggleSelectionOverlayFromFab());
     },

@@ -1214,9 +1214,9 @@ Future<void> _exerciseMenuNavigations(
   if (settingsItem.evaluate().isNotEmpty) {
     await tester.tap(settingsItem.last);
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
-    // Go back by finding the back button (AppIcon.arrowLeft).
+    // Go back by finding the back button (AppIcon.chevronLeft).
     final Finder backButton = find.byWidgetPredicate(
-      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
+      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.chevronLeft,
     );
     if (backButton.evaluate().isNotEmpty) {
       final Finder parentButton = find.ancestor(
@@ -1240,7 +1240,7 @@ Future<void> _exerciseMenuNavigations(
     await pumpForDialogTransition(tester, transitionMs: _coverageDialogTransitionMs);
     // Go back.
     final Finder backButton2 = find.byWidgetPredicate(
-      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
+      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.chevronLeft,
     );
     if (backButton2.evaluate().isNotEmpty) {
       final Finder parentButton2 = find.ancestor(
@@ -1639,10 +1639,10 @@ Future<void> _exerciseToolPanelButtons(
   await tapByTooltip(tester, l10n.toolPaintBucket);
   await tester.pump();
 
-  // Tap tolerance button (AppIcon.support).
+  // Tap tolerance button (AppIcon.tolerance).
   final Finder toleranceButton = find.ancestor(
     of: find.byWidgetPredicate(
-      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.support,
+      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.tolerance,
     ),
     matching: find.byType(AppButtonIcon),
   );
@@ -1652,7 +1652,7 @@ Future<void> _exerciseToolPanelButtons(
     final Finder toleranceTapTarget = find
         .ancestor(
           of: find.byWidgetPredicate(
-            (Widget w) => w is AppSvgIcon && w.icon == AppIcon.support,
+            (Widget w) => w is AppSvgIcon && w.icon == AppIcon.tolerance,
           ),
           matching: find.byType(AppButtonIcon),
         )
@@ -2169,7 +2169,7 @@ Future<void> _exerciseSettingsPage(
 
     // Go back.
     final Finder backButton = find.byWidgetPredicate(
-      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.arrowLeft,
+      (Widget w) => w is AppSvgIcon && w.icon == AppIcon.chevronLeft,
     );
     if (backButton.evaluate().isNotEmpty) {
       final Finder parentButton = find.ancestor(

@@ -88,10 +88,13 @@
   "canvasSizeTitle": "Canvas Size",
   "checkForUpdates": "Check for Updates",
   "close": "Close",
+  "colorHue": "Hue",
   "colorLabel": "Color",
   "@colorLabel": {
     "description": "REVIEWED"
   },
+  "colorLightness": "Lightness",
+  "colorOpacity": "Opacity",
   "colorPickerModeSliders": "Sliders",
   "colorPickerModeWheel": "Wheel",
   "colorTolerance": "Color Tolerance",

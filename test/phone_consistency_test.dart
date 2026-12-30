@@ -234,7 +234,7 @@ void main() {
     runMainMenuCommand(context, MainMenuCommand.settings).ignore();
     await pumpTransition(tester);
     final Finder back = find.byWidgetPredicate(
-      (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.arrowLeft,
+      (Widget widget) => widget is AppButtonIcon && widget.icon == AppIcon.chevronLeft,
     );
     expect(tester.getRect(back).top, greaterThanOrEqualTo(_islandInset));
     await drainTimers(tester);

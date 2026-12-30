@@ -132,7 +132,7 @@ Future<void> sharePanel(
 
       return AppDialog(
         title: l10n.exportTitle,
-        titleIcon: const AppSvgIcon(icon: AppIcon.iosShare),
+        titleIcon: const AppSvgIcon(icon: AppIcon.share),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -172,7 +172,7 @@ Future<void> sharePanel(
               const AppDivider(),
             ],
             AppListTile(
-              leading: const AppSvgIcon(icon: AppIcon.clipboardCopy),
+              leading: const AppSvgIcon(icon: AppIcon.copy),
               title: AppText(l10n.copyToClipboard),
               onTap: () async {
                 await _runSharePanelAction(

@@ -12,13 +12,13 @@ import 'package:fpaint/models/command_shortcut.dart';
 /// surface shows the same glyph and advertises the same binding.
 enum SelectionCommand {
   /// Copies the selected pixels to the clipboard.
-  copy(AppIcon.clipboardCopy),
+  copy(AppIcon.copy),
 
   /// Cuts the selected pixels to the clipboard.
-  cut(AppIcon.cropFree),
+  cut(AppIcon.cut),
 
   /// Duplicates the selected pixels onto a new layer.
-  duplicate(AppIcon.copy),
+  duplicate(AppIcon.duplicate),
 
   /// Toggles "add to selection" math.
   add(AppIcon.selectorMathAdd),
@@ -30,7 +30,7 @@ enum SelectionCommand {
   invert(AppIcon.selectorMathInvert),
 
   /// Crops the canvas to the selection.
-  crop(AppIcon.canvasCrop),
+  crop(AppIcon.crop),
 
   /// Drops the selection.
   cancel(AppIcon.selectorCancel);

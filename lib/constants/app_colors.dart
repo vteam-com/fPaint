@@ -68,10 +68,19 @@ class AppColors {
   static const Color textSecondary = Color(0xFFB3B3B3);
   static const Color textDisabled = Color(0xFF666666);
 
+  /// The fill of what is on or finishes something: a filled button, a switch,
+  /// the picked segment, the filled part of a slider. Dark enough for the white
+  /// text or thumb on it, as [dangerFill] is; [selected] tints icons and
+  /// outlines instead.
+  static const Color activeFill = secondary;
+
   // Interactive colors
   static const Color hover = Color(0xFF333333);
   static const Color selected = primary;
   static const Color pressed = secondary;
+
+  /// Behind the row of a hidden layer, dark enough for [layerHiddenWarning].
+  static const Color layerHiddenBackground = surfaceVariant;
   static const Color layerHiddenWarning = Color.fromARGB(255, 241, 85, 85);
 
   /// Tint for the unsaved-changes indicator on the main menu button.
