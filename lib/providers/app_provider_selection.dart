@@ -92,7 +92,7 @@ extension AppProviderSelection on AppProvider {
   /// layer's pixels.
   Future<void> regionCopy() async {
     await _copySelectionImageToClipboard(
-      selectorModel.allLayers ? await createSelectionImageMerged() : await createSelectionImage(),
+      selectorModel.allLayers ? await createSelectionImageMerged() : await createSelectionImage(asShown: true),
     );
   }
 
@@ -147,8 +147,12 @@ extension AppProviderSelection on AppProvider {
   /// When no selection exists the entire active layer is used as the
   /// implicit target (auto-select-all).
   ///
+  /// The image holds the layer's own pixels, to be written back to it. Pass
+  /// [asShown] to include the layer's opacity and blend mode, for a copy that
+  /// leaves the layer and must keep its look.
+  ///
   /// Returns `null` when the computed selection bounds are empty.
-  Future<ui.Image?> createSelectionImage() async {
+  Future<ui.Image?> createSelectionImage({bool asShown = false}) async {
     _ensureSelection();
 
     final ui.Rect bounds = selectorModel.path1!.getBounds();
@@ -160,6 +164,7 @@ extension AppProviderSelection on AppProvider {
       layers.selectedLayer,
       selectionPath: selectorModel.path1!,
       bounds: bounds,
+      asShown: asShown,
     );
   }
 

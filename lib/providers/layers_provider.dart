@@ -820,12 +820,15 @@ class LayersProvider extends ChangeNotifier {
   }
 
   /// Renders only [region] (canvas coordinates) of a *single* layer, into a
-  /// region-sized image. Used to grab the selected layer's own alpha for the
-  /// pixel-brush source so smudge/blur preserves its transparency while still
-  /// smearing composite colours.
+  /// region-sized image. Used to grab the selected layer's own pixels for the
+  /// pixel and effect brushes, which write the result back to it: its opacity,
+  /// blend mode and visibility are left out, as they apply when it is shown.
   Future<ui.Image> captureLayerRegion(int layerIndex, ui.Rect region) {
     final LayerProvider layer = get(layerIndex.clamp(0, length - 1));
-    return this._renderLayersInRegion(region, <LayerProvider>[layer]);
+    return this._renderRegion(
+      region,
+      (ui.Canvas canvas) => layer.renderLayer(canvas, compositeBounds: region, paint: ui.Paint()),
+    );
   }
 
   /// Resolves the pick-from-canvas gesture at canvas [offset]: the topmost

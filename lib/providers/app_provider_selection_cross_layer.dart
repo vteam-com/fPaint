@@ -131,7 +131,7 @@ extension AppProviderSelectionCrossLayer on AppProvider {
       height: bounds.height.toInt(),
       draw: (ui.Canvas canvas) {
         for (final CrossLayerLiftEntry entry in lift.reversed) {
-          canvas.drawImage(entry.image, Offset.zero, Paint());
+          canvas.drawImage(entry.image, Offset.zero, entry.layer.compositePaint());
         }
       },
     );
@@ -178,13 +178,20 @@ extension AppProviderSelectionCrossLayer on AppProvider {
     );
   }
 
-  /// Clips [layer] to [selectionPath] into a selection-bounds sized image.
+  /// Clips [layer] to [selectionPath] into a selection-bounds sized image: its
+  /// own pixels, or as it is shown when [asShown] (see
+  /// [LayerProvider.renderImageWH]).
   Future<ui.Image> _clipLayerToSelection(
     LayerProvider layer, {
     required ui.Path selectionPath,
     required Rect bounds,
+    bool asShown = false,
   }) async {
-    final ui.Image layerImage = layer.toImageForStorage(layers.size);
+    final ui.Image layerImage = layer.renderImageWH(
+      layers.size.width.toInt(),
+      layers.size.height.toInt(),
+      asShown: asShown,
+    );
     try {
       return await clipImageToPath(layerImage, selectionPath, bounds);
     } finally {

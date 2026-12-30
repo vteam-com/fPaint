@@ -25,11 +25,16 @@ class TransformWidget extends StatefulWidget {
     required this.onConfirm,
     required this.onCancel,
     this.controlsArea,
+    this.imageOpacity = AppVisual.full,
   });
 
   /// The part of the canvas the controls must stay in, or null to let them
   /// follow the transformed object anywhere.
   final Rect? controlsArea;
+
+  /// The opacity to show the floating image with: its layer's, when the image
+  /// holds that layer's own pixels.
+  final double imageOpacity;
 
   /// The current transform state.
   final TransformModel model;
@@ -166,6 +171,7 @@ class _TransformWidgetState extends State<TransformWidget> with EscapeFocusMixin
                 painter: _TransformPreviewPainter(
                   activeEdgeIndex: model.activeEdgeIndex,
                   image: image,
+                  imageOpacity: widget.imageOpacity,
                   screenCorners: screenCorners,
                   screenEdgeMidpoints: screenEdgeMidpoints,
                   screenBoundaryPoints: screenBoundaryPoints,
@@ -549,6 +555,7 @@ class _TransformPreviewPainter extends CustomPainter {
   _TransformPreviewPainter({
     required this.activeEdgeIndex,
     required this.image,
+    required this.imageOpacity,
     required this.screenCorners,
     required this.screenEdgeMidpoints,
     required this.screenBoundaryPoints,
@@ -557,6 +564,7 @@ class _TransformPreviewPainter extends CustomPainter {
   final int? activeEdgeIndex;
 
   final ui.Image image;
+  final double imageOpacity;
   final List<Offset> screenCorners;
   final List<Offset> screenEdgeMidpoints;
   final List<Offset> screenBoundaryPoints;
@@ -576,6 +584,7 @@ class _TransformPreviewPainter extends CustomPainter {
       screenCorners,
       AppInteraction.transformGridSubdivisions,
       edgeMidpoints: screenEdgeMidpoints,
+      opacity: imageOpacity,
     );
 
     final Path outlinePath = Path()..moveTo(screenBoundaryPoints.first.dx, screenBoundaryPoints.first.dy);
@@ -633,6 +642,7 @@ class _TransformPreviewPainter extends CustomPainter {
     // transform geometry, highlighted edge, or source image actually changes.
     return oldDelegate.activeEdgeIndex != activeEdgeIndex ||
         !identical(oldDelegate.image, image) ||
+        oldDelegate.imageOpacity != imageOpacity ||
         !listEquals(oldDelegate.screenCorners, screenCorners) ||
         !listEquals(oldDelegate.screenEdgeMidpoints, screenEdgeMidpoints) ||
         !listEquals(oldDelegate.screenBoundaryPoints, screenBoundaryPoints);

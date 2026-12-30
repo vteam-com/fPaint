@@ -35,9 +35,23 @@ class TransformSessionController {
 
   TransformModel get _transform => _session.transformModel;
 
+  /// The opacity to show the floating image with, so it looks as it will once
+  /// committed: the selected layer's when it lands on that layer, holding the
+  /// layer's own pixels, and full when it already looks as shown.
+  double get previewOpacity => switch (_session.kind) {
+    TransformSessionKind.crossLayer => AppVisual.full,
+    TransformSessionKind.preparedImage when _placement.commitMode == ImagePlacementCommitMode.newLayer =>
+      AppVisual.full,
+    TransformSessionKind.preparedImage ||
+    TransformSessionKind.layerModify ||
+    TransformSessionKind.selection => _layers.selectedLayer.opacity,
+  };
+
   /// Floats the selection as a duplicate that commits per [commitMode].
   Future<void> duplicateSelection({required ImagePlacementCommitMode commitMode}) async {
-    final ui.Image? clippedImage = await _host.createSelectionImage();
+    final ui.Image? clippedImage = await _host.createSelectionImage(
+      asShown: commitMode == ImagePlacementCommitMode.newLayer,
+    );
     final Path? selectionPath = _selector.path1;
     if (clippedImage == null || selectionPath == null) {
       return;

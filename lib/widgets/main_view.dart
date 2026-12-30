@@ -165,6 +165,8 @@ class _MainViewState extends State<MainView> {
                               height: appProvider.effectPreviewModel.bounds!.height,
                               child: RawImage(
                                 image: appProvider.effectPreviewModel.previewImage,
+                                // The preview holds the layer's own pixels.
+                                opacity: AlwaysStoppedAnimation<double>(appProvider.layers.selectedLayer.opacity),
                                 fit: BoxFit.fill,
                                 filterQuality: FilterQuality.high,
                               ),
@@ -381,6 +383,7 @@ class _MainViewState extends State<MainView> {
                         model: appProvider.transformModel,
                         viewport: appProvider.viewportTransform,
                         controlsArea: controlsArea,
+                        imageOpacity: appProvider.transformController.previewOpacity,
                         onChanged: () => appProvider.repaintMainView(),
                         onConfirm: () async {
                           final TransformSessionSource source = appProvider.transformModel.source;

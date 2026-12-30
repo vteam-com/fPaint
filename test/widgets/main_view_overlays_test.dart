@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
+import 'package:fpaint/models/selection_effect.dart';
 import 'package:fpaint/models/tool_kind.dart';
 import 'package:fpaint/providers/app_preferences.dart';
 import 'package:fpaint/providers/app_provider.dart';
@@ -9,13 +10,16 @@ import 'package:fpaint/providers/shell_provider.dart';
 import 'package:fpaint/widgets/fill_widget.dart';
 import 'package:fpaint/widgets/magnifying_eye_dropper.dart';
 import 'package:fpaint/widgets/selector_widget.dart';
+import 'package:fpaint/widgets/transform_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/layer_pixel_test_helpers.dart';
 import '../helpers/widget_test_harness.dart';
 
 const Rect _selection = Rect.fromLTWH(100, 100, 200, 100);
 const Offset _drag = Offset(30, 20);
 const double _growFactor = 1.5;
+const double _layerOpacity = 0.5;
 const double _sizeTolerance = 1;
 const Duration _messageTimeout = Duration(seconds: 5);
 const int _maxAsyncPolls = 100;
@@ -43,6 +47,29 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('live previews show the opacity of a translucent layer', (WidgetTester tester) async {
+    final LayerProvider layer = appProvider.layers.selectedLayer..opacity = _layerOpacity;
+    fillLayerRect(layer, _selection, Colors.red);
+    appProvider.selectorModel.replacePath(Path()..addRect(_selection));
+
+    await tester.runAsync(() => appProvider.startEffectPreview(SelectionEffect.grayscale));
+    await pumpMainView(tester);
+    final RawImage effectPreview = tester.widget<RawImage>(
+      find.byWidgetPredicate(
+        (Widget widget) => widget is RawImage && identical(widget.image, appProvider.effectPreviewModel.previewImage),
+      ),
+    );
+    expect(effectPreview.opacity!.value, _layerOpacity);
+
+    await tester.runAsync(appProvider.startTransform);
+    await tester.pump();
+    expect(tester.widget<TransformWidget>(find.byType(TransformWidget)).imageOpacity, _layerOpacity);
+
+    appProvider.cancelTransform();
+    await tester.pump();
+    cancelThumbnailRebuilds(appProvider.layers);
+  });
 
   group('selection overlay', () {
     Future<SelectionRectWidget> pumpSelection(WidgetTester tester) async {

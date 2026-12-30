@@ -29,8 +29,9 @@ abstract interface class TransformSessionHost {
   /// Selects the whole canvas.
   void selectAll();
 
-  /// Clips the selection (or the whole layer) into a standalone image.
-  Future<ui.Image?> createSelectionImage();
+  /// Clips the selection (or the whole layer) into a standalone image: the
+  /// layer's own pixels, or with its opacity and blend mode when [asShown].
+  Future<ui.Image?> createSelectionImage({bool asShown = false});
 
   /// Lifts the selection from every visible, unlocked layer into a session.
   Future<void> startTransformAllLayers();

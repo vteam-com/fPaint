@@ -64,13 +64,15 @@ extension LayerSnapshot on LayerProvider {
     addImage(imageToAdd: image, offset: offset);
   }
 
-  /// Rasterizes the layer at [canvasSize] into one full-canvas [ImageAction].
+  /// Rasterizes the layer as shown, opacity and blend mode included, at
+  /// [canvasSize] into one full-canvas [ImageAction], to merge into another
+  /// layer.
   ///
   /// The caller owns the new image (typically by placing the action on a stack
   /// whose undo record retains it).
   ImageAction flattenToImageAction(Size canvasSize) {
     return ImageAction.flattened(
-      image: toImageForStorage(canvasSize),
+      image: renderImageWH(canvasSize.width.toInt(), canvasSize.height.toInt(), asShown: true),
       canvasSize: canvasSize,
     );
   }

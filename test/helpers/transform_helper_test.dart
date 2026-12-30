@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,24 @@ void main() {
       final ui.Image result = await recorder.endRecording().toImage(100, 100);
       expect(result.width, 100);
       expect(result.height, 100);
+    });
+
+    test('draws the image with the given opacity', () async {
+      final ui.Image image = await _createTestImage();
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      final List<Offset> corners = <Offset>[
+        Offset.zero,
+        const Offset(100, 0),
+        const Offset(100, 100),
+        const Offset(0, 100),
+      ];
+
+      drawPerspectiveImage(Canvas(recorder), image, corners, 4, opacity: 0.5);
+
+      final ui.Image result = await recorder.endRecording().toImage(100, 100);
+      final ByteData? pixels = await result.toByteData();
+      final int centerAlpha = pixels!.getUint8((50 * 100 + 50) * 4 + 3);
+      expect(centerAlpha, closeTo(128, 1));
     });
 
     test('draws without error for skewed quad', () async {

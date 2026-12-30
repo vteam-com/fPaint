@@ -625,18 +625,28 @@ class LayerProvider extends ChangeNotifier {
     _strokeFoldedPointCount = 0;
   }
 
-  /// Converts the layer to an image for storage.
+  /// The layer's own pixels at [size], to store or write back to the layer: its
+  /// opacity and blend mode are left out, as in [renderImageWH].
   ui.Image toImageForStorage(Size size) {
     return renderImageWH(size.width.toInt(), size.height.toInt());
   }
 
   /// Renders the layer to an image with the given width and height.
-  ui.Image renderImageWH(int width, int height) {
+  ///
+  /// The image holds the layer's own pixels, without its opacity and blend
+  /// mode: written back to the layer, which applies them again when shown, they
+  /// would fade it a little more on every edit. Pass [asShown] to include them,
+  /// for an image that leaves the layer.
+  ui.Image renderImageWH(int width, int height, {bool asShown = false}) {
     final Rect bounds = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
     return renderCanvasImageSync(
       width: width,
       height: height,
-      draw: (ui.Canvas canvas) => renderLayer(canvas, compositeBounds: bounds),
+      draw: (ui.Canvas canvas) => renderLayer(
+        canvas,
+        compositeBounds: bounds,
+        paint: asShown ? compositePaint() : Paint(),
+      ),
     );
   }
 

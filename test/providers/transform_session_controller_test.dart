@@ -54,7 +54,7 @@ class _FakeHost implements TransformSessionHost {
   void selectAll() => selectorModel.replacePath(Path()..addRect(Offset.zero & _canvasSize));
 
   @override
-  Future<ui.Image?> createSelectionImage() async => selectionImage;
+  Future<ui.Image?> createSelectionImage({bool asShown = false}) async => selectionImage;
 
   @override
   Future<void> startTransformAllLayers() async => allLayerStarts++;

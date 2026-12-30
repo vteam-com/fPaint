@@ -25,12 +25,14 @@ const int _leftEdgeMidpointIndex = 3;
 /// [image] The source image to warp.
 /// [corners] The 4 destination corners in order: topLeft, topRight, bottomRight, bottomLeft.
 /// [subdivisions] The number of grid subdivisions for rendering quality.
+/// [opacity] The opacity to draw the image with.
 void drawPerspectiveImage(
   Canvas canvas,
   ui.Image image,
   List<Offset> corners,
   int subdivisions, {
   List<Offset>? edgeMidpoints,
+  double opacity = AppVisual.full,
 }) {
   final double imageWidth = image.width.toDouble();
   final double imageHeight = image.height.toDouble();
@@ -91,6 +93,7 @@ void drawPerspectiveImage(
   );
 
   final Paint paint = Paint()
+    ..color = AppColors.black.withValues(alpha: opacity)
     ..shader = ImageShader(
       image,
       TileMode.clamp,

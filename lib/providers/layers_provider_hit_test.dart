@@ -8,6 +8,13 @@ part of 'layers_provider.dart';
 extension LayersProviderHitTest on LayersProvider {
   /// Renders [layersTopFirst] over [region] (canvas coordinates) into a
   /// region-sized image.
+  Future<ui.Image> _renderLayersInRegion(ui.Rect region, List<LayerProvider> layersTopFirst) => this._renderRegion(
+    region,
+    (ui.Canvas canvas) => this._compositeLayers(canvas, layersTopFirst, region),
+  );
+
+  /// Renders what [draw] paints over [region] (canvas coordinates) into a
+  /// region-sized image.
   ///
   /// The canvas is clipped to [region] and the region is passed as each
   /// layer's composite bounds. Without that, a recorder canvas has an unbounded
@@ -15,14 +22,14 @@ extension LayersProviderHitTest on LayersProvider {
   /// (always the case once the display-res projection replaces the full-res
   /// cache) opens a *full-canvas* `saveLayer` — hundreds of MB per layer on a
   /// large document even when only one pixel is read back.
-  Future<ui.Image> _renderLayersInRegion(ui.Rect region, List<LayerProvider> layersTopFirst) {
+  Future<ui.Image> _renderRegion(ui.Rect region, void Function(ui.Canvas canvas) draw) {
     return renderCanvasImage(
       width: region.width.toInt(),
       height: region.height.toInt(),
       draw: (ui.Canvas canvas) {
         canvas.translate(-region.left, -region.top);
         canvas.clipRect(region);
-        this._compositeLayers(canvas, layersTopFirst, region);
+        draw(canvas);
       },
     );
   }

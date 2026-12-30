@@ -29,7 +29,7 @@ class _AppTransformSessionHost implements TransformSessionHost {
   void selectAll() => _app.selectAll();
 
   @override
-  Future<ui.Image?> createSelectionImage() => _app.createSelectionImage();
+  Future<ui.Image?> createSelectionImage({bool asShown = false}) => _app.createSelectionImage(asShown: asShown);
 
   @override
   Future<void> startTransformAllLayers() => _app.startTransformAllLayers();
