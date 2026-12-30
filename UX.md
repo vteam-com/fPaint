@@ -172,6 +172,7 @@ Top shell toolbar controls are organized into stable domains rather than a flat 
 - Responsive compaction may remove lower-priority buttons from inside a domain, but it must not split a domain into separate standalone buttons or redistribute that domain across multiple surfaces.
 - If a preserved domain still exceeds its responsive allocation, that domain may scroll horizontally inside its own grouped surface instead of forcing the overall top toolbar to overflow or ungroup adjacent domains.
 - Entering selection mode may change only the selection domain contents. It must not ungroup the history, document, or zoom domains.
+- A button the toolbar may drop has another way in. The main menu always lists new, open, export, rotate and flip, and the open sheet has paste.
 
 ## 2. Control size
 
@@ -257,6 +258,27 @@ One widget for each job, so a control looks and behaves the same everywhere:
 Corners are `AppRadius.large` on surfaces (sheets, cards, toolbars) and
 `AppRadius.medium` on what sits inside them (buttons, fields, menus, rows).
 
+## 6. Haptics
+
+A haptic confirms what the hand did where the eye may miss it, usually because
+the finger covers it. Every one goes through `performHaptic`
+(`lib/helpers/haptics.dart`) with one of three strengths:
+
+| Strength | Means | Played when |
+| --- | --- | --- |
+| **Tick** | One notch passed | A drag crosses a scale, rotation or tolerance step; a held pointer moves onto another quick menu slot; the layer picker picks a layer |
+| **Light** | A small action done, or the end of the travel | A two- or three-finger tap undoes or redoes; a dragged layer is dropped in its new place; the brush size slider reaches either end |
+| **Medium** | Something caught | Holding a finger opens the quick menu; a held stroke becomes a shape; the view, the ruler or the symmetry axis lands on a snap; a selection becomes square; a layer is picked up |
+
+- A snap plays once, on arrival, and stays quiet while the drag rests on it.
+- A plain button, switch or menu row has none: the control's own change
+  confirms the press. Neither does what the user didn't do, such as a finished
+  export.
+- Phones play the three strengths. A Mac with a Force Touch trackpad plays its
+  one alignment tap for all of them. Other devices, iPads among them, play
+  nothing, so a haptic never is the only sign of anything.
+- Never call Flutter's `HapticFeedback` directly: it does nothing on macOS.
+
 ## Embedding
 
 All three axes live in package code. A host that provides the editor scopes
@@ -277,6 +299,8 @@ calls `AppPreferences.setControlSize` or
   `AppDialog`; they pick the sheet or the card.
 - Don't add a mode toggle, and don't make a capability reachable in only one
   size class.
+- Give a gesture that snaps, catches or opens something a haptic from the
+  [table](#6-haptics), and cover it in `test/widgets/gesture_haptics_test.dart`.
 - An on-canvas control that repeats a panel option shows only while
   `ShellProvider.isFullSidePanelVisible` is false, as the brush size edge
   slider does, so each option has one control in view.

@@ -390,11 +390,6 @@ class LayerSelector extends StatelessWidget {
     return allowRemoveLayer || !action.requiresRemovableLayer;
   }
 
-  /// Inserts a new layer above the currently selected one (undoable).
-  void _onAddLayer(LayersProvider layers) {
-    layers.addLayerAbove(undoName: context.l10n.layerAdd);
-  }
-
   /// Floats the current layer into modify mode.
   Future<void> _onModifyLayer(LayersProvider layers) async {
     final AppProvider appProvider = AppProvider.of(context);
@@ -420,14 +415,15 @@ class LayerSelector extends StatelessWidget {
       case LayerAction.modify:
         await _onModifyLayer(layers);
       case LayerAction.addAbove:
-        _onAddLayer(layers);
+        layers.addLayerAbove(undoName: context.l10n.layerAdd, layer: layer);
       case LayerAction.delete:
         if (allowRemoveLayer) {
           layers.deleteLayer(layer, undoName: context.l10n.layerDelete);
         }
       case LayerAction.mergeBelow:
         if (layer != layers.list.last) {
-          layers.mergeLayers(layers.selectedLayerIndex, layers.selectedLayerIndex + 1);
+          final int index = layers.getLayerIndex(layer);
+          layers.mergeLayers(index, index + 1);
         }
       case LayerAction.blendMode:
         await _pickBlendMode(menuAnchor, layer);
@@ -448,16 +444,18 @@ class LayerSelector extends StatelessWidget {
     }
   }
 
-  /// Opens the blend-mode menu for [targetLayer] and applies the choice.
+  /// Opens the blend-mode menu for [targetLayer] and applies the choice
+  /// (undoable).
   ///
   /// Dismissing the menu leaves the current blend mode untouched.
   Future<void> _pickBlendMode(BuildContext menuContext, LayerProvider targetLayer) async {
+    final String undoName = context.l10n.layerChangeBlendMode;
     final BlendMode? picked = await showBlendModeMenu(
       context: menuContext,
       selectedBlendMode: targetLayer.blendMode,
     );
     if (picked != null) {
-      targetLayer.blendMode = picked;
+      layers.setLayerBlendMode(targetLayer, picked, undoName: undoName);
     }
   }
 }

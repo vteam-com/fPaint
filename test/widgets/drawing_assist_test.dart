@@ -13,6 +13,7 @@ import 'package:fpaint/widgets/canvas_gesture_handler.dart';
 import 'package:fpaint/widgets/main_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/haptic_recorder.dart';
 import '../helpers/widget_test_harness.dart';
 
 /// Lets the QuickShape hold timer expire while the pointer rests.
@@ -134,9 +135,11 @@ void main() {
       final StrokeAction stroke = lastStroke();
       expect(stroke.positions.length, greaterThan(2));
 
+      final HapticRecorder haptics = HapticRecorder();
       await tester.pump(_restPastHold);
       expect(stroke.positions, hasLength(2));
       expect(find.text('Line'), findsOneWidget);
+      expect(haptics.impacts, <String>[HapticRecorder.medium]);
 
       // Moves after the snap leave the clean shape alone.
       await gesture.moveBy(const Offset(40, 40));
@@ -234,6 +237,24 @@ void main() {
       await tapFingers(tester, start, AppDrawingAssist.redoTapFingers);
       expect(appProvider.layers.selectedLayer.actionStack.length, drawnCount);
       await settle(tester);
+    });
+
+    testWidgets('still undo after a held finger opened the quick menu', (WidgetTester tester) async {
+      final Offset start = await pumpCanvas(tester);
+      for (final bool isCancelled in <bool>[false, true]) {
+        appProvider.layers.addLayerAbove(undoName: 'Add Layer');
+        final TestGesture held = await tester.startGesture(start, pointer: 60);
+        await tester.pump(AppInteraction.quickMenuHoldDelay * 2);
+        expect(appProvider.quickMenuModel.isOpen, isTrue);
+        await (isCancelled ? held.cancel() : held.up());
+        appProvider.quickMenuModel.close();
+        await tester.pump();
+        expect(appProvider.undoProvider.canUndo, isTrue, reason: 'the hold itself is no tap');
+
+        await tapFingers(tester, start, AppDrawingAssist.undoTapFingers);
+        expect(appProvider.undoProvider.canUndo, isFalse);
+        await settle(tester);
+      }
     });
 
     testWidgets('are ignored when turned off, and a pen landing cancels them', (WidgetTester tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/helpers/platform_capabilities.dart';
 import 'package:fpaint/helpers/shortcut_tooltip.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -21,6 +22,20 @@ typedef _LayerDraggableBuilder = Draggable<int> Function({
   VoidCallback? onDragStarted,
   DragEndCallback? onDragEnd,
 });
+
+/// A row held before it drags, so a finger can scroll the list. The panel
+/// plays the haptic of picking a row up, whichever way that was done.
+class _HeldLayerDraggable extends LongPressDraggable<int> {
+  const _HeldLayerDraggable({
+    super.key,
+    required super.child,
+    required super.feedback,
+    super.data,
+    super.childWhenDragging,
+    super.onDragStarted,
+    super.onDragEnd,
+  }) : super(hapticFeedbackOnStart: false);
+}
 
 /// A widget that displays the layers panel in the top split of the side panel.
 class TopMenuAndLayersPanel extends StatelessWidget {
@@ -144,6 +159,7 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
               final int oldIndex = details.data;
               final int newIndex = index;
               widget.layers.reorderLayer(fromIndex: oldIndex, toIndex: newIndex);
+              performHaptic(HapticStrength.light);
             },
             builder: (BuildContext _, List<int?> _, List<dynamic> _) {
               return Opacity(
@@ -155,15 +171,16 @@ class _ReorderableLayerListState extends State<_ReorderableLayerList> {
         );
 
         // A mouse drags a row at once; a finger holds first, so it can scroll.
-        final _LayerDraggableBuilder buildDraggable = isDesktopPlatform
-            ? Draggable<int>.new
-            : LongPressDraggable<int>.new;
+        final _LayerDraggableBuilder buildDraggable = isDesktopPlatform ? Draggable<int>.new : _HeldLayerDraggable.new;
         return buildDraggable(
           key: Key('$index'),
           data: index,
           feedback: Opacity(opacity: AppVisual.medium, child: child),
           childWhenDragging: Opacity(opacity: AppVisual.low, child: child),
-          onDragStarted: () => setState(() => _draggedIndex = index),
+          onDragStarted: () {
+            performHaptic(HapticStrength.medium);
+            setState(() => _draggedIndex = index);
+          },
           onDragEnd: (_) => setState(() => _draggedIndex = null),
           child: dropTarget,
         );

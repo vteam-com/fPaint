@@ -1,6 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
@@ -198,11 +199,14 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
     if (pivot == null) {
       return;
     }
-    widget.model.turnAbout(
+    final RulerModel model = widget.model;
+    final double angleBefore = model.angle;
+    model.turnAbout(
       pivot,
       grabbed: grabbed,
       toward: widget.viewport.toCanvas(_toLocal(globalPosition) + _grabOffset),
       scale: widget.viewport.scale,
     );
+    triggerAngleSnapHaptic(angleBefore, model.angle, snapIntervalDegrees: AppDrawingAssist.rulerAngleSnapDegrees);
   }
 }

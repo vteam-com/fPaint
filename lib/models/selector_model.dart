@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
-import 'package:fpaint/helpers/transform_helper.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/models/visible_model.dart';
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 

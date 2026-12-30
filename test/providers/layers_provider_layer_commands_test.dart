@@ -72,5 +72,89 @@ void main() {
       expect(layers.length, countBefore);
       expect(identical(layers.selectedLayer, previouslySelected), isTrue);
     });
+
+    test('goes above the given layer when it is not the selected one', () async {
+      final LayerProvider top = layers.get(0);
+      final LayerProvider bottom = layers.get(1);
+      layers.selectedLayerIndex = 0;
+
+      layers.addLayerAbove(undoName: _undoName, layer: bottom);
+      expect(layers.length, 3);
+      expect(layers.get(0), same(top));
+      expect(layers.selectedLayerIndex, 1);
+      expect(layers.get(2), same(bottom));
+
+      await undo.undo();
+      expect(layers.list, <LayerProvider>[top, bottom]);
+      expect(layers.selectedLayer, same(top));
+    });
+  });
+
+  group('mergeLayers', () {
+    late LayerProvider top;
+    late LayerProvider middle;
+    late LayerProvider bottom;
+
+    setUp(() {
+      middle = layers.get(0);
+      bottom = layers.get(1);
+      top = layers.addTop();
+      undo.clear();
+    });
+
+    test('merges the layers it is given and leaves the selected one selected', () async {
+      layers.selectedLayerIndex = 0;
+
+      layers.mergeLayers(1, 2);
+      expect(layers.list, <LayerProvider>[top, bottom]);
+      expect(layers.selectedLayer, same(top));
+
+      await undo.undo();
+      expect(layers.list, <LayerProvider>[top, middle, bottom]);
+      expect(layers.selectedLayer, same(top));
+
+      await undo.redo();
+      expect(layers.list, <LayerProvider>[top, bottom]);
+      expect(layers.selectedLayer, same(top));
+    });
+
+    test('selects the merged result when the selected layer went into it', () async {
+      layers.selectedLayerIndex = 1;
+
+      layers.mergeLayers(1, 2);
+      expect(layers.selectedLayer, same(bottom));
+
+      await undo.undo();
+      expect(layers.selectedLayer, same(middle));
+    });
+  });
+
+  group('setLayerBlendMode', () {
+    test('is one undoable entry that repaints and marks the document changed', () async {
+      final LayerProvider top = layers.get(0);
+      layers.clearHasChanged();
+      int notified = 0;
+      layers.addListener(() => notified++);
+
+      layers.setLayerBlendMode(top, ui.BlendMode.multiply, undoName: _undoName);
+      expect(top.blendMode, ui.BlendMode.multiply);
+      expect(layers.hasChanged, isTrue);
+      expect(notified, greaterThan(0));
+
+      notified = 0;
+      await undo.undo();
+      expect(top.blendMode, ui.BlendMode.srcOver);
+      expect(notified, greaterThan(0));
+
+      await undo.redo();
+      expect(top.blendMode, ui.BlendMode.multiply);
+    });
+
+    test('records nothing for the mode the layer already has', () {
+      final LayerProvider top = layers.get(0);
+
+      layers.setLayerBlendMode(top, top.blendMode, undoName: _undoName);
+      expect(undo.canUndo, isFalse);
+    });
   });
 }

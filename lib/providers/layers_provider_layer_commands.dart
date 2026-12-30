@@ -6,21 +6,45 @@ part of 'layers_provider.dart';
 /// [LayersProvider.insert]) record nothing; user-facing commands go through
 /// these so every stack change lands in the shared undo history.
 extension LayersProviderLayerCommands on LayersProvider {
-  /// Inserts a new empty layer above the selected one and selects it, as one
-  /// undo entry named [undoName]. Undo removes it and restores the selection.
-  void addLayerAbove({required String undoName}) {
-    final int currentIndex = selectedLayerIndex;
+  /// Inserts a new empty layer above [layer], or above the selected one when
+  /// none is given, and selects it, as one undo entry named [undoName]. Undo
+  /// removes it and restores the selection.
+  void addLayerAbove({required String undoName, LayerProvider? layer}) {
+    final int selectedIndexBefore = selectedLayerIndex;
+    final int index = layer == null ? selectedIndexBefore : getLayerIndex(layer);
 
     undoProvider.executeAction(
       name: undoName,
       forward: () {
-        final LayerProvider newLayer = insertAt(currentIndex);
+        final LayerProvider newLayer = insertAt(index);
         selectedLayerIndex = getLayerIndex(newLayer);
       },
       backward: () {
-        removeByIndex(currentIndex);
-        selectedLayerIndex = currentIndex;
+        removeByIndex(index);
+        selectedLayerIndex = selectedIndexBefore;
       },
+    );
+  }
+
+  /// Blends [layer] with the ones below it by [blendMode], as one undo entry
+  /// named [undoName]. Records nothing when [layer] already blends that way.
+  void setLayerBlendMode(LayerProvider layer, ui.BlendMode blendMode, {required String undoName}) {
+    final ui.BlendMode blendModeBefore = layer.blendMode;
+    if (blendMode == blendModeBefore) {
+      return;
+    }
+
+    void apply(ui.BlendMode mode) {
+      layer.blendMode = mode;
+      // It changes the picture, so a cached composite must not be exported.
+      layer.hasChanged = true;
+      update();
+    }
+
+    undoProvider.executeAction(
+      name: undoName,
+      forward: () => apply(blendMode),
+      backward: () => apply(blendModeBefore),
     );
   }
 

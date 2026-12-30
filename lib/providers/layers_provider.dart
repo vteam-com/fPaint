@@ -698,14 +698,15 @@ class LayersProvider extends ChangeNotifier {
   }
 
   /// Merges two layers together. Merging a layer into the one it is clipped to
-  /// keeps it inside that layer's pixels.
+  /// keeps it inside that layer's pixels. The selection stays where it was, or
+  /// moves to the merged result when it was on the layer that went into it.
   void mergeLayers(int indexFrom, int indexTo) {
     if (indexFrom == indexTo) {
       // nothing to merge
       return;
     }
 
-    final int currentSelectedIndex = this.selectedLayerIndex;
+    final LayerProvider layerSelected = this.selectedLayer;
     final LayerProvider layerFrom = this.get(indexFrom);
 
     final LayerProvider layerTo = this.get(indexTo);
@@ -730,19 +731,20 @@ class LayersProvider extends ChangeNotifier {
 
         // Step 2 - Remove Layer
         this.remove(layerFrom);
+        this.selectedLayerIndex = this.getLayerIndex(layerSelected == layerFrom ? layerTo : layerSelected);
 
         layerTo.clearCache();
       },
       backward: () {
         // Step 1 - restore the delete layer that was merged
-        this.insert(currentSelectedIndex, layerFrom);
+        this.insert(indexFrom, layerFrom);
 
         // Step 2 -
         for (int i = 0; i < numberOfActionAdded; i++) {
           layerTo.actionStack.removeLast();
         }
         // Step 3 - restore original selected layer
-        this.selectedLayerIndex = currentSelectedIndex;
+        this.selectedLayerIndex = this.getLayerIndex(layerSelected);
 
         layerFrom.clearCache();
         layerFrom.hasChanged = true;

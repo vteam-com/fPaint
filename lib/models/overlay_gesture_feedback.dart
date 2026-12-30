@@ -1,5 +1,5 @@
 import 'package:fpaint/constants/constants.dart';
-import 'package:fpaint/helpers/transform_helper.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 
 /// Which live readout an overlay toolbar drag is showing.

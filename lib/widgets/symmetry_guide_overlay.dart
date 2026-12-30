@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/helpers/viewport_transform_helper.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
@@ -166,13 +167,12 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
     final Offset target = widget.viewport.toCanvas(_toLocal(globalPosition) + _grabOffset);
     final double snap = AppDrawingAssist.symmetryCenterSnapScreen / widget.viewport.scale;
     final Offset middle = canvasSize.center(Offset.zero);
-    widget.model.moveCenter(
-      Offset(
-        (target.dx - middle.dx).abs() <= snap ? middle.dx : target.dx,
-        (target.dy - middle.dy).abs() <= snap ? middle.dy : target.dy,
-      ),
-      canvasSize,
+    final Offset center = Offset(
+      (target.dx - middle.dx).abs() <= snap ? middle.dx : target.dx,
+      (target.dy - middle.dy).abs() <= snap ? middle.dy : target.dy,
     );
+    triggerPointSnapHaptic(widget.model.centerOn(canvasSize), center, middle);
+    widget.model.moveCenter(center, canvasSize);
   }
 
   /// Turns the guide so its rotate handle points at the pointer, snapping to
@@ -185,7 +185,9 @@ class _SymmetryGuideOverlayState extends State<SymmetryGuideOverlay> {
       return;
     }
     final double pointerAngle = math.atan2(fromCenter.dy, fromCenter.dx);
-    model.setAngle(snapSymmetryAngle(pointerAngle - symmetryHandleBaseAngle(model.mode)));
+    final double angle = snapSymmetryAngle(pointerAngle - symmetryHandleBaseAngle(model.mode));
+    triggerAngleSnapHaptic(model.angle, angle, snapIntervalDegrees: AppDrawingAssist.symmetryAngleSnapDegrees);
+    model.setAngle(angle);
   }
 
   /// Converts a global pointer position into this overlay's (screen) space.

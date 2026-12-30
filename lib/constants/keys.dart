@@ -19,6 +19,9 @@ class Keys {
   static const Key floatActionPaste = Key('floating_action_paste');
   static const Key mainMenuButton = Key('main-menu-button');
   static const Key mainMenuCanvasSize = Key('main-menu-canvas-size');
+  static const Key mainMenuFlipCanvasHorizontal = Key('main-menu-flip-canvas-horizontal');
+  static const Key mainMenuFlipCanvasVertical = Key('main-menu-flip-canvas-vertical');
+  static const Key mainMenuRotateCanvas = Key('main-menu-rotate-canvas');
   static const Key mainMenuUnsavedIndicator = Key('main-menu-unsaved-indicator');
   static const Key mainMenuImageSize = Key('main-menu-image-size');
   static const Key sidePanelCard = Key('side_panel_card');

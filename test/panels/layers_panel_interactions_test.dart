@@ -12,6 +12,7 @@ import 'package:fpaint/providers/undo_provider.dart';
 import 'package:fpaint/widgets/top_menu_and_layers_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/haptic_recorder.dart';
 import '../helpers/widget_test_harness.dart';
 
 const Size _panelSize = Size(400, 600);
@@ -113,12 +114,14 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     try {
       await pumpPanel(tester);
+      final HapticRecorder haptics = HapticRecorder();
       final LayerProvider topLayer = appProvider.layers.get(0);
 
       await dragRow(tester, from: 0, to: 1);
       await settle(tester);
 
       expect(appProvider.layers.get(1), same(topLayer));
+      expect(haptics.trackpadTaps, hasLength(2), reason: 'picked up, then dropped');
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
@@ -126,12 +129,14 @@ void main() {
 
   testWidgets('touch long-press drag reorders layers', (WidgetTester tester) async {
     await pumpPanel(tester);
+    final HapticRecorder haptics = HapticRecorder();
     final LayerProvider topLayer = appProvider.layers.get(0);
 
     await dragRow(tester, from: 0, to: 1, hold: kLongPressTimeout + _dragStepDuration);
     await settle(tester);
 
     expect(appProvider.layers.get(1), same(topLayer));
+    expect(haptics.impacts, <String>[HapticRecorder.medium, HapticRecorder.light]);
   });
 
   testWidgets('swapping the layers provider rebinds the list', (WidgetTester tester) async {

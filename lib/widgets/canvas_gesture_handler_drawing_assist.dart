@@ -27,7 +27,7 @@ extension _CanvasGestureHandlerDrawingAssist on _CanvasGestureHandlerState {
     if (fit == null || !layer.replaceActiveStrokePoints(fit.points)) {
       return;
     }
-    unawaited(HapticFeedback.mediumImpact());
+    performHaptic(HapticStrength.medium);
     _gestureFeedback.show(_quickShapeLabel(context.l10n, fit.kind));
     appProvider.layers.repaintCanvas();
   }
@@ -47,7 +47,7 @@ extension _CanvasGestureHandlerDrawingAssist on _CanvasGestureHandlerState {
     } else {
       return;
     }
-    unawaited(HapticFeedback.lightImpact());
+    performHaptic(HapticStrength.light);
   }
 
   /// The gesture banner, centered at the top of the canvas.

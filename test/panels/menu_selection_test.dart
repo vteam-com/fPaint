@@ -26,6 +26,8 @@ const String _tempDirPrefix = 'fpaint_menu_save_';
 const String _exportOnlyFileName = 'imported.psd';
 const Duration _realSavePollStep = Duration(milliseconds: 50);
 const int _realSaveMaxPolls = 100;
+const Size _phone = Size(393, 852);
+const Size _wideCanvas = Size(400, 300);
 const Duration _snackBarDismissWait = Duration(seconds: 5);
 
 void main() {
@@ -113,6 +115,66 @@ void main() {
     await select(tester, MainMenuCommand.canvasSize);
     expect(find.byKey(Keys.canvasSettingsApplyButton), findsOneWidget);
     await popTopRoute(tester);
+  });
+
+  testWidgets('Rotate and Flip turn the canvas, undoable, and refit it', (WidgetTester tester) async {
+    await pumpHarness(tester);
+    appProvider.layers.size = _wideCanvas;
+
+    await select(tester, MainMenuCommand.rotateCanvas);
+    expect(appProvider.layers.size, _wideCanvas.flipped);
+    await appProvider.undoAction();
+    expect(appProvider.layers.size, _wideCanvas);
+
+    for (final MainMenuCommand command in <MainMenuCommand>[
+      MainMenuCommand.flipCanvasHorizontal,
+      MainMenuCommand.flipCanvasVertical,
+    ]) {
+      shellProvider.canvasPlacement = CanvasAutoPlacement.manual;
+      await select(tester, command);
+      expect(shellProvider.canvasPlacement, CanvasAutoPlacement.fit);
+      expect(appProvider.undoProvider.canUndo, isTrue);
+      await appProvider.undoAction();
+    }
+    await tester.pump(AppDefaults.thumbnailDebounceDuration);
+  });
+
+  testWidgets('a phone reaches the canvas commands its toolbar has no room for', (WidgetTester tester) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.devicePixelRatio = 1.0;
+    for (final Size phone in <Size>[_phone, _phone.flipped]) {
+      tester.view.physicalSize = phone;
+      await tester.pumpWidget(
+        provideEditorControllerScopes(
+          shell: shellProvider..windowSizeClass = WindowSizeClass.compact,
+          preferences: preferences,
+          app: appProvider,
+          layers: appProvider.layers,
+          child: buildLocalizedScaffoldTestApp(
+            bodyBuilder: (BuildContext _) => const Align(alignment: Alignment.topRight, child: MainMenu()),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(Keys.mainMenuButton));
+      await tester.pumpAndSettle();
+      for (final Key key in <Key>[
+        Keys.mainMenuRotateCanvas,
+        Keys.mainMenuFlipCanvasHorizontal,
+        Keys.mainMenuFlipCanvasVertical,
+      ]) {
+        await tester.ensureVisible(find.byKey(key));
+        expect(find.byKey(key).hitTestable(), findsOneWidget);
+      }
+      await tester.ensureVisible(find.byKey(Keys.mainMenuRotateCanvas));
+      await tester.pumpAndSettle();
+      final Size before = appProvider.layers.size;
+      await tester.tap(find.byKey(Keys.mainMenuRotateCanvas));
+      await tester.pumpAndSettle();
+      expect(appProvider.layers.size, before.flipped);
+      expect(find.byKey(Keys.mainMenuRotateCanvas), findsNothing);
+    }
+    await tester.pump(AppDefaults.thumbnailDebounceDuration);
   });
 
   testWidgets('the menu groups its entries and shows shortcuts on desktop only', (WidgetTester tester) async {

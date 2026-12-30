@@ -160,6 +160,25 @@ void main() {
     });
   });
 
+  group('landsOnSnapAngle', () {
+    bool lands(double from, double to) =>
+        landsOnSnapAngle(degreesToRadians(from), degreesToRadians(to), snapIntervalDegrees: 45);
+
+    test('is true on arriving at a step, from either side or from another step', () {
+      expect(lands(40, 45), isTrue);
+      expect(lands(-41, -45), isTrue);
+      expect(lands(4, 0), isTrue);
+      expect(lands(45, 90), isTrue);
+    });
+
+    test('is false between steps and while resting on one', () {
+      expect(lands(40, 41), isFalse);
+      expect(lands(45, 49), isFalse);
+      expect(lands(45, 45), isFalse);
+      expect(lands(180, -180), isFalse, reason: 'the same half turn, written two ways');
+    });
+  });
+
   group('snapAngleToInterval', () {
     double snap(double degrees) => radiansToDegrees(
       snapAngleToInterval(

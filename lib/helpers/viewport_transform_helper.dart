@@ -141,7 +141,23 @@ double snapAngleToInterval(
   return normalizeRadians(radians);
 }
 
-/// Absorbs float round-trip error at the snap-tolerance boundary.
+/// Whether turning from [previousRadians] to [currentRadians] arrives on a
+/// multiple of [snapIntervalDegrees]; false while it rests on one.
+bool landsOnSnapAngle(
+  double previousRadians,
+  double currentRadians, {
+  required double snapIntervalDegrees,
+}) {
+  final double turnDegrees = radiansToDegrees(normalizeRadians(currentRadians - previousRadians));
+  if (turnDegrees.abs() <= _snapBoundaryEpsilonDegrees) {
+    return false;
+  }
+  final double degrees = radiansToDegrees(currentRadians);
+  final double nearestSnap = (degrees / snapIntervalDegrees).roundToDouble() * snapIntervalDegrees;
+  return (degrees - nearestSnap).abs() <= _snapBoundaryEpsilonDegrees;
+}
+
+/// Absorbs float round-trip error where an angle is compared with a snap.
 const double _snapBoundaryEpsilonDegrees = 1e-9;
 
 /// Converts [radians] to degrees.

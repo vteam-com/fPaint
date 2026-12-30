@@ -118,6 +118,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(layers.list.first.blendMode, BlendMode.screen);
+    await undo.undo();
+    expect(layers.list.first.blendMode, BlendMode.srcOver);
     await drainThumbnailTimer(tester);
   });
 
@@ -161,6 +163,34 @@ void main() {
 
     await pickFromMenu(tester, LayerAction.showAll);
     expect(layers.list.map((LayerProvider layer) => layer.isVisible), <bool>[true, true]);
+    await drainThumbnailTimer(tester);
+  });
+
+  testWidgets('the menu of a layer that is not selected acts on that layer', (WidgetTester tester) async {
+    await pumpSelector(
+      tester,
+      isSelected: false,
+      arrange: (LayersProvider layers) {
+        layers
+          ..addTop(name: _groupName)
+          ..addTop(name: _topLayerName)
+          ..selectedLayerIndex = 1;
+      },
+    );
+    final LayerProvider top = layers.get(0);
+    final LayerProvider selected = layers.get(1);
+    final LayerProvider bottom = layers.get(2);
+
+    await pickFromMenu(tester, LayerAction.addAbove);
+    expect(layers.length, 4);
+    expect(layers.list.skip(1), <LayerProvider>[top, selected, bottom]);
+    await undo.undo();
+
+    await pickFromMenu(tester, LayerAction.mergeBelow);
+    expect(layers.list, <LayerProvider>[selected, bottom]);
+    expect(layers.selectedLayer, same(selected));
+    await undo.undo();
+    expect(layers.list, <LayerProvider>[top, selected, bottom]);
     await drainThumbnailTimer(tester);
   });
 

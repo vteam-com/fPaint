@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
+import 'package:fpaint/helpers/haptics.dart';
 import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
@@ -179,6 +180,9 @@ class _BrushSizeEdgeSliderState extends State<BrushSizeEdgeSlider> {
       AppMath.zero.toDouble(),
       AppMath.one.toDouble(),
     );
+    if (next != current && (next == AppMath.zero || next == AppMath.one)) {
+      performHaptic(HapticStrength.light);
+    }
     setState(() {
       _dragFraction = next;
     });

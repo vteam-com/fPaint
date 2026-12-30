@@ -10,6 +10,7 @@ import 'package:fpaint/l10n/app_localizations_x.dart';
 import 'package:fpaint/models/app_command.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/command_shortcut.dart';
+import 'package:fpaint/models/menu_model.dart';
 import 'package:fpaint/models/selection_command.dart';
 import 'package:fpaint/panels/side_panel/menu.dart';
 import 'package:fpaint/panels/side_panel/recent_files_dialog.dart';
@@ -257,7 +258,6 @@ Widget _buildResponsiveToolbarActions(
         builder: (BuildContext _, BoxConstraints constraints) {
           final List<_ToolbarActionEntry> primaryActions = _buildPrimaryToolbarActionEntries(
             context,
-            shellProvider,
             appProvider,
             interactionProfile,
           );
@@ -353,24 +353,21 @@ _ToolbarActionEntry _iconEntry(
   );
 }
 
-/// Builds a lowest-priority canvas transform entry that runs [transform] with
-/// its undo label [label], then refits the canvas to the view.
-_ToolbarActionEntry _canvasTransformEntry({
-  required ShellProvider shellProvider,
+/// Builds a lowest-priority canvas transform entry that runs [command], which
+/// the main menu always offers.
+_ToolbarActionEntry _canvasTransformEntry(
+  BuildContext context, {
   required InteractionLayoutProfile interactionProfile,
   required String label,
   required AppIcon icon,
-  required Future<void> Function(String label) transform,
+  required MainMenuCommand command,
 }) {
   return _iconEntry(
     buildToolbarIconButton(
       tooltip: label,
       icon: icon,
       interactionProfile: interactionProfile,
-      onPressed: () async {
-        await transform(label);
-        shellProvider.requestCanvasFit();
-      },
+      onPressed: () => runMainMenuCommand(context, command),
     ),
     interactionProfile,
     _ToolbarActionImportance.lowest,
@@ -380,7 +377,6 @@ _ToolbarActionEntry _canvasTransformEntry({
 /// Builds the primary document actions shown on wide desktop toolbars.
 List<_ToolbarActionEntry> _buildPrimaryToolbarActionEntries(
   BuildContext context,
-  ShellProvider shellProvider,
   AppProvider appProvider,
   InteractionLayoutProfile interactionProfile,
 ) {
@@ -432,25 +428,25 @@ List<_ToolbarActionEntry> _buildPrimaryToolbarActionEntries(
       _ToolbarActionImportance.low,
     ),
     _canvasTransformEntry(
-      shellProvider: shellProvider,
+      context,
       interactionProfile: interactionProfile,
       label: l10n.rotateCanvasTooltip,
       icon: AppIcon.rotate90DegreesCw,
-      transform: appProvider.viewCommands.rotateCanvas90,
+      command: MainMenuCommand.rotateCanvas,
     ),
     _canvasTransformEntry(
-      shellProvider: shellProvider,
+      context,
       interactionProfile: interactionProfile,
       label: l10n.flipHorizontalTooltip,
       icon: AppIcon.flipHorizontal,
-      transform: appProvider.viewCommands.flipCanvasHorizontal,
+      command: MainMenuCommand.flipCanvasHorizontal,
     ),
     _canvasTransformEntry(
-      shellProvider: shellProvider,
+      context,
       interactionProfile: interactionProfile,
       label: l10n.flipVerticalTooltip,
       icon: AppIcon.flipVertical,
-      transform: appProvider.viewCommands.flipCanvasVertical,
+      command: MainMenuCommand.flipCanvasVertical,
     ),
   ];
 }

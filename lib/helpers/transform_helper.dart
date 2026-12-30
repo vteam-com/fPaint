@@ -3,8 +3,6 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/draw_path_helper.dart';
@@ -262,97 +260,4 @@ Offset _interpolatePiecewiseLinear({
     return Offset.lerp(start, midpoint, t / AppVisual.half)!;
   }
   return Offset.lerp(midpoint, end, (t - AppVisual.half) / AppVisual.half)!;
-}
-
-/// Platform channel for macOS trackpad haptic feedback.
-const MethodChannel _hapticChannel = MethodChannel('com.vteam.fpaint/haptic');
-
-/// Fires haptic feedback when the cumulative rotation crosses any multiple
-/// of [AppMath.rotationSnapInterval] degrees.
-///
-/// [previousDegrees] is the rotation before the latest delta was applied.
-/// [currentDegrees] is the rotation after.
-void triggerRotationSnapHaptic(
-  double previousDegrees,
-  double currentDegrees,
-) {
-  if (_crossesSnapInterval(previousDegrees, currentDegrees, AppMath.rotationSnapInterval)) {
-    _performHaptic();
-  }
-}
-
-/// Fires haptic feedback when the cumulative scale crosses any multiple
-/// of [AppMath.scaleSnapInterval] percent.
-///
-/// [previousPercent] is the scale percentage before the latest factor was applied.
-/// [currentPercent] is the scale percentage after.
-void triggerScaleSnapHaptic(
-  double previousPercent,
-  double currentPercent,
-) {
-  if (_crossesSnapInterval(previousPercent, currentPercent, AppMath.scaleSnapInterval)) {
-    _performHaptic();
-  }
-}
-
-/// Whether [previous] and [current] fall in different [interval]-wide snap
-/// buckets (floored towards −∞), i.e. a multiple of [interval] was crossed.
-bool _crossesSnapInterval(double previous, double current, double interval) {
-  return (previous / interval).floor() != (current / interval).floor();
-}
-
-/// Fires haptic feedback when the selection crosses the perfect-square
-/// boundary (width == height).
-///
-/// Triggers when the sign of `width − height` changes between
-/// [previousBounds] and [currentBounds].
-void triggerSquareSnapHaptic(
-  Rect previousBounds,
-  Rect currentBounds,
-) {
-  final double prevDiff = previousBounds.width - previousBounds.height;
-  final double currDiff = currentBounds.width - currentBounds.height;
-
-  // Crossed zero in either direction, or just arrived at zero.
-  if ((prevDiff > 0 && currDiff <= 0) || (prevDiff < 0 && currDiff >= 0)) {
-    _performHaptic();
-  }
-}
-
-/// Fires a haptic tick when the Edge Detection wand tolerance crosses a multiple
-/// of [AppMath.wandToleranceSnapInterval] while dragging, so the drag feels
-/// notched without buzzing on every single unit.
-void triggerWandToleranceHaptic(
-  int previousTolerance,
-  int currentTolerance,
-) {
-  const int interval = AppMath.wandToleranceSnapInterval;
-  if ((previousTolerance ~/ interval) != (currentTolerance ~/ interval)) {
-    _performHaptic();
-  }
-}
-
-/// Triggers a platform-appropriate haptic tick.
-///
-/// A tick is cosmetic: it makes a drag feel notched, and a drag that cannot
-/// buzz must still work. The macOS call is therefore fire-and-forget *with* its
-/// failure swallowed — the invocation returns a Future, and letting that escape
-/// unawaited turned a host with no haptic handler registered (an engine still
-/// starting up, or a Runner built before the handler existed) into a stream of
-/// unhandled [MissingPluginException]s logged on every notch of every drag.
-///
-/// The platform test uses [defaultTargetPlatform] rather than `dart:io`'s
-/// `Platform`, which throws on web; a browser on a Mac takes the
-/// [HapticFeedback] path, a harmless no-op there.
-void _performHaptic() {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) {
-    HapticFeedback.mediumImpact();
-    return;
-  }
-  unawaited(
-    _hapticChannel
-        .invokeMethod<void>('hapticAlignment')
-        // Nothing to retry or report: the drag it accompanies is unaffected.
-        .catchError((Object _) {}),
-  );
 }

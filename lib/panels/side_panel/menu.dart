@@ -92,6 +92,25 @@ class MainMenu extends StatelessWidget {
           icon: AppIcon.openInFull,
           key: Keys.mainMenuImageSize,
         ),
+        // The toolbar has these too, where it has the room.
+        buildMenuItem(
+          value: MainMenuCommand.rotateCanvas,
+          text: l10n.rotateCanvasTooltip,
+          icon: AppIcon.rotate90DegreesCw,
+          key: Keys.mainMenuRotateCanvas,
+        ),
+        buildMenuItem(
+          value: MainMenuCommand.flipCanvasHorizontal,
+          text: l10n.flipHorizontalTooltip,
+          icon: AppIcon.flipHorizontal,
+          key: Keys.mainMenuFlipCanvasHorizontal,
+        ),
+        buildMenuItem(
+          value: MainMenuCommand.flipCanvasVertical,
+          text: l10n.flipVerticalTooltip,
+          icon: AppIcon.flipVertical,
+          key: Keys.mainMenuFlipCanvasVertical,
+        ),
         buildMenuItem(
           value: MainMenuCommand.referencePicture,
           text: l10n.referencePicture,
@@ -125,8 +144,8 @@ class MainMenu extends StatelessWidget {
 /// [shortcut] where the menu shows shortcuts, null elsewhere.
 String? _shortcutHint(String? shortcut) => isDesktopPlatform ? shortcut : null;
 
-/// Runs [command], wherever it was picked: the main menu, a keyboard shortcut
-/// or the macOS menu bar.
+/// Runs [command], wherever it was picked: the main menu, the toolbar, a
+/// keyboard shortcut or the macOS menu bar.
 Future<void> runMainMenuCommand(BuildContext context, MainMenuCommand command) async {
   switch (command) {
     case MainMenuCommand.newFile:
@@ -146,6 +165,24 @@ Future<void> runMainMenuCommand(BuildContext context, MainMenuCommand command) a
       showCanvasSettings(context);
     case MainMenuCommand.imageSize:
       showImageSizeSettings(context);
+    case MainMenuCommand.rotateCanvas:
+      await _transformCanvas(
+        context,
+        AppProvider.of(context).viewCommands.rotateCanvas90,
+        context.l10n.rotateCanvasTooltip,
+      );
+    case MainMenuCommand.flipCanvasHorizontal:
+      await _transformCanvas(
+        context,
+        AppProvider.of(context).viewCommands.flipCanvasHorizontal,
+        context.l10n.flipHorizontalTooltip,
+      );
+    case MainMenuCommand.flipCanvasVertical:
+      await _transformCanvas(
+        context,
+        AppProvider.of(context).viewCommands.flipCanvasVertical,
+        context.l10n.flipVerticalTooltip,
+      );
     case MainMenuCommand.referencePicture:
       await toggleReferencePicture(context, AppProvider.of(context));
     case MainMenuCommand.settings:
@@ -157,4 +194,16 @@ Future<void> runMainMenuCommand(BuildContext context, MainMenuCommand command) a
     case MainMenuCommand.checkForUpdates:
       showAboutBox(context, checkForUpdates: true);
   }
+}
+
+/// Turns or flips the canvas with [transform], whose undo entry is named
+/// [undoName], then refits the canvas to the view.
+Future<void> _transformCanvas(
+  BuildContext context,
+  Future<void> Function(String undoName) transform,
+  String undoName,
+) async {
+  final ShellProvider shellProvider = ShellProvider.of(context);
+  await transform(undoName);
+  shellProvider.requestCanvasFit();
 }

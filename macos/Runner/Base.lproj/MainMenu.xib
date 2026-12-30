@@ -174,6 +174,25 @@
                                     <action selector="appMenuCommand:" target="Voe-Tx-rLC" id="fPm-09-act"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="fPm-i1-sep"/>
+                            <menuItem title="Rotate Canvas 90° CW" identifier="rotateCanvas" id="fPm-i2-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="appMenuCommand:" target="Voe-Tx-rLC" id="fPm-i2-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Flip Horizontal" identifier="flipCanvasHorizontal" id="fPm-i3-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="appMenuCommand:" target="Voe-Tx-rLC" id="fPm-i3-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Flip Vertical" identifier="flipCanvasVertical" id="fPm-i4-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="appMenuCommand:" target="Voe-Tx-rLC" id="fPm-i4-act"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>

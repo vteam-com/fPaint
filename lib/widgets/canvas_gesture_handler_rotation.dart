@@ -9,7 +9,8 @@ part of 'canvas_gesture_handler.dart';
 /// than accidental:
 ///
 ///  * a dead zone, so an ordinary pinch-zoom never leaves the canvas crooked;
-///  * a snap band at each 45° multiple, matching the transform overlay's snap.
+///  * a snap band at each 45° multiple, matching the transform overlay's snap,
+///    with a haptic as the view lands on it.
 extension _CanvasGestureHandlerRotation on _CanvasGestureHandlerState {
   /// Feeds [twistDelta] radians of raw gesture twist into the viewport.
   ///
@@ -53,6 +54,11 @@ extension _CanvasGestureHandlerRotation on _CanvasGestureHandlerState {
       return false;
     }
 
+    triggerAngleSnapHaptic(
+      appProvider.canvasRotation,
+      target,
+      snapIntervalDegrees: AppMath.rotationSnapInterval,
+    );
     shellProvider.canvasPlacement = CanvasAutoPlacement.manual;
     appProvider.applyRotationToCanvas(
       rotationDelta: delta,

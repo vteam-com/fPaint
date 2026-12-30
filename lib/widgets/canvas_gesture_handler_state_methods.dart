@@ -556,7 +556,7 @@ extension _CanvasGestureHandlerStateMethods on _CanvasGestureHandlerState {
     }
 
     appProvider.layers.selectedLayerIndex = appProvider.layers.getLayerIndex(owningLayer);
-    HapticFeedback.selectionClick();
+    performHaptic(HapticStrength.tick);
     context.showSnackBarMessage(context.l10n.layerPickerSelected(owningLayer.name));
 
     // The pick doubles as an eyedrop: the pixel that identified the layer also

@@ -22,6 +22,15 @@ enum MainMenuCommand {
   /// Resamples every layer to a new size.
   imageSize,
 
+  /// Rotates the canvas, or the selected region, a quarter turn clockwise.
+  rotateCanvas,
+
+  /// Flips the canvas, or the selected region, left to right.
+  flipCanvasHorizontal,
+
+  /// Flips the canvas, or the selected region, top to bottom.
+  flipCanvasVertical,
+
   /// Shows or hides the reference picture.
   referencePicture,
 
