@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.4+21] - 2026-12-30
+
+### Change
+
+- Show the document's full path in the desktop title bar
+- Undo and redo on the layer that was edited, not the selected one
+
 ## [2.5.3+20] - 2026-12-30
 
 ### Change
