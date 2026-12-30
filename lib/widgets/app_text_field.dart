@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/interaction_density.dart';
+import 'package:fpaint/widgets/field_container.dart';
 
 /// Keyboard cause used for text selection shortcut intents.
 const SelectionChangedCause _kKeyboardSelectionCause = SelectionChangedCause.keyboard;
@@ -120,12 +121,8 @@ class _AppTextFieldState extends State<AppTextField> implements TextSelectionGes
             borderRadius: BorderRadius.circular(AppRadius.medium),
             border: Border.all(color: AppColors.divider),
           ),
-          child: Container(
+          child: FieldContainer(
             constraints: BoxConstraints(minHeight: profile.iconButtonSize),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.medium,
-              vertical: AppSpacing.small,
-            ),
             child: Stack(
               alignment: Alignment.centerLeft,
               children: <Widget>[

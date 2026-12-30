@@ -6,7 +6,7 @@ import 'package:fpaint/models/brush_style.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/brush_stroke_preview.dart';
 import 'package:fpaint/widgets/brush_style_labels.dart';
-import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/ellipsis_app_text.dart';
 
 /// The compact inline control in the tools panel: the current style drawn as a
 /// stroke plus its name. Tapping it opens the full [BrushLibrary].
@@ -41,7 +41,7 @@ class BrushStyleSwatch extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.small),
           Flexible(
-            child: AppText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: EllipsisAppText(label),
           ),
           const AppSvgIcon(icon: AppIcon.arrowDropDown),
         ],

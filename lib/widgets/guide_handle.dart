@@ -1,8 +1,8 @@
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/opaque_down_gesture_detector.dart';
 
 /// The round, draggable handle of an on-canvas drawing guide (the ruler's
 /// grips, the symmetry guide's centre and rotate handles).
@@ -44,17 +44,13 @@ class GuideHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: semanticsLabel,
-      child: GestureDetector(
+      child: OpaqueDownGestureDetector(
         key: gestureKey,
-        behavior: HitTestBehavior.opaque,
-        // Report the drag start where the pointer went down, not where it
-        // crossed the slop, so the point grabbed stays under the pointer.
-        dragStartBehavior: DragStartBehavior.down,
+        onDoubleTap: onDoubleTap,
+        onPanCancel: onPanEnd,
+        onPanEnd: (DragEndDetails _) => onPanEnd?.call(),
         onPanStart: onPanStart,
         onPanUpdate: onPanUpdate,
-        onPanEnd: (DragEndDetails _) => onPanEnd?.call(),
-        onPanCancel: onPanEnd,
-        onDoubleTap: onDoubleTap,
         child: MouseRegion(
           cursor: cursor,
           child: SizedBox.square(

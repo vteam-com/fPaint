@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
@@ -9,6 +8,7 @@ import 'package:fpaint/providers/app_provider.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/opaque_down_gesture_detector.dart';
 import 'package:fpaint/widgets/palette_maker.dart';
 import 'package:fpaint/widgets/reference_picture_actions.dart';
 import 'package:fpaint/widgets/reference_picture_view.dart';
@@ -71,14 +71,8 @@ class ReferenceWindow extends StatelessWidget {
       label: context.l10n.referenceResize,
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeDownRight,
-        child: GestureDetector(
+        child: OpaqueDownGestureDetector(
           key: Keys.referenceWindowResizeCorner,
-          behavior: HitTestBehavior.opaque,
-          dragStartBehavior: DragStartBehavior.down,
-          onPanUpdate: (DragUpdateDetails details) {
-            final Rect current = frame();
-            model.setFrame(current.topLeft & (current.size + details.delta));
-          },
           child: Container(
             width: size,
             height: size,
@@ -89,6 +83,10 @@ class ReferenceWindow extends StatelessWidget {
             ),
             child: const AppSvgIcon(icon: AppIcon.arrowDownRight),
           ),
+          onPanUpdate: (DragUpdateDetails details) {
+            final Rect current = frame();
+            model.setFrame(current.topLeft & (current.size + details.delta));
+          },
         ),
       ),
     );
@@ -103,11 +101,8 @@ class ReferenceWindow extends StatelessWidget {
   ) {
     return MouseRegion(
       cursor: SystemMouseCursors.move,
-      child: GestureDetector(
+      child: OpaqueDownGestureDetector(
         key: Keys.referenceWindowTitleBar,
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onPanUpdate: (DragUpdateDetails details) => model.setFrame(frame().shift(details.delta)),
         child: Row(
           children: <Widget>[
             const SizedBox(width: AppSpacing.medium),
@@ -146,6 +141,7 @@ class ReferenceWindow extends StatelessWidget {
             ),
           ],
         ),
+        onPanUpdate: (DragUpdateDetails details) => model.setFrame(frame().shift(details.delta)),
       ),
     );
   }

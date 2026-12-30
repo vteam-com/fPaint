@@ -139,44 +139,22 @@ class AppRowDangerButton extends AppButtonRowWidget {
 }
 
 /// Semantic dialog action rendered in the centered icon slot.
-class AppRowIconButton extends AppButtonRowWidget {
+///
+/// Extends [AppButtonIcon] directly instead of forwarding to it: [_slotOf]
+/// already assigns the icon slot to any [AppButtonIcon], so no row-level
+/// forwarding `build` is needed.
+class AppRowIconButton extends AppButtonIcon {
   const AppRowIconButton({
     super.key,
-    required this.icon,
-    required this.onPressed,
-    this.isSelected = false,
-    this.color,
-    this.size,
-    this.tooltip,
-    this.constraints,
-    this.padding,
+    required super.icon,
+    required super.onPressed,
+    super.isSelected,
+    super.color,
+    super.size,
+    super.tooltip,
+    super.constraints,
+    super.padding,
   });
-
-  final Color? color;
-  final BoxConstraints? constraints;
-  final AppIcon icon;
-  final bool isSelected;
-  final VoidCallback onPressed;
-  final EdgeInsetsGeometry? padding;
-  final double? size;
-  final String? tooltip;
-
-  @override
-  AppButtonRowSlot get slot => AppButtonRowSlot.icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppButtonIcon(
-      icon: icon,
-      onPressed: onPressed,
-      isSelected: isSelected,
-      color: color,
-      size: size,
-      tooltip: tooltip,
-      constraints: constraints,
-      padding: padding,
-    );
-  }
 }
 
 /// Semantic dialog action rendered on the right before primaries.

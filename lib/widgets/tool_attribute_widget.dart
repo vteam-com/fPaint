@@ -6,6 +6,7 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_reveal_switcher.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/tool_option_container.dart';
 
 const String previewNameToolAttributeWidget = 'ToolAttributeWidget';
 const Size previewSizeToolAttributeWidget = Size(350, 100);
@@ -87,12 +88,8 @@ class ToolAttributeWidget extends StatelessWidget {
       ],
     );
 
-    return Container(
+    return ToolOptionContainer(
       padding: EdgeInsets.all(compact ? 0 : AppSpacing.small),
-      decoration: BoxDecoration(
-        color: AppColors.panelBackground,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
       child: _hasTitle ? row : AppTooltip(message: name, child: row),
     );
   }

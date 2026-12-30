@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
@@ -9,6 +8,7 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/models/ruler_end.dart';
 import 'package:fpaint/models/ruler_model.dart';
 import 'package:fpaint/widgets/guide_handle.dart';
+import 'package:fpaint/widgets/opaque_down_gesture_detector.dart';
 import 'package:fpaint/widgets/overlay_control_widgets.dart';
 import 'package:fpaint/widgets/ruler_painter.dart';
 
@@ -148,16 +148,12 @@ class _RulerGuideOverlayState extends State<RulerGuideOverlay> {
   Widget _middle(AppLocalizations l10n, Offset centerScreen) {
     return Semantics(
       label: l10n.rulerMoveHint,
-      child: GestureDetector(
+      child: OpaqueDownGestureDetector(
         key: Keys.rulerBody,
-        behavior: HitTestBehavior.opaque,
-        // Report the drag start where the pointer went down, not where it
-        // crossed the slop, so the point grabbed stays under the pointer.
-        dragStartBehavior: DragStartBehavior.down,
+        onDoubleTap: widget.model.toggleLevel,
         onPanStart: (DragStartDetails details) => _grabOffset = centerScreen - _toLocal(details.globalPosition),
         onPanUpdate: (DragUpdateDetails details) =>
             widget.model.moveCenter(widget.viewport.toCanvas(_toLocal(details.globalPosition) + _grabOffset)),
-        onDoubleTap: widget.model.toggleLevel,
         child: const MouseRegion(cursor: SystemMouseCursors.move, child: SizedBox.expand()),
       ),
     );

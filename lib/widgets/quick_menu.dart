@@ -14,11 +14,11 @@ import 'package:fpaint/models/selector_mode_display.dart';
 import 'package:fpaint/models/selector_model.dart';
 import 'package:fpaint/models/tool_descriptor.dart';
 import 'package:fpaint/providers/app_provider.dart';
-import 'package:fpaint/widgets/app_text.dart';
 import 'package:fpaint/widgets/app_tooltip.dart';
 import 'package:fpaint/widgets/brush_stroke_preview.dart';
 import 'package:fpaint/widgets/saved_brush_preview.dart';
 import 'package:fpaint/widgets/toolbar_icon_button.dart';
+import 'package:fpaint/widgets/white_body_bold_app_text.dart';
 
 /// Opacity of the dark disc behind the ring, matching the toolbar surfaces.
 const double _discAlpha = 0.78;
@@ -182,11 +182,7 @@ class _QuickMenuState extends State<QuickMenu> {
             border: Border.fromBorderSide(BorderSide(color: AppColors.white, width: AppStroke.thin)),
           ),
           child: Center(
-            child: AppText(
-              _appProvider.brushSize.round().toString(),
-              variant: AppTextVariant.bodyBold,
-              color: AppColors.white,
-            ),
+            child: WhiteBodyBoldAppText(_appProvider.brushSize.round().toString()),
           ),
         ),
       ),

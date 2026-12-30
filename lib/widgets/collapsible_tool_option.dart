@@ -5,7 +5,9 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_reveal_switcher.dart';
+import 'package:fpaint/widgets/center_label_app_text.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/tool_option_container.dart';
 
 /// A tool-options row that folds away: its name and an arrow, with [child]
 /// below while it is open. It starts closed.
@@ -49,12 +51,8 @@ class _CollapsibleToolOptionState extends State<CollapsibleToolOption> {
     );
     final bool compact = widget.compact;
 
-    return Container(
+    return ToolOptionContainer(
       padding: EdgeInsets.all(compact ? 0 : AppSpacing.small),
-      decoration: BoxDecoration(
-        color: AppColors.panelBackground,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -71,7 +69,7 @@ class _CollapsibleToolOptionState extends State<CollapsibleToolOption> {
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        AppText(widget.name, variant: AppTextVariant.label, textAlign: TextAlign.center),
+                        CenterLabelAppText(widget.name),
                         arrow,
                       ],
                     )

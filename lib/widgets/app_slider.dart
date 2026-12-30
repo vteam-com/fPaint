@@ -2,6 +2,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/widgets/app_text.dart';
+import 'package:fpaint/widgets/ellipsis_app_text.dart';
 
 /// A slider widget replacing Material [Slider].
 ///
@@ -82,7 +83,7 @@ class AppSlider extends StatelessWidget {
                   ?icon,
                   if (label != null)
                     Flexible(
-                      child: AppText(label!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: EllipsisAppText(label!),
                     ),
                 ],
               ),

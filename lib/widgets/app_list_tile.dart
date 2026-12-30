@@ -2,8 +2,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/providers/interaction_density.dart';
-import 'package:fpaint/widgets/app_modal_scope.dart';
 import 'package:fpaint/widgets/app_switch.dart';
+import 'package:fpaint/widgets/row_container.dart';
 
 /// A row widget replacing Material [ListTile].
 ///
@@ -25,12 +25,8 @@ class AppListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final InteractionLayoutProfile profile = InteractionDensity.of(context);
-    final Widget row = Container(
+    final Widget row = RowContainer(
       constraints: BoxConstraints(minHeight: profile.iconButtonSize),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppModalScope.maybeOf(context) == null ? AppSpacing.large : 0,
-        vertical: AppSpacing.medium,
-      ),
       child: Row(
         spacing: AppSpacing.large,
         children: <Widget>[

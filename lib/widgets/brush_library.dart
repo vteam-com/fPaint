@@ -7,7 +7,7 @@ import 'package:fpaint/models/brush_style.dart';
 import 'package:fpaint/widgets/brush_stroke_preview.dart';
 import 'package:fpaint/widgets/brush_style_labels.dart';
 import 'package:fpaint/widgets/brush_tile.dart';
-import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/text_secondary_label_app_text.dart';
 
 /// The grid of brush tiles, one section per [BrushStyleCategory].
 class BrushLibrary extends StatelessWidget {
@@ -34,11 +34,7 @@ class BrushLibrary extends StatelessWidget {
         for (final BrushStyleCategory category in BrushStyleCategory.values) ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.big, bottom: AppSpacing.small),
-            child: AppText(
-              brushStyleCategoryLabel(l10n, category),
-              variant: AppTextVariant.label,
-              color: AppColors.textSecondary,
-            ),
+            child: TextSecondaryLabelAppText(brushStyleCategoryLabel(l10n, category)),
           ),
           Wrap(
             spacing: AppSpacing.medium,

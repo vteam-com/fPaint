@@ -9,7 +9,9 @@ import 'package:fpaint/helpers/shortcuts_constants.dart';
 import 'package:fpaint/l10n/app_localizations.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/center_label_app_text.dart';
 import 'package:fpaint/widgets/material_free.dart';
+import 'package:fpaint/widgets/white_body_bold_app_text.dart';
 
 /// Coordinate format template for handle labels.
 const String _coordinatesFormat = '{x}\n{y}';
@@ -234,11 +236,7 @@ Widget buildOverlayFeedbackBubble({required String label}) {
       color: AppColors.surface,
       radius: AppRadius.medium,
     ),
-    child: AppText(
-      label,
-      variant: AppTextVariant.bodyBold,
-      color: AppColors.white,
-    ),
+    child: WhiteBodyBoldAppText(label),
   );
 }
 
@@ -617,12 +615,10 @@ class OverlayDragHandle extends StatelessWidget {
               borderRadius: BorderRadius.circular(borderRadius),
             ),
             child: Center(
-              child: AppText(
+              child: CenterLabelAppText(
                 _coordinatesFormat
                     .replaceFirst(_placeholderX, position.dx.toInt().toString())
                     .replaceFirst(_placeholderY, position.dy.toInt().toString()),
-                textAlign: TextAlign.center,
-                variant: AppTextVariant.label,
               ),
             ),
           ),

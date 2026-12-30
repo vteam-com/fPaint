@@ -4,6 +4,7 @@ import 'package:fpaint/constants/constants.dart';
 import 'package:fpaint/helpers/color_helper.dart';
 import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/widgets/app_icon.dart';
+import 'package:fpaint/widgets/center_label_app_text.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/transparent_background.dart';
 
@@ -137,13 +138,7 @@ Widget _buildColorPreviewLabel({
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        for (final String line in <String>[alpha, rgb])
-          AppText(
-            line,
-            textAlign: TextAlign.center,
-            variant: AppTextVariant.label,
-            color: textColor,
-          ),
+        for (final String line in <String>[alpha, rgb]) CenterLabelAppText(line, color: textColor),
       ],
     ),
   );

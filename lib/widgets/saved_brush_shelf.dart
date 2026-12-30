@@ -12,6 +12,7 @@ import 'package:fpaint/widgets/brush_tile.dart';
 import 'package:fpaint/widgets/material_free.dart';
 import 'package:fpaint/widgets/name_dialog.dart';
 import 'package:fpaint/widgets/saved_brush_preview.dart';
+import 'package:fpaint/widgets/text_secondary_label_app_text.dart';
 
 /// What the menu of a saved brush offers.
 enum _SavedBrushAction { rename, delete }
@@ -43,7 +44,7 @@ class SavedBrushShelf extends StatelessWidget {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: AppText(l10n.savedBrushes, variant: AppTextVariant.label, color: AppColors.textSecondary),
+                  child: TextSecondaryLabelAppText(l10n.savedBrushes),
                 ),
                 AppButtonText(
                   key: Keys.savedBrushSaveButton,

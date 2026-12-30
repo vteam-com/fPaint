@@ -51,6 +51,17 @@ class AppModalScope extends InheritedWidget {
   /// Whether [context] is inside a sheet.
   static bool isSheet(BuildContext context) => maybeOf(context)?.form == AppModalForm.sheet;
 
+  /// Padding for a full-width row (a list tile, a menu item) in [context].
+  ///
+  /// A dialog insets its content by [AppSpacing.large] already, so a row
+  /// inside one takes none horizontally and lines up with the title; outside
+  /// a dialog the row supplies the inset itself. Vertical padding is always
+  /// [AppSpacing.medium].
+  static EdgeInsets rowPadding(BuildContext context) => EdgeInsets.symmetric(
+    horizontal: maybeOf(context) == null ? AppSpacing.large : 0,
+    vertical: AppSpacing.medium,
+  );
+
   @override
   bool updateShouldNotify(AppModalScope oldWidget) =>
       form != oldWidget.form || isShort != oldWidget.isShort || keepsCanvasInView != oldWidget.keepsCanvasInView;

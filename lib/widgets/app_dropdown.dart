@@ -5,6 +5,7 @@ import 'package:fpaint/models/app_icon_enum.dart';
 import 'package:fpaint/providers/interaction_density.dart';
 import 'package:fpaint/widgets/app_icon.dart';
 import 'package:fpaint/widgets/app_popup_menu.dart';
+import 'package:fpaint/widgets/field_container.dart';
 
 /// A dropdown button replacement for Material [DropdownButton].
 class AppDropdown<T> extends StatelessWidget {
@@ -48,12 +49,8 @@ class AppDropdown<T> extends StatelessWidget {
               border: Border.all(color: AppColors.divider),
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
-            child: Container(
+            child: FieldContainer(
               constraints: BoxConstraints(minHeight: profile.iconButtonSize),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.medium,
-                vertical: AppSpacing.small,
-              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
