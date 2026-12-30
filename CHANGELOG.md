@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.2+19] - 2026-12-30
+
+### Change
+
+- Name the app "Paint by VTeam" in the store listings
+- Redraw the icons, enlarge touch targets and make colors consistent
+- Let the view turn past its 45° snaps, and keep the selection when another layer is deleted
+- Fix layer menu targets, finger taps after the quick menu and blend mode undo; add haptics
+- Share the widgets' repeated containers, labels and drag detectors
+
 ## [2.5.1+18] - 2026-12-29
 
 ### Change
