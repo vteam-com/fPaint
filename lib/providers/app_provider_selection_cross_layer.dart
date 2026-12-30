@@ -74,7 +74,7 @@ extension AppProviderSelectionCrossLayer on AppProvider {
 
     this._executeLayerAppend(
       name: ActionType.cut.name,
-      resolveTargets: () => targets,
+      targets: targets,
       buildActions: (_) => <UserActionDrawing>[CutAction(path: Path.from(selectionPath))],
     );
 
@@ -170,7 +170,7 @@ extension AppProviderSelectionCrossLayer on AppProvider {
     ];
     this._executeLayerAppend(
       name: UndoRecordNames.transform,
-      resolveTargets: () => targets,
+      targets: targets,
       buildActions: (int i) => <UserActionDrawing>[
         CutAction(path: Path.from(selectionPath)),
         ImageAction.placedAt(image: warpedImages[i], offset: imageOffset),

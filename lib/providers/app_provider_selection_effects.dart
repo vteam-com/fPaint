@@ -290,7 +290,7 @@ extension AppProviderSelectionEffects on AppProvider {
 
     this._executeLayerAppend(
       name: effect.name,
-      resolveTargets: this._selectedLayerTarget,
+      targets: <LayerProvider>[layers.selectedLayer],
       buildActions: (_) => List<UserActionDrawing>.of(patches),
     );
     update();

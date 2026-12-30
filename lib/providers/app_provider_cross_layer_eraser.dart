@@ -64,7 +64,7 @@ extension AppProviderCrossLayerEraser on AppProvider {
     // [CrossLayerEraserStroke]).
     this._executeLayerAppend(
       name: ActionType.eraser.name,
-      resolveTargets: () => targets,
+      targets: targets,
       buildActions: (_) => <UserActionDrawing>[action],
       notifyAfterReplay: false,
     );

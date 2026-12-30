@@ -26,72 +26,58 @@ void _commitPlacedImage(
   SelectionStateSnapshot? selectionSnapshot,
   Rect? selectionBounds,
 }) {
-  final int currentIndex = appProvider.layers.selectedLayerIndex;
-  int newLayerIndex = -1;
+  final LayersProvider layers = appProvider.layers;
 
-  if (commitMode != ImagePlacementCommitMode.newLayer && layerRestoreState != null) {
-    final LayerProvider targetLayer = appProvider.layers.get(layerRestoreState.layerIndex);
-    if (targetLayer.isLocked) {
-      appProvider.update();
-      return;
+  void finishForward() {
+    if (selectionBounds != null) {
+      selectRectOnCanvas(appProvider, selectionBounds);
     }
+    appProvider.update();
+  }
+
+  void finishBackward() {
+    if (selectionSnapshot != null) {
+      restoreSelectionState(appProvider, selectionSnapshot);
+    }
+    appProvider.update();
+  }
+
+  if (commitMode == ImagePlacementCommitMode.newLayer || layerRestoreState == null) {
+    layers.executeLayerAddition(
+      name: UndoRecordNames.paste,
+      create: () => layers.addTop(name: AppDefaults.pastedLayerName)..addImage(imageToAdd: image, offset: offset),
+      onAdded: finishForward,
+      onRemoved: finishBackward,
+    );
+    return;
+  }
+
+  // Held by the record, so a replay finds it wherever it has moved since.
+  final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
+  if (targetLayer.isLocked) {
+    appProvider.update();
+    return;
   }
 
   appProvider.undoProvider.executeAction(
     name: UndoRecordNames.paste,
     // The pasted image, and the snapshot a modify/selected-layer undo restores,
     // must outlive any other record that drops them (e.g. a pixel-brush trim).
-    retainedImages: layerRestoreState?.retainedImagesWith(image) ?? <ui.Image>[image],
+    retainedImages: layerRestoreState.retainedImagesWith(image),
     forward: () {
-      if (commitMode == ImagePlacementCommitMode.replaceLayer && layerRestoreState != null) {
-        final LayerProvider targetLayer = appProvider.layers.get(layerRestoreState.layerIndex);
-        appProvider.layers.selectedLayerIndex = layerRestoreState.layerIndex;
+      layers.selectLayerIfPresent(targetLayer);
+      if (commitMode == ImagePlacementCommitMode.replaceLayer) {
         targetLayer.replaceContentWithImage(image, offset: offset);
-        if (selectionBounds != null) {
-          selectRectOnCanvas(appProvider, selectionBounds);
-        }
-        appProvider.update();
-        return;
-      }
-
-      if (commitMode == ImagePlacementCommitMode.selectedLayer && layerRestoreState != null) {
-        final LayerProvider targetLayer = appProvider.layers.get(layerRestoreState.layerIndex);
-        appProvider.layers.selectedLayerIndex = layerRestoreState.layerIndex;
+      } else {
         targetLayer.redoStack.clear();
         targetLayer.addImage(imageToAdd: image, offset: offset);
-        if (selectionBounds != null) {
-          selectRectOnCanvas(appProvider, selectionBounds);
-        }
-        appProvider.update();
-        return;
       }
-
-      final LayerProvider newLayer = appProvider.layers.addTop(name: AppDefaults.pastedLayerName);
-      newLayerIndex = appProvider.layers.getLayerIndex(newLayer);
-      newLayer.addImage(imageToAdd: image, offset: offset);
-      if (selectionBounds != null) {
-        selectRectOnCanvas(appProvider, selectionBounds);
-      }
-      appProvider.update();
+      finishForward();
     },
     backward: () {
-      if (commitMode != ImagePlacementCommitMode.newLayer && layerRestoreState != null) {
-        final LayerProvider targetLayer = appProvider.layers.get(layerRestoreState.layerIndex);
-        appProvider.layers.selectedLayerIndex = layerRestoreState.layerIndex;
-        targetLayer.restoreFromSnapshot(layerRestoreState.layerState);
-        if (selectionSnapshot != null) {
-          restoreSelectionState(appProvider, selectionSnapshot);
-        }
-        appProvider.update();
-        return;
-      }
-
-      appProvider.layers.removeByIndex(newLayerIndex);
-      appProvider.layers.selectedLayerIndex = currentIndex;
-      if (selectionSnapshot != null) {
-        restoreSelectionState(appProvider, selectionSnapshot);
-      }
-      appProvider.update();
+      layers.selectLayerIfPresent(targetLayer);
+      targetLayer.restoreFromSnapshot(layerRestoreState.layerState);
+      finishBackward();
     },
   );
 }

@@ -327,7 +327,7 @@ class AppProvider extends ChangeNotifier implements SelectorGeometryHost {
 
     this._executeLayerAppend(
       name: action.action.name,
-      resolveTargets: this._selectedLayerTarget,
+      targets: <LayerProvider>[layers.selectedLayer],
       buildActions: (_) => <UserActionDrawing>[action],
       notifyAfterReplay: false,
     );

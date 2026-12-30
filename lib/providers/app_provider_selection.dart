@@ -277,7 +277,7 @@ extension AppProviderSelection on AppProvider {
     final bool alphaLocked = isPainting && layers.selectedLayer.preserveAlpha;
     this._executeLayerAppend(
       name: name,
-      resolveTargets: this._selectedLayerTarget,
+      targets: <LayerProvider>[layers.selectedLayer],
       // A whole-layer replace starts a new generation of this layer's history.
       historyBoundaryKey: erasesEntireLayer && !alphaLocked ? layers.selectedLayer : null,
       buildActions: (_) => <UserActionDrawing>[

@@ -10,18 +10,58 @@ extension LayersProviderLayerCommands on LayersProvider {
   /// none is given, and selects it, as one undo entry named [undoName]. Undo
   /// removes it and restores the selection.
   void addLayerAbove({required String undoName, LayerProvider? layer}) {
-    final int selectedIndexBefore = selectedLayerIndex;
-    final int index = layer == null ? selectedIndexBefore : getLayerIndex(layer);
+    final int index = getLayerIndex(layer ?? selectedLayer);
+    executeLayerAddition(name: undoName, create: () => insertAt(index));
+  }
+
+  /// Records the insertion of the layer [create] returns as one undo entry
+  /// named [name]. Undo takes that layer out and restores the selection.
+  ///
+  /// Redo puts the same instance back, not a new one: the later records in
+  /// history hold on to the layer they edited. The textures it carries stay
+  /// alive while the record can still bring it back. [onAdded] and [onRemoved]
+  /// run at the end of each apply and undo.
+  void executeLayerAddition({
+    required String name,
+    required LayerProvider Function() create,
+    ui.VoidCallback? onAdded,
+    ui.VoidCallback? onRemoved,
+  }) {
+    final LayerProvider selectedBefore = selectedLayer;
+    final List<ui.Image> retained = <ui.Image>[];
+    LayerProvider? addedLayer;
+    int index = AppMath.zero;
+
+    void retainImagesOf(LayerProvider layer) {
+      final Set<ui.Image> images = <ui.Image>{...retained, ...layer.captureSnapshot().images};
+      retained
+        ..clear()
+        ..addAll(images);
+    }
 
     undoProvider.executeAction(
-      name: undoName,
+      name: name,
+      retainedImages: retained,
       forward: () {
-        final LayerProvider newLayer = insertAt(index);
-        selectedLayerIndex = getLayerIndex(newLayer);
+        final LayerProvider? removedLayer = addedLayer;
+        if (removedLayer == null) {
+          retainImagesOf(addedLayer = create());
+        } else {
+          insert(index, removedLayer);
+          selectLayerIfPresent(removedLayer);
+          update();
+        }
+        onAdded?.call();
       },
       backward: () {
+        final LayerProvider layer = addedLayer!;
+        // It may have been moved, or edited beyond what history still undoes.
+        index = getLayerIndex(layer);
+        retainImagesOf(layer);
         removeByIndex(index);
-        selectedLayerIndex = selectedIndexBefore;
+        selectLayerIfPresent(selectedBefore);
+        update();
+        onRemoved?.call();
       },
     );
   }

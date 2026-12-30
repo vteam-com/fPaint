@@ -431,6 +431,9 @@ extension AppProviderPixelBrush on AppProvider {
     required List<PixelBrushLayerPatch> committedPatches,
     required bool alphaLocked,
   }) {
+    // Held by the record, so a replay finds it wherever it has moved since.
+    final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
+
     // Textures this record can resurrect: the committed patch plus every image
     // its restore-state snapshots reintroduce on undo/redo. Listing them lets
     // the LayersProvider coordinator free them only once the record is dropped
@@ -444,8 +447,7 @@ extension AppProviderPixelBrush on AppProvider {
         ...layerRestoreState.layerState.images,
       ],
       forward: () {
-        final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
-        layers.selectedLayerIndex = layerRestoreState.layerIndex;
+        layers.selectLayerIfPresent(targetLayer);
         targetLayer.clearLivePixelBrushPreview();
         // Append without clearing caches (that would schedule a full-canvas
         // thumbnail rebuild); the display projection already reflects these
@@ -478,8 +480,7 @@ extension AppProviderPixelBrush on AppProvider {
         update();
       },
       backward: () {
-        final LayerProvider targetLayer = layers.get(layerRestoreState.layerIndex);
-        layers.selectedLayerIndex = layerRestoreState.layerIndex;
+        layers.selectLayerIfPresent(targetLayer);
         targetLayer.restoreFromSnapshot(layerRestoreState.layerState);
         layers.repaintCanvas();
         update();
